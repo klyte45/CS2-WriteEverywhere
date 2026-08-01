@@ -117,7 +117,8 @@ namespace BelzontWE
                 return tss != null
                     && tss.VTMaterialsCountAssetsCount > 0
                     && tss.VTMaterialsLeftToLoadCount == 0
-                    && tss.VTMaterialsDuplicatesToProcessCount == 0;
+                    && tss.VTMaterialsDuplicatesToProcessCount == 0
+                    && GameManager.instance.modManager.isInitialized;
             }
         }
 
