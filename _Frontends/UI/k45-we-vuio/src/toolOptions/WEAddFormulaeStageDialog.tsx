@@ -78,6 +78,15 @@ export const WEAddFormulaeStageDialog = ({ callback, referenceElement, formulaeS
 
     useEffect(() => setSelectedElement(undefined), [selectedTab])
 
+    useEffect(() => {
+        setSelectedElement(prev => {
+            if (!prev) return prev;
+            const visible = getCurrentVisibleElements(selectedTab, optionsMembers, currentEntityComponent, optionsComponentGetter, optionsStaticMethods, selectedPath);
+            if (visible === null) return prev;
+            if (!visible.includes(prev)) return undefined;
+            return prev;
+        });
+    }, [selectedTab, selectedPath, optionsMembers, optionsStaticMethods, optionsComponentGetter, currentEntityComponent]);
 
     function showSelectedTab() {
         switch (selectedTab) {
@@ -278,6 +287,37 @@ const WEFormulaeItemBtn: <T extends string | WEFormulaeElement | number>(x: Prop
 
 interface RecursiveFormulaeElementPage {
     [key: string | number]: RecursiveFormulaeElementPage | WEFormulaeElement[];
+}
+
+function getPaginatedLeafList(source: RecursiveFormulaeElementPage, currentNavigation: (string | number)[]): WEFormulaeElement[] {
+    let targetList: RecursiveFormulaeElementPage | WEFormulaeElement[] = source;
+    for (let navPart of currentNavigation) {
+        if (!navPart || !targetList || Array.isArray(targetList)) break;
+        targetList = targetList[navPart];
+    }
+    return Array.isArray(targetList) ? targetList : [];
+}
+
+function getCurrentVisibleElements(
+    selectedTab: WEDescType | WEDescTypeUI | undefined,
+    optionsMembers: WEFormulaeElement[],
+    currentEntityComponent: WEComponentTypeDesc[],
+    optionsComponentGetter: IndexedComponentListing | null,
+    optionsStaticMethods: IndexedStaticMethodsListing,
+    selectedPath: (string | number)[],
+): WEFormulaeElement[] | null {
+    switch (selectedTab) {
+        case WEDescType.MEMBER:
+            return optionsMembers;
+        case WEDescTypeUI.CURRENT_COMPONENT:
+            return currentEntityComponent;
+        case WEDescType.COMPONENT:
+            return optionsComponentGetter ? getPaginatedLeafList(optionsComponentGetter, selectedPath) : [];
+        case WEDescType.STATIC_METHOD:
+            return getPaginatedLeafList(optionsStaticMethods, selectedPath);
+        default:
+            return null;
+    }
 }
 
 type PaginateOverResultProps = {

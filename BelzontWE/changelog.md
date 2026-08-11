@@ -1,6 +1,3 @@
-# v2.0.0r13 (27-JUL-26)
+# v2.0.0r14 (11-AUG-26)
 
-- Added option to limit the quantity of layouts processed by frame (defaults to 128)
-- Fixed issue that some text layouts refuses to load when loading a savegame.
-
-Special thanks to **baipin** for helping with the issue investigation!
+- Fixed minor css styling bleeding affecting other contents out the mod bounds

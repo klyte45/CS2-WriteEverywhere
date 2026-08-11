@@ -379,6 +379,7 @@
 
         button,
         div[class^=k45_we_formulaeDialog_btn] {
+            transition: all 1s;
             filter: brightness(40%);
 
             &:hover {
@@ -563,15 +564,11 @@
         &.selected {
             filter: brightness(100%);
             background-color: var(---selfColor);
+
+           
         }
 
-        &.selected~div {
-            filter: brightness(40%);
 
-            &:hover {
-                filter: brightness(140%);
-            }
-        }
     }
 
     .k45_we_formulaeDialog_tabRow_navSeparator {

@@ -118,7 +118,8 @@ namespace BelzontWE
                     && tss.VTMaterialsCountAssetsCount > 0
                     && tss.VTMaterialsLeftToLoadCount == 0
                     && tss.VTMaterialsDuplicatesToProcessCount == 0
-                    && GameManager.instance.modManager.isInitialized;
+                    && GameManager.instance.modManager.isInitialized
+                    && GameManager.instance.modManager.AreCodeModsLoaded();
             }
         }
 
