@@ -3,20 +3,26 @@ using Belzont.Utils;
 using BelzontWE.Sprites;
 using BelzontWE.UI;
 using BelzontWE.Utils;
+using Colossal;
 using Colossal.Core;
 using Colossal.IO.AssetDatabase;
 using Colossal.IO.AssetDatabase.VirtualTexturing;
+using Colossal.PSI.Common;
+using Colossal.PSI.PdxSdk;
 using Game;
 using Game.Modding;
 using Game.SceneFlow;
 using Game.UI.InGame;
+using HarmonyLib;
 using Unity.Entities;
-using UnityEngine;
 
 namespace BelzontWE
 {
     public class WriteEverywhereCS2Mod : BasicIMod, IMod
     {
+        private static readonly AccessTools.FieldRef<PdxSdkPlatform, bool> s_ongoingPleaseWait =
+            AccessTools.FieldRefAccess<PdxSdkPlatform, bool>("m_OnGoingPleaseWait");
+
         public override string Acronym => "WE";
 
         public override void DoOnCreateWorld(UpdateSystem updateSystem)
@@ -80,7 +86,7 @@ namespace BelzontWE
             updateSystem.UpdateAfter<WEPrefabLayoutSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<WETemplateDisposalSystem>(SystemUpdatePhase.Cleanup);
 
-            updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);            
+            updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
             var reloadAssetsWeStuff = () =>
             {
@@ -114,12 +120,15 @@ namespace BelzontWE
             get
             {
                 var tss = World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<TextureStreamingSystem>();
+                var pdx = PlatformManager.instance?.GetPSI<PdxSdkPlatform>("PdxSdk");
                 return tss != null
                     && tss.VTMaterialsCountAssetsCount > 0
                     && tss.VTMaterialsLeftToLoadCount == 0
                     && tss.VTMaterialsDuplicatesToProcessCount == 0
                     && GameManager.instance.modManager.isInitialized
-                    && GameManager.instance.modManager.AreCodeModsLoaded();
+                    && GameManager.instance.modManager.AreCodeModsLoaded()
+                    && TaskManager.instance.GetTaskProgress("Boot") >= 1
+                    && (pdx == null || !s_ongoingPleaseWait(pdx));
             }
         }
 

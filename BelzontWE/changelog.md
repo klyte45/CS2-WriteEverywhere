@@ -1,3 +1,4 @@
-# v2.0.0r14 (11-AUG-26)
+# v2.0.0r15 (07-SEP-26)
 
-- Fixed minor css styling bleeding affecting other contents out the mod bounds
+- Now the default assets layout process awaits the mods finish being loaded before running itself
+- Fixed issues related to the fonts/atlases not being properly shown at the WE window

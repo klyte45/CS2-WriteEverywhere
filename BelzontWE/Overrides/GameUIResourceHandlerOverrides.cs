@@ -1,26 +1,60 @@
 ﻿using Belzont.Interfaces;
 using Belzont.Utils;
+using BelzontWE.Commons.Utils.AssetPipeline;
+using BelzontWE.Sprites;
 using cohtml.Net;
 using Colossal.UI;
-using Game.UI;
+using System;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Web;
 using UnityEngine;
-using BelzontWE.Sprites;
 using IOPath = System.IO.Path;
-using BelzontWE.Commons.Utils.AssetPipeline;
 
 namespace BelzontWE
 {
     public class GameUIResourceHandlerOverrides : Redirector, IRedirectableWorldless
     {
+        private static readonly ConstructorInfo s_resourceRequestCtor = typeof(cohtml.Net.ResourceRequest).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(IntPtr), typeof(bool)], null);
+        private static readonly ConstructorInfo s_resourceResponseCtor = typeof(cohtml.Net.ResourceResponse).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(IntPtr), typeof(bool)], null);
+        private static readonly ConstructorInfo s_resourceStreamResponseCtor = typeof(cohtml.Net.ResourceStreamResponse).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(IntPtr), typeof(bool)], null);
+
         public void Awake()
         {
-            AddRedirect(typeof(GameUIResourceHandler).GetMethod("OnResourceRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeOnResourceRequest), RedirectorUtils.allFlags));
-            AddRedirect(typeof(DefaultResourceHandler).GetMethod("OnResourceRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeOnResourceRequest), RedirectorUtils.allFlags));
-            AddRedirect(typeof(cohtml.DefaultResourceHandler).GetMethod("OnResourceStreamRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeOnResourceStreamRequest), RedirectorUtils.allFlags));
-            AddRedirect(typeof(DefaultResourceHandler).GetMethod("OnResourceStreamRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeOnResourceStreamRequest), RedirectorUtils.allFlags));
+            AddRedirect(typeof(ResourceHandler).GetMethod("SwigDirectorOnResourceRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeSwigDirectorOnResourceRequest), RedirectorUtils.allFlags));
+            AddRedirect(typeof(ResourceHandler).GetMethod("SwigDirectorOnResourceStreamRequest", RedirectorUtils.allFlags), GetType().GetMethod(nameof(BeforeSwigDirectorOnResourceStreamRequest), RedirectorUtils.allFlags));
+        }
+
+        private static bool BeforeSwigDirectorOnResourceRequest(IntPtr request, IntPtr response, IntPtr swigId)
+        {
+            return BeforeOnResourceRequest(CreateRequest(request), CreateResponse(response));
+        }
+
+        private static bool BeforeSwigDirectorOnResourceStreamRequest(IntPtr request, IntPtr response, IntPtr swigId)
+        {
+            return BeforeOnResourceStreamRequest(CreateRequest(request), CreateStreamResponse(response));
+        }
+
+        private static IResourceRequest CreateRequest(IntPtr request) => request == IntPtr.Zero
+            ? null
+            : (IResourceRequest)s_resourceRequestCtor.Invoke([request, false]);
+
+        private static IResourceResponse CreateResponse(IntPtr response) => response == IntPtr.Zero
+            ? null
+            : (IResourceResponse)s_resourceResponseCtor.Invoke([response, false]);
+
+        private static IResourceStreamResponse CreateStreamResponse(IntPtr response) => response == IntPtr.Zero
+            ? null
+            : (IResourceStreamResponse)s_resourceStreamResponseCtor.Invoke([response, false]);
+
+        private static bool BeforeOnResourceRequest(IResourceRequest request, IResourceResponse response)
+        {
+            if (request == null || response == null)
+            {
+                return true;
+            }
+            return BeforeOnResourceRequest(ref request, ref response);
         }
 
         private static bool BeforeOnResourceRequest(ref IResourceRequest request, ref IResourceResponse response)
@@ -53,6 +87,10 @@ namespace BelzontWE
                     response.Finish(ResourceResponse.Status.Success);
                     return false;
                 }
+                else
+                {
+                    LogUtils.DoWarnLog($"Font not found in FontServer: '{fontName}'");
+                }
             }
             else if (url.StartsWith("coui://we.k45/_textureAtlas/"))
             {
@@ -73,6 +111,16 @@ namespace BelzontWE
             }
             return true;
         }
+
+        private static bool BeforeOnResourceStreamRequest(IResourceRequest request, IResourceStreamResponse response)
+        {
+            if (request == null || response == null)
+            {
+                return true;
+            }
+            return BeforeOnResourceStreamRequest(ref request, ref response);
+        }
+
         private static bool BeforeOnResourceStreamRequest(ref IResourceRequest request, ref IResourceStreamResponse response)
         {
             var url = request.GetURL();
@@ -97,6 +145,10 @@ namespace BelzontWE
                     response.SetStreamReader(new StreamReader(data));
                     response.Finish(ResourceStreamResponse.Status.Success);
                     return false;
+                }
+                else
+                {
+                    LogUtils.DoWarnLog($"Font not found in FontServer: '{fontName}'");
                 }
             }
             else if (url.StartsWith("coui://we.k45/_textureAtlas/"))

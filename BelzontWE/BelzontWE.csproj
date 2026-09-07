@@ -18,15 +18,16 @@
   <!--Mod data-->
   <PropertyGroup>
     <ModId>92908</ModId>
-    <Version>2.0.0.14</Version>
+    <Version>2.0.0.15</Version>
     <Version Condition="'$(Configuration)'=='Debug'">65534.$([System.DateTime]::Now.ToString("yyyy.Mdd.HHmm"))</Version>
     <GameVersion>1.6.*</GameVersion>
     <ThumbnailPath>Properties/Thumbnail.png</ThumbnailPath>
-    <DisplayName>Write Everywhere</DisplayName> 
+    <DisplayName>Write Everywhere</DisplayName>
     <ShortDescription>Write texts in the CS2 world!</ShortDescription>
     <ForumLink>https://forum.paradoxplaza.com/forum/threads/write-everywhere-cities-skylines-2-version.1711901/</ForumLink>
     <GitHubLink>https://github.com/klyte45/CS2-WriteEverywhere</GitHubLink>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
   <!--Mod multíple value data-->
@@ -109,6 +110,10 @@
     </Reference>
     <Reference Include="Colossal.PSI.Common">
       <HintPath>$(CSII_MANAGEDPATH)\Colossal.PSI.Common.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Colossal.PSI.PdxSdk">
+      <HintPath>$(CSII_MANAGEDPATH)\Colossal.PSI.PdxSdk.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
