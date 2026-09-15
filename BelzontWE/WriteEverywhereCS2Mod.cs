@@ -36,7 +36,7 @@ namespace BelzontWE
             // │    WEWorldPickerTooltip → reads WEWorldPickerTool hover state            │
             // │                                                                          │
             // │  Phase: ModificationEnd                                                  │
-            // │    WEWorldPickerController → reads WEWorldPickerTool selection            │
+            // │    WEWorldPickerController → reads WEWorldPickerTool selection           │
             // │                                                                          │
             // │  Phase: UIUpdate                                                         │
             // │    WEUISystem          → toggles WEWorldPickerTool via keyboard          │
@@ -48,7 +48,7 @@ namespace BelzontWE
             // │    FontServer          → produces font data (no WE deps)                 │
             // │    WEAtlasesLibrary    → produces texture atlases (no WE deps)           │
             // │    WECustomMeshLibrary → produces custom meshes (no WE deps)             │
-            // │    WETemplateManager   → produces templates; reads WETemplateQuerySystem  │
+            // │    WETemplateManager   → produces templates; reads WETemplateQuerySystem │
             // │      ↓ [UpdateAfter]                                                     │
             // │    WETemplateUpdateSystem → reads WETemplateManager; writes WETextData   │
             // │      ↓ [UpdateAfter]                                                     │
@@ -56,18 +56,18 @@ namespace BelzontWE
             // │                                                                          │
             // │  Phase: PreCulling                                                       │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
-            // │                         produces m_availToDraw for WERendererSystem       │
+            // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
             // │  Phase: Cleanup                                                          │
             // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
             // │                                                                          │
             // │  Self-registered (Modification2B via BelzontBasicSystem):                │
-            // │    WEGamePropSpawnSystem  → reads WETemplateManager; spawns game props  │
+            // │    WEGamePropSpawnSystem  → reads WETemplateManager; spawns game props   │
             // │                                                                          │
-            // │  Self-registered (EndFrame via BelzontBasicSystem):                     │
-            // │    WERendererSystem       → reads WEPreCullingSystem, WEWorldPicker*    │
-            // │    WEPostRendererSystem   → reads WETemplateManager; resolves text/image│
-            // │    WEEmissiveLightSystem  → reads WEPreCullingSystem; emissive lighting │
+            // │  Self-registered (EndFrame via BelzontBasicSystem):                      │
+            // │    WERendererSystem       → reads WEPreCullingSystem, WEWorldPicker*     │
+            // │    WEPostRendererSystem   → reads WETemplateManager; resolves text/image │
+            // │    WEEmissiveLightSystem  → reads WEPreCullingSystem; emissive lighting  │
             // │                                                                          │
             // └──────────────────────────────────────────────────────────────────────────┘
             updateSystem.UpdateAfter<WEWorldPickerTooltip>(SystemUpdatePhase.UITooltip);
@@ -88,11 +88,11 @@ namespace BelzontWE
 
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
-            var reloadAssetsWeStuff = () =>
+            static void reloadAssetsWeStuff()
             {
                 WEAssetsSettingsLoaderUtility.ResetCooldown();
                 MainThreadDispatcher.RegisterUpdater(WEAssetsSettingsLoaderUtility.ReloadAssetsSettings);
-            };
+            }
             (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged += reloadAssetsWeStuff;
             reloadAssetsWeStuff();
         }
