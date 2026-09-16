@@ -10,10 +10,10 @@ Land PSL-01…08 so layouts can freeze formulae after one eval, thaw by update g
 
 - **Sprint number**: 016
 - **Start date**: 2026-09-16 00:46 -0300
-- **End date**:
+- **End date**: 2026-09-16 18:42 -0300
 - **Original tasks**: 08
 - **Original task IDs**: [0126], [0127], [0128], [0129], [0130], [0131], [0132], [0133]
-- **Delivered tasks (from original)**:
+- **Delivered tasks (from original)**: 8
 - **Added tasks**: 0
-- **Delivered tasks (from added)**:
-- **Total delivered tasks**:
+- **Delivered tasks (from added)**: 0
+- **Total delivered tasks**: 8
