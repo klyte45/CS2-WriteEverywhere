@@ -91,4 +91,5 @@ Cleared with the user before this pack was written. Implementation work is **def
 - [2026033023_CodeStructureAnalysis/INDEX.md](../2026033023_CodeStructureAnalysis/INDEX.md) — the March 2026 architecture snapshot this pack supersedes for current-state facts (still valid for pipeline deep-dives)
 - [2026033023_CodeStructureAnalysis/04_OverallModStructure/02_ImprovementOpportunities.md](../2026033023_CodeStructureAnalysis/04_OverallModStructure/02_ImprovementOpportunities.md) — origin of Improvements 1–6, three of which have shipped
 - [2026040123_testing-action-plan/INDEX.md](../2026040123_testing-action-plan/INDEX.md) — testing strategy this pack's test-infra section builds on
-- [2026091518_pseudo-static-layout/00-README.md](../2026091518_pseudo-static-layout/00-README.md) — current design intent; unaffected by this pack
+- [2026091518_pseudo-static-layout/00-README.md](../2026091518_pseudo-static-layout/00-README.md) — design of record for the `psl-layout` epic currently in the active sprint; unaffected by this pack
+- [RefsLibrary/INDEX.md](../INDEX.md) — root index of all six packs, created by this pack
