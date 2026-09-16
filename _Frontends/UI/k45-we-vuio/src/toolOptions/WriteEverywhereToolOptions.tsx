@@ -14,6 +14,7 @@ import i_debug from "../images/debug.svg"
 import { WEDebugWindow } from "./WEDebugWindow";
 import { ObjectTyped } from "object-typed";
 import { WELayoutVariablesView } from "./WELayoutVariablesView";
+import { WEUpdateGroupsView } from "./WEUpdateGroupsView";
 import { WEInstancingView } from "./WEInstancingView";
 import { WESimulationTextType } from "services/WEFormulaeElement";
 import "../style/toolbox.scss"
@@ -38,6 +39,7 @@ const i_AppearenceBtnIcon = "coui://uil/Standard/ColorPalette.svg";
 const i_ShaderBtnIcon = "coui://uil/Standard/HouseAlternative.svg";
 const i_VariablesBtnIcon = "coui://uil/Standard/ExclamationMark.svg";
 const i_InstancingBtnIcon = "coui://uil/Standard/SameRhombus.svg";
+const i_UpdateGroupsBtnIcon = "coui://uil/Standard/ListView.svg";
 const i_keysHelp = "coui://uil/Standard/CircleInfo.svg";
 
 
@@ -126,6 +128,7 @@ const WEWorldPickerToolPanel = () => {
     const T_AppearenceBtn = translate("toolOption.AppearenceBtn.tooltip"); //"Appearance settings"
     const T_VariablesBtn = translate("toolOption.VariablesBtn.tooltip");
     const T_InstancingBtn = translate("toolOption.InstancingBtn.tooltip");
+    const T_UpdateGroupsBtn = translate("toolOption.UpdateGroupsBtn.tooltip");
     const T_ShaderBtn = translate("toolOption.ShaderBtn.tooltip");//"Shader settings"
     const T_pivot_Left = translate("toolOption.pivot_Left.tooltip"); //"move in XY, rotate in Z (front)"
     const T_pivot_Center = translate("toolOption.pivot_Center.tooltip"); //"move in ZY, rotate in X (right)"
@@ -168,6 +171,7 @@ const WEWorldPickerToolPanel = () => {
     const [displayShaderWindow, setDisplayShaderWindow] = useState(false);
     const [displayVariablesWindow, setDisplayVariablesWindow] = useState(false);
     const [displayInstancingWindow, setDisplayInstancingWindow] = useState(false);
+    const [displayUpdateGroupsWindow, setDisplayUpdateGroupsWindow] = useState(false);
     const [displayDebugWindow, setDisplayDebugWindow] = useState(false);
     const [debugAvailable, setDebugAvailable] = useState(false);
     const [displayKeysHelpWindow, setDisplayKeysHelpWindow] = useState(false);
@@ -358,6 +362,7 @@ const WEWorldPickerToolPanel = () => {
                         </>
                         }
                         <VanillaComponentResolver.instance.ToolButton onSelect={() => setDisplayInstancingWindow(!displayInstancingWindow)} selected={displayInstancingWindow} src={i_InstancingBtnIcon} className={VanillaComponentResolver.instance.toolButtonTheme.button} tooltip={T_InstancingBtn} />
+                        <VanillaComponentResolver.instance.ToolButton onSelect={() => setDisplayUpdateGroupsWindow(!displayUpdateGroupsWindow)} selected={displayUpdateGroupsWindow} src={i_UpdateGroupsBtnIcon} className={VanillaComponentResolver.instance.toolButtonTheme.button} tooltip={T_UpdateGroupsBtn} />
                         <VanillaComponentResolver.instance.ToolButton onSelect={() => setDisplayVariablesWindow(!displayVariablesWindow)} selected={displayVariablesWindow} src={i_VariablesBtnIcon} className={VanillaComponentResolver.instance.toolButtonTheme.button} tooltip={T_VariablesBtn} />
                         {!isMatrixTransform && !isGameProp && <>
                             <VanillaComponentResolver.instance.ToolButton onSelect={() => setDisplayShaderWindow(!displayShaderWindow)} selected={displayShaderWindow} src={i_ShaderBtnIcon} className={VanillaComponentResolver.instance.toolButtonTheme.button} tooltip={T_ShaderBtn} />
@@ -374,6 +379,7 @@ const WEWorldPickerToolPanel = () => {
             {currentItemIsValid && !isMatrixTransform && !isGameProp && displayShaderWindow && <WETextShaderProperties />}
             {currentItemIsValid && displayVariablesWindow && <WELayoutVariablesView />}
             {currentItemIsValid && displayInstancingWindow && <WEInstancingView />}
+            {currentItemIsValid && displayUpdateGroupsWindow && <WEUpdateGroupsView />}
             {currentItemIsValid && <WETextValueSettings />}
             {debugAvailable && currentItemIsValid && displayDebugWindow && <WEDebugWindow />}
             {<WETextHierarchyView clipboard={clipboard} setClipboard={setClipboard} />}

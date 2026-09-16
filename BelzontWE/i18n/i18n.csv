@@ -572,3 +572,16 @@ K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Number Formatting	Formataç�
 K45::WE.formulaCategory[BelzontWE.Vectors]	Vectors	Vetores
 ::LFormulaeUnfreezeAll	Force unfreeze all formulae	Forçar descongelar todas as fórmulas
 ::DFormulaeUnfreezeAll	Disable the formulae-frozen tag on every Write Everywhere text item. Update-group membership is kept; layouts will refresh on the next natural formulae check.	Desativa a marca de fórmulas congeladas em todos os itens de texto do Write Everywhere. A associação aos grupos de atualização é mantida; os layouts serão atualizados na próxima verificação natural de fórmulas.
+K45::WE.vuio[updateGroups.title]	Update groups	Grupos de atualização
+K45::WE.vuio[updateGroups.hexColumn]	Id	Id
+K45::WE.vuio[updateGroups.labelColumn]	Label	Rótulo
+K45::WE.vuio[updateGroups.addHex]	Add hex id	Adicionar id hex
+K45::WE.vuio[updateGroups.addRegistered]	Add registered group	Adicionar grupo registrado
+K45::WE.vuio[updateGroups.noGroupsLbl]	No update groups on this item.	Nenhum grupo de atualização neste item.
+K45::WE.vuio[updateGroups.inheritedFromParent]	Inherited freeze from parent — local groups are not edited here.	Congelamento herdado do pai — grupos locais não são editados aqui.
+K45::WE.vuio[updateGroups.remove]	Remove	Remover
+K45::WE.vuio[updateGroups.unionSuggestions]	Union formula suggestions	Unir sugestões das fórmulas
+K45::WE.vuio[updateGroups.invalidHex]	Invalid hex id	Id hex inválido
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	Update groups	Grupos de atualização
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	Propagate freeze to children	Propagar congelamento aos filhos
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	When on, children skip formulae while this branch is frozen.	Quando ativo, os filhos pulam fórmulas enquanto este ramo estiver congelado.

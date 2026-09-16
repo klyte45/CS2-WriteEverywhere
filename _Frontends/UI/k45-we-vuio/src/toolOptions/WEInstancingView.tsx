@@ -63,6 +63,8 @@ export const WEInstancingView = (props: { initialPosition?: { x: number, y: numb
     const T_totalInstancesCount = translate("instancingSettings.totalInstancesCount");
     const T_zPivot = translate("instancingSettings.zPivot");
     const T_alignmentByAxis = translate("instancingSettings.axisAlignment");
+    const T_propagateFormulaeFrozen = translate("instancingSettings.propagateFormulaeFrozen");
+    const T_propagateFormulaeFrozenTooltip = translate("instancingSettings.propagateFormulaeFrozenTooltip");
 
 
 
@@ -77,6 +79,7 @@ export const WEInstancingView = (props: { initialPosition?: { x: number, y: numb
     const DropdownFieldAlignment = VanillaWidgets.instance.DropdownField<WEPlacementAlignment>();
     const FloatInputStandalone = VanillaWidgets.instance.FloatInputStandalone;
     const IntInputStandalone = VanillaWidgets.instance.IntInputStandalone;
+    const ToggleField = VanillaWidgets.instance.ToggleField;
     const wps = WorldPickerService.instance.bindingList;
 
     useEffect(() => {
@@ -94,6 +97,12 @@ export const WEInstancingView = (props: { initialPosition?: { x: number, y: numb
                 isUsingFormulae={wps.transform.UseFormulaeToCheckIfDraw.value} onToggleFormulaeUse={(x) => wps.transform.UseFormulaeToCheckIfDraw.set(x)}
             />
             {wps.transform.UseFormulaeToCheckIfDraw.value && <div style={{ color: "var(--textColorDim)", fontSize: "var(--fontSizeXS)", textAlign: "center", display: "flex", alignContent: "center", justifyContent: "center" }}>{T_showWhenTooltip}</div>}
+            <ToggleField
+                label={T_propagateFormulaeFrozen}
+                value={wps.transform.PropagateFormulaeFrozen.value}
+                onChange={(x) => wps.transform.PropagateFormulaeFrozen.set(x)}
+            />
+            <div style={{ color: "var(--textColorDim)", fontSize: "var(--fontSizeXS)", textAlign: "center", padding: "0 8rem 4rem" }}>{T_propagateFormulaeFrozenTooltip}</div>
             <hr />
             <h4>{T_arrayTitle}</h4>
             {![WESimulationTextType.GameProp, WESimulationTextType.Placeholder].includes(wps.mesh.TextSourceType.value) ? <>

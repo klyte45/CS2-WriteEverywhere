@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 02:56 -0300
 **Start time:** 2026-09-16 01:46 -0300
 # [0131] PSL-06-VUIO-update-groups-floating-window-propagate-toggle
 
@@ -55,6 +56,7 @@ Sixth task of epic psl-layout (catalog 10 PSL-06). Dedicated floating window (Po
 6. WEUpdateGroupsView floating panel + tool toggle; PropagateFormulaeFrozen on Instancing panel; InheritedFormulaeFrozen disables editor
 7. listRegisteredUpdateGroups + suggestUpdateGroupsFromFormulae stub (empty until PSL-07); Gap #4 locked: no silent auto-remove
 8. i18n updateGroups_entries.txt; npm build OK
+9. Validated; SCSS extracted to updateGroupsWindow.scss; closing with includeWholeRepo auto-commit (RefsLibrary excluded)
 
 ---
 

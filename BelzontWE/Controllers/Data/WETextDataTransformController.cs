@@ -53,8 +53,11 @@ namespace BelzontWE
         /// <summary>PSL: when true (default), freeze inherits to children.</summary>
         public MultiUIValueBinding<bool> PropagateFormulaeFrozen { get; private set; }
 
-        /// <summary>PSL update-group membership (empty = not PSL). Stub for floating window (PSL-06).</summary>
+        /// <summary>PSL update-group membership (empty = not PSL).</summary>
         public MultiUIValueBinding<uint[]> UpdateGroups { get; private set; }
+
+        /// <summary>True when an ancestor propagates freeze to this item (local group editor should disable).</summary>
+        public MultiUIValueBinding<bool> InheritedFormulaeFrozen { get; private set; }
 
         protected override void DoInitValueBindings(Action<string, object[]> EventCaller, Action<string, Delegate> CallBinder)
         {
@@ -99,6 +102,10 @@ namespace BelzontWE
 
             PropagateFormulaeFrozen = new(true, $"{PREFIX}{nameof(PropagateFormulaeFrozen)}", EventCaller, CallBinder);
             UpdateGroups = new(System.Array.Empty<uint>(), $"{PREFIX}{nameof(UpdateGroups)}", EventCaller, CallBinder);
+            InheritedFormulaeFrozen = new(false, $"{PREFIX}{nameof(InheritedFormulaeFrozen)}", EventCaller, CallBinder);
+
+            CallBinder($"{PREFIX}listRegisteredUpdateGroups", (Func<WEUpdateGroupListEntry[]>)ListRegisteredUpdateGroups);
+            CallBinder($"{PREFIX}suggestUpdateGroupsFromFormulae", (Func<uint[]>)SuggestUpdateGroupsFromFormulae);
 
 
             CurrentScale.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.scale = x; return currentItem; });
@@ -156,6 +163,7 @@ namespace BelzontWE
             UseFormulaeToCheckIfDraw.Value = transform.useFormulaeToCheckIfDraw;
             PropagateFormulaeFrozen.Value = transform.propagateFormulaeFrozen;
             UpdateGroups.Value = WEUpdateGroup.GetIds(EntityManager, entity);
+            InheritedFormulaeFrozen.Value = ComputeInheritedFormulaeFrozen(entity);
             ResetScreenFormulaeValue(transform.MustDrawFormulae, MustDrawFnFormulaeStr, MustDrawFnFormulaeCompileResult, MustDrawFnFormulaeCompileResultErrorArgs);
 
             ArrayInstancing.Value = transform.ArrayInstancing;
@@ -171,5 +179,48 @@ namespace BelzontWE
             ArrayInstancing.Value = transform.arrayInstancingCount.defaultValue;
             ArrayInstancingGapMeters.Value = transform.arrayInstancingGapMeters.defaultValue;
         }
+
+        private static WEUpdateGroupListEntry[] ListRegisteredUpdateGroups()
+        {
+            var snap = WEUpdateGroupRegistry.SnapshotRegisteredLocales();
+            var result = new WEUpdateGroupListEntry[snap.Count];
+            int i = 0;
+            foreach (var kv in snap)
+            {
+                result[i++] = new WEUpdateGroupListEntry
+                {
+                    id = kv.Key,
+                    hex = BelzontWE.Utils.WEUpdateGroupIdFormatting.ToXmlHex(kv.Key),
+                    localeKey = kv.Value ?? ""
+                };
+            }
+            return result;
+        }
+
+        /// <summary>PSL-07 will fill formula annotation unions; stub returns empty.</summary>
+        private static uint[] SuggestUpdateGroupsFromFormulae() => System.Array.Empty<uint>();
+
+        private bool ComputeInheritedFormulaeFrozen(Entity entity)
+        {
+            if (!EntityManager.TryGetComponent<WETextDataMain>(entity, out var main) || main.ParentEntity == Entity.Null)
+                return false;
+            return ComputeFormulaeFrozenAt(main.ParentEntity)
+                && EntityManager.TryGetComponent<WETextDataTransform>(main.ParentEntity, out var parentTransform)
+                && parentTransform.propagateFormulaeFrozen;
+        }
+
+        private bool ComputeFormulaeFrozenAt(Entity entity)
+        {
+            if (ComputeInheritedFormulaeFrozen(entity)) return true;
+            var ids = WEUpdateGroup.GetIds(EntityManager, entity);
+            return ids.Length > 0 && EntityManager.HasEnabledComponent<WEFormulaeFrozen>(entity);
+        }
+    }
+
+    public class WEUpdateGroupListEntry
+    {
+        public uint id;
+        public string hex;
+        public string localeKey;
     }
 }

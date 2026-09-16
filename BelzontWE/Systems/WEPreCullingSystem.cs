@@ -449,7 +449,7 @@ namespace BelzontWE
                     formulaeFrozen = true;
                 }
                 bool editorBypass = isAtWeEditor && nextEntity == m_selectedSubEntity;
-                bool skipFormulaeDirty = formulaeFrozen && !editorBypass;
+                bool skipFormulaeDirty = formulaeFrozen && !editorBypass && m_weMainLookup[nextEntity].nextUpdateFrame != 0;
                 bool formulaeFrozenForChildren = formulaeFrozen && transform.propagateFormulaeFrozen;
 
                 // Inherited/local freeze: skip first-visit DirtyFormulae; still draw with current mesh state.

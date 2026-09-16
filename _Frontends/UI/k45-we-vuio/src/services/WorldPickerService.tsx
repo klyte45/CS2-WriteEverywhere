@@ -92,6 +92,9 @@ const WETextDataTransformController = {
     ArrayInstancingGapMetersFormulaeStr: MultiUIValueBinding<string>,
     ArrayInstancingGapMetersFormulaeCompileResult: MultiUIValueBinding<number>,
     ArrayInstancingGapMetersFormulaeCompileResultErrorArgs: MultiUIValueBinding<string[]>,
+    PropagateFormulaeFrozen: MultiUIValueBinding<boolean>,
+    UpdateGroups: MultiUIValueBinding<number[]>,
+    InheritedFormulaeFrozen: MultiUIValueBinding<boolean>,
 }
 const WETextDataMeshController = {
     _prefix: "k45::we.dataMesh",
@@ -383,6 +386,13 @@ export class WorldPickerService {
     }
     static async getGamePropEntries(): Promise<{ prefabName: string, localizedName: string }[]> {
         return await engine.call("k45::we.dataMesh.getGamePropEntries");
+    }
+    static async listRegisteredUpdateGroups(): Promise<{ id: number, hex: string, localeKey: string }[]> {
+        return await engine.call("k45::we.dataTransform.listRegisteredUpdateGroups");
+    }
+    /** PSL-07 will populate formula annotation unions; currently always empty. */
+    static async suggestUpdateGroupsFromFormulae(): Promise<number[]> {
+        return await engine.call("k45::we.dataTransform.suggestUpdateGroupsFromFormulae");
     }
 }
 

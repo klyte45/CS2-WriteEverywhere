@@ -1,0 +1,68 @@
+.k45_updateGroupsPanel {
+    height: 420rem;
+    display: flex;
+    flex-direction: column;
+    min-width: 360rem;
+
+
+    .k45_updateGroupsInherited {
+        color: var(--textColorDim);
+        font-size: var(--fontSizeS);
+        padding: 6rem 8rem;
+    }
+
+    .k45_updateGroupsScroll {
+        flex-grow: 1;
+        flex-shrink: 1;
+        padding: 5rem;
+        position: relative;
+    }
+
+    .k45_updateGroupsRowValue {
+        display: flex;
+        gap: 4rem;
+        align-items: center;
+
+        .k45_updateGroupsRowLabel {
+            flex-grow: 1;
+        }
+    }
+
+    .k45_updateGroupsFooter {
+        display: flex;
+        gap: 6rem;
+        padding: 6rem;
+        flex-wrap: wrap;
+
+        .k45_fullWidthBtn {
+            flex-grow: 1;
+        }
+    }
+
+    .k45_updateGroupsAddHexRow {
+        display: flex;
+        gap: 6rem;
+        align-items: center;
+
+        input {
+            flex-shrink: 1;
+        }
+
+        flex-shrink: 1;
+    }
+
+    .k45_updateGroupsHexError {
+        color: var(--negativeColor);
+        font-size: var(--fontSizeXS);
+    }
+
+    .k45_updateGroupsRegisteredDropdown {
+        flex-grow: 1;
+        width: inherit;
+
+        >* {
+            flex-grow: 1;
+            width: inherit;
+        }
+    }
+}
