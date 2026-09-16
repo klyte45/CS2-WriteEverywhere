@@ -34,14 +34,14 @@ Sixth task of epic psl-layout (catalog 10 PSL-06). Dedicated floating window (Po
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Floating update-groups window opens/closes from tool options like Variables/Instancing
-- [ ] Window lists membership (label and/or hex); add via registered picker and/or arbitrary hex; remove per row
-- [ ] Transform propagate freeze toggle visible and bound (default on)
-- [ ] When inherited freeze reaches current item: local group editor disabled + inherited indicator
-- [ ] Annotation autosuggest/auto-union wired or stubbed behind clear API ready for PSL-07 builtins
-- [ ] Gap #4 decision recorded and implemented (or explicitly deferred with no silent remove)
-- [ ] New strings in *_entries.txt for en-US and pt-BR; no translate fallbacks for new keys; never edit i18n.csv
-- [ ] Frontend build succeeds (npm)
+- [x] Floating update-groups window opens/closes from tool options like Variables/Instancing
+- [x] Window lists membership (label and/or hex); add via registered picker and/or arbitrary hex; remove per row
+- [x] Transform propagate freeze toggle visible and bound (default on)
+- [x] When inherited freeze reaches current item: local group editor disabled + inherited indicator
+- [x] Annotation autosuggest/auto-union wired or stubbed behind clear API ready for PSL-07 builtins
+- [x] Gap #4 decision recorded and implemented (or explicitly deferred with no silent remove)
+- [x] New strings in *_entries.txt for en-US and pt-BR; no translate fallbacks for new keys; never edit i18n.csv
+- [x] Frontend build succeeds (npm)
 
 ---
 
@@ -52,6 +52,9 @@ Sixth task of epic psl-layout (catalog 10 PSL-06). Dedicated floating window (Po
 3. Propagate toggle on transform settings panel
 4. Prefer registered labels; hex secondary
 5. Catalog: 09 UI; 07 annotations; 04 copy
+6. WEUpdateGroupsView floating panel + tool toggle; PropagateFormulaeFrozen on Instancing panel; InheritedFormulaeFrozen disables editor
+7. listRegisteredUpdateGroups + suggestUpdateGroupsFromFormulae stub (empty until PSL-07); Gap #4 locked: no silent auto-remove
+8. i18n updateGroups_entries.txt; npm build OK
 
 ---
 
