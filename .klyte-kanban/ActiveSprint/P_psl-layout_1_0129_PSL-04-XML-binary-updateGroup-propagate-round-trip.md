@@ -34,13 +34,13 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Repeating XmlElement updateGroup on node DTO; write/read hex 0x######## including 0x00000000
-- [ ] Empty buffer omits all updateGroup elements
-- [ ] propagateFormulaeFrozen on TransformXml; default true; missing on read → true
-- [ ] WEXmlExtensions / WELayoutUtility round-trip buffer + propagate
-- [ ] Child non-empty buffer under propagating ancestor logs warning and is ignored at runtime
-- [ ] WEFormulaeFrozen never exported
-- [ ] Unit tests: empty omit; round-trip including 0x00000000; propagate default; propagating-ancestor warn path
+- [x] Repeating XmlElement updateGroup on node DTO; write/read hex 0x######## including 0x00000000
+- [x] Empty buffer omits all updateGroup elements
+- [x] propagateFormulaeFrozen on TransformXml; default true; missing on read → true
+- [x] WEXmlExtensions / WELayoutUtility round-trip buffer + propagate
+- [x] Child non-empty buffer under propagating ancestor logs warning and is ignored at runtime
+- [x] WEFormulaeFrozen never exported
+- [x] Unit tests: empty omit; round-trip including 0x00000000; propagate default; propagating-ancestor warn path
 - [ ] Compile succeeds after user builds solution
 
 ---
@@ -51,6 +51,10 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 2. Shared hex parse/format helpers for UI later
 3. Do not put groups on TransformXml except propagate flag
 4. Catalog: 09-serialization-and-xml.md
+5. WETextDataXmlTree: repeating updateGroup string[] + ShouldSerialize omit; binary v2 raw uint sequence; FromEntity via WEUpdateGroup.GetIds
+6. TransformXml: propagateFormulaeFrozen default true (XML DefaultValue + binary v7); WEXmlExtensions map both ways (null → true)
+7. WELayoutUtility: parse/SetIds on EM+ECB paths; warn+ignore child groups under propagating ancestor; nextPropagating = propagate && (under || applied.Length>0)
+8. WEUpdateGroupIdFormatting + WEUpdateGroup.SetIds(ECB); tests in WEUpdateGroupSerializationTests
 
 ---
 
