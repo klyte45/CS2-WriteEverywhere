@@ -31,10 +31,10 @@ Third task of epic psl-layout (catalog 10 PSL-03). After successful formulae eva
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] WEUpdateFormulaesJob (or equivalent) enables WEFormulaeFrozen after successful eval when update-group buffer Length > 0
-- [ ] Never enables Frozen when buffer missing or empty
-- [ ] Adds component once if absent then enables; later success only enables
-- [ ] Does not clear or write update-group buffer
+- [x] WEUpdateFormulaesJob (or equivalent) enables WEFormulaeFrozen after successful eval when update-group buffer Length > 0
+- [x] Never enables Frozen when buffer missing or empty
+- [x] Adds component once if absent then enables; later success only enables
+- [x] Does not clear or write update-group buffer
 - [ ] Compile succeeds after user builds solution
 
 ---
@@ -45,6 +45,8 @@ Third task of epic psl-layout (catalog 10 PSL-03). After successful formulae eva
 2. Use EnabledRefRW / AddComponent pattern consistent with DirtyFormulae
 3. Only on the entity that owns the buffer (branch), not descendants
 4. Catalog: 02 lifecycle; 05 job side
+5. WEUpdateFormulaesJob: after successful eval + DirtyFormulae clear, if TryGetBuffer WEUpdateGroup Length>0 then AddComponent WEFormulaeFrozen if missing and SetComponentEnabled true via ECB
+6. Does not touch buffer contents; empty/missing buffer never enables Frozen; thaw remains PSL-05
 
 ---
 
