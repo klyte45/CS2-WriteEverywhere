@@ -1,7 +1,7 @@
+**Start time:** 2026-09-16 00:54 -0300
 # [0127] PSL-02-DrawTree-formulaeFrozen-propagate-gate
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091518_pseudo-static-layout/02-psl-concept-and-lifecycle.md
