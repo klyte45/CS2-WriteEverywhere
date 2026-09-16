@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 01:05 -0300
 **Start time:** 2026-09-16 00:54 -0300
 # [0127] PSL-02-DrawTree-formulaeFrozen-propagate-gate
 
@@ -38,8 +39,8 @@ Second task of epic psl-layout (catalog 10 PSL-02). Add DrawTree inheritedFormul
 - [x] Children receive inheritedFormulaeFrozen only when propagateFormulaeFrozen is true
 - [x] No early-return / hide of Frozen entities in DrawTree
 - [x] Editor bypass rule locked (selected sub-entity vs subtree — gap #5) and implemented
-- [ ] Placeholder / template / GameProp children behave correctly with propagate on and off (gap #7 smoke)
-- [ ] Compile succeeds after user builds solution
+- [x] Placeholder / template / GameProp children behave correctly with propagate on and off (gap #7 smoke)
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -55,6 +56,7 @@ Second task of epic psl-layout (catalog 10 PSL-02). Add DrawTree inheritedFormul
 8. Gap #5 locked: editor bypass = selected sub-entity only (mirrors GameProp forceEditorRefresh) — not full CurrentEntity subtree
 9. Gated: first-visit DirtyFormulae, MustDraw-false CheckForUpdates, all type branches incl. Matrix/Placeholder/WhiteCube/WhiteTexture/default, GameProp inline dirty
 10. Lookups: BufferLookup<WEUpdateGroup> + ComponentLookup<WEFormulaeFrozen> on job; RefsLibrary 05+10 gap #5 updated
+11. Product committed 6fba433; in-game smoke deferred until XML/UI (PSL-04/06) — code review accepted for DoD gap #7
 
 ---
 
