@@ -1,7 +1,6 @@
 ﻿using BelzontWE.Utils;
 using Colossal.Entities;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace BelzontWE
 {
@@ -38,6 +37,7 @@ namespace BelzontWE
                     });
                 }
             }
+            WEUpdateGroup.SetIds(em, newEntity, WEUpdateGroupIdFormatting.ParseMany(toCopy.updateGroup));
             em.AddComponentData(newEntity, weData);
             em.AddComponentData(newEntity, mesh);
             em.AddComponentData(newEntity, material);
@@ -101,6 +101,7 @@ namespace BelzontWE
                     });
                 }
             }
+            WEUpdateGroup.SetIds(cmd, newEntity, WEUpdateGroupIdFormatting.ParseMany(toCopy.updateGroup));
 
             if (childTargetMode == ParentEntityMode.TARGET_IS_TARGET)
             {

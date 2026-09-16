@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 01:37 -0300
 **Start time:** 2026-09-16 01:09 -0300
 # [0129] PSL-04-XML-binary-updateGroup-propagate-round-trip
 
@@ -39,7 +40,7 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 - [x] propagateFormulaeFrozen on TransformXml; default true; missing on read → true
 - [x] WEXmlExtensions / WELayoutUtility round-trip buffer + propagate
 - [x] WEFormulaeFrozen never exported
-- [ ] Compile succeeds after user builds solution
+- [x] Compile succeeds after user builds solution
 - [x] Child updateGroup always applied on materialize (never stripped under propagating ancestor)
 - [x] Unit tests: empty omit; round-trip including 0x00000000; propagate default true
 
@@ -56,6 +57,7 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 7. WELayoutUtility: parse/SetIds on EM+ECB paths; warn+ignore child groups under propagating ancestor; nextPropagating = propagate && (under || applied.Length>0)
 8. WEUpdateGroupIdFormatting + WEUpdateGroup.SetIds(ECB); tests in WEUpdateGroupSerializationTests
 9. Layout spawn always SetIds from XML updateGroup (no drop under propagating ancestor); propagateFormulaeFrozen copied only via Transform ToComponent; RefsLibrary 09 updated
+10. Validated; closing with includeWholeRepo auto-commit (RefsLibrary excluded)
 
 ---
 

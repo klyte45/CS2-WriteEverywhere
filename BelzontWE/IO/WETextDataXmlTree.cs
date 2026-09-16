@@ -14,7 +14,7 @@ namespace BelzontWE
     [XmlRoot("WELayout")]
     public class WETextDataXmlTree : IEquatable<WETextDataXmlTree>, ISerializable
     {
-        public const int CURRENT_VERSION = 1;
+        public const int CURRENT_VERSION = 2;
 
         [XmlElement("self")]
         public WETextDataXml self;
@@ -33,7 +33,12 @@ namespace BelzontWE
         [XmlElement("hideMesh")]
         public int[] MeshesToHide = new int[0];
 
+        /// <summary>Repeating sibling elements; omit all when empty. Each value is <c>0x</c> + 8 hex digits.</summary>
+        [XmlElement("updateGroup")]
+        public string[] updateGroup = Array.Empty<string>();
+
         public bool ShouldSerializechildren() => self.layoutMesh is null;
+        public bool ShouldSerializeupdateGroup() => updateGroup is { Length: > 0 };
 
         internal string ModSource { get; set; }
         public static WETextDataXmlTree FromEntity(Entity e, EntityManager em)
@@ -62,6 +67,9 @@ namespace BelzontWE
                     };
                 }
             }
+            var updateGroupIds = WEUpdateGroup.GetIds(em, e);
+            if (updateGroupIds.Length > 0)
+                result.updateGroup = WEUpdateGroupIdFormatting.FormatMany(updateGroupIds);
             return result;
         }
 
@@ -117,6 +125,12 @@ namespace BelzontWE
             {
                 writer.Write(variables[i]);
             }
+            var updateGroupIds = WEUpdateGroupIdFormatting.ParseMany(updateGroup);
+            writer.Write(updateGroupIds.Length);
+            for (int i = 0; i < updateGroupIds.Length; i++)
+            {
+                writer.Write(updateGroupIds[i]);
+            }
         }
 
         public void Deserialize<TReader>(TReader reader) where TReader : IReader
@@ -144,6 +158,18 @@ namespace BelzontWE
                     variables[i] = new();
                     reader.Read(variables[i]);
                 }
+            }
+            if (version >= 2)
+            {
+                reader.Read(out int countGroups);
+                var ids = new uint[countGroups];
+                for (int i = 0; i < countGroups; i++)
+                    reader.Read(out ids[i]);
+                updateGroup = WEUpdateGroupIdFormatting.FormatMany(ids);
+            }
+            else
+            {
+                updateGroup = Array.Empty<string>();
             }
         }
 

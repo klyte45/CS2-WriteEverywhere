@@ -67,5 +67,37 @@ namespace BelzontWE
                 unique.Dispose();
             }
         }
+
+        /// <summary>
+        /// ECB spawn path: add buffer only when non-empty (presence policy). Does not remove existing buffers.
+        /// </summary>
+        public static void SetIds(EntityCommandBuffer cmd, Entity entity, uint[] ids)
+        {
+            if (entity == Entity.Null || ids == null || ids.Length == 0) return;
+
+            var unique = new NativeList<uint>(ids.Length, Allocator.Temp);
+            try
+            {
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    var id = ids[i];
+                    bool seen = false;
+                    for (int j = 0; j < unique.Length; j++)
+                    {
+                        if (unique[j] == id) { seen = true; break; }
+                    }
+                    if (!seen) unique.Add(id);
+                }
+                if (unique.Length == 0) return;
+
+                var buff = cmd.AddBuffer<WEUpdateGroup>(entity);
+                for (int i = 0; i < unique.Length; i++)
+                    buff.Add(new WEUpdateGroup { Value = unique[i] });
+            }
+            finally
+            {
+                unique.Dispose();
+            }
+        }
     }
 }

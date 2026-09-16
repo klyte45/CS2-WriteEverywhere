@@ -160,7 +160,7 @@ namespace BelzontWE
 
         public class TransformXml : ISerializable
         {
-            private const int CURRENT_VERSION = 6;
+            private const int CURRENT_VERSION = 7;
             public Vector3Xml offsetPosition = new();
             public Vector3Xml offsetRotation = new();
             public Vector3Xml scale = (Vector3Xml)Vector3.one;
@@ -169,6 +169,8 @@ namespace BelzontWE
             [XmlAttribute] public WEPlacementAlignment alignment = default;
             [XmlAttribute][DefaultValue(false)] public bool isAbsoluteScale;
             [XmlAttribute][DefaultValue(false)] public bool useFormulaeToCheckIfDraw;
+            /// <summary>PSL: when true (default), freeze walk bit propagates to children.</summary>
+            [XmlAttribute][DefaultValue(true)] public bool propagateFormulaeFrozen = true;
             [XmlElement] public FormulaeFloatXml mustDraw;
             [XmlElement] public FormulaeIntXml instanceCount = new() { defaultValue = -1 };
             public void PreCompileFormulas()
@@ -228,6 +230,7 @@ namespace BelzontWE
                 writer.WriteNullCheck(instanceCount);
                 writer.Write(alignment);
                 writer.Write(pivotZ);
+                writer.Write(propagateFormulaeFrozen);
 
 
             }
@@ -296,6 +299,14 @@ namespace BelzontWE
                     {
                         defaultValue = -1
                     };
+                }
+                if (version >= 7)
+                {
+                    reader.Read(out propagateFormulaeFrozen);
+                }
+                else
+                {
+                    propagateFormulaeFrozen = true;
                 }
             }
         }

@@ -142,10 +142,13 @@ namespace BelzontWE.Utils
                 alignment = value.alignment,
                 instanceCount = value.InstanceCountFn.ToXml(),
                 pivotZ = value.pivotZ,
+                propagateFormulaeFrozen = value.propagateFormulaeFrozen,
 
             };
         public static WETextDataTransform ToComponent(this WETextDataXml.TransformXml value)
-            => value is null ? default : new()
+            => value is null
+            ? new WETextDataTransform { propagateFormulaeFrozen = true, scale = Vector3.one }
+            : new()
             {
                 offsetPosition = value.offsetPosition ?? default,
                 offsetRotation = Quaternion.Euler(value.offsetRotation ?? default),
@@ -159,7 +162,8 @@ namespace BelzontWE.Utils
                 arrayAxisGrowthOrder = value.arrayAxisOrder,
                 alignment = value.alignment,
                 InstanceCountFn = value.instanceCount.ToComponent(),
-                pivotZ = value.pivotZ
+                pivotZ = value.pivotZ,
+                propagateFormulaeFrozen = value.propagateFormulaeFrozen,
             };
 
 
