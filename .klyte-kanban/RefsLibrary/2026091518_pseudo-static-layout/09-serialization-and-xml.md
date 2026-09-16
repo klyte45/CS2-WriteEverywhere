@@ -27,7 +27,7 @@ Host is a **dedicated buffer component** (not Transform). Wire it everywhere tha
 | Controller | Bindings for multi-id get/set + **Transform propagate flag** + inherited indicator |
 | Frontend | `WorldPickerService` mirror + **dedicated floating window** for groups; Transform UI for propagate toggle |
 | Tool UI | Toolbar toggle → floating update-groups panel; Transform: “Propagate freeze to children”; inherited disable when applicable |
-| Unit tests | Empty omit; round-trip including `0x00000000`; propagate default true; child-under-**propagating** ancestor warn |
+| Unit tests | Empty omit; round-trip including `0x00000000`; propagate default true |
 
 `WEFormulaeFrozen` is never in XML / layout export.
 
@@ -66,16 +66,11 @@ Related files:
 
 ## Child groups under ancestor (settled)
 
-On deserialize / materialize / runtime walk:
+On load / materialize: **always apply** written `updateGroup` values — do **not** strip child buffers because an ancestor propagates freeze. `propagateFormulaeFrozen` is copied as a Transform field as-is. Never copy parent buffer onto children.
 
-1. Track whether an **ancestor** is on a **propagating** frozen path (ancestor has non-empty groups **or** is itself under inherited freeze, **and** each hop has `propagateFormulaeFrozen == true`).
-2. If a **child** has a non-empty buffer **while under a propagating ancestor**:
-   - **Log a warning** (layout / path / ids).
-   - Prefer **ignore child buffer** at runtime.
-3. If an ancestor has groups but **`propagateFormulaeFrozen == false`**, child buffers are **valid** (independent PSL).
-4. Never copy parent buffer onto children.
+Runtime draw (`DrawTree`): inherited freeze walk still skips formulae dirty on descendants when ancestors propagate; that does **not** delete child buffers. Child groups remain for thaw / UI / when propagate is off.
 
-UI: disable the update-groups floating window’s local editor only when **inherited freeze** reaches this node; show inherited indicator. Propagate toggle lives on **Transform** (default on).
+UI (later): may disable local group editing when inherited freeze reaches the node; still do not drop persisted ids. Propagate toggle lives on **Transform** (default on).
 
 
 ## UI surface: dedicated floating window (settled)

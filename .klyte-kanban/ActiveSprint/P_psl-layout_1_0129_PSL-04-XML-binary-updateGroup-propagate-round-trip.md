@@ -38,10 +38,10 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 - [x] Empty buffer omits all updateGroup elements
 - [x] propagateFormulaeFrozen on TransformXml; default true; missing on read → true
 - [x] WEXmlExtensions / WELayoutUtility round-trip buffer + propagate
-- [x] Child non-empty buffer under propagating ancestor logs warning and is ignored at runtime
 - [x] WEFormulaeFrozen never exported
-- [x] Unit tests: empty omit; round-trip including 0x00000000; propagate default; propagating-ancestor warn path
 - [ ] Compile succeeds after user builds solution
+- [x] Child updateGroup always applied on materialize (never stripped under propagating ancestor)
+- [x] Unit tests: empty omit; round-trip including 0x00000000; propagate default true
 
 ---
 
@@ -55,6 +55,7 @@ Fourth task of epic psl-layout (catalog 10 PSL-04). Persist update-group buffer 
 6. TransformXml: propagateFormulaeFrozen default true (XML DefaultValue + binary v7); WEXmlExtensions map both ways (null → true)
 7. WELayoutUtility: parse/SetIds on EM+ECB paths; warn+ignore child groups under propagating ancestor; nextPropagating = propagate && (under || applied.Length>0)
 8. WEUpdateGroupIdFormatting + WEUpdateGroup.SetIds(ECB); tests in WEUpdateGroupSerializationTests
+9. Layout spawn always SetIds from XML updateGroup (no drop under propagating ancestor); propagateFormulaeFrozen copied only via Transform ToComponent; RefsLibrary 09 updated
 
 ---
 
