@@ -11,6 +11,7 @@ using Game.UI.Widgets;
 using System;
 using System.Globalization;
 using System.Linq;
+using Unity.Entities;
 
 namespace BelzontWE
 {
@@ -220,6 +221,17 @@ namespace BelzontWE
         public bool ModulesSublayoutsRefresh
         {
             set => WETemplateManager.Instance?.ReloadSubtemplates();
+        }
+
+        [SettingsUIButton]
+        [SettingsUISection(kSourcesTab, kLayoutDefaultSection)]
+        public bool FormulaeUnfreezeAll
+        {
+            set
+            {
+                var world = World.DefaultGameObjectInjectionWorld;
+                world?.GetExistingSystemManaged<WEUpdateGroupSystem>()?.UnfreezeAll();
+            }
         }
 
         [SettingsUISection(kSourcesTab, kFormattingSection)]

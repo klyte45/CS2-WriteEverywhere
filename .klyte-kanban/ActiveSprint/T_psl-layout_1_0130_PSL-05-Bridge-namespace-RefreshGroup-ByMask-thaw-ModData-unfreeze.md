@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 01:46 -0300
 **Start time:** 2026-09-16 01:37 -0300
 # [0130] PSL-05-Bridge-namespace-RefreshGroup-ByMask-thaw-ModData-unfreeze
 
@@ -41,7 +42,7 @@ Fifth task of epic psl-layout (catalog 10 PSL-05). Bridge namespace ownership ma
 - [x] Pending conditions in NativeHashSet of (b,f); exact ids stored as (id, 0xffffffff); single-pass job disables Frozen on (g & f) == b
 - [x] Thaw not phase-locked; system-owned JobHandle not folded into state.Dependency; no force DirtyFormulae / nextUpdateFrame=0
 - [x] WEModData FormulaeUnfreezeAll (or final name) button in kSourcesTab/kLayoutDefaultSection disables all enabled WEFormulaeFrozen; buffers unchanged; settings i18n via *_entries.txt
-- [ ] Compile succeeds after user builds solution
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -57,6 +58,7 @@ Fifth task of epic psl-layout (catalog 10 PSL-05). Bridge namespace ownership ma
 8. WEUpdateGroupRegistry: ushort→Assembly|null map, forbidden 0xF452–0xF45F, WE auto-claims 0x0000, ≤4 ns/Assembly, first-wins group labels
 9. WEUpdateGroupSystem EndFrame: NativeHashSet pending (b,f); ScheduleParallel thaw; private JobHandle; UnfreezeAll for ModData
 10. WEModData FormulaeUnfreezeAll in kLayoutDefaultSection; i18n/psl_entries.txt ::L/::D
+11. Validated; i18n merged by human into csv/xlsm
 
 ---
 

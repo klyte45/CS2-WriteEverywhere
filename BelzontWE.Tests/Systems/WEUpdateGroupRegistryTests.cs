@@ -1,0 +1,54 @@
+using NUnit.Framework;
+using System.Reflection;
+
+namespace BelzontWE.Tests.Systems
+{
+    [TestFixture]
+    public class WEUpdateGroupRegistryTests
+    {
+        private Assembly WeAssembly => typeof(WEUpdateGroupRegistry).Assembly;
+
+        [SetUp]
+        public void SetUp()
+        {
+            WEUpdateGroupRegistry.ResetForTests();
+            WEUpdateGroupRegistry.EnsureSeeded();
+        }
+
+        [Test]
+        public void RegisterNamespace_WeOwnsZero_Idempotent()
+        {
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0000));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0000));
+        }
+
+        [Test]
+        public void RegisterNamespace_ForbiddenRange_Rejects()
+        {
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0xF452));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0xF45F));
+        }
+
+        [Test]
+        public void RegisterGroup_RequiresOwnedNamespace()
+        {
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0000));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterGroup(WeAssembly, 0x12340001, "missing.ns"));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterGroup(WeAssembly, 0x00000042, "we.test.group"));
+            Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey(0x00000042, out var key));
+            Assert.AreEqual("we.test.group", key);
+        }
+
+        [Test]
+        public void MaskCondition_ExactAndMask()
+        {
+            var exact = WEUpdateGroupMaskCondition.Exact(0xA1B20005);
+            Assert.IsTrue(exact.Matches(0xA1B20005));
+            Assert.IsFalse(exact.Matches(0xA1B20006));
+
+            var mask = new WEUpdateGroupMaskCondition { Base = 0xA1B20000, Flags = 0xFFFF0000 };
+            Assert.IsTrue(mask.Matches(0xA1B20005));
+            Assert.IsFalse(mask.Matches(0x00B20005));
+        }
+    }
+}

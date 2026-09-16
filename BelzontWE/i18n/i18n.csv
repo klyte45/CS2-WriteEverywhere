@@ -570,3 +570,5 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	Vehicle	Veículos
 K45::WE.vuio[toolOption.keysHelp.tooltip]	Key shortcuts info	Informações de atalho do teclado
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Number Formatting	Formatações de Número
 K45::WE.formulaCategory[BelzontWE.Vectors]	Vectors	Vetores
+::LFormulaeUnfreezeAll	Force unfreeze all formulae	Forçar descongelar todas as fórmulas
+::DFormulaeUnfreezeAll	Disable the formulae-frozen tag on every Write Everywhere text item. Update-group membership is kept; layouts will refresh on the next natural formulae check.	Desativa a marca de fórmulas congeladas em todos os itens de texto do Write Everywhere. A associação aos grupos de atualização é mantida; os layouts serão atualizados na próxima verificação natural de fórmulas.
