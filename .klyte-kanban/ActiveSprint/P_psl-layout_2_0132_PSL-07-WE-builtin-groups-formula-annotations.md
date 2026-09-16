@@ -1,7 +1,7 @@
+**Start time:** 2026-09-16 02:56 -0300
 # [0132] PSL-07-WE-builtin-groups-formula-annotations
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091518_pseudo-static-layout/07-default-groups-and-formula-hooks.md
