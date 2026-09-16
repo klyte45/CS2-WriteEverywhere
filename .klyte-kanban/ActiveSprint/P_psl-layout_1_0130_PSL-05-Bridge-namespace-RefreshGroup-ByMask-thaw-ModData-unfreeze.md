@@ -34,13 +34,13 @@ Fifth task of epic psl-layout (catalog 10 PSL-05). Bridge namespace ownership ma
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] RegisterUpdateGroupNamespace(Assembly, ushort) with ownership by Assembly reference; ≤4 distinct ns per Assembly; idempotent same-Assembly re-register
-- [ ] Reserved: 0x0000 WE-only; 0xF450 AddressesCS2; 0xF451 ExtendedTransportManager; 0xF452–0xF45F null/forbidden; short name only for restricted checks
-- [ ] RegisterUpdateGroup rejects if ns not owned by caller Assembly
-- [ ] RefreshGroup(params uint[]) and RefreshGroupByMask(uint b, uint f) are distinct APIs
-- [ ] Pending conditions in NativeHashSet of (b,f); exact ids stored as (id, 0xffffffff); single-pass job disables Frozen on (g & f) == b
-- [ ] Thaw not phase-locked; system-owned JobHandle not folded into state.Dependency; no force DirtyFormulae / nextUpdateFrame=0
-- [ ] WEModData FormulaeUnfreezeAll (or final name) button in kSourcesTab/kLayoutDefaultSection disables all enabled WEFormulaeFrozen; buffers unchanged; settings i18n via *_entries.txt
+- [x] RegisterUpdateGroupNamespace(Assembly, ushort) with ownership by Assembly reference; ≤4 distinct ns per Assembly; idempotent same-Assembly re-register
+- [x] Reserved: 0x0000 WE-only; 0xF450 AddressesCS2; 0xF451 ExtendedTransportManager; 0xF452–0xF45F null/forbidden; short name only for restricted checks
+- [x] RegisterUpdateGroup rejects if ns not owned by caller Assembly
+- [x] RefreshGroup(params uint[]) and RefreshGroupByMask(uint b, uint f) are distinct APIs
+- [x] Pending conditions in NativeHashSet of (b,f); exact ids stored as (id, 0xffffffff); single-pass job disables Frozen on (g & f) == b
+- [x] Thaw not phase-locked; system-owned JobHandle not folded into state.Dependency; no force DirtyFormulae / nextUpdateFrame=0
+- [x] WEModData FormulaeUnfreezeAll (or final name) button in kSourcesTab/kLayoutDefaultSection disables all enabled WEFormulaeFrozen; buffers unchanged; settings i18n via *_entries.txt
 - [ ] Compile succeeds after user builds solution
 
 ---
@@ -53,6 +53,10 @@ Fifth task of epic psl-layout (catalog 10 PSL-05). Bridge namespace ownership ma
 4. ModData button next to PrefabLayoutsRefresh / ModulesSublayoutsRefresh
 5. i18n: BelzontWE/i18n/psl_entries.txt (or similar) for settings labels — never edit i18n.csv
 6. Catalog: 06-refresh-group-command-and-bridge.md; 02 ModData button
+7. UpdateGroupBridge: RegisterUpdateGroupNamespace/RegisterUpdateGroup/RefreshGroup/RefreshGroupByMask (+ GetRegisteredUpdateGroups)
+8. WEUpdateGroupRegistry: ushort→Assembly|null map, forbidden 0xF452–0xF45F, WE auto-claims 0x0000, ≤4 ns/Assembly, first-wins group labels
+9. WEUpdateGroupSystem EndFrame: NativeHashSet pending (b,f); ScheduleParallel thaw; private JobHandle; UnfreezeAll for ModData
+10. WEModData FormulaeUnfreezeAll in kLayoutDefaultSection; i18n/psl_entries.txt ::L/::D
 
 ---
 
