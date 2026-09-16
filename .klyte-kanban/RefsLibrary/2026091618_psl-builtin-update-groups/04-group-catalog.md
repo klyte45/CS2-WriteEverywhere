@@ -1,0 +1,177 @@
+# Group catalog (proposed WE builtins)
+
+Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key = same hex string.
+
+**Scope:** G = global Refresh; E = entity-bounded Refresh ([02](02-global-vs-entity-bounded.md)).  
+**Observer:** where an automatic check / hook may live (design only).
+
+---
+
+## Feature `0x00` — Effects (+ NeverUpdating)
+
+| Enum name (proposed) | Id | Scope | Domain entity | Description | Automatic check |
+|----------------------|-----|-------|---------------|-------------|-----------------|
+| `NeverUpdating` | `0x00000000` | G* | — | Membership that should not be thawed by domain observers; **suggested** for **constant-output** / pure-transform formulae ([policy](#policy-neverupdating-for-constant-output)) | **None** — never enqueue |
+| `DayNightEffect` | `0x00000001` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling |
+
+\*Special: not a thaw target.
+
+---
+
+## Feature `0x01` — Calendar
+
+| Enum name | Id | Scope | Domain | Description | Automatic check |
+|-----------|-----|-------|--------|-------------|-----------------|
+| `CalendarClockMinute` | `0x00000101` | G | — | Displayed clock string changes (minute-resolution TOD) | Poll `TimeSystem.normalizedTime` minute bucket; or accept continuous poll with cooldown. **Not** EffectFlagSystem day/night. |
+| `CalendarDate` | `0x00000102` | G | — | Formatted date / calendar day changes | Poll `TimeSystem.GetCurrentDateTime()` date components |
+
+`0x00000100` reserved (feature base; do not register as membership).
+
+**Note:** Continuous clock is a poor PSL fit if updated every frame — prefer minute (or configurable) band; see [06](06-research-gaps.md).
+
+---
+
+## Feature `0x02` — Locale / culture
+
+| Enum name | Id | Scope | Domain | Description | Automatic check |
+|-----------|-----|-------|--------|-------------|-----------------|
+| `GameLocale` | `0x00000201` | G | — | Game localization dictionary / active locale | Subscribe `LocalizationManager.onActiveDictionaryChanged` |
+| `WeFormatCulture` | `0x00000202` | G | — | WE `FormatCulture` / number+date format settings | Hook WE settings / `WEModData` culture change |
+
+---
+
+## Feature `0x03` — City (config + live stats)
+
+One id per setting / stat. **Do not** add catch-all “misc” events — add a new event when a new field is needed.
+
+| Enum name | Id | Scope | Domain | Description | Automatic check |
+|-----------|-----|-------|--------|-------------|-----------------|
+| `CityLeftHandTraffic` | `0x00000301` | G | — | `CityConfigurationSystem.leftHandTraffic` (vanilla often fixed in-session; **still annotate** — mods may Refresh) | Optional low-rate poll; primarily **mod / settings Refresh** |
+| `CityName` | `0x00000302` | G | — | `cityName` / `overrideCityName` | City rename UI / settings apply |
+| `CityTheme` | `0x00000303` | G | — | `defaultTheme` / `overrideThemeName` / loaded theme | Theme override / map load |
+| `CityNaturalDisasters` | `0x00000304` | G | — | `naturalDisasters` (+ override) | Settings apply |
+| `CityUnlockAll` | `0x00000305` | G | — | `unlockAll` (+ override) | Settings / cheat apply |
+| `CityUnlimitedMoney` | `0x00000306` | G | — | `unlimitedMoney` (+ override) | Settings / cheat apply |
+| `CityUnlockMapTiles` | `0x00000307` | G | — | `unlockMapTiles` (+ override) | Settings / cheat apply |
+| `CityPopulation` | `0x00000308` | G | — | `Population` on `CitySystem.City` entity | Poll population (or band with `SimulationFrame` if displayed live) |
+| `CityMoney` | `0x00000309` | G | — | `CitySystem.moneyAmount` (`PlayerMoney`) | Poll / economy tick |
+| `CityXP` | `0x0000030A` | G | — | `CitySystem.XP` | Poll / XP gain |
+
+`0x00000300` reserved (feature base). Further city fields → next free event (`0x0B`…).
+
+**Getters:** `WECityFn.GetCityConfSystem` / `GetCitySystem` stay **unannotated**; formulae that *read* a property (today via system return, or future helpers) take the matching id above.
+
+---
+
+## Feature `0x04` — Module
+
+| Enum name | Id | Scope | Domain | Description | Automatic check |
+|-----------|-----|-------|--------|-------------|-----------------|
+| `LoadedMods` | `0x00000401` | G | — | Loaded executable mod set (`WEModuleFn` cache) | Playset / mod status changed (WE already hooks Paradox playset in `WriteEverywhereCS2Mod`); clear `moduleStates` cache + Refresh |
+
+---
+
+## Feature `0x05` — Simulation (global tick)
+
+| Enum name | Id | Scope | Domain | Description | Automatic check |
+|-----------|-----|-------|--------|-------------|-----------------|
+| `SimulationFrame` | `0x00000501` | G | — | Global thaw driven by `SimulationSystem.frameIndex` (for values that evolve with sim, e.g. **dynamic destination** text) | Observer: when `frameIndex` advances (prefer **N-frame band** / power-of-2 mask — not every render frame). See [06](06-research-gaps.md). |
+
+`0x00000500` reserved (feature base; do not register as membership).
+
+**Consumers:** `GetTargetDestinationDynamic` (and any future “live while simulating” destination / blinds helpers). Pair with entity-bounded `VehicleTarget` / name groups — this flag covers sim-time progression when no discrete Target/Name event fired.
+
+---
+
+## Feature `0x10` — Route (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `RouteNumber` | `0x00001001` | E | Route | `RouteNumber.m_Number` | Harmony / system after route number UI apply; or poll modified routes |
+| `RouteWaypoints` | `0x00001002` | E | Route | Connected waypoints / stop list topology | Route waypoint buffer changes |
+| `RouteDestination` | `0x00001003` | E | Route or waypoint chain | Next-stop destination entity/name (incl. **dynamic blinds** / mod-overridden destination text) | Waypoint/Connected/Name changes; mods that rewrite destination strings call entity Refresh; often fire with `NamedEntity` too |
+| `RouteColor` | `0x00001004` | E | Route | Line color (for future formulae / masks; few builtins today) | Line color UI / `Game.Routes` color components — confirm component via kcs2m at implement time |
+
+Domain binder: prefer route Entity; vehicle-line helpers resolve vehicle → route then store **route** as domain for these ids.
+
+**Extensibility:** Route (and vehicle destination) groups remain first-class even when vanilla looks “static” — other mods can change blinds text, line numbers, etc., and must Refresh the matching group + domain entity.
+
+---
+
+## Feature `0x11` — Vehicle (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `VehicleTarget` | `0x00001101` | E | Vehicle | `Target` / owner-based destination strings | Target component changes |
+| `VehicleIdentity` | `0x00001102` | E | Vehicle | Plate / serial / convoy id (vanilla often index-derived; **still annotate** — mods may override and call Refresh) | Optional on spawn; primarily **mod Refresh** |
+| `VehicleConsist` | `0x00001103` | E | Controller vehicle | `LayoutElement` / car number | Consist composition changes; domain = `Controller` when present |
+| `VehicleAssignedLine` | `0x00001104` | E | **Route** (via vehicle Target) | Vehicle’s transport line number | Same as route number path but triggered from vehicle; store **route** domain |
+
+---
+
+## Feature `0x12` — Building (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `BuildingAddress` | `0x00001201` | E | Building | Road link + house number (`BuildingUtils.GetAddress`) | Address / agg road changes |
+| `BuildingMainRenter` | `0x00001202` | E | Building | `Renter` buffer `[0]` | Renter occupancy changes |
+
+---
+
+## Feature `0x13` — Company / renter (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `CompanyTradeCost` | `0x00001301` | E | Company (entity with `TradeCost`) | Trade cost buffer slots | Economy / company updates |
+
+---
+
+## Feature `0x14` — Road / net (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `RoadNodeExtraData` | `0x00001401` | E | Net node (Owner of prop) | `WENetNodeInformation` / prop side cache | `WENodeExtraDataUpdater` rebuild |
+| `RoadAggregation` | `0x00001402` | E | Edge / net entity | `Aggregated.m_Aggregate` | Aggregation membership |
+| `AttachedParentNet` | `0x00001403` | E | Attached parent edge | Parent curve/composition for sidewalk offset | Net composition / attach curve; also LHT via **global** `CityLeftHandTraffic` |
+
+---
+
+## Feature `0x15` — Named entity / mesh cosmetics (entity-bounded)
+
+| Enum name | Id | Scope | Domain entity | Description | Automatic check |
+|-----------|-----|-------|---------------|-------------|-----------------|
+| `EntityDisplayName` | `0x00001501` | E | Named entity | `NameSystem` + translate | Name change events / locale (also suggest `GameLocale`) |
+| `MeshColorChannels` | `0x00001502` | E | Meshed entity | `MeshColor` channels 0–2 | Mesh color updates |
+
+---
+
+## Policy: `NeverUpdating` for constant-output
+
+Suggest **`NeverUpdating` (`0`)** on methods whose output is a **pure / constant transform of their inputs** (no independent world domain of their own):
+
+| Pattern | Examples | Suggested group |
+|---------|----------|-----------------|
+| Pure color / vector / cast helpers | `GetContrastColor`, `CastColor*`, `ToFloat3`, … | `NeverUpdating` |
+| Formula is **only** such helpers (+ literals) | Contrast of a fixed color literal | Membership is only `0` → value stays the same until author edits |
+
+Union still applies: if the expression also calls a domain method (`RouteNumber`, LHT, …), those groups join the buffer; `NeverUpdating` never gets enqueued by observers.
+
+Do **not** substitute `NeverUpdating` for domain groups that look “usually static” in vanilla (`CityLeftHandTraffic`, `VehicleIdentity`, route destination / blinds, etc.). Keep the domain id so **other mods** can Refresh when they make the value dynamic.
+
+## Not registered as Refresh groups
+
+| Concern | Guidance |
+|---------|----------|
+| Pure transforms (`WEColorsFn`, `WEVectorsFn`) | Suggest **`NeverUpdating`** (see policy above) — not “no group” |
+| `WENumberFormattingFn` | Always **`WeFormatCulture`** |
+| `WEParameterFn` / `WEVariablesFn` / `WEInstancingFn` | Layout-author / instance expand — editor dirty, **not** RefreshGroup |
+| `WECityFn.GetCity*System` | Returns system singleton — **no** group on the getter; property consumers use specific `City*` events (`CityName`, `CityPopulation`, …) |
+
+---
+
+## Registration order (FNMAP-01)
+
+1. Keep `NeverUpdating`, `DayNightEffect`.
+2. Add remaining enum members with **exact** hex values above.
+3. `RegisterBuiltins` already enumerates all enum values.
+4. i18n `updateGroups_builtin_entries.txt` one row per id.
