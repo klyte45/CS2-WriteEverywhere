@@ -11,6 +11,7 @@ using Colossal.PSI.Common;
 using Colossal.PSI.PdxSdk;
 using Game;
 using Game.Modding;
+using Game.Rendering;
 using Game.SceneFlow;
 using Game.UI.InGame;
 using HarmonyLib;
@@ -54,7 +55,9 @@ namespace BelzontWE
             // │      ↓ [UpdateAfter]                                                     │
             // │    WEPrefabLayoutSystem  → reads WETemplateManager; loads prefab layouts │
             // │                                                                          │
-            // │  Phase: PreCulling                                                       │
+            // │  Phase: PreCulling (ordered)                                             │
+            // │    WEDayNightEffectObserverSystem → reads LightingSystem / PlanetarySystem│
+            // │      ↓ [UpdateAfter LightingSystem]                                    │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
@@ -86,6 +89,7 @@ namespace BelzontWE
             updateSystem.UpdateAfter<WEPrefabLayoutSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<WETemplateDisposalSystem>(SystemUpdatePhase.Cleanup);
 
+            updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
             static void reloadAssetsWeStuff()

@@ -40,6 +40,17 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
+        public void RegisterBuiltins_UnderWeNamespace()
+        {
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0000));
+            WEBuiltinUpdateGroupsUtil.RegisterBuiltins(WeAssembly);
+            Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey((uint)WEBuiltinUpdateGroups.NeverUpdating, out var never));
+            Assert.AreEqual(WEBuiltinUpdateGroupsUtil.ToLocaleKey(WEBuiltinUpdateGroups.NeverUpdating), never);
+            Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey((uint)WEBuiltinUpdateGroups.DayNightEffect, out var tod));
+            Assert.AreEqual("0x00000001", tod);
+        }
+
+        [Test]
         public void MaskCondition_ExactAndMask()
         {
             var exact = WEUpdateGroupMaskCondition.Exact(0xA1B20005);

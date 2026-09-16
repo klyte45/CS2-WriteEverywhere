@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 17:03 -0300
 **Start time:** 2026-09-16 02:56 -0300
 # [0132] PSL-07-WE-builtin-groups-formula-annotations
 
@@ -30,13 +31,13 @@ Seventh task of epic psl-layout (catalog 10 PSL-07). WE claims namespace 0x0000 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] WE registers namespace 0x0000 with WE Assembly at init
-- [ ] Concrete builtin uint ids assigned and documented (public: mods start outside reserved ns / claim their own)
-- [ ] Builtin groups registered with locale entry keys for picker
-- [ ] At least one builtin formula carries RequiredUpdateGroups metadata consumed by PSL-06 autosuggest path
-- [ ] WE may RefreshGroup for domains it already observes when applicable
-- [ ] No registration of mod ids inside 0x0000–0x0000FFFF from non-WE
-- [ ] Compile succeeds after user builds solution
+- [x] WE registers namespace 0x0000 with WE Assembly at init
+- [x] Concrete builtin uint ids assigned and documented (public: mods start outside reserved ns / claim their own)
+- [x] Builtin groups registered with locale entry keys for picker
+- [x] At least one builtin formula carries RequiredUpdateGroups metadata consumed by PSL-06 autosuggest path
+- [x] WE may RefreshGroup for domains it already observes when applicable
+- [x] No registration of mod ids inside 0x0000–0x0000FFFF from non-WE
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -46,6 +47,7 @@ Seventh task of epic psl-layout (catalog 10 PSL-07). WE claims namespace 0x0000 
 2. Keep illustrative TOD/destination ids from 07 as starting point; lock finals in DoD
 3. i18n for builtin group labels via *_entries.txt
 4. Catalog: 07-default-groups-and-formula-hooks.md
+5. WEBuiltinUpdateGroups DayNightTod=0x1 VehicleLineDestination=0x2; RegisterBuiltins after ns claim; WEFormulaAttribute.RequiredUpdateGroups on calendar time + vehicle destination/line; suggestUpdateGroupsFromFormulae unions annotations; i18n updateGroups_builtin_entries.txt; RefsLibrary 07 locked (not in product commit)
 
 ---
 

@@ -440,7 +440,7 @@ namespace BelzontWE
                             m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(entities[i], true);
                         }
                     }
-                    main.nextUpdateFrame = nextUpdateFrame + intervalUpdate + (i % intervalUpdate);
+                    main.nextUpdateFrame = nextUpdateFrame + intervalUpdate + (i % intervalUpdate); 
                     mainData[i] = main;
                     materialData[i] = material;
                     transformData[i] = transform;

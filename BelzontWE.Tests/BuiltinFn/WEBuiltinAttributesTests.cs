@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System;
+using System.Reflection;
 
 namespace BelzontWE.Tests.BuiltinFn
 {
@@ -97,6 +98,25 @@ namespace BelzontWE.Tests.BuiltinFn
             var attr = (WEFormulaAttribute)attrs[0];
             Assert.That(attr.ReturnType, Is.EqualTo(typeof(string)));
             Assert.That(attr.Description, Is.EqualTo("desc"));
+        }
+
+        [Test]
+        public void RequiredUpdateGroups_Property_RoundTrips()
+        {
+            var attr = new WEFormulaAttribute(typeof(string))
+            {
+                RequiredUpdateGroups = new uint[] { (uint)WEBuiltinUpdateGroups.DayNightEffect }
+            };
+            Assert.That(attr.RequiredUpdateGroups, Is.EqualTo(new uint[] { (uint)WEBuiltinUpdateGroups.DayNightEffect }));
+        }
+
+        [Test]
+        public void GetNightLight01_HasDayNightEffectAnnotation()
+        {
+            var method = typeof(BelzontWE.Builtin.WEEffectsFn).GetMethod(nameof(BelzontWE.Builtin.WEEffectsFn.GetNightLight01));
+            var attr = method.GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(attr, Is.Not.Null);
+            Assert.That(attr.RequiredUpdateGroups, Is.EqualTo(new uint[] { (uint)WEBuiltinUpdateGroups.DayNightEffect }));
         }
 
         private class DummyFormulaClass

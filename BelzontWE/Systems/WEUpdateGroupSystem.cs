@@ -28,6 +28,7 @@ namespace BelzontWE
             Instance = this;
             WEUpdateGroupRegistry.EnsureSeeded();
             WEUpdateGroupRegistry.RegisterNamespace(GetType().Assembly, WEUpdateGroupRegistry.NamespaceWe);
+            WEBuiltinUpdateGroupsUtil.RegisterBuiltins(GetType().Assembly);
 
             m_pendingConditions = new NativeHashSet<WEUpdateGroupMaskCondition>(16, Allocator.Persistent);
             m_frozenWithGroupsQuery = GetEntityQuery(new EntityQueryDesc

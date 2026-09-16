@@ -17,6 +17,12 @@ namespace BelzontWE
     {
         public Type ReturnType { get; }
         public string Description { get; }
+
+        /// <summary>
+        /// PSL update-group ids this formula depends on (UI autosuggest / union into the item buffer).
+        /// </summary>
+        public uint[] RequiredUpdateGroups { get; set; }
+
         public WEFormulaAttribute(Type returnType, string description = null)
         {
             ReturnType = returnType;

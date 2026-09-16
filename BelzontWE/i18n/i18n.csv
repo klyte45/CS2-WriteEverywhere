@@ -585,3 +585,5 @@ K45::WE.vuio[updateGroups.invalidHex]	Invalid hex id	Id hex inválido
 K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	Update groups	Grupos de atualização
 K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	Propagate freeze to children	Propagar congelamento aos filhos
 K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	When on, children skip formulae while this branch is frozen.	Quando ativo, os filhos pulam fórmulas enquanto este ramo estiver congelado.
+K45::WE.vuio[updateGroups.0x00000000]	Never updating	Nunca atualiza
+K45::WE.vuio[updateGroups.0x00000001]	Night light effect	Luz noturna

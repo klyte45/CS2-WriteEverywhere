@@ -31,6 +31,12 @@ function displayLabelFor(id: number, localeKey: string | undefined): string {
         const tr = translate(inner);
         return tr && tr !== inner ? `${tr} (${hex})` : `${localeKey} (${hex})`;
     }
+    // Builtin registry keys are plain 0xXXXXXXXX — resolve via updateGroups.{hex}.
+    if (/^0x[0-9A-Fa-f]{1,8}$/.test(localeKey)) {
+        const inner = `updateGroups.${hex}`;
+        const tr = translate(inner);
+        return tr && tr !== inner ? `${tr} (${hex})` : hex;
+    }
     return `${localeKey} (${hex})`;
 }
 

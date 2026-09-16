@@ -197,8 +197,13 @@ namespace BelzontWE
             return result;
         }
 
-        /// <summary>PSL-07 will fill formula annotation unions; stub returns empty.</summary>
-        private static uint[] SuggestUpdateGroupsFromFormulae() => System.Array.Empty<uint>();
+        /// <summary>Union of <see cref="WEFormulaAttribute.RequiredUpdateGroups"/> from formulae on the current sub-entity.</summary>
+        private uint[] SuggestUpdateGroupsFromFormulae()
+        {
+            var entity = m_pickerController?.CurrentSubEntity?.Value ?? Entity.Null;
+            if (entity == Entity.Null) return System.Array.Empty<uint>();
+            return WEUpdateGroupFormulaAnnotations.CollectRequiredGroups(EntityManager, entity);
+        }
 
         private bool ComputeInheritedFormulaeFrozen(Entity entity)
         {

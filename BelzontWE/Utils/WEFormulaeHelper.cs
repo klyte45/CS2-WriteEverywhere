@@ -426,6 +426,25 @@ namespace BelzontWE
             return CACHED_AVAILABLE_STATIC_METHODS.Where(m => CheckMethodIsCompatible(currentComponentType, className, method, m));
         }
 
+        /// <summary>
+        /// Finds a cached static formula method by declaring type name + method name (any first-parameter type).
+        /// </summary>
+        public static MethodInfo FindAvailableStaticFormulaMethod(string className, string methodName)
+        {
+            if (string.IsNullOrEmpty(className) || string.IsNullOrEmpty(methodName)) return null;
+            // Warm the static-method cache.
+            FilterAvailableMethodsForFormulae(typeof(Entity));
+            for (int i = 0; i < CACHED_AVAILABLE_STATIC_METHODS.Count; i++)
+            {
+                var m = CACHED_AVAILABLE_STATIC_METHODS[i];
+                if (m.Name != methodName) continue;
+                var full = m.DeclaringType?.FullName;
+                if (full == className || (full != null && full.EndsWith($".{className}")))
+                    return m;
+            }
+            return null;
+        }
+
         private static bool CheckMethodIsCompatible(Type currentComponentType, string className, string method, MethodInfo m)
         {
             return (className is null || m.DeclaringType.FullName == className || m.DeclaringType.FullName.EndsWith($".{className}"))
