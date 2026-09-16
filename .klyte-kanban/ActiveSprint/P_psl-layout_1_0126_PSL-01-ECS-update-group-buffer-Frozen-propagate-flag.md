@@ -53,6 +53,13 @@ First task of epic psl-layout (catalog RefsLibrary 10 PSL-01). Add dedicated Dyn
 4. Extend WETextDataTransformController (or sibling) with bindings for multi-id buffer + propagate
 5. Do not put groups on Transform component fields
 6. Catalog: 10-research-gaps-and-next.md PSL-01; naming in 04
+7. Added WEUpdateGroup IBufferElementData with GetIds/SetIds; presence policy add-on-first-id / remove-when-empty documented on type
+8. Added WEFormulaeFrozen enableable empty tag (non-serialized)
+9. WETextDataTransform.propagateFormulaeFrozen + CreateDefault=true
+10. WETextDataTransformController: PropagateFormulaeFrozen + UpdateGroups (uint[]) bindings
+11. WEWorldPickerController.EnqueueAction for buffer structural changes on execution queue
+12. Locked name WEUpdateGroup in RefsLibrary 04
+13. Awaiting user solution compile for DoD compile item
 
 ---
 

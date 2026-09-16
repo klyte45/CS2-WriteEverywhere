@@ -16,7 +16,7 @@ Avoid “static layout” alone — implies never updating; PSL is **pseudo**-st
 
 | Identifier | Kind | Notes |
 |------------|------|-------|
-| `WEUpdateGroup` (illustrative) | `IBufferElementData` | One `uint` id per element; dedicated buffer — **not** on Transform |
+| `WEUpdateGroup` | `IBufferElementData` | One `uint` id per element; dedicated buffer — **not** on Transform. **Locked PSL-01.** |
 | Buffer on entity | `DynamicBuffer<WEUpdateGroup>` | Empty/missing = not PSL; may contain `0`; WE builtins use ns `0x0000` → `0x0000XXXX` |
 | `WEFormulaeFrozen` | Empty **enableable** tag | Non-serializable; branch only; thaw = disable |
 | `inheritedFormulaeFrozen` / `formulaeFrozen` | DrawTree locals/params | Walk state — not ECS fields |
