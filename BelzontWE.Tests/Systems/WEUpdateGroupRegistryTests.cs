@@ -61,5 +61,24 @@ namespace BelzontWE.Tests.Systems
             Assert.IsTrue(mask.Matches(0xA1B20005));
             Assert.IsFalse(mask.Matches(0x00B20005));
         }
+
+        [Test]
+        public void RegisterNamespace_NonWeAssembly_CannotClaimZero()
+        {
+            var foreign = typeof(object).Assembly;
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceWe));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceWe));
+        }
+
+        [Test]
+        public void RegisterNamespace_FifthClaim_Rejected()
+        {
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0000));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0100));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0101));
+            Assert.IsTrue(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0102));
+            Assert.AreEqual(4, WEUpdateGroupRegistry.MaxNamespacesPerAssembly);
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0x0103));
+        }
     }
 }

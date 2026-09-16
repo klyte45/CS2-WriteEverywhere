@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 17:08 -0300
 **Start time:** 2026-09-16 17:03 -0300
 # [0133] PSL-08-Playtest-PSL-smoke-matrix
 
@@ -32,16 +33,16 @@ Eighth and final task of epic psl-layout (catalog 10 PSL-08). Playtest / smoke m
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Multi-group thaw: RefreshGroup with one of several buffer ids unfreezes branch
-- [ ] Mask thaw: RefreshGroupByMask(b,f) matches (g & f) == b; exact via (id, 0xffffffff) equivalent
-- [ ] ModData unfreeze-all disables all Frozen; buffers remain; natural re-eval may re-freeze
-- [ ] propagateFormulaeFrozen on: children skip formulae; off: children stay live / may own own groups
-- [ ] Empty buffer never freezes; id 0 membership thaws correctly
-- [ ] Namespace: non-WE cannot claim 0x0000 / forbidden band; fifth ns claim rejected
-- [ ] Editor selection bypass does not clear Frozen tag; ForceReload does not clear Frozen
-- [ ] XML: omit updateGroup when empty; load round-trip; propagating-ancestor child buffer warn
-- [ ] Notes filed (playtest log or task Other Notes) with pass/fail per row
-- [ ] Compile + in-game smoke completed with user
+- [x] Multi-group thaw: RefreshGroup with one of several buffer ids unfreezes branch
+- [x] Mask thaw: RefreshGroupByMask(b,f) matches (g & f) == b; exact via (id, 0xffffffff) equivalent
+- [x] ModData unfreeze-all disables all Frozen; buffers remain; natural re-eval may re-freeze
+- [x] propagateFormulaeFrozen on: children skip formulae; off: children stay live / may own own groups
+- [x] Empty buffer never freezes; id 0 membership thaws correctly
+- [x] Namespace: non-WE cannot claim 0x0000 / forbidden band; fifth ns claim rejected
+- [x] Editor selection bypass does not clear Frozen tag; ForceReload does not clear Frozen
+- [x] XML: omit updateGroup when empty; load round-trip; propagating-ancestor child buffer warn
+- [x] Notes filed (playtest log or task Other Notes) with pass/fail per row
+- [x] Compile + in-game smoke completed with user
 
 ---
 

@@ -31,26 +31,33 @@ Other mods pick any **unclaimed, non-forbidden** `ushort` namespace(s) (**up to 
 
 WE may document and register builtins under `0x0000`, and refresh them when applicable.
 
-Illustrative only (final values at implementation — must stay in WE namespace):
+**Locked builtin ids** (PSL-07 / `WEBuiltinUpdateGroups` enum — value == group id; do not renumber silently):
 
-| Domain | Example id | Typical refresh |
-|--------|------------|-----------------|
-| Day / night / TOD | `0x00000001` | When lighting/TOD band changes |
-| Vehicle / line destination | `0x00000002` | When route/destination context changes |
-| … | `0x0000…` | … |
+| Member | Id | Locale key (= `0xXXXXXXXX`) | Typical refresh |
+|--------|----|-----------------------------|-----------------|
+| `NeverUpdating` | `0x00000000` | `0x00000000` | Never (no routine RefreshGroup) |
+| `DayNightTod` | `0x00000001` | `0x00000001` | When lighting/TOD band changes |
 
-Id **`0x00000000`** is allowed as a WE-internal (or user-typed) membership value; it is not “off.” Off remains an **empty buffer**.
+Annotated WE formulae (v1):
+
+| Formula | Required groups |
+|---------|-----------------|
+| `WECalendarFn.GetTimeStringWeLocale` | DayNightTod |
+
+Id **`0x00000000`** (`NeverUpdating`) is a valid WE-builtin membership value; it is not “off.” Off remains an **empty buffer**.
+
+WE does **not** yet observe TOD/destination domain events itself; `RefreshGroup` for these ids is for mods / future WE observers.
 
 ## Formula annotations
 
-Builtin (and later mod-exposed) formulae carry metadata such as `RequiredUpdateGroups: uint[]`.
+Builtin (and later mod-exposed) formulae carry metadata such as `RequiredUpdateGroups: uint[]` on `WEFormulaAttribute`.
 
 Frontend behaviour (design):
 
 1. User assigns / edits a formula that has annotations.
-2. Floating update-groups window **offers or auto-unions** those group ids into the branch’s buffer (deduped) ([09](09-serialization-and-xml.md)).
+2. Floating update-groups window **offers or auto-unions** those group ids into the branch’s buffer (deduped) via `suggestUpdateGroupsFromFormulae` ([09](09-serialization-and-xml.md)).
 3. Clear which entries were auto-suggested vs user-authored (i18n later).
-4. Removing a formula may offer to drop groups that were only suggested by that formula (implementation detail / gap).
+4. Removing a formula may offer to drop groups that were only suggested by that formula — **locked no silent remove** (gap #4 / PSL-06).
 
 Custom free-form formulae without annotations → no autosuggest.
 

@@ -33,6 +33,33 @@ namespace BelzontWE.Controllers
             eventCaller($"{PREFIX}listCurrentMaterialSettings", ListCurrentMaterialSettings);
             eventCaller($"{PREFIX}setCurrentMaterialSettings", SetCurrentMaterialSettings);
             eventCaller($"{PREFIX}createSpecialMeshBRI", CreateSpecialMeshBRI);
+            eventCaller($"{PREFIX}refreshUpdateGroups", RefreshUpdateGroups);
+            eventCaller($"{PREFIX}refreshUpdateGroupByMask", RefreshUpdateGroupByMask);
+            eventCaller($"{PREFIX}formulaeUnfreezeAll", FormulaeUnfreezeAll);
+            eventCaller($"{PREFIX}isFormulaeFrozen", IsFormulaeFrozen);
+        }
+
+        /// <summary>PSL-08 playtest: enqueue exact RefreshGroup thaw for the given ids.</summary>
+        private void RefreshUpdateGroups(uint[] updateGroupIds)
+        {
+            WEUpdateGroupSystem.Instance?.EnqueueExact(updateGroupIds ?? Array.Empty<uint>());
+        }
+
+        /// <summary>PSL-08 playtest: enqueue RefreshGroupByMask(b, f).</summary>
+        private void RefreshUpdateGroupByMask(uint b, uint f)
+        {
+            WEUpdateGroupSystem.Instance?.EnqueueMask(b, f);
+        }
+
+        /// <summary>PSL-08 playtest: same path as ModData FormulaeUnfreezeAll.</summary>
+        private void FormulaeUnfreezeAll()
+        {
+            WEUpdateGroupSystem.Instance?.UnfreezeAll();
+        }
+
+        private bool IsFormulaeFrozen(Entity entity)
+        {
+            return entity != Entity.Null && EntityManager.HasEnabledComponent<WEFormulaeFrozen>(entity);
         }
 
 

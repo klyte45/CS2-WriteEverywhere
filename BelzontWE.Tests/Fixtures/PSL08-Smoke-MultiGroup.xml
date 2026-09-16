@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PSL-08 playtest fixture (illustrative WE layout fragment).
+  Import / paste under a WE root as needed. Adjust mesh/material children for your city.
+
+  Parent: two groups (NeverUpdating + DayNightEffect), propagate ON.
+  Child A: empty groups (inherits freeze when parent frozen + propagate).
+  Child B subtree under parent with propagateFormulaeFrozen=false on an intermediate: local groups editable.
+
+  After freeze: call DEBUG binders
+    DebugService.refreshUpdateGroups([0x00000001])  → thaws parent (multi-group exact)
+    DebugService.refreshUpdateGroupByMask(0x00000000, 0xffffffff) → exact-as-full-mask for id 0
+    ModData / DebugService.formulaeUnfreezeAll() → all Frozen disabled
+-->
+<root>
+  <itemName>PSL08-Smoke-Parent</itemName>
+  <updateGroup>0x00000000</updateGroup>
+  <updateGroup>0x00000001</updateGroup>
+  <transform propagateFormulaeFrozen="true" />
+  <children>
+    <item>
+      <itemName>PSL08-Smoke-Child-Inherited</itemName>
+      <!-- no updateGroup: empty = not own PSL branch -->
+      <transform propagateFormulaeFrozen="true" />
+    </item>
+    <item>
+      <itemName>PSL08-Smoke-Branch-NoPropagate</itemName>
+      <updateGroup>0x00000001</updateGroup>
+      <transform propagateFormulaeFrozen="false" />
+      <children>
+        <item>
+          <itemName>PSL08-Smoke-Live-Child</itemName>
+          <updateGroup>0x00000000</updateGroup>
+          <transform propagateFormulaeFrozen="true" />
+        </item>
+      </children>
+    </item>
+  </children>
+</root>

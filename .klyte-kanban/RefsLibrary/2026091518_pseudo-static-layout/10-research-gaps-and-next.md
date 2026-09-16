@@ -34,13 +34,13 @@ Ensure first-visit DirtyFormulae path respects `formulaeFrozen` / editor bypass 
 
 Always-on empty buffer vs add-on-first-id / remove-when-empty — pick for archetype/memory.
 
-### 3. Builtin group id assignment + annotation shape
+### 3. Builtin group id assignment + annotation shape — **locked (PSL-07)**
 
-Assign concrete WE ids under ns **`0x0000`**, document reserved namespaces + public claim rules, finalize formula metadata for autosuggest ([07](07-default-groups-and-formula-hooks.md)).
+Concrete WE ids under ns **`0x0000`** as enum `WEBuiltinUpdateGroups` (`NeverUpdating=0`, `DayNightTod=1`); locale key = `0xXXXXXXXX`. Formula metadata: `WEFormulaAttribute.RequiredUpdateGroups`. Autosuggest via `suggestUpdateGroupsFromFormulae` / `WEUpdateGroupFormulaAnnotations`.
 
-### 4. Autosuggest UX when formula removed
+### 4. Autosuggest UX when formula removed — **locked (PSL-06)**
 
-Whether to auto-remove groups that were only suggested by a removed formula.
+**v1:** do **not** auto-remove groups when a formula is cleared. Suggestion-only membership stays until the author removes it manually (no silent drop). PSL-07 may still **union** suggestions into the buffer; cleanup remains manual.
 
 ### 5. Selected-subtree definition for editor bypass — **locked (PSL-02)**
 
