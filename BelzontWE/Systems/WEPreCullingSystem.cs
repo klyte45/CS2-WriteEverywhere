@@ -113,6 +113,8 @@ namespace BelzontWE
                 m_weTransformLookup = GetComponentLookup<WETextDataTransform>(true),
                 m_weWaitingRenderingLookup = GetComponentLookup<WEWaitingRendering>(true),
                 m_weDirtyFormulae = GetComponentLookup<WETextDataDirtyFormulae>(false),
+                m_weFormulaeFrozen = GetComponentLookup<WEFormulaeFrozen>(true),
+                m_weUpdateGroupLookup = GetBufferLookup<WEUpdateGroup>(true),
                 m_interpolatedTransformLkp = GetComponentLookup<InterpolatedTransform>(true),
                 m_dependentsLkp = GetBufferLookup<WEDependantRendering>(true),
                 m_ownerLkp = GetComponentLookup<Game.Common.Owner>(true),
@@ -189,6 +191,8 @@ namespace BelzontWE
             public ComponentLookup<WETextDataTransform> m_weTransformLookup;
             public ComponentLookup<WEDrawing> m_WEDrawingLookup;
             public ComponentLookup<WETextDataDirtyFormulae> m_weDirtyFormulae;
+            public ComponentLookup<WEFormulaeFrozen> m_weFormulaeFrozen;
+            public BufferLookup<WEUpdateGroup> m_weUpdateGroupLookup;
             public BufferLookup<MeshBatch> m_meshesLkp;
             public BufferLookup<WEDependantRendering> m_dependentsLkp;
             public BufferLookup<SubObject> m_subObjectsLkp;
@@ -424,7 +428,7 @@ namespace BelzontWE
                 }
             }
 
-            private void DrawTree(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int unfilteredChunkIndex, in FixedString512Bytes variables, int nthCall, bool parentIsPlaceholder = false)
+            private void DrawTree(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int unfilteredChunkIndex, in FixedString512Bytes variables, int nthCall, bool parentIsPlaceholder = false, bool inheritedFormulaeFrozen = false)
             {
                 if (nthCall >= 16) return;
                 if (!m_weMeshLookup.TryGetComponent(nextEntity, out var mesh))
@@ -433,7 +437,23 @@ namespace BelzontWE
                     return;
                 }
                 var transform = m_weTransformLookup[nextEntity];
-                if (!m_weDirtyFormulae.HasComponent(nextEntity))
+
+                // PSL: visit-local freeze — skip formulae dirty, continue draw/recurse (never early-return for Frozen).
+                // Editor bypass locked to selected sub-entity only (same as GameProp forceEditorRefresh).
+                bool formulaeFrozen = inheritedFormulaeFrozen;
+                if (!formulaeFrozen
+                    && m_weUpdateGroupLookup.TryGetBuffer(nextEntity, out var updateGroups)
+                    && updateGroups.Length > 0
+                    && m_weFormulaeFrozen.HasEnabledComponent(nextEntity))
+                {
+                    formulaeFrozen = true;
+                }
+                bool editorBypass = isAtWeEditor && nextEntity == m_selectedSubEntity;
+                bool skipFormulaeDirty = formulaeFrozen && !editorBypass;
+                bool formulaeFrozenForChildren = formulaeFrozen && transform.propagateFormulaeFrozen;
+
+                // Inherited/local freeze: skip first-visit DirtyFormulae; still draw with current mesh state.
+                if (!m_weDirtyFormulae.HasComponent(nextEntity) && !skipFormulaeDirty)
                 {
                     // Need to make a copy here since we're modifying it
                     var mutableVars = variables;
@@ -451,7 +471,8 @@ namespace BelzontWE
                 {
                     var mutableVars = variables;
                     PopulateVars(nextEntity, ref mutableVars, out var lclVars);
-                    CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in lclVars, 2000);
+                    if (!skipFormulaeDirty)
+                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in lclVars, 2000);
                     return;
                 }
 
@@ -464,10 +485,11 @@ namespace BelzontWE
                         if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayoutSc))
                         {
                             var matrix = prevMatrix * Matrix4x4.TRS(mesh.OffsetPositionFormulae.EffectiveValue, Quaternion.Euler(mesh.OffsetRotationFormulae.EffectiveValue), mesh.ScaleFormulae.EffectiveValue);
-                            CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
+                            if (!skipFormulaeDirty)
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
                             for (int j = 0; j < subLayoutSc.Length; j++)
                             {
-                                DrawTree(geometryEntity, subLayoutSc[j].m_weTextData, matrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1);
+                                DrawTree(geometryEntity, subLayoutSc[j].m_weTextData, matrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                             }
                         }
                         break;
@@ -477,7 +499,7 @@ namespace BelzontWE
                             prevMatrix *= Matrix4x4.TRS(new Vector3(0, 0, .001f), default, Vector3.one);
                             for (int j = 0; j < subLayout2.Length; j++)
                             {
-                                DrawTree(geometryEntity, subLayout2[j].m_weTextData, prevMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1);
+                                DrawTree(geometryEntity, subLayout2[j].m_weTextData, prevMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                             }
                         }
                         return;
@@ -498,7 +520,8 @@ namespace BelzontWE
                             }
 
                             int lod = CalculateLod(whiteTextureBounds, ref mesh, ref transform, geomMatrix * prevMatrix, out int minLod);
-                            CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                            if (!skipFormulaeDirty)
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
                             if (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 var scale2 = transform.scale;
@@ -532,7 +555,7 @@ namespace BelzontWE
                                     layoutVars.Append(indexStartString);
                                     layoutVars.Append(i);
                                     layoutVars.Append(WEConstants.VARIABLE_ITEM_SEPARATOR);
-                                    DrawTree(geometryEntity, updater.childEntity, childBaseMatrix, geomMatrix, unfilteredChunkIndex, in layoutVars, nthCall + 1, true);
+                                    DrawTree(geometryEntity, updater.childEntity, childBaseMatrix, geomMatrix, unfilteredChunkIndex, in layoutVars, nthCall + 1, true, formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -552,7 +575,8 @@ namespace BelzontWE
                             var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * Matrix4x4.Scale(localScale.xyz);
                             var lumMultiplier = GetEmissiveMultiplier(ref cubeMaterial);
                             int lod = CalculateLod(whiteCubeBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
-                            CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                            if (!skipFormulaeDirty)
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 // Optimize: Reuse mesh variable instead of re-looking up
@@ -570,7 +594,7 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, mesh.childrenRefersToFrontFace ? (math.abs(transform.scale.z) * .5f) + .001f : .001f)), transform.offsetRotation, Vector3.one);
                                 for (int j = 0; j < subLayoutWt.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1);
+                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -591,7 +615,8 @@ namespace BelzontWE
                             var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * Matrix4x4.Scale(isDecal ? localScale.xzy : new float3(localScale.xy, math.sign(localScale.z)));
                             var lumMultiplier = GetEmissiveMultiplier(ref textureMaterial);
                             int lod = CalculateLod(whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
-                            CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                            if (!skipFormulaeDirty)
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 // Optimize: Reuse mesh variable
@@ -611,7 +636,7 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, zOffset)), transform.offsetRotation, Vector3.one);
                                 for (int j = 0; j < subLayoutWt.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1);
+                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -619,7 +644,7 @@ namespace BelzontWE
                     case WESimulationTextType.GameProp:
                         {
                             var forceEditorRefresh = isAtWeEditor && nextEntity == m_selectedSubEntity;
-                            if (forceEditorRefresh || CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000))
+                            if (forceEditorRefresh || (!skipFormulaeDirty && CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000)))
                             {
                                 var dirtyFormulae = new WETextDataDirtyFormulae { geometry = geometryEntity, vars = currentVars };
                                 if (m_weDirtyFormulae.HasComponent(nextEntity))
@@ -733,7 +758,8 @@ namespace BelzontWE
                                     int minLod = -1;
                                     float lumMultiplier = GetEmissiveMultiplier(ref defaultMaterial);
                                     int lod = invalidBri ? 0 : CalculateLod(mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
-                                    CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                                    if (!skipFormulaeDirty)
+                                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
                                     if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                                     {
                                         // Optimize: Reuse material and mesh variables
@@ -746,12 +772,12 @@ namespace BelzontWE
                                         });
                                     }
                                 }
-                                else
+                                else if (!skipFormulaeDirty)
                                 {
                                     CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
                                 }
                             }
-                            else
+                            else if (!skipFormulaeDirty)
                             {
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
                             }
@@ -762,7 +788,7 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(refPos + (float3)Matrix4x4.Rotate(refRot).MultiplyPoint(new float3(0, 0, zOffset)), refRot, Vector3.one);
                                 for (int j = 0; j < subLayout.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayout[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1);
+                                    DrawTree(geometryEntity, subLayout[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
