@@ -1,7 +1,7 @@
+**Start time:** 2026-09-16 01:37 -0300
 # [0130] PSL-05-Bridge-namespace-RefreshGroup-ByMask-thaw-ModData-unfreeze
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091518_pseudo-static-layout/06-refresh-group-command-and-bridge.md
