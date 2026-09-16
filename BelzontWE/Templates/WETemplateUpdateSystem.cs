@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Colossal.Entities;
 using Game;
 using Game.Common;
 using Game.Prefabs;
@@ -450,6 +451,14 @@ namespace BelzontWE
                         m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(entities[i], true);
                     }
                     m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(entities[i], false);
+
+                    // PSL: after successful eval, freeze branch when update-group buffer is non-empty.
+                    if (em.TryGetBuffer<WEUpdateGroup>(entities[i], true, out var updateGroups) && updateGroups.Length > 0)
+                    {
+                        if (!em.HasComponent<WEFormulaeFrozen>(entities[i]))
+                            m_CommandBuffer.AddComponent<WEFormulaeFrozen>(entities[i]);
+                        m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(entities[i], true);
+                    }
                 }
             }
         }
