@@ -1,7 +1,7 @@
+**Start time:** 2026-09-16 17:03 -0300
 # [0133] PSL-08-Playtest-PSL-smoke-matrix
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091518_pseudo-static-layout/10-research-gaps-and-next.md (PSL-08)
