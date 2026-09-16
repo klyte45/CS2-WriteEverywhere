@@ -1,7 +1,7 @@
+**Start time:** 2026-09-16 01:46 -0300
 # [0131] PSL-06-VUIO-update-groups-floating-window-propagate-toggle
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091518_pseudo-static-layout/09-serialization-and-xml.md
