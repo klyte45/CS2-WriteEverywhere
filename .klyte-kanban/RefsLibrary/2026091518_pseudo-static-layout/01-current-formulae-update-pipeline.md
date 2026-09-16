@@ -139,8 +139,9 @@ Per dirty entity in `WEUpdateFormulaesJob`:
 | `MarkItemDirtyForRendering` | Enables `WEWaitingRendering` (or GameProp waiting path) |
 | `EnqueueModification` | Writes component then marks for rendering |
 | `TemplatesManagementBridge.ForceReloadLayouts` | Prefab templates dirty |
+| `WEModData.PrefabLayoutsRefresh` / `ModulesSublayoutsRefresh` | Settings buttons in `kLayoutDefaultSection` — reload default / module layouts |
 
-There is **no** “refresh update group” API yet — sketched in [06](06-refresh-group-command-and-bridge.md).
+There is **no** “refresh update group” / “unfreeze all” API yet — sketched in [06](06-refresh-group-command-and-bridge.md) and [02](02-psl-concept-and-lifecycle.md) (ModData unfreeze-all beside those layout buttons).
 
 ## Key absolute paths
 

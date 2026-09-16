@@ -1,48 +1,60 @@
 # PSL concept and lifecycle
 
-*Design for later implementation. Not product code.*
+*Design for later implementation. Not product code. Multi-group buffer revision.*
 
 ## Definition
 
-A **Pseudo Static Layout (PSL)** branch is a WE text-tree node with a non-zero **`updateGroupId`** (arbitrary `uint`). After one successful formulae evaluation, the branch receives a non-serializable **`WEFormulaeFrozen`** tag. While that tag is meaningful:
+A **Pseudo Static Layout (PSL)** branch is a WE text-tree node with a **non-empty** dedicated **update-group buffer** (one or more arbitrary `uint` ids). After one successful formulae evaluation, the branch receives an enabled **`WEFormulaeFrozen`** tag. While that tag is meaningful:
 
-- Formulae dirty/eval is **skipped** for the branch and its descendants (inherited **state**).
+- Formulae dirty/eval is **skipped** for the branch.
+- **By default**, that skip **propagates** to descendants as inherited walk state — but authors may **opt out** per node via a Transform flag ([Inheritance](#inheritance-state--opt-out-propagation)).
 - **Drawing continues** every frame (last EffectiveValues / mesh / material).
 
-External **RefreshGroup** **disables** the tag for matching group ids; re-eval happens later via the **natural** `CheckForUpdates` path (no immediate DirtyFormulae on thaw).
+**RefreshGroup** / **RefreshGroupByMask** enqueue `(b, f)` conditions (exact ids as `(id, 0xffffffff)`); a **single-pass** thaw job disables Frozen when any buffer `g` satisfies `(g & f) == b`. Re-eval happens later via the **natural** `CheckForUpdates` path (no immediate DirtyFormulae).
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Idle: updateGroupId is 0
-  Idle --> ActiveUnfrozen: set non-zero updateGroupId
-  ActiveUnfrozen --> ActiveFrozen: formulae job succeeds, add WEFormulaeFrozen
-  ActiveFrozen --> ActiveUnfrozen: RefreshGroup disables tag
+  [*] --> Idle: buffer empty or missing
+  Idle --> ActiveUnfrozen: add one or more group ids
+  ActiveUnfrozen --> ActiveFrozen: formulae job succeeds, enable WEFormulaeFrozen
+  ActiveFrozen --> ActiveUnfrozen: RefreshGroup intersects buffer, disable tag
   ActiveFrozen --> ActiveFrozen: DrawTree skips CheckForUpdates
-  ActiveUnfrozen --> Idle: clear updateGroupId to 0
-  note right of Idle: Never enable Frozen; ignore stray enabled tag when id is 0
+  ActiveUnfrozen --> Idle: clear buffer
+  note right of Idle: Never enable Frozen; ignore stray enabled tag when empty
 ```
 
 | Phase | Behaviour |
 |-------|-----------|
-| `updateGroupId == 0` | Not PSL. Never enable `WEFormulaeFrozen`. If enabled somehow, **ignore** (and may disable). |
-| Non-zero, Frozen disabled / absent | Normal dirty/eval when due. After successful eval on **this branch**, add if missing and **enable** `WEFormulaeFrozen`. |
-| Non-zero + Frozen **enabled** | `DrawTree` sets `formulaeFrozen` true; skip `CheckForUpdates` (except editor selection bypass). Draw + recurse continue. |
-| Thaw | RefreshGroup **`SetComponentEnabled(false)`** on matching branches. Next due `CheckForUpdates` re-dirties. |
+| Buffer empty / missing | Not PSL. Never enable `WEFormulaeFrozen`. If enabled somehow, **ignore** (and may disable). |
+| Non-empty, Frozen disabled / absent | Normal dirty/eval when due. After successful eval on **this branch**, add Frozen if missing and **enable**. |
+| Non-empty + Frozen **enabled** | `DrawTree` sets `formulaeFrozen` true; skip `CheckForUpdates` (except editor selection bypass). Draw + recurse continue. Children get inherited freeze **only if** `propagateFormulaeFrozen` (default true). |
+| Thaw | Pending ids ∩ buffer ⇒ **`SetComponentEnabled(false)`**. Next due `CheckForUpdates` re-dirties. |
 
-## Inheritance (state only)
+Id **`0`** in the buffer is a normal membership — it does **not** mean idle.
 
-If a **branch** has non-zero `updateGroupId`, **all descendants** act under that PSL regime for freeze/skip.
+## Multi-group
+
+One branch may list several ids because different formulae depend on different domains (TOD vs vehicle destination, etc.). `RefreshGroup` with exact ids thaws a node if **any** listed id is in its buffer; `RefreshGroupByMask(b, f)` thaws if **any** buffer `g` has `(g & f) == b` ([06](06-refresh-group-command-and-bridge.md)).
+
+WE builtins may annotate formulae so the UI can **auto-union** needed groups ([07](07-default-groups-and-formula-hooks.md)).
+
+## Inheritance (state + opt-out propagation)
+
+Frozen skip is still **state only** on the walk (`formulaeFrozen` bool) — **not** a copy of the update-group buffer. Whether that state is passed to children is an authored **Transform** flag.
 
 | Rule | Behaviour |
 |------|-----------|
-| What inherits | **`formulaeFrozen` bool** via `DrawTree` parameter — not a copy of `updateGroupId` |
-| Authored id | Stays **only on the branch**; children keep `0` (or ignored if set) |
-| Child field | Useless under an ancestor group — no override |
-| Thaw key | Branch’s authored `updateGroupId`; children are not keyed by a copied id |
-| UI | Show “inherited from parent”; disable local id editing |
-| XML | Warn if child has non-zero id under ancestor with non-zero id; prefer ignore child id |
+| Flag host | **`WETextDataTransform`** (serializable) — illustrative name `propagateFormulaeFrozen` / `pslPropagateFrozenToChildren` |
+| Default | **`true`** — inherit / propagate frozen skip to children (current automatic behaviour) |
+| `false` | This node may be frozen, but recurse with **`inheritedFormulaeFrozen = false`** — children keep independent formulae dirty/eval (and may own their own update-group buffers) |
+| What inherits when propagating | **`formulaeFrozen` bool** via `DrawTree` parameter only |
+| Authored groups | Stay on the node that owns them; never copied onto children |
+| Child buffer under **propagating** frozen ancestor | Still useless for override — ignore; UI inherited; XML warn |
+| Child buffer when ancestor **does not** propagate | **Allowed** — child can be its own PSL branch |
+| Thaw key | Only the node that owns the non-empty buffer + enabled Frozen (children never get the tag from inheritance) |
+| UI | Transform: toggle “Propagate freeze to children” (default on). Update-groups window: “inherited from parent” only when an ancestor is frozen **and** propagation chain reaches this node |
 
 ### DrawTree parameter (settled)
 
@@ -51,43 +63,71 @@ If a **branch** has non-zero `updateGroupId`, **all descendants** act under that
 private void DrawTree(..., bool inheritedFormulaeFrozen = false)
 {
     bool formulaeFrozen = inheritedFormulaeFrozen;
+    bool hasGroups = /* BufferLookup: HasBuffer && Length > 0 */;
     if (!formulaeFrozen
-        && HasEnabledComponent<WEFormulaeFrozen>(nextEntity)
-        && transform.updateGroupId != 0)
+        && hasGroups
+        && HasEnabledComponent<WEFormulaeFrozen>(nextEntity))
     {
         formulaeFrozen = true;
     }
-    // Editor: if selected sub-entity / selected subtree → treat as not frozen for CheckForUpdates
+    // Editor bypass: selected sub-entity / subtree → treat as not frozen for CheckForUpdates
     // Skip CheckForUpdates when formulaeFrozen
-    // Recurse children with formulaeFrozen
+
+    bool propagate = /* WETextDataTransform.propagateFormulaeFrozen — default true */;
+    bool toChildren = formulaeFrozen && propagate;
+    // ALWAYS continue draw / Enqueue / child walk (subject to existing MustDraw / type rules)
+    DrawTree(..., inheritedFormulaeFrozen: toChildren);
 }
 ```
 
-Tag placement: **`WEFormulaeFrozen` only on the branch** that owns the non-zero id (**enableable**). Descendants never get the tag; they inherit via the walk parameter. Thaw disables rather than removes.
+Tag placement: **`WEFormulaeFrozen` only on the branch** that owns the non-empty buffer (**enableable**). Descendants never get the tag from inheritance — only the walk bit, and only when ancestors opt to propagate.
 
+### Why the flag
+
+Automatic inheritance is the right default for “freeze this whole sign subtree,” but some layouts need a frozen parent (e.g. static chrome) with **live** children (e.g. countdown / line name). Opt-out propagation covers that without inventing child buffer overrides under a propagating ancestor.
 ## Interaction with layout kinds
 
 | Type | Notes |
 |------|-------|
-| Text / Image / White* | Normal: draw + optional dirty; Frozen skips dirty only |
-| Archetype | Structural root; can host `updateGroupId` for whole subtree |
-| MatrixTransform | Formulae-driven TRS; Frozen freezes those formulae but still multiplies last EffectiveValues into matrices |
-| Placeholder | Instance multiply / template children still walk; inherited frozen skips child formulae dirty |
-| GameProp | Existing `forceEditorRefresh` path must respect `formulaeFrozen` / selection bypass ([05](05-skip-and-tree-shortcircuit-design.md)) |
+| Text / Image / White* | Draw + optional dirty; Frozen skips dirty only |
+| Archetype | Can host the update-group buffer for a whole subtree |
+| MatrixTransform | Frozen freezes mesh TRS formulae; still uses last EffectiveValues |
+| Placeholder | Walk continues; inherited frozen skips child formulae dirty **when propagate is on** |
+| GameProp | `forceEditorRefresh` must respect `formulaeFrozen` / selection bypass ([05](05-skip-and-tree-shortcircuit-design.md)) |
 
 ## Editor behaviour (settled)
 
 | Action | Effect on Frozen |
 |--------|------------------|
-| Picker selection (`m_selectedSubEntity` / selected subtree) | **Bypass** `formulaeFrozen` for live preview (extend GameProp `forceEditorRefresh` idea) |
-| `ForceReload` | Rebinds UI only — **does not** remove Frozen |
-| `MarkItemDirtyForRendering` / `EnqueueModification` | Rendering dirty path — **does not** remove Frozen |
+| Picker selection bypass | Bypass `formulaeFrozen` for live preview |
+| `ForceReload` / `MarkItemDirtyForRendering` / `EnqueueModification` | **Do not** disable Frozen |
+| **Mod settings — force unfreeze all** | **Disable** all enabled `WEFormulaeFrozen` (global thaw); buffers unchanged |
 
-Strict PSL: only **RefreshGroup** (and clearing `updateGroupId` to `0`) ends freeze for world simulation.
+### ModData button (settled)
+
+In **`WEModData`**, same section as default asset layout reload buttons (`kSourcesTab` / `kLayoutDefaultSection` next to `PrefabLayoutsRefresh` / `ModulesSublayoutsRefresh`):
+
+```csharp
+[SettingsUIButton]
+[SettingsUISection(kSourcesTab, kLayoutDefaultSection)]
+public bool FormulaeUnfreezeAll // illustrative property name
+{
+    set => /* disable all enabled WEFormulaeFrozen — e.g. query + SetComponentEnabled(false) */;
+}
+```
+
+| Rule | Behaviour |
+|------|-----------|
+| Scope | **Every** entity with enabled `WEFormulaeFrozen` |
+| Action | **Disable** tag only — do **not** clear update-group buffers |
+| After | Natural `CheckForUpdates` re-dirties when due; job may re-enable Frozen after next successful eval |
+| i18n | Label/desc via `*_entries.txt` when implementing (never edit `i18n.csv`) |
+
+Strict world PSL: only **RefreshGroup** / **RefreshGroupByMask**, emptying the buffer, or this **settings button** ends freeze for simulation (selection bypass is editor-only and does not clear the tag).
 
 ## Non-goals
 
 - Skipping draw for frozen groups
-- Copying `updateGroupId` onto children at runtime
-- WE-owned default update-group catalog ([07](07-default-groups-and-formula-hooks.md))
+- Copying the update-group buffer onto children
+- Reverse-index thaw as a v1 requirement
 - Prefix special modes in v1 ([08](08-id-prefix-special-cases.md))

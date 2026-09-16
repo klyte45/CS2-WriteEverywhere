@@ -1,65 +1,68 @@
-# `updateGroupId` type tradeoffs
+# `updateGroup` storage — type tradeoffs
 
-*Settled for implementation docs. Tradeoff table retained for rationale.*
+*Settled: multi-group `DynamicBuffer` of arbitrary `uint` on a dedicated component (not Transform).*
 
 ## Settled choice
 
 | Layer | Type / behaviour |
 |-------|------------------|
-| Component field | **`uint`** — **arbitrary** value chosen by the user or by a registering mod |
-| Off sentinel | **`0`** (`0x00000000`) — not PSL; never attach `WEFormulaeFrozen`; ignore stray Frozen |
-| Display / authorship format | Always **8-digit hexadecimal** (`00000000`–`FFFFFFFF`). Optional **`0x`** prefix (accepted on parse; written in XML when non-zero) |
-| UI authorship | Enter hex (with or without `0x`) **or** pick a mod-registered group |
-| XML text | Write `0x` + 8 hex digits when **non-zero**; **omit** attribute when `0` (see [09](09-serialization-and-xml.md)) |
-| Binary / ECS | Store raw `uint` (not a string) |
-| Mod registration | Mods pass their chosen **`uint`** + locale entry (+ assembly) |
+| Host | **Dedicated buffer component** (illustrative name `WEUpdateGroup` / `WETextDataUpdateGroup`) — **not** a field on `WETextDataTransform` |
+| Element | **`uint`** (or `IBufferElementData` wrapping one `uint`) — arbitrary id |
+| Off / always-update | Buffer **missing or `Length == 0`** — not PSL; never enable `WEFormulaeFrozen` |
+| Id `0` (`0x00000000`) | **Valid** membership value — may be registered / thawed like any other id |
+| Multi-group | One entity may hold **several** ids (e.g. TOD + vehicle destination); thaw if **any** pending exact id ∈ buffer **or** mask `(g & f) == b` |
+| Query | Thaw/PSL systems filter on buffer (+ enabled Frozen) at **EntityQuery** level |
+| Display / authorship | Each id as **8-digit hex**; optional `0x` on input; XML writes `0x` + 8 digits per entry |
+| XML | **Omit** all `<updateGroup>` elements when empty; never use “omit means 0” for a single id |
+| Binary / ECS | Raw `uint` elements |
+| Presence policy | Prefer **add buffer when first id set**, **remove when emptied** — non-PSL majority stays lean |
 
-**Not** derived from a string hash. The value is opaque to WE except for equality / zero checks and hex formatting for humans/XML.
+**Not** a string hash. Opaque equality + hex formatting for humans/XML.
+
+## Why not a single `uint` on Transform
+
+| Need | Single field | Buffer component |
+|------|----------------|------------------|
+| Multiple refresh domains on one node | No (without bit tricks) | **Yes** |
+| Query without Transform | Awkward | **Yes** |
+| `0` as real group id | Conflicts with “0 = off” | **Empty = off** |
+| Builtin formula autosuggest unions | Hard | Natural set union |
 
 ## Alternatives considered
 
 | Option | Pros | Cons | Verdict |
 |--------|------|------|---------|
-| **`uint` (arbitrary)** | 4 bytes; Burst/ECS-friendly; cheap equality; fits RefreshGroup batch; hex UI/XML | Opaque unless registered with a locale label | **Chosen** |
-| `ulong` | More id space | Larger component | Rejected for v1 |
-| `FixedString32` | Human-readable in saves/components | Heavier compare/copy; empty vs `0` mapping | Rejected for component storage |
-| UI string → hash into `uint` | Friendlier free-form typing | Extra hash contract, collisions, reverse display issues | **Rejected** — value stays arbitrary |
-| Raw `string` on component | Max clarity | Unmanaged ECS cost; Burst pain | Rejected |
+| **`DynamicBuffer<uint>` (dedicated)** | Multi-group; query-level; empty = off; `0` valid | Slightly more memory/API than one field | **Chosen** |
+| Single `uint` on Transform | Simplest | No multi-group; `0` as sentinel fights valid-0 | **Rejected** |
+| `ulong` elements | More id space | Larger; unused | Rejected for v1 |
+| `FixedString32` elements | Readable | Heavy; bad for Burst thaw | Rejected |
+| Reverse index id→entities | O(members) thaw | Sync cost on edit/load/destroy | **Not required** for v1 — parallel Frozen scan is enough ([05](05-skip-and-tree-shortcircuit-design.md) / [06](06-refresh-group-command-and-bridge.md)) |
 
 ## Hex display / parse (settled)
 
 | Context | Format |
 |---------|--------|
-| UI display | Always **8 hex digits**, uppercase or lowercase — pick one at implementation and keep stable (recommend **uppercase**). May show with or without `0x` |
-| UI input | Accept `0xA1B2C3D4`, `A1B2C3D4`, and optionally shorter hex padded to 8 digits; invalid → reject / keep previous |
-| XML attribute (write) | If `0` → **omit** attribute. If non-zero → `0x` + 8 digits, e.g. `updateGroupId="0xA1B2C3D4"` |
-| XML attribute (read) | Missing / empty → `0`. Else parse `0x…` or bare hex into `uint`. Explicit `0x00000000` also → `0` |
-| Logs / warnings | Prefer `0x` + 8-digit form |
-| ECS / binary Serialize | Raw `uint` — **not** a hex string |
-
-Off in UI displays as `0x00000000` (or `00000000` if UI omits the prefix). Off in **XML** is **attribute omitted**, not written as `0x00000000`.
+| UI display (each id) | **8 hex digits** (recommend **uppercase**). May show with or without `0x` |
+| UI input | Accept `0xA1B2C3D4`, `A1B2C3D4`, shorter hex padded to 8; invalid → reject |
+| XML (write) | Each present id as one repeating **`<updateGroup>0x……</updateGroup>`**; **omit all when buffer empty** |
+| XML (read) | No `updateGroup` elements → no buffer / empty; parse each including `0x00000000` |
+| Logs | Prefer `0x` + 8-digit form per id |
+| ECS / binary | Raw `uint` — not hex strings |
 
 ## Authorship / collision stance
 
-- Users may type any non-zero id in hex, or select a registered group.
-- Mods pick their own `uint` constants (document them as `0x……` in their own docs); WE does not assign or hash them.
-- Two mods registering the **same** `uint` → **first wins** for picker label; later duplicate → **warn** ([06](06-refresh-group-command-and-bridge.md)).
-- Accidental same id across unrelated layouts/mods means they thaw together — authors coordinate ids.
+- Users may add any `uint` via hex or picker (including ids under reserved namespaces if exposed / autosuggested).
+- **Id layout:** high `ushort` = **namespace**, low `ushort` = local ([06](06-refresh-group-command-and-bridge.md)).
+- **Mod bridge:** call **`RegisterUpdateGroupNamespace(Assembly, ushort)`** first (**≤ 4** namespaces per **`Assembly` object**); then `RegisterUpdateGroup` only for ids whose `(id >> 16)` is owned by that **same `Assembly` reference**. Short name is **not** the ownership key — only for reserved-ns validation ([06](06-refresh-group-command-and-bridge.md)).
+- **Reserved namespaces:** `0x0000` (WE), `0xF450` (AddressesCS2), `0xF451` (ExtendedTransportManager); `0xF452`–`0xF45F` forbidden (`null` in ownership map). Owning mods still must claim the namespace with their `Assembly` before registering groups.
+- Two mods registering the same allowed id → **first wins** for picker label; later duplicate → **warn** ([06](06-refresh-group-command-and-bridge.md)).
+- Accidental same id across layouts still thaw together — authors coordinate via namespaces.
 
-## Host component
+## UI shell
 
-**Working assumption:** field lives on **`WETextDataTransform`** (user intent + transform already owns draw/instance formulae).
-
-Revisit during implementation if:
-
-- Transform is wrong home for serialization/XML mapping, or
-- A tiny dedicated serializable component / `WETextDataMain` field is cleaner for queries.
-
-Either way, the **type remains arbitrary `uint`**.
+Multi-group membership is edited in a **dedicated floating window** (list / add / remove), not a single inline control — see [09](09-serialization-and-xml.md).
 
 ## UI display of non-registered values
 
-When the stored id is not in the registration table:
-
-- Show **8-digit hex** (with or without `0x` per UI convention above) and allow editing in that form.
-- If it matches a registered entry, prefer the locale label in the picker / display (still may show hex as secondary).
+- Show **8-digit hex** for unknown ids; registered ids prefer locale label (hex secondary).
+- Formula annotations may **auto-add** suggested ids ([07](07-default-groups-and-formula-hooks.md)).

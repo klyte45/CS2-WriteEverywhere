@@ -1,8 +1,8 @@
 # Pseudo Static Layout (PSL) — research pack
 
-*Researched: 2026-09-15 · Design locked via plan AskQuestions · In-repo formulae pipeline + bridge patterns*
+*Researched: 2026-09-15 · Multi-group buffer revision: 2026-09-15 · In-repo formulae pipeline + bridge patterns*
 
-Reference pack for **Pseudo Static Layout**: layouts that skip formulae recalculation after one successful eval (via a non-serializable freeze tag), then re-enter eval only when a mod/tool **thaws** matching update groups — while **continuing to draw** every frame.
+Reference pack for **Pseudo Static Layout**: layouts that skip formulae recalculation after one successful eval (via a non-serializable freeze tag), then re-enter eval only when a mod/tool **thaws** matching **update groups** — while **continuing to draw** every frame.
 
 This pack is **documentation only** for research/design. Do **not** create Kanban board items from this pack unless explicitly asked.
 
@@ -12,57 +12,64 @@ This pack is **documentation only** for research/design. Do **not** create Kanba
 |----------|--------------|
 | Current formulae dirty/eval/draw pipeline facts | Implementing C# components / systems / UI |
 | PSL concept, lifecycle, inheritance rules | Creating Kanban board items via MCP |
-| `updateGroupId` type (arbitrary `uint`), naming | Editing `i18n.csv` / locale CSVs |
+| Multi-group buffer component, id type, naming | Editing `i18n.csv` / locale CSVs |
 | Skip placement (`CheckForUpdates`, not DrawTree early-return) | Compiling the solution |
-| Refresh / register bridge sketch | Shipping product code |
-| Serialization / XML / UI inheritance warnings | Prefix / special-mode implementation (deferred) |
-| Gaps + suggested later epic shape (text only) | WE-owned default group catalog |
+| Refresh / register / **namespace** bridge sketch | Shipping product code |
+| WE built-in groups + formula annotations (design) | Prefix / special-**mode** implementation (deferred; namespaces are in scope) |
+| Serialization / XML / UI inheritance warnings | Reverse-index thaw optimization (optional later) |
+| Gaps + suggested later epic shape (text only) | |
 
 ## Confirmed decisions
 
 | Decision | Choice |
 |----------|--------|
 | Product name | **Pseudo Static Layout (PSL)** |
-| Field | `updateGroupId` — **arbitrary `uint`**; display as **8 hex digits**; XML writes `0x……` when ≠ 0, **omits when 0**; **`0` = off** |
-| Freeze tag | **`WEFormulaeFrozen`** — non-serializable **`IEnableableComponent`**; **branch only**; thaw = disable, not remove |
-| Host field (working) | `WETextDataTransform` (revisit in `03` / `09` if Main / dedicated component fits better) |
-| Skip placement | Gate formulae dirty at **`CheckForUpdates`** / visit-local `formulaeFrozen`; **never** early-return `DrawTree` for Frozen |
-| Inheritance | **State only** (`formulaeFrozen` bool via DrawTree param) — **do not** copy `updateGroupId` to children |
-| Child id under ancestor | Ignored; UI shows inherited; XML load **warns** |
-| Zero id | Never add Frozen; stray Frozen **ignored** |
-| Thaw | Enqueue ids → chunked **ScheduleParallel** disable; **not** phase-locked; no immediate DirtyFormulae |
-| Editor | **Selection bypass** (extend `forceEditorRefresh`); do **not** disable Frozen on ForceReload / MarkItemDirty / EnqueueModification |
-| UI authorship | 8-digit hex (optional `0x` on input) **or** pick mod-registered group |
-| Register bridge | `(uint value, locale entry string, Assembly)` — **first wins**, duplicate → warn |
-| RefreshGroup | `params uint[]` — enqueue exact ids; chunked parallel disable (not phase-locked) |
-| Default groups | **None in WE** — mods own catalogs + refresh intelligence |
-| Prefix / special modes | **Deferred** (v1 docs default mode only) |
+| Groups storage | Dedicated **`DynamicBuffer`** component (not on `WETextDataTransform`) — query-level |
+| Element type | Arbitrary **`uint`** per entry; UI/XML as **8-digit hex** (`0x……`) |
+| Off / always-update | Buffer **missing or empty** — never enable Frozen |
+| Id `0` (`0x00000000`) | **Valid** group id (not a sentinel) |
+| Multi-group | One branch may list **several** ids; thaw if **any** exact pending id ∈ buffer **or** mask `(g & f) == b` |
+| Freeze tag | **`WEFormulaeFrozen`** — enableable; **branch only**; thaw = disable |
+| Skip placement | Gate at `CheckForUpdates` / visit `formulaeFrozen`; **never** early-return DrawTree for Frozen |
+| Inheritance | Walk bit `formulaeFrozen`; **`WETextDataTransform.propagateFormulaeFrozen`** default **true**; may opt out so freeze does not reach children |
+| Child buffer under ancestor | Ignored only under **propagating** inherited freeze; UI shows inherited; XML load **warns** |
+| Thaw | Enqueue `(b, f)` conditions (`RefreshGroup` → `(id, 0xffffffff)`; `RefreshGroupByMask`) → **single-pass** ScheduleParallel; **not** phase-locked; private JobHandle; no immediate DirtyFormulae |
+| Thaw indexing | **Full Frozen query scan** is enough for v1 — reverse index **not** required |
+| Editor | Selection bypass; do not disable Frozen on ForceReload / MarkItemDirty / EnqueueModification; **ModData button** in layout-defaults section force-unfreezes all |
+| UI authorship | **Dedicated floating window** (list/add/remove groups); hex and/or registered picker; formula annotations can **auto-union** needed groups |
+| Id layout | `uint` = **`(ushort ns << 16) \| local`**; ns owned via bridge |
+| Namespace register | `RegisterUpdateGroupNamespace(Assembly, ushort)` **before** any group under that ns; map `ushort → Assembly \| null`; ownership by **Assembly reference**; short name **only** for restricted-ns checks; **max 4 namespaces per Assembly** |
+| Group register | `(uint, locale entry, Assembly)` — ns must belong to caller; first wins, duplicate → warn |
+| Default groups | WE builtins under ns **`0x0000`** + formula annotations; mods use **claimed** namespaces |
+| Reserved namespaces | **`0x0000`** WE; **`0xF450`** AddressesCS2; **`0xF451`** ExtendedTransportManager; **`0xF452`–`0xF45F`** forbidden (`null` in map) |
+| RefreshGroup APIs | `RefreshGroup` → `(id, 0xffffffff)`; **`RefreshGroupByMask(b, f)`**; pending in **`NativeHashSet`**; job single pass `(g & f) == b` |
+| Prefix / special **modes** | **Deferred** (≠ namespace ushort; ≠ settled mask thaw) |
 
 ## Reading order
 
 1. [01-current-formulae-update-pipeline.md](01-current-formulae-update-pipeline.md) — PreCulling → dirty → formulae job
-2. [02-psl-concept-and-lifecycle.md](02-psl-concept-and-lifecycle.md) — PSL definition + freeze/thaw lifecycle + inheritance
-3. [03-update-group-id-type-tradeoffs.md](03-update-group-id-type-tradeoffs.md) — arbitrary `uint`; **8-digit hex** display / XML `0x……`
-4. [04-naming-conventions.md](04-naming-conventions.md) — PSL / `updateGroupId` / `WEFormulaeFrozen`
-5. [05-skip-and-tree-shortcircuit-design.md](05-skip-and-tree-shortcircuit-design.md) — DrawTree param + CheckForUpdates gates
-6. [06-refresh-group-command-and-bridge.md](06-refresh-group-command-and-bridge.md) — register + RefreshGroup
-7. [07-default-groups-and-formula-hooks.md](07-default-groups-and-formula-hooks.md) — WE as tool, not updater intelligence
-8. [08-id-prefix-special-cases.md](08-id-prefix-special-cases.md) — deferred prefixes / future modes
-9. [09-serialization-and-xml.md](09-serialization-and-xml.md) — XML + **all Transform representations**; non-persistent Frozen; UI
-10. [10-research-gaps-and-next.md](10-research-gaps-and-next.md) — gaps + suggested epic shape
+2. [02-psl-concept-and-lifecycle.md](02-psl-concept-and-lifecycle.md) — PSL + multi-group lifecycle + inheritance
+3. [03-update-group-id-type-tradeoffs.md](03-update-group-id-type-tradeoffs.md) — buffer of `uint`; hex; empty = off
+4. [04-naming-conventions.md](04-naming-conventions.md) — PSL / buffer type / `WEFormulaeFrozen`
+5. [05-skip-and-tree-shortcircuit-design.md](05-skip-and-tree-shortcircuit-design.md) — DrawTree + thaw scheduling
+6. [06-refresh-group-command-and-bridge.md](06-refresh-group-command-and-bridge.md) — namespace + register + RefreshGroup
+7. [07-default-groups-and-formula-hooks.md](07-default-groups-and-formula-hooks.md) — WE builtins + formula annotations
+8. [08-id-prefix-special-cases.md](08-id-prefix-special-cases.md) — deferred special **modes** (not namespaces / mask thaw)
+9. [09-serialization-and-xml.md](09-serialization-and-xml.md) — XML buffer + all representations; Frozen non-persistent
+10. [10-research-gaps-and-next.md](10-research-gaps-and-next.md) — gaps + epic shape
 
 ## Success criteria (this research pack)
 
 - [x] Folder exists under `.klyte-kanban/RefsLibrary/2026091518_pseudo-static-layout/`
-- [x] Current formulae pipeline documented from in-repo systems
-- [x] PSL lifecycle + inheritance rules documented
-- [x] Group id type settled (arbitrary `uint`) with tradeoff notes
-- [x] Naming settled (PSL / `updateGroupId` / `WEFormulaeFrozen`)
-- [x] Skip placement rejects DrawTree early-return; documents DrawTree bool + CheckForUpdates
-- [x] Bridge register + RefreshGroup sketched
-- [x] Default-groups stance: mechanism only
-- [x] Prefix modes deferred with follow-up note
-- [x] Serialization / XML / UI inheritance documented + **all Transform representations checklist** in [09](09-serialization-and-xml.md)
+- [x] Current formulae pipeline documented
+- [x] PSL lifecycle + **multi-group buffer** + inheritance / propagate flag documented
+- [x] Empty buffer = off; `0` valid id; hex display/XML
+- [x] Naming settled (buffer component + `WEFormulaeFrozen`)
+- [x] Skip placement + chunked non-phase-locked thaw documented (single-pass conditions)
+- [x] Bridge namespace + register + `RefreshGroup` / `RefreshGroupByMask` sketched
+- [x] WE default groups + formula annotation design documented
+- [x] Special **modes** deferred (namespaces + mask thaw settled)
+- [x] Serialization / UI checklist for buffer host documented
 - [x] Gaps + later epic shape listed without creating board items
 
 ## Related packs

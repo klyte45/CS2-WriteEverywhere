@@ -1,80 +1,94 @@
 # Research gaps and next steps
 
-*Follow-up inputs after this documentation pack. No Kanban tasks created here.*
+*Follow-up after this pack. No Kanban tasks created here. Multi-group + namespace + mask thaw revision.*
 
 ## Settled by this pack
 
 | Topic | Outcome |
 |-------|---------|
-| Draw vs dirty | Never early-return DrawTree for Frozen; skip at CheckForUpdates / visit `formulaeFrozen` |
-| Id type | Arbitrary `uint`; UI/XML as `0x` + 8 hex digits; `0` = off |
-| Naming | PSL; `updateGroupId`; `WEFormulaeFrozen` (**enableable**) |
-| Inheritance | State-only via DrawTree param; id not copied |
-| Thaw | Disable Frozen via pending queue + chunked parallel job; **not** phase-locked; natural re-dirty |
-| Editor | Selection bypass; do not disable Frozen on picker dirty/reload |
-| Defaults | No WE-owned group catalog |
-| Prefix modes | Deferred |
-| Bridge | Register (uint, locale key, assembly); RefreshGroup enqueues ids; chunked parallel thaw (not phase-locked) |
+| Draw vs dirty | Never early-return DrawTree for Frozen; skip at CheckForUpdates / `formulaeFrozen` |
+| Groups storage | Dedicated **`DynamicBuffer`** of `uint` (query-level); **not** on Transform |
+| Off | Empty/missing buffer; **`0` is a valid id** |
+| Id layout | `(ushort ns << 16) \| local` |
+| Multi-group / thaw match | Single pass: any buffer `g` with `(g & f) == b`; exact = `(id, 0xffffffff)` |
+| Pending set | **`NativeHashSet`** of `(b, f)` (dedupe) |
+| Naming | Buffer type (illustrative `WEUpdateGroup`) + `WEFormulaeFrozen` enableable |
+| Inheritance | Walk bit + Transform **`propagateFormulaeFrozen`** (default **true**); do not copy buffer |
+| Child buffer | Ignored / warn only under **propagating** inherited freeze |
+| Index | Reverse index **not** required for v1 |
+| Editor | Selection bypass; ModData **unfreeze-all** in `kLayoutDefaultSection`; do **not** disable Frozen on picker ForceReload / MarkItemDirty |
+| Namespaces | `RegisterUpdateGroupNamespace(Assembly, ushort)`; map `ushort → Assembly \| null`; **≤ 4** per Assembly; short name **only** for restricted ns |
+| Reserved ns | `0x0000` WE; `0xF450` AddressesCS2; `0xF451` ExtendedTransportManager; `0xF452`–`0xF45F` forbidden (`null`) |
+| Bridge thaw APIs | `RefreshGroup(params uint[])`; **`RefreshGroupByMask(uint b, uint f)`** |
+| Defaults | WE builtins under ns **`0x0000`** + formula annotations |
+| UI shell | Dedicated floating window for groups; Transform toggle for propagate |
+| XML | Repeating **`<updateGroup>0x……</updateGroup>`** (no wrapper / no `<g>`); omit all when empty |
 
 ## Remaining technical gaps (spikes)
 
 ### 1. First-visit DirtyFormulae vs Frozen
 
-Today, missing `WETextDataDirtyFormulae` causes add + early return before children. Need an explicit rule so PSL does not leave holes:
+Ensure first-visit DirtyFormulae path respects `formulaeFrozen` / editor bypass ([05](05-skip-and-tree-shortcircuit-design.md)).
 
-- Always ensure component exists once, then honour `formulaeFrozen` on later frames; or
-- Skip first-visit enable when `formulaeFrozen` but still create disabled component for archetype stability.
+### 2. Buffer presence policy
 
-### 2. Host component final choice
+Always-on empty buffer vs add-on-first-id / remove-when-empty — pick for archetype/memory.
 
-Working: `WETextDataTransform`. Spike whether Main or a dedicated serializable component is cleaner for XML + queries.
+### 3. Builtin group id assignment + annotation shape
 
-### 3. Id coordination convention
+Assign concrete WE ids under ns **`0x0000`**, document reserved namespaces + public claim rules, finalize formula metadata for autosuggest ([07](07-default-groups-and-formula-hooks.md)).
 
-Optional community/mod docs for picking non-colliding `uint` ranges — WE does not assign or hash ids.
+### 4. Autosuggest UX when formula removed
 
-### 4. Selected-subtree definition for editor bypass
+Whether to auto-remove groups that were only suggested by a removed formula.
 
-Exact rule: only `m_selectedSubEntity`, or any node under `CurrentEntity` layout tree while picker open? Recommend: selected sub-entity **or** ancestors/descendants of selection as needed for live edit of child under frozen parent.
+### 5. Selected-subtree definition for editor bypass
 
-### 5. Bridge lifecycle gaps
+`m_selectedSubEntity` only vs selected subtree under `CurrentEntity`.
 
-Deferred:
+### 6. Bridge lifecycle
 
-- Unregister update group
-- Picker refresh cadence when mods register mid-session
-- Locale ownership / missing key behaviour
-- Mod unload cleanup of registrations
+Unregister namespace/group, mid-session picker refresh, locale missing keys, mod unload cleanup, WE `Assembly` instance + short-name constant for ns `0x0000` restricted check.
 
-### 6. Query performance for RefreshGroup
+### 7. Placeholder / template trees
 
-Pending-id set + `ScheduleParallel` IJobChunk over enabled Frozen; optional per-tick budget for city-scale drip. Avoid full tree walk on thaw.
+Confirm `formulaeFrozen` inheritance (with propagate on/off) into `WETemplateUpdater` / GameProp children.
 
-### 7. Placeholder / template instance trees
+### 8. Optional later: reverse index
 
-Confirm inherited `formulaeFrozen` correctly flows into `WETemplateUpdater` children and GameProp sub-objects.
+Only if profiling shows Frozen scans hurt under frequent tiny RefreshGroup / ByMask drains.
 
 ## Suggested shape of a follow-up implementation epic
 
-**Text-only catalog** (do not create board items unless asked):
+**Text-only catalog** (do not create board items unless asked).
+
+**Verdict:** still **valid** as an 8-slice epic. Order and boundaries match current design. Notes below tightened for post-revision facts (repeating XML tags, HashSet conditions, propagate gate, ModData button, namespace map).
 
 | ID | Slice | Notes |
 |----|-------|-------|
-| PSL-01 | Components: `updateGroupId` on Transform **all representations** + `WEFormulaeFrozen` as **enableable** non-serializable | See [09](09-serialization-and-xml.md) / [05](05-skip-and-tree-shortcircuit-design.md); zero-guard |
-| PSL-02 | DrawTree param + CheckForUpdates / first-visit / GameProp edges | [05](05-skip-and-tree-shortcircuit-design.md) |
-| PSL-03 | WEUpdateFormulaesJob add Frozen on branch after success | |
-| PSL-04 | XML + WEXmlExtensions + deserialize warn | [09](09-serialization-and-xml.md) |
-| PSL-05 | Bridge register + RefreshGroup pending queue + chunked parallel thaw system | [06](06-refresh-group-command-and-bridge.md) / [05](05-skip-and-tree-shortcircuit-design.md) |
-| PSL-06 | VUIO: arbitrary string + picker + inherited UI | i18n via `*_entries.txt` |
-| PSL-07 | Playtest smoke: freeze / thaw / editor bypass / load | |
+| PSL-01 | ECS: buffer component + `WEFormulaeFrozen` enableable + Transform **`propagateFormulaeFrozen`** (default true); controller / picker bindings stubs | Empty/missing = off; gap #2 presence policy |
+| PSL-02 | DrawTree `inheritedFormulaeFrozen` + **propagate gate** + CheckForUpdates / first-visit / GameProp edges | [05](05-skip-and-tree-shortcircuit-design.md), [02](02-psl-concept-and-lifecycle.md); gaps #1, #5, #7 |
+| PSL-03 | Formulae job: enable Frozen after success when buffer non-empty | |
+| PSL-04 | XML/binary: repeating **`<updateGroup>`**; TransformXml propagate; round-trip; child-under-**propagating**-ancestor warn | [09](09-serialization-and-xml.md) |
+| PSL-05 | Bridge: namespace map (≤4, reserved/`null`, Assembly ownership) + `RegisterUpdateGroup` + `RefreshGroup` / **`RefreshGroupByMask`** → HashSet `(b,f)` + single-pass thaw; **ModData unfreeze-all** button (+ settings i18n `*_entries.txt`) | [06](06-refresh-group-command-and-bridge.md), [02](02-psl-concept-and-lifecycle.md) |
+| PSL-06 | VUIO **floating update-groups window** + Transform propagate toggle + inherited disable + annotation union | [09](09-serialization-and-xml.md), [07](07-default-groups-and-formula-hooks.md); VUIO i18n `*_entries.txt`; gap #4 |
+| PSL-07 | WE claim ns `0x0000` + builtin groups + formula annotations (as scoped) | [07](07-default-groups-and-formula-hooks.md); gap #3 |
+| PSL-08 | Playtest: multi-group, mask, exact-as-full-mask, ModData unfreeze-all, propagate on/off, empty buffer, id `0`, ns reject/cap, editor bypass, XML load/omit | |
 
-Order: PSL-01 → PSL-02/03 → PSL-04 → PSL-05 → PSL-06 → PSL-07.
+Order: **PSL-01 → PSL-02/03 → PSL-04 → PSL-05 → PSL-06 → PSL-07 → PSL-08**.
 
-**Explicitly deferred:** prefix special modes ([08](08-id-prefix-special-cases.md)); WE default group catalog ([07](07-default-groups-and-formula-hooks.md)).
+| Check | Result |
+|-------|--------|
+| Covers all settled product surfaces? | **Yes** — ECS, walk, job, XML, bridge/thaw, ModData, VUIO, builtins, playtest |
+| Missing slice needed? | **No** — ModData unfreeze fits PSL-05 (same disable path as thaw); propagate UI split Transform (PSL-06) vs field (PSL-01/04) is fine |
+| Overlap PSL-01 vs PSL-04? | Intentional: 01 = ECS/bindings; 04 = serialize/round-trip |
+| Deferred still correct? | **Yes** — special **modes** ([08](08-id-prefix-special-cases.md)); reverse-index. Namespaces + `RefreshGroupByMask` are **in** PSL-05 |
+
+**Explicitly deferred:** special **modes** ([08](08-id-prefix-special-cases.md)); reverse-index thaw. Namespace ownership and mask thaw are **not** deferred.
 
 ## MCP / sources used
 
-- In-repo C#: `WEPreCullingSystem`, `WETemplateUpdateSystem`, `WEWorldPickerController`, `WETextData*`, `BelzontWE/Bridge/*`
+- In-repo C#: `WEPreCullingSystem`, `WETemplateUpdateSystem`, `WEWorldPickerController`, `WETextData*`, `WEModData`, `BelzontWE/Bridge/*`
 - Prior RefsLibrary: `2026033023_CodeStructureAnalysis/02_Formulaes`
 - Structure template: BelzontAdr `2026090907_custom-road-name-aggregation` (format only)
 

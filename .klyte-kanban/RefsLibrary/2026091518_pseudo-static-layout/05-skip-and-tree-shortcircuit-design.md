@@ -1,6 +1,6 @@
 # Skip placement — DrawTree vs CheckForUpdates
 
-*Settled design. Rejects DrawTree early-return for Frozen.*
+*Settled design. Rejects DrawTree early-return for Frozen. Multi-group buffer revision.*
 
 ## Problem: DrawTree couples draw and dirty
 
@@ -24,25 +24,27 @@ private void DrawTree(..., bool inheritedFormulaeFrozen = false)
     // ... existing mesh/transform load ...
 
     bool formulaeFrozen = inheritedFormulaeFrozen;
+    bool hasUpdateGroups = m_updateGroupBuffer.HasBuffer(nextEntity)
+        && m_updateGroupBuffer[nextEntity].Length > 0;
     if (!formulaeFrozen
-        && m_weFormulaeFrozen.HasEnabledComponent(nextEntity)
-        && transform.updateGroupId != 0)
+        && hasUpdateGroups
+        && m_weFormulaeFrozen.HasEnabledComponent(nextEntity))
     {
         formulaeFrozen = true;
     }
 
-    bool editorBypass = isAtWeEditor && IsSelectedForPslBypass(nextEntity); // extend forceEditorRefresh
+    bool editorBypass = isAtWeEditor && IsSelectedForPslBypass(nextEntity);
     bool skipFormulaeDirty = formulaeFrozen && !editorBypass;
 
-    // All CheckForUpdates call sites: if (skipFormulaeDirty) { /* do not call / treat as false */ }
-    // else CheckForUpdates(...);
-
+    // All CheckForUpdates call sites: if (skipFormulaeDirty) skip; else CheckForUpdates(...)
     // ALWAYS continue matrix / Enqueue / child walk (subject to existing MustDraw / type rules)
 
-    // Recurse:
-    DrawTree(..., formulaeFrozen);
+    bool propagate = transform.propagateFormulaeFrozen; // WETextDataTransform; default true
+    DrawTree(..., inheritedFormulaeFrozen: formulaeFrozen && propagate);
 }
 ```
+
+When `propagateFormulaeFrozen` is **false**, this node can still skip its own formulae while children receive `inheritedFormulaeFrozen: false` and update normally ([02](02-psl-concept-and-lifecycle.md)).
 
 ### CheckForUpdates multi-gate model
 
@@ -53,130 +55,89 @@ private void DrawTree(..., bool inheritedFormulaeFrozen = false)
 | `nextUpdateFrame` not due | Today |
 | **`formulaeFrozen` (and not editor bypass)** | **PSL** — return false, do not enable dirty |
 
-`updateGroupId == 0` on the branch: **ignore** stray `WEFormulaeFrozen` (do not set `formulaeFrozen` from local tag alone).
+Empty/missing update-group buffer: **ignore** stray `WEFormulaeFrozen`.
 
-### Where `WEFormulaeFrozen` is set (prefer **enableable**)
+### Where `WEFormulaeFrozen` is set (enableable)
 
-**Recommendation:** `WEFormulaeFrozen : IComponentData, IEnableableComponent` — same family as `WETextDataDirtyFormulae` / `WEWaitingRendering`.
+`WEFormulaeFrozen : IComponentData, IEnableableComponent` — same family as `WETextDataDirtyFormulae` / `WEWaitingRendering`.
 
 | Action | Where | Mechanism |
 |--------|-------|-----------|
-| First freeze on a branch | `WEUpdateFormulaesJob` after successful eval when `updateGroupId != 0` | `AddComponent` if missing, then **`SetComponentEnabled(true)`** |
-| Later freeze (re-freeze after thaw) | Same job | **`SetComponentEnabled(true)`** only (no structural change) |
-| Thaw | RefreshGroup exact `updateGroupId` match | **`SetComponentEnabled(false)`** — do **not** remove the component |
-| Off / id cleared to `0` | Cleanup when leaving PSL | Disable; optional remove later |
-| DrawTree check | Visit start | `HasEnabledComponent<WEFormulaeFrozen>` (not mere `HasComponent`) && `updateGroupId != 0` |
+| First freeze | `WEUpdateFormulaesJob` after success when buffer **non-empty** | `AddComponent` if missing, then **enable** |
+| Later freeze | Same job | **Enable** only |
+| Thaw | `RefreshGroup` / `RefreshGroupByMask`: pending `(b, f)` with `(g & f) == b` (exact = `(id, 0xffffffff)`) | **Disable** — do not remove |
+| Buffer cleared | Leaving PSL | Disable; optional remove Frozen + buffer |
+| DrawTree check | Visit start | `HasEnabledComponent` && buffer Length > 0 |
 
-#### Why enableable is more efficient for state swapping
+#### Why enableable
 
 | Approach | Freeze / thaw cost |
 |----------|-------------------|
-| Add / Remove component | Structural archetype change — chunk moves, barrier/ECB sync, slower under batch RefreshGroup |
-| **Enable / disable** | Bit flip in enableable mask — cheap; queries can filter enabled-only |
+| Add / Remove Frozen | Structural — slower under batch thaw |
+| **Enable / disable** | Bit flip — cheap; query enabled-only |
 
-Hot path in DrawTree stays a lookup (`HasEnabledComponent`); RefreshGroup may thaw many entities at once — enableable wins there.
+**Direct job writes (no ECB)** when Frozen already exists: `ComponentLookup` / `EnabledRefRW`. First `AddComponent` still needs ECB/EM.
 
-**Multi-phase thaw:** because disable is non-structural, unfreeze work can run as jobs/systems across **multiple update phases** (or spread a large RefreshGroup over frames) without forcing archetype moves or the sync cost of Add/Remove at each step. Later systems in the same frame (or next PreCulling) simply see `HasEnabledComponent == false` and resume normal `CheckForUpdates`. Still coordinate write access / ECB playback normally — enableable is not a free-for-all race — but it removes the structural barrier that would otherwise serialize thaw.
-
-**Direct job writes (no ECB) when the component already exists:** Unity allows toggling enableable bits in-job via `ComponentLookup<T>.SetComponentEnabled` / `EnabledRefRW<T>` (write access) **without** an `EntityCommandBuffer`, because that is not a structural change. So a dedicated thaw job can disable `WEFormulaeFrozen` immediately for entities that already have the component.
-
-| Operation | ECB required? |
-|-----------|----------------|
-| **Disable / enable** existing `WEFormulaeFrozen` | **No** — direct lookup / enabled-ref in the job |
-| **First-time `AddComponent`** (never frozen before) | **Yes** (or main-thread EM) — structural |
-
-**Race-freedom ≠ skipping ECB.** Avoiding ECB removes deferred command playback and structural sync points; it does **not** by itself satisfy the job safety system.
-
-**Protocol-level mutual exclusion (intended PSL design):** if the only writers are freeze and unfreeze, the pipeline often makes simultaneous writes to the **same entity** unlikely:
-
-| Writer | When it runs | Which entities it writes |
-|--------|--------------|---------------------------|
-| Freeze | Phase-locked in `WEUpdateFormulaesJob` after dirty eval | Branches that just evaluated → typically **not** already enabled-Frozen (dirty was allowed) |
-| Unfreeze | RefreshGroup / thaw job | Query **enabled** Frozen + matching `updateGroupId` → skips already-disabled |
-| DrawTree | Earlier / separate | **Read-only** `HasEnabledComponent` for the freeze check |
-
-So: thaw does not enable; freeze does not disable; thaw’s predicate skips entities already unfrozen; freeze runs in a gap after DrawTree (RO check) and only on the dirty path. An entity that is still frozen usually never enters the freeze writer; an entity that is already thawed usually never enters the thaw writer. That **logical** non-overlap is real for the happy path.
-
-**Practical stance for docs/impl:** prefer direct in-job disable for thaw and immediate enable on freeze. First `AddComponent` remains structural (ECB / EM), separate from the enable-bit story.
+**Protocol:** freeze enables (phase-locked formulae job); thaw disables (async chunked job); DrawTree RO on the bit; overlapping writes are idempotent (`true→true` / `false→false`).
 
 ### Thaw scheduling (settled): chunked, **not** phase-locked
 
-Freeze stays **phase-locked** (formulae job). Unfreeze must **not** be locked to that phase (or to PreCulling).
-
 | Concern | Choice |
 |---------|--------|
-| Trigger | `RefreshGroup(ids)` **enqueues** work (pending id set / queue) — does not need to finish all disables inline |
-| Worker | Dedicated thaw system/job drains the pending set whenever it updates — **any** convenient update group / frame; not tied to formulae phase |
-| Parallelism | **`IJobChunk` / `ScheduleParallel`** (or equivalent) so large thaws split across chunks and run faster |
-| Cross-frame | Optional budget: process up to N chunks / entities per system tick; leftover stays pending — still not phase-locked |
-| ECB | **No** for disable (component already present); direct enableable write in the job |
-| vs freeze | May overlap freeze in wall-clock time; correctness via predicates + idempotent bits. **Do not** hand-couple to the formulae job handle. **Do not** require putting thaw into `state.Dependency` just so “the phase completes” — see below |
+| Trigger | `RefreshGroup` / **`RefreshGroupByMask`** enqueue `(b, f)` pairs ([06](06-refresh-group-command-and-bridge.md)) |
+| Worker | Thaw system drains whenever it updates — **not** tied to formulae/PreCulling |
+| Parallelism | **`IJobChunk` / `ScheduleParallel`** over **enabled Frozen + update-group buffer** |
+| Match | **Single pass:** any buffer `g` with `(g & f) == b` for any pending condition |
+| Exact encoding | `RefreshGroup(id)` → enqueue **`(id, 0xffffffff)`** |
+| Condition data | One **`NativeHashSet`** of **`(uint Base, uint Flags)`** — dedupes duplicate enqueues; exact = `(id, 0xffffffff)` |
+| Index | **No reverse index in v1** — full Frozen scan + small condition list is enough |
+| JobHandle | **System-owned**; `Complete()` before next schedule; **do not** assign into `state.Dependency` just to “finish the phase” |
+| Cross-frame | Optional budget / drip of pending work |
 
 ```csharp
-// conceptual
-// Bridge: RefreshGroup → add ids to pending NativeHashSet/queue (main thread / sync point OK)
-// Thaw system OnUpdate (not phase-locked to formulae):
-m_thawDependency.Complete(); // finish prior thaw pass before recycling buffers / re-query
+// conceptual — single predicate; unique (b, f) via HashSet
+m_thawDependency.Complete();
 var job = new WEFormulaeUnfreezeJob
 {
-    pendingIds = m_pendingIds,
-    // EnabledRefRW / ComponentLookup write for WEFormulaeFrozen — direct, no ECB
-    transformHandle = GetComponentTypeHandle<WETextDataTransform>(true),
+    pendingConditions = m_pendingConditions, // NativeHashSet<(b, f)>; exact = (id, ~0u)
+    // buffer handle + EnabledRefRW<WEFormulaeFrozen>
 };
-m_thawDependency = job.ScheduleParallel(m_frozenQuery, default);
-// intentionally NOT: state.Dependency = JobHandle.CombineDependencies(state.Dependency, m_thawDependency);
-// Phase / later systems proceed; thaw runs async. DrawTree RO + natural dirty gap tolerate lag.
+m_thawDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
+// intentionally NOT combined into state.Dependency
 ```
 
-| Approach | Use when |
-|----------|----------|
-| **ScheduleParallel + system-owned `JobHandle`** | Default — chunked, not phase-locked, **does not** stall the update phase via `state.Dependency` |
-| `.Run()` on a small pending set | Tiny RefreshGroup / tests / debug |
-| Multi-frame drip | Huge thaw — budgeted drain; still ScheduleParallel or Run on a subset; keep handle on the thaw system |
-
-**Why not `state.Dependency = …`?** Assigning the thaw handle into `state.Dependency` pulls that work into the world’s combined dependency chain for subsequent systems / barriers in that update. Thaw does **not** need to finish for the phase to be valid: disables are idempotent, DrawTree only reads the bit, and re-dirty is intentionally deferred. Prefer a **thaw-system-private** `JobHandle`: `Complete()` before the next schedule (or when disposing), ScheduleParallel with `default`/prior thaw handle only — let the phase move on.
-
-Unity may still complain if another scheduled writer to the same enableable type overlaps without a shared dependency — if that trips in practice, combine **only** with that writer’s handle, or Complete thaw before freeze’s system if they share a sync point. That is a local fix, not “thaw must be in every phase Dependency.”
-
-**Not** “must `.Run()` and finish before formulae.” DrawTree remains RO on the bit; next eligible dirty/eval after disable is enough (already settled: no immediate DirtyFormulae on thaw).
-
-Tradeoff: once added, the component stays on the entity (disabled when thawed). That is fine and matches other WE enableable tags. Do **not** serialize it ([09](09-serialization-and-xml.md)).
-
-Optional: formulae job / cleanup path disables (or strips) when `updateGroupId == 0`.
+`.Run()` remains fine for tiny pending sets / tests.
 
 ### Job side
 
-- Freeze path: enable after successful eval on branch (`updateGroupId != 0`).
-- Thaw path: parallel chunk disable for pending ids; query enabled Frozen + matching id; **async** vs phase completion.
-- Descendants under inherited freeze never get the tag; they simply never get dirtied while parent walk passes `formulaeFrozen == true`.
+- Freeze: enable after successful eval when buffer non-empty.
+- Thaw: parallel chunk disable when any buffer `g` matches any pending `(g & f) == b`; async vs phase completion.
+- Descendants: never get Frozen tag; inherit walk bit **only if** each ancestor’s Transform `propagateFormulaeFrozen` is true (default).
+
 
 ## Edge paths that must respect `formulaeFrozen`
 
-Documented from current code — implementers must not leave holes:
-
 | Path | Location (approx) | Risk |
 |------|-------------------|------|
-| First-visit DirtyFormulae add | `DrawTree` ~436–446 | Adds dirty then returns without children — must not enable dirty when `formulaeFrozen` (unless editor bypass / first-time component existence rules carefully designed) |
-| GameProp inline dirty | `DrawTree` GameProp case ~621–633 | Forces dirty when `forceEditorRefresh \|\| CheckForUpdates` — frozen gate must apply unless editor bypass |
-| `MustDraw` false path | Still calls `CheckForUpdates` then returns | Should respect `formulaeFrozen` the same way |
+| First-visit DirtyFormulae add | `DrawTree` ~436–446 | Must honour `formulaeFrozen` / editor bypass |
+| GameProp inline dirty | GameProp case ~621–633 | Same |
+| `MustDraw` false path | Calls `CheckForUpdates` then returns | Same |
 
-**First-visit nuance:** today, missing `WETextDataDirtyFormulae` component causes add + return before normal processing. PSL design should ensure that once the component exists, subsequent frames honour `formulaeFrozen`. Exact interaction with “component never added while frozen” is an implementation spike in [10](10-research-gaps-and-next.md).
+**First-visit nuance:** ensure once `WETextDataDirtyFormulae` exists, later frames honour `formulaeFrozen` ([10](10-research-gaps-and-next.md)).
 
 ## Editor selection bypass
 
-Extend GameProp precedent:
-
-- `forceEditorRefresh = isAtWeEditor && nextEntity == m_selectedSubEntity` (and/or selected subtree under CurrentEntity).
-- When true: **do not** skip CheckForUpdates for Frozen — live preview while editing.
-- Do **not** remove `WEFormulaeFrozen` on ForceReload / MarkItemDirtyForRendering / EnqueueModification.
+- Extend `forceEditorRefresh` / selected subtree: bypass `formulaeFrozen` for live preview.
+- Do **not** disable `WEFormulaeFrozen` on ForceReload / MarkItemDirty / EnqueueModification.
+- **Do** expose a ModData **SettingsUIButton** in `kLayoutDefaultSection` (with `PrefabLayoutsRefresh` / `ModulesSublayoutsRefresh`) that **disables all** enabled `WEFormulaeFrozen` — global force unfreeze ([02](02-psl-concept-and-lifecycle.md)).
 
 ## Layer summary
 
-| Layer | Frozen behaviour |
-|-------|------------------|
-| `DrawTree` | Continue draw + recurse; pass `formulaeFrozen`; check `HasEnabledComponent` |
+| Layer | Behaviour |
+|-------|-----------|
+| `DrawTree` | Continue draw + recurse; pass `formulaeFrozen && propagateFormulaeFrozen`; buffer Length + `HasEnabledComponent` |
 | `CheckForUpdates` | Skip when `formulaeFrozen` (no editor bypass) |
-| `WEUpdateFormulaesJob` | Enable Frozen on branch after success; never when id `0` |
-| RefreshGroup | **Disable** tag only |
+| `WEUpdateFormulaesJob` | Enable Frozen on branch after success if buffer non-empty |
+| RefreshGroup thaw | Single pass `(g & f) == b`; exact via `(id, 0xffffffff)`; chunked parallel; not phase-locked |
 
-“Skip local formulae but continue tree/draw” is the **default** Frozen mode — not a special prefix ([08](08-id-prefix-special-cases.md)).
+“Skip local formulae but continue tree/draw” is the **default** Frozen mode ([08](08-id-prefix-special-cases.md) deferred).

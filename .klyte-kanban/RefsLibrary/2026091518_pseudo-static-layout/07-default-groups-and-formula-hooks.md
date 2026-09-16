@@ -1,57 +1,67 @@
 # Default groups and formula hooks
 
-*Settled stance: WE is the tool, not the updater intelligence.*
+*Settled revision: WE may ship built-in groups + formula annotations; mods claim namespaces then register ids.*
 
-## Settled direction
+## Role split
 
-WE ships the **mechanism only**:
+| Actor | Owns |
+|-------|------|
+| **WE** | Buffer + Frozen mechanism; **namespace `0x0000`**; **built-in group constants**; **annotations** on those formulae for UI autosuggest; register/refresh APIs; may `RefreshGroup` for domains WE already observes |
+| **Other mods** | `RegisterUpdateGroupNamespace` then domain ids; call `RefreshGroup` when those domains change |
 
-- `updateGroupId` field + **8-digit hex** / picker UI
-- `WEFormulaeFrozen` lifecycle
-- Registration bridge for picker entries
-- `RefreshGroup` thaw API
+## Why multi-group + builtins
 
-WE does **not** ship a built-in catalog of default update groups (time-of-day, weather, vehicle events, etc.).
+Different formulae on the same node can depend on different variables (e.g. day/night vs line vehicle destination). A single id cannot express that cleanly.
 
-## Why
+WE builtin formulae can declare which update groups they need so the frontend can **union** those ids into the node’s buffer when the user uses those formulae.
 
-Most “when should this layout re-eval?” knowledge lives in **gameplay mods** (ADR, transit UIs, weather controllers, etc.). Those mods already know domain events; they should:
+## Built-in / default groups (design)
 
-1. Register a group id + locale key for authoring convenience.
-2. Call `RefreshGroup(id)` when their domain state changes.
+WE’s namespace is **`0x0000`** → internal ids **`0x00000000`–`0x0000FFFF`**. Other mods cannot claim that namespace or register groups under it ([06](06-refresh-group-command-and-bridge.md)).
 
-Keeping catalogs out of WE avoids:
+Also reserved (claim still required with the owning **`Assembly`** before group register; short name only gates who may claim):
 
-- Hard-coding game semantics into a text-layout tool
-- Version coupling between WE and every consumer domain
-- Competing “official” group lists across mods
+| Namespace | Restricted short name check |
+|-----------|-----------------------------|
+| `0xF450` | `AddressesCS2` |
+| `0xF451` | `ExtendedTransportManager` |
+| `0xF452`–`0xF45F` | **Nobody** (map value `null`) |
 
-## Formula conventions (documentation only)
+Other mods pick any **unclaimed, non-forbidden** `ushort` namespace(s) (**up to 4** per **`Assembly`**), register them with that assembly object, then use ids `(ns << 16) | local`.
 
-Without shipping ids, docs / wiki may suggest **conventions** for community mods, e.g.:
+WE may document and register builtins under `0x0000`, and refresh them when applicable.
 
-| Convention idea | Example id (illustrative) | Owner |
-|-----------------|---------------------------|-------|
-| Clock / TOD | `0x4B450001` | Time/weather mod |
-| Line / vehicle | `0x4B450002` | Transit UI mod |
-| Building state | `0x4B450003` | Economy / ADR |
+Illustrative only (final values at implementation — must stay in WE namespace):
 
-These are **not** reserved by WE and are **not** registered unless a mod does so.
+| Domain | Example id | Typical refresh |
+|--------|------------|-----------------|
+| Day / night / TOD | `0x00000001` | When lighting/TOD band changes |
+| Vehicle / line destination | `0x00000002` | When route/destination context changes |
+| … | `0x0000…` | … |
 
-## Formulas that “seem to take advantage”
+Id **`0x00000000`** is allowed as a WE-internal (or user-typed) membership value; it is not “off.” Off remains an **empty buffer**.
 
-Dynamic formulae that change rarely (building name once, static address, one-shot spawn text) benefit from PSL **when an external event** can thaw. Continuous formulae (seconds clock, flashing) should keep `updateGroupId == 0` or thaw every tick (defeating PSL).
+## Formula annotations
 
-Guidance for layout authors:
+Builtin (and later mod-exposed) formulae carry metadata such as `RequiredUpdateGroups: uint[]`.
 
-- Use PSL when content is event-driven.
-- Leave group `0` when content must poll every formulae interval.
+Frontend behaviour (design):
 
-## Optional later: WE-owned samples
+1. User assigns / edits a formula that has annotations.
+2. Floating update-groups window **offers or auto-unions** those group ids into the branch’s buffer (deduped) ([09](09-serialization-and-xml.md)).
+3. Clear which entries were auto-suggested vs user-authored (i18n later).
+4. Removing a formula may offer to drop groups that were only suggested by that formula (implementation detail / gap).
 
-If WE ever ships sample layouts that demonstrate PSL, prefer:
+Custom free-form formulae without annotations → no autosuggest.
 
-- Document-only sample ids, or
-- A **dev/sample** registration behind an explicit sample assembly
+## Author guidance
 
-Not a production default catalog in core WE.
+- Use PSL (non-empty buffer) when content is **event-driven** across one or more domains.
+- Leave buffer **empty** when content must poll every formulae interval.
+- Prefer annotated builtins / registered groups over raw hex when available.
+- Mod authors: **claim namespace(s) first** (**≤ 4**), then register group ids under those high-16 bits.
+
+## Non-goals
+
+- Encoding multiple **modes** in one `uint` via opaque prefixes ([08](08-id-prefix-special-cases.md) deferred) — **namespaces** are settled in [06](06-refresh-group-command-and-bridge.md).
+- Reverse-index thaw as a v1 requirement ([03](03-update-group-id-type-tradeoffs.md)).

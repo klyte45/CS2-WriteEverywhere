@@ -1,87 +1,116 @@
 # Serialization, XML, and UI
 
-*Design for later implementation. Not product code.*
+*Design for later implementation. Multi-group buffer revision.*
 
 ## What persists
 
 | Data | Persist? | Where |
 |------|----------|-------|
-| `updateGroupId` (arbitrary `uint`) | **Yes** | All Transform representations below |
-| `WEFormulaeFrozen` | **No** | Runtime-only **enableable** tag; must not save |
+| Update-group **buffer** (`uint` ids) | **Yes** | Dedicated XML section + binary; all host representations below |
+| **`propagateFormulaeFrozen`** (Transform) | **Yes** | On `WETextDataTransform` / TransformXml; default **`true`**; omit-on-write when true if desired |
+| `WEFormulaeFrozen` | **No** | Runtime enableable tag only |
 
-On load: nodes start **unfrozen** (tag absent or disabled). First eligible formulae pass after load evaluates, then job enables Frozen when id ≠ 0.
+On load: unfrozen (Frozen absent/disabled). First eligible eval with **non-empty** buffer → enable Frozen. Missing propagate flag → **true**.
 
-## Required: `updateGroupId` on **all** Transform representations
+## Required: update groups on **all** host representations
 
-**Settled requirement for implementation:** if the host remains `WETextDataTransform`, the field must be added and wired everywhere Transform is represented — not only the ECS struct. Omit = `0`.
+Host is a **dedicated buffer component** (not Transform). Wire it everywhere that host is represented.
 
-| Representation | File / location | What to do |
-|----------------|-----------------|------------|
-| ECS component | `WETextDataTransform.cs` | Add `public uint updateGroupId;` |
-| Default factory | `WETextDataTransform.CreateDefault` | Leave `0` (default) |
-| XML DTO | `WETextDataXml.TransformXml` | String attribute `0x` + 8 hex digits when ≠ 0; **omit when 0**. Map to/from `uint` in ToXml/ToComponent |
-| XML binary | `TransformXml.Serialize` / `Deserialize` | Bump `CURRENT_VERSION` (today **6**); write/read raw `uint`; older versions → `0` |
-| Round-trip map | `WEXmlExtensions.ToXml` / `ToComponent` | Format out / parse in per hex rules |
-| Layout spawn | `WELayoutUtility` / entity create paths using `CreateDefault` or `ToComponent` | Inherit via factory / XML map (no special case if those are complete) |
-| Picker controller | `WETextDataTransformController` | Binding(s); UI side shows/edits 8-digit hex |
-| Frontend mirror | `WorldPickerService.tsx` `WETextDataTransformController` | Same binding key(s); hex format in controls |
-| Tool UI | Transform / PSL controls in VUIO | Hex entry (`0x` optional on input) + registered picker; inherited disable |
-| Unit tests | `WETextDataTransformTests`, `WEXmlExtensionsTests` (where applicable) | Default `0`; XML **omits** attr when 0; writes `0x……` when non-zero; parse with/without `0x`; missing attr → 0; versioned binary deserialize |
+| Representation | What to do |
+|----------------|------------|
+| ECS | `IBufferElementData` + `DynamicBuffer` on WE text entities when PSL used |
+| Default / spawn | No buffer or empty → not PSL |
+| XML DTO | Repeated **`<updateGroup>`** elements (hex text); **omit all** when empty |
+| XML binary | Versioned serialize of `uint[]` / buffer; older versions → empty |
+| Round-trip map | `WEXmlExtensions` (or sibling) ToXml / ToComponents / ToEntity |
+| Layout spawn | `WELayoutUtility` paths create buffer from XML when present |
+| Controller | Bindings for multi-id get/set + **Transform propagate flag** + inherited indicator |
+| Frontend | `WorldPickerService` mirror + **dedicated floating window** for groups; Transform UI for propagate toggle |
+| Tool UI | Toolbar toggle → floating update-groups panel; Transform: “Propagate freeze to children”; inherited disable when applicable |
+| Unit tests | Empty omit; round-trip including `0x00000000`; propagate default true; child-under-**propagating** ancestor warn |
 
-`WEFormulaeFrozen` is **not** part of any of these representations.
-
-If implementation later moves the field off Transform onto Main / a dedicated component, the same “all representations of **that** host” rule applies — update this checklist.
+`WEFormulaeFrozen` is never in XML / layout export.
 
 ## XML mapping (settled format)
 
-- `[XmlAttribute]` on `TransformXml` as a **string**:
-  - **Write:** if `updateGroupId == 0` → **omit** the attribute. If non-zero → always `0x` + 8 hex digits, e.g. `updateGroupId="0xA1B2C3D4"`.
-  - **Read:** missing / empty attribute → `0`. Otherwise accept `0x…` or bare 8-digit hex → `uint`. Explicit `0x00000000` (if ever present) also → `0`.
-- Binary writer still stores raw `uint` (not the hex string).
-- Shared format helpers should live near WEXmlExtensions / a small util so UI and XML stay consistent ([03](03-update-group-id-type-tradeoffs.md)).
+Repeat the **`updateGroup`** element once per id (same pattern as repeating `variable` / `children` siblings — **not** a wrapper with `<g>` children):
 
-Related files today:
+```xml
+<!-- omit all updateGroup elements when buffer empty -->
+<updateGroup>0x00000000</updateGroup>
+<updateGroup>0xA1B2C3D4</updateGroup>
+```
 
-- `BelzontWE/Components/WETextData/WETextDataTransform.cs`
-- `BelzontWE/IO/WETextDataXml.cs` (`TransformXml`)
-- `BelzontWE/IO/WETextDataXmlTree.cs`
-- `BelzontWE/Utils/WEXmlExtensions.cs`
-- `BelzontWE/Utils/WELayoutUtility.cs`
-- `BelzontWE/Controllers/Data/WETextDataTransformController.cs`
-- `_Frontends/UI/k45-we-vuio/src/services/WorldPickerService.tsx`
+Illustrative DTO (on the node Xml type, e.g. beside other `[XmlElement]` fields):
 
-## Child id under ancestor (settled)
+```csharp
+[XmlElement("updateGroup")]
+public string[] updateGroup; // or equivalent; each value = "0x" + 8 hex digits
+```
 
-On deserialize / layout materialize, when walking the XML tree:
+| Rule | Behaviour |
+|------|-----------|
+| Write | Empty buffer → **omit** every `updateGroup` element. Each id → one `<updateGroup>0x……</updateGroup>` (8 hex digits, including zero). Dedupe. |
+| Read | No `updateGroup` elements → no buffer / empty. Parse each element; `0x00000000` is a real member. |
+| Binary | Raw `uint` sequence + version — not hex strings |
 
-1. Track whether an **ancestor** already has non-zero `updateGroupId`.
-2. If a **child** also has non-zero id:
-   - **Log a warning** (include layout name / node path / both ids if available).
-   - Prefer **ignore child id** (treat as `0` at runtime) — do not copy parent id onto child.
-3. Never “fix down” parent id into child components.
+Shared hex helpers for UI + XML ([03](03-update-group-id-type-tradeoffs.md)).
 
-Same rule for UI edits that would set a child id while parent already has one: disable control + show inherited indicator.
+Related files:
+
+- New buffer component under `BelzontWE/Components/…`
+- **`WETextDataTransform`** (+ TransformXml) for **`propagateFormulaeFrozen`**
+- `BelzontWE/IO/WETextDataXml.cs` / `WETextDataXmlTree.cs`
+- `BelzontWE/Utils/WEXmlExtensions.cs` / `WELayoutUtility.cs`
+- Controllers + `_Frontends/UI/k45-we-vuio/…`
+
+## Child groups under ancestor (settled)
+
+On deserialize / materialize / runtime walk:
+
+1. Track whether an **ancestor** is on a **propagating** frozen path (ancestor has non-empty groups **or** is itself under inherited freeze, **and** each hop has `propagateFormulaeFrozen == true`).
+2. If a **child** has a non-empty buffer **while under a propagating ancestor**:
+   - **Log a warning** (layout / path / ids).
+   - Prefer **ignore child buffer** at runtime.
+3. If an ancestor has groups but **`propagateFormulaeFrozen == false`**, child buffers are **valid** (independent PSL).
+4. Never copy parent buffer onto children.
+
+UI: disable the update-groups floating window’s local editor only when **inherited freeze** reaches this node; show inherited indicator. Propagate toggle lives on **Transform** (default on).
+
+
+## UI surface: dedicated floating window (settled)
+
+Because a branch may hold **several** update groups, authorship is **not** a single inline field on the main tool strip. Ship a **new floating window** whose only job is to **list / add / remove** groups for the current item — same pattern as existing tool floating panels (`WELayoutVariablesView`, `WEInstancingView`, `WETextAppearenceSettings`, etc.):
+
+| Aspect | Design |
+|--------|--------|
+| Host | `_Frontends/UI/k45-we-vuio/src/toolOptions/` — new view (e.g. `WEUpdateGroupsView`) |
+| Shell | `Portal` + draggable `Panel` + `k45_we_floatingSettingsPanel` (+ scroll/list layout like Variables when useful) |
+| Open / close | Boolean display flag from `WriteEverywhereToolOptions` (same as `displayVariablesWindow` / `displayInstancingWindow`) |
+| Contents | Current membership list (label and/or hex); **add** (registered picker and/or arbitrary hex); **remove** per row |
+| Extras in this window | Formula autosuggest / auto-union affordances; inherited-disable + “Inherited from parent” when applicable |
+| Out of scope for this window | Formulae editing, appearance — group membership only. **Propagate-freeze toggle** is on Transform UI (may deep-link / note here) |
+
+Main tool options may show a compact summary or toggle only; **all** multi-group editing lives in the floating window.
 
 ## UI requirements
 
 | Situation | UI behaviour |
 |-----------|--------------|
-| Branch, id = 0 | Editable: 8-digit hex (`0x00000000`) and/or registered picker |
-| Branch, id ≠ 0 | Show registered locale label if id known; else show `0x` + 8 hex digits |
-| Child under ancestor with id ≠ 0 | **Disable** local group control; show “Inherited from parent” (or equivalent i18n key via `*_entries.txt` later) |
-| Inherited + Frozen | Still draw; no need to show Frozen in UI unless useful for debug |
-
-i18n: agents write `*_entries.txt` / lang md only when implementing UI — never edit `i18n.csv` in this research pack.
+| Branch, empty buffer | Floating window editable: multi-id hex + registered picker + formula autosuggest |
+| Branch, non-empty | Floating window lists each id (label/hex); allow add/remove |
+| Transform | Toggle **Propagate freeze to children** (default **on**) |
+| Child under **propagating** frozen ancestor | Floating window **disabled** for local groups; “Inherited from parent” |
+| Child under frozen ancestor with propagate **off** | Local groups editable; not inherited |
+| Inherited + Frozen | Still draw (no UI change required for draw) |
 
 ## Non-serializable Frozen pattern
 
-Match other WE enableable runtime tags (`WEWaitingRendering`, `WETextDataDirtyFormulae`):
-
 - `WEFormulaeFrozen : IComponentData, IEnableableComponent`
-- Never appear in layout XML / TransformXml
-- After load / template spawn: absent or disabled until job enables it
+- Never in layout XML
+- After load: absent/disabled until job enables
 - Thaw = disable; freeze = enable (add once if missing)
 
 ## Editor vs save
 
-Selection bypass does not persist. Saved layouts only store `updateGroupId` values; freeze state always rebuilds after load.
+Selection bypass does not persist. Saves store the **id list** only; freeze rebuilds after load.
