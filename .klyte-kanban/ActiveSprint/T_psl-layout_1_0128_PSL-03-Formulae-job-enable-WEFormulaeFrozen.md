@@ -1,3 +1,4 @@
+**End time:** 2026-09-16 01:09 -0300
 **Start time:** 2026-09-16 01:05 -0300
 # [0128] PSL-03-Formulae-job-enable-WEFormulaeFrozen
 
@@ -35,7 +36,7 @@ Third task of epic psl-layout (catalog 10 PSL-03). After successful formulae eva
 - [x] Never enables Frozen when buffer missing or empty
 - [x] Adds component once if absent then enables; later success only enables
 - [x] Does not clear or write update-group buffer
-- [ ] Compile succeeds after user builds solution
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -47,6 +48,7 @@ Third task of epic psl-layout (catalog 10 PSL-03). After successful formulae eva
 4. Catalog: 02 lifecycle; 05 job side
 5. WEUpdateFormulaesJob: after successful eval + DirtyFormulae clear, if TryGetBuffer WEUpdateGroup Length>0 then AddComponent WEFormulaeFrozen if missing and SetComponentEnabled true via ECB
 6. Does not touch buffer contents; empty/missing buffer never enables Frozen; thaw remains PSL-05
+7. Validated; product committed with WEUpdateFormulaesJob freeze enable
 
 ---
 
