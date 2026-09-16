@@ -32,12 +32,12 @@ Second task of epic psl-layout (catalog 10 PSL-02). Add DrawTree inheritedFormul
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] DrawTree takes inheritedFormulaeFrozen (default false) and computes visit formulaeFrozen per pack 02/05
-- [ ] CheckForUpdates skipped when formulaeFrozen and not editor bypass
-- [ ] First-visit DirtyFormulae path and GameProp inline dirty honour formulaeFrozen / bypass
-- [ ] Children receive inheritedFormulaeFrozen only when propagateFormulaeFrozen is true
-- [ ] No early-return / hide of Frozen entities in DrawTree
-- [ ] Editor bypass rule locked (selected sub-entity vs subtree — gap #5) and implemented
+- [x] DrawTree takes inheritedFormulaeFrozen (default false) and computes visit formulaeFrozen per pack 02/05
+- [x] CheckForUpdates skipped when formulaeFrozen and not editor bypass
+- [x] First-visit DirtyFormulae path and GameProp inline dirty honour formulaeFrozen / bypass
+- [x] Children receive inheritedFormulaeFrozen only when propagateFormulaeFrozen is true
+- [x] No early-return / hide of Frozen entities in DrawTree
+- [x] Editor bypass rule locked (selected sub-entity vs subtree — gap #5) and implemented
 - [ ] Placeholder / template / GameProp children behave correctly with propagate on and off (gap #7 smoke)
 - [ ] Compile succeeds after user builds solution
 
@@ -51,6 +51,10 @@ Second task of epic psl-layout (catalog 10 PSL-02). Add DrawTree inheritedFormul
 4. Read Transform.propagateFormulaeFrozen when passing to children
 5. Do not disable Frozen on ForceReload / MarkItemDirty / EnqueueModification
 6. Catalog: 05-skip-and-tree-shortcircuit-design.md; 02 inheritance
+7. DrawTree(+inheritedFormulaeFrozen): visit formulaeFrozen from inheritance OR (non-empty WEUpdateGroup + enabled WEFormulaeFrozen); skipFormulaeDirty = frozen && !(editor && selectedSubEntity); children get formulaeFrozen && transform.propagateFormulaeFrozen
+8. Gap #5 locked: editor bypass = selected sub-entity only (mirrors GameProp forceEditorRefresh) — not full CurrentEntity subtree
+9. Gated: first-visit DirtyFormulae, MustDraw-false CheckForUpdates, all type branches incl. Matrix/Placeholder/WhiteCube/WhiteTexture/default, GameProp inline dirty
+10. Lookups: BufferLookup<WEUpdateGroup> + ComponentLookup<WEFormulaeFrozen> on job; RefsLibrary 05+10 gap #5 updated
 
 ---
 

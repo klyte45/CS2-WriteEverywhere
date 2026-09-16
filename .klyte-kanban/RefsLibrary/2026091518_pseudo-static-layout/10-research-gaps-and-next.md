@@ -42,9 +42,9 @@ Assign concrete WE ids under ns **`0x0000`**, document reserved namespaces + pub
 
 Whether to auto-remove groups that were only suggested by a removed formula.
 
-### 5. Selected-subtree definition for editor bypass
+### 5. Selected-subtree definition for editor bypass — **locked (PSL-02)**
 
-`m_selectedSubEntity` only vs selected subtree under `CurrentEntity`.
+**v1:** `isAtWeEditor && nextEntity == m_selectedSubEntity` only (same scope as GameProp `forceEditorRefresh`). Not selected-subtree under `CurrentEntity`.
 
 ### 6. Bridge lifecycle
 

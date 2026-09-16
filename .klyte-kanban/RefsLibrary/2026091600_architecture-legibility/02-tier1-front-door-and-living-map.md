@@ -120,7 +120,7 @@ Additional errors below the map:
 | # | Recommendation | Status | Evidence |
 |---|----------------|--------|----------|
 | 1 | Promote `Templates/` to top-level | **Done** | `BelzontWE/Templates/` exists with 12 files |
-| 2 | Consolidate value wrapper types | Open | 8 near-identical `WETextDataValue*` structs remain; see [04](04-formula-field-recipe.md) |
+| 2 | Consolidate value wrapper types | Open | 6 near-identical `WETextDataValue*` structs remain; see [04](04-formula-field-recipe.md) |
 | 3 | BuiltinFn registration pattern | **Done (additive)** | `WEBuiltinAttributes.cs` provides `[WEBuiltinFunction]` / `[WEFormula]`; discovery unchanged |
 | 4 | Sub-organize `Controllers/` | **Done** | `Controllers/Base/`, `Data/`, `Library/` exist |
 | 5 | Centralize magic constants | **Done** | `Utils/WEConstants.cs` exists, with `WEConstantsTests.cs` |

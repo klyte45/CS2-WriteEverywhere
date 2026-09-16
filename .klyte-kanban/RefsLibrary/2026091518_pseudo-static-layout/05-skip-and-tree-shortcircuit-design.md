@@ -127,7 +127,7 @@ m_thawDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
 
 ## Editor selection bypass
 
-- Extend `forceEditorRefresh` / selected subtree: bypass `formulaeFrozen` for live preview.
+- **Locked (PSL-02 / gap #5):** bypass is **selected sub-entity only** — `isAtWeEditor && nextEntity == m_selectedSubEntity` (same as GameProp `forceEditorRefresh`). Not full selected subtree under `CurrentEntity`.
 - Do **not** disable `WEFormulaeFrozen` on ForceReload / MarkItemDirty / EnqueueModification.
 - **Do** expose a ModData **SettingsUIButton** in `kLayoutDefaultSection` (with `PrefabLayoutsRefresh` / `ModulesSublayoutsRefresh`) that **disables all** enabled `WEFormulaeFrozen` — global force unfreeze ([02](02-psl-concept-and-lifecycle.md)).
 
