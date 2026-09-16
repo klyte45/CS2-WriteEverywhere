@@ -51,6 +51,10 @@ Eighth and final task of epic psl-layout (catalog 10 PSL-08). Playtest / smoke m
 2. Call RefreshGroup / RefreshGroupByMask from a temp debug path or dependent mod stub if needed
 3. Record results in task Other Notes
 4. Catalog: 10-research-gaps-and-next.md PSL-08
+5. DEBUG DebugController + DebugService: refreshUpdateGroups, refreshUpdateGroupByMask, formulaeUnfreezeAll, isFormulaeFrozen
+6. Fixture BelzontWE.Tests/Fixtures/PSL08-Smoke-MultiGroup.xml
+7. Playtest matrix RefsLibrary/.../11-psl-08-playtest-matrix.md
+8. Unit: non-WE cannot claim ns 0x0000; fifth ns claim rejected
 
 ---
 
