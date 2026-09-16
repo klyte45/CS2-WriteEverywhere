@@ -14,6 +14,12 @@ namespace BelzontWE
         public WEPlacementAlignment alignment;
         public bool useAbsoluteSizeEditing;
 
+        /// <summary>
+        /// When true (default), a Frozen visit passes inherited formulae-frozen state to children.
+        /// When false, this node may be frozen while children keep independent formulae updates.
+        /// </summary>
+        public bool propagateFormulaeFrozen;
+
         public bool useFormulaeToCheckIfDraw;
         private bool lastUpdateUseFormulaeToCheckIfDraw;
         private WETextDataValueFloat mustDrawFn;
@@ -164,6 +170,7 @@ namespace BelzontWE
                 offsetRotation = new(0, 0, 0, 1),
                 scale = new(1, 1, 1),
                 pivot = WEPlacementPivot.MiddleCenter,
+                propagateFormulaeFrozen = true,
                 mustDrawFn = new WETextDataValueFloat
                 {
                     defaultValue = 1

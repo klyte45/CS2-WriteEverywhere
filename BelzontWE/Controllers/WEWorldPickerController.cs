@@ -343,6 +343,12 @@ namespace BelzontWE
             }
         }
 
+        internal void EnqueueAction(System.Action action)
+        {
+            if (action is null || !IsValidEditingItem()) return;
+            m_executionQueue.Enqueue(action);
+        }
+
         private void DoWithBuffer<T>(Entity parent, Action<DynamicBuffer<T>> task) where T : unmanaged, IBufferElementData
         {
             if (BasicIMod.DebugMode) LogUtils.DoLog($"!!ad  + {m_EndBarrier} | {parent}");

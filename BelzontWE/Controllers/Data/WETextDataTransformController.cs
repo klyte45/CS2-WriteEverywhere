@@ -50,6 +50,12 @@ namespace BelzontWE
         public MultiUIValueBinding<int> ArrayInstancingGapMetersFormulaeCompileResult { get; private set; }
         public MultiUIValueBinding<string[]> ArrayInstancingGapMetersFormulaeCompileResultErrorArgs { get; private set; }
 
+        /// <summary>PSL: when true (default), freeze inherits to children.</summary>
+        public MultiUIValueBinding<bool> PropagateFormulaeFrozen { get; private set; }
+
+        /// <summary>PSL update-group membership (empty = not PSL). Stub for floating window (PSL-06).</summary>
+        public MultiUIValueBinding<uint[]> UpdateGroups { get; private set; }
+
         protected override void DoInitValueBindings(Action<string, object[]> EventCaller, Action<string, Delegate> CallBinder)
         {
             m_pickerController = World.GetExistingSystemManaged<WEWorldPickerController>();
@@ -91,6 +97,9 @@ namespace BelzontWE
 
             ArrayAxisGrowthOrder = new(default, $"{PREFIX}{nameof(ArrayAxisGrowthOrder)}", EventCaller, CallBinder, (x, _) => (int)x, (x, _) => (ArrayInstancingAxisOrder)x);
 
+            PropagateFormulaeFrozen = new(true, $"{PREFIX}{nameof(PropagateFormulaeFrozen)}", EventCaller, CallBinder);
+            UpdateGroups = new(System.Array.Empty<uint>(), $"{PREFIX}{nameof(UpdateGroups)}", EventCaller, CallBinder);
+
 
             CurrentScale.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.scale = x; return currentItem; });
             CurrentRotation.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.offsetRotation = KMathUtils.UnityEulerToQuaternion(x); return currentItem; });
@@ -120,6 +129,19 @@ namespace BelzontWE
 
             ArrayAxisGrowthOrder.OnScreenValueChanged += (x) => PickerController.EnqueueModification<ArrayInstancingAxisOrder, WETextDataTransform>(x, (x, currentItem) => { currentItem.arrayAxisGrowthOrder = x; EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
 
+            PropagateFormulaeFrozen.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.propagateFormulaeFrozen = x; return currentItem; });
+            UpdateGroups.OnScreenValueChanged += (ids) =>
+            {
+                if (!PickerController.IsValidEditingItem()) return;
+                var subEntity = m_pickerController.CurrentSubEntity.Value;
+                var idsCopy = ids ?? System.Array.Empty<uint>();
+                PickerController.EnqueueAction(() =>
+                {
+                    WEUpdateGroup.SetIds(EntityManager, subEntity, idsCopy);
+                    PickerController.MarkItemDirtyForRendering(subEntity);
+                });
+            };
+
         }
 
         public override void OnCurrentItemChanged(Entity entity)
@@ -132,6 +154,8 @@ namespace BelzontWE
             UseAbsoluteSizeEditing.Value = transform.useAbsoluteSizeEditing;
             Pivot.Value = transform.pivot;
             UseFormulaeToCheckIfDraw.Value = transform.useFormulaeToCheckIfDraw;
+            PropagateFormulaeFrozen.Value = transform.propagateFormulaeFrozen;
+            UpdateGroups.Value = WEUpdateGroup.GetIds(EntityManager, entity);
             ResetScreenFormulaeValue(transform.MustDrawFormulae, MustDrawFnFormulaeStr, MustDrawFnFormulaeCompileResult, MustDrawFnFormulaeCompileResultErrorArgs);
 
             ArrayInstancing.Value = transform.ArrayInstancing;

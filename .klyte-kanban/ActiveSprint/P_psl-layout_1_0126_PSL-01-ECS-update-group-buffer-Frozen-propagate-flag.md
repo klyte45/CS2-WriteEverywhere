@@ -35,13 +35,13 @@ First task of epic psl-layout (catalog RefsLibrary 10 PSL-01). Add dedicated Dyn
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] IBufferElementData buffer type exists (final name locked: WEUpdateGroup or WETextDataUpdateGroup) holding one uint per element
-- [ ] WEFormulaeFrozen enableable IComponentData exists; never serialized
-- [ ] WETextDataTransform has propagateFormulaeFrozen bool default true
-- [ ] Buffer presence policy locked (prefer add on first id / remove when emptied) and documented in code comments if non-obvious
-- [ ] Controller/picker bindings can read/write buffer membership and propagate flag for current item (stubs OK if UI window is later)
-- [ ] No DrawTree formulaeFrozen gate, no RefreshGroup, no XML repeating updateGroup yet
-- [ ] Compile succeeds after user builds solution
+- [x] IBufferElementData buffer type exists (final name locked: WEUpdateGroup or WETextDataUpdateGroup) holding one uint per element
+- [x] WEFormulaeFrozen enableable IComponentData exists; never serialized
+- [x] WETextDataTransform has propagateFormulaeFrozen bool default true
+- [x] Buffer presence policy locked (prefer add on first id / remove when emptied) and documented in code comments if non-obvious
+- [x] Controller/picker bindings can read/write buffer membership and propagate flag for current item (stubs OK if UI window is later)
+- [x] No DrawTree formulaeFrozen gate, no RefreshGroup, no XML repeating updateGroup yet
+- [x] Compile succeeds after user builds solution
 
 ---
 
