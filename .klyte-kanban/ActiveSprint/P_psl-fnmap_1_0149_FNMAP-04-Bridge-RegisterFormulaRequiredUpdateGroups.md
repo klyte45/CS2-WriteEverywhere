@@ -62,6 +62,9 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 11. Formula method register looks up DeclaringType in the class registry; if missing, return false and do not store groups
 12. Class + method registries are the soft-dep equivalent of [WEBuiltinFunction] + [WEFormula]; first-party builtins keep attributes
 13. Optional: unregister class clears or orphans method entries — define and test
+14. Also corrected FNMAP-03 thaw: missing domain subject/rows for E-scoped membership → global-like unfreeze (not safe miss); updated RefsLibrary 03-entity-refresh-api.md
+15. API: RegisterFormulaUtilityClass(Type, category) then RegisterFormulaRequiredUpdateGroups(MethodInfo, uint[]); UnregisterFormulaUtilityClass clears class + methods
+16. Shared WEFormulaeHelper.IsRegisterableFormulaMethod; WEUpdateGroupFormulaBridgeRegistry side maps; annotations prefer attribute then bridge; WEStaticMethodDesc.From uses bridge category
 
 ---
 
