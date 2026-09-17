@@ -34,6 +34,7 @@ Does **not** reopen PSL-01…08 product DoD. Consumes PSL-07 annotation shape (`
 | [04-group-catalog.md](04-group-catalog.md) | Proposed groups: id, scope, domain entity, observer hooks |
 | [05-formula-to-groups.md](05-formula-to-groups.md) | Every builtin method ↔ groups (many-to-many) |
 | [06-research-gaps.md](06-research-gaps.md) | Open spikes; why work may split across tasks |
+| [07-observer-placement/](07-observer-placement/00-README.md) | **Where** each feature’s Refresh hooks live (one doc per feature; code sketches) |
 
 ## Non-goals
 
@@ -50,10 +51,12 @@ Non-binding catalog for a later backlog pass:
 | FNMAP-01 | Lock id layout + expand `WEBuiltinUpdateGroups` + `*_entries.txt` locale keys | [01](01-id-layout-feature-event.md), [04](04-group-catalog.md) |
 | FNMAP-02 | Annotate `RequiredUpdateGroups` on all builtins from [05](05-formula-to-groups.md) | [05](05-formula-to-groups.md) |
 | FNMAP-03 | Entity-scoped Refresh (system + bridge) + domain-entity filter / binding | [02](02-global-vs-entity-bounded.md), [03](03-entity-refresh-api.md) |
-| FNMAP-04 | Wire global observers / hooks from [04](04-group-catalog.md) (incl. `SimulationFrame`) | [04](04-group-catalog.md) |
-| FNMAP-05 | Wire entity-bounded hooks (route/vehicle/building/…) | [04](04-group-catalog.md), [03](03-entity-refresh-api.md) |
+| FNMAP-obs-0x00 … 0x05 | One task per **global** feature observer wiring | [07](07-observer-placement/00-README.md) matching doc |
+| FNMAP-obs-0x10 … 0x15 | One task per **entity** feature observer wiring (after FNMAP-03) | [07](07-observer-placement/00-README.md) matching doc |
 
-User may merge/split; create via Kanban only when requested.
+Prefer **one backlog task per feature doc** under `07-observer-placement/` rather than a single FNMAP-04/05 mega-task. User may merge/split; create via Kanban only when requested.
+
+~~FNMAP-04 / FNMAP-05~~ superseded by per-feature `FNMAP-obs-*` slices above.
 
 ## Source of truth
 

@@ -41,11 +41,11 @@ Reserved `0x00001004` for line color / future masks. No WE formula reads color t
 
 **Need:** confirm vanilla component for line color via kcs2m at implement time; keep reserved or drop until a formula exists.
 
-### 5. `GetTargetDestinationDynamic` + `SimulationFrame` cadence
+### 5. `GetTargetDestinationDynamic` + `SimulationFrame` cadence — **settled default**
 
-Dynamic destination suggests entity groups **and** global `SimulationFrame` (`0x00000501`), driven by `SimulationSystem.frameIndex`.
+Dynamic destination suggests entity groups **and** global `SimulationFrame` (`0x00000501`), driven by `SimulationSystem.frameIndex` via observer **`GetUpdateInterval` = 32** (forbid `1`). See [07 interval policy](07-observer-placement/00-README.md).
 
-**Need:** pick N-frame band / interval (every-frame thaw defeats PSL). Document that binding overrides should still Refresh `VehicleTarget` / name when they change discretely; `SimulationFrame` covers continuous sim-time drift.
+Binding overrides should still Refresh `VehicleTarget` / name when they change discretely; `SimulationFrame` covers continuous sim-time drift.
 
 ### 6. Multi-domain rows per membership
 

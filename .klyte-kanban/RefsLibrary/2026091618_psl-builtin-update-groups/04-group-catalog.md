@@ -12,7 +12,7 @@ Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key
 | Enum name (proposed) | Id | Scope | Domain entity | Description | Automatic check |
 |----------------------|-----|-------|---------------|-------------|-----------------|
 | `NeverUpdating` | `0x00000000` | G* | — | Membership that should not be thawed by domain observers; **suggested** for **constant-output** / pure-transform formulae ([policy](#policy-neverupdating-for-constant-output)) | **None** — never enqueue |
-| `DayNightEffect` | `0x00000001` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling |
+| `DayNightEffect` | `0x00000001` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling; interval **128** |
 
 \*Special: not a thaw target.
 
@@ -22,8 +22,8 @@ Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key
 
 | Enum name | Id | Scope | Domain | Description | Automatic check |
 |-----------|-----|-------|--------|-------------|-----------------|
-| `CalendarClockMinute` | `0x00000101` | G | — | Displayed clock string changes (minute-resolution TOD) | Poll `TimeSystem.normalizedTime` minute bucket; or accept continuous poll with cooldown. **Not** EffectFlagSystem day/night. |
-| `CalendarDate` | `0x00000102` | G | — | Formatted date / calendar day changes | Poll `TimeSystem.GetCurrentDateTime()` date components |
+| `CalendarClockMinute` | `0x00000101` | G | — | Displayed clock string changes (minute-resolution TOD) | Poll `TimeSystem.normalizedTime` minute bucket @ **`GetUpdateInterval` 32**; enqueue on change only. **Not** EffectFlagSystem day/night. |
+| `CalendarDate` | `0x00000102` | G | — | Formatted date / calendar day changes | Same observer; poll `TimeSystem.GetCurrentDateTime()` date components |
 
 `0x00000100` reserved (feature base; do not register as membership).
 
@@ -75,7 +75,7 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 
 | Enum name | Id | Scope | Domain | Description | Automatic check |
 |-----------|-----|-------|--------|-------------|-----------------|
-| `SimulationFrame` | `0x00000501` | G | — | Global thaw driven by `SimulationSystem.frameIndex` (for values that evolve with sim, e.g. **dynamic destination** text) | Observer: when `frameIndex` advances (prefer **N-frame band** / power-of-2 mask — not every render frame). See [06](06-research-gaps.md). |
+| `SimulationFrame` | `0x00000501` | G | — | Global thaw driven by `SimulationSystem.frameIndex` (for values that evolve with sim, e.g. **dynamic destination** text) | Observer: `GetUpdateInterval` **32** (power-of-2; **forbid 1**). See [07 interval policy](07-observer-placement/00-README.md). |
 
 `0x00000500` reserved (feature base; do not register as membership).
 
