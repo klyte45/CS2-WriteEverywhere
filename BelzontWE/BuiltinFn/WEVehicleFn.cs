@@ -1,4 +1,4 @@
-﻿using Colossal.Entities;
+using Colossal.Entities;
 using Game.Common;
 using Game.Objects;
 using Game.Simulation;
@@ -65,23 +65,23 @@ namespace BelzontWE.Builtin
         public static Func<Entity, string> GetVehiclePlateLine1_binding = (entity) => { var plate = GetVehiclePlate(entity); return plate[..(plate.Length / 2)]; };
         public static Func<Entity, string> GetVehiclePlateLine2_binding = (entity) => { var plate = GetVehiclePlate(entity); return plate[(plate.Length / 2)..]; };
 
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleTarget, (uint)WEBuiltinUpdateGroups.EntityDisplayName, (uint)WEBuiltinUpdateGroups.GameLocale])]
         public static string GetTargetDestinationStatic(Entity reference) => GetTargetDestinationStatic_binding?.Invoke(reference) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleTarget, (uint)WEBuiltinUpdateGroups.EntityDisplayName, (uint)WEBuiltinUpdateGroups.GameLocale, (uint)WEBuiltinUpdateGroups.SimulationFrame])]
         public static string GetTargetDestinationDynamic(Entity reference) => GetTargetDestinationDynamic_binding?.Invoke(reference) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleIdentity])]
         public static string GetVehiclePlate(Entity vehicleRef) => GetVehiclePlate_binding?.Invoke(vehicleRef) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleIdentity])]
         public static string GetVehiclePlateLine1(Entity vehicleRef) => GetVehiclePlateLine1_binding?.Invoke(vehicleRef) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleIdentity])]
         public static string GetVehiclePlateLine2(Entity vehicleRef) => GetVehiclePlateLine2_binding?.Invoke(vehicleRef) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleAssignedLine, (uint)WEBuiltinUpdateGroups.RouteNumber])]
         public static string GetTransportLineNumber(Entity reference) => GetTargetTransportLineNumber_binding?.Invoke(reference) ?? "<!>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleIdentity])]
         public static string GetSerialNumber(Entity reference) => GetSerialNumber_binding?.Invoke(reference) ?? "<???>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleIdentity, (uint)WEBuiltinUpdateGroups.VehicleConsist])]
         public static string GetConvoyId(Entity vehicleRef) => GetConvoyId_binding?.Invoke(vehicleRef) ?? "<???>";
-        [WEFormula(typeof(int))]
+        [WEFormula(typeof(int), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.VehicleConsist])]
         public static int GetRawCarNumber(Entity vehicleRef)
         {
             var em = World.EntityManager;

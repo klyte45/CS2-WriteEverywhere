@@ -169,8 +169,8 @@ namespace BelzontWE
             [XmlAttribute] public WEPlacementAlignment alignment = default;
             [XmlAttribute][DefaultValue(false)] public bool isAbsoluteScale;
             [XmlAttribute][DefaultValue(false)] public bool useFormulaeToCheckIfDraw;
-            /// <summary>PSL: when true (default), freeze walk bit propagates to children.</summary>
-            [XmlAttribute][DefaultValue(true)] public bool propagateFormulaeFrozen = true;
+            /// <summary>PSL: when true, freeze walk bit propagates to children (default false).</summary>
+            [XmlAttribute][DefaultValue(false)] public bool propagateFormulaeFrozen = false;
             [XmlElement] public FormulaeFloatXml mustDraw;
             [XmlElement] public FormulaeIntXml instanceCount = new() { defaultValue = -1 };
             public void PreCompileFormulas()
@@ -306,7 +306,7 @@ namespace BelzontWE
                 }
                 else
                 {
-                    propagateFormulaeFrozen = true;
+                    propagateFormulaeFrozen = false;
                 }
             }
         }

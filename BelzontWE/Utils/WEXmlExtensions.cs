@@ -147,7 +147,7 @@ namespace BelzontWE.Utils
             };
         public static WETextDataTransform ToComponent(this WETextDataXml.TransformXml value)
             => value is null
-            ? new WETextDataTransform { propagateFormulaeFrozen = true, scale = Vector3.one }
+            ? new WETextDataTransform { propagateFormulaeFrozen = false, scale = Vector3.one }
             : new()
             {
                 offsetPosition = value.offsetPosition ?? default,

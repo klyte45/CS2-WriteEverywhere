@@ -1,4 +1,4 @@
-﻿using Colossal.IO.AssetDatabase;
+using Colossal.IO.AssetDatabase;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Unity.Entities;
@@ -109,7 +109,7 @@ namespace BelzontWE.Builtin
             return IsModSingleEnabled(modName);
         }
 
-        [WEFormula(typeof(int))]
+        [WEFormula(typeof(int), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.LoadedMods])]
         public static int IsModuleEnabled(Entity _, Dictionary<string, string> vars)
             => vars.TryGetValue("!module", out var module) && IsModuleEnabled(module) ? 1 : 0;
     }

@@ -1,4 +1,4 @@
-﻿using Belzont.Utils;
+using Belzont.Utils;
 using Colossal.Entities;
 using Game.Common;
 using Game.Net;
@@ -19,13 +19,13 @@ namespace BelzontWE.Builtin
             public byte ExtraDataBelongingSideIdx { get; set; }
         }
 
-        [WEFormula(typeof(WENodeElementCache))]
+        [WEFormula(typeof(WENodeElementCache), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadNodeExtraData])]
         public static WENodeElementCache GetNodePropData(Entity reference) => GetRoadCache(reference, Identity);
-        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation))]
+        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadNodeExtraData])]
         public static WENodeExtraDataUpdater.WENetNodeInformation GetRoadSideSegmentForProp(Entity reference) => GetRoadCache(reference, GetSideSegment);
-        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation))]
+        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadNodeExtraData])]
         public static WENodeExtraDataUpdater.WENetNodeInformation GetRoadOwnSegmentForProp(Entity reference) => GetRoadCache(reference, GetRoadOwnSegment);
-        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation))]
+        [WEFormula(typeof(WENodeExtraDataUpdater.WENetNodeInformation), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadNodeExtraData])]
         public static WENodeExtraDataUpdater.WENetNodeInformation GetFromPropByTargetVar(Entity reference, Dictionary<string, string> vars)
         {
             return vars.GetValueOrDefault("target") switch
@@ -98,7 +98,7 @@ namespace BelzontWE.Builtin
             return default;
         }
 
-        [WEFormula(typeof(Entity))]
+        [WEFormula(typeof(Entity), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadAggregation])]
         public static Entity GetRoadAggregation(Entity reference) => World.DefaultGameObjectInjectionWorld.EntityManager.TryGetComponent<Aggregated>(reference, out var agg) ? agg.m_Aggregate : Entity.Null;
     }
 }

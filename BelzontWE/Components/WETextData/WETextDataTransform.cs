@@ -170,7 +170,7 @@ namespace BelzontWE
                 offsetRotation = new(0, 0, 0, 1),
                 scale = new(1, 1, 1),
                 pivot = WEPlacementPivot.MiddleCenter,
-                propagateFormulaeFrozen = true,
+                propagateFormulaeFrozen = false,
                 mustDrawFn = new WETextDataValueFloat
                 {
                     defaultValue = 1

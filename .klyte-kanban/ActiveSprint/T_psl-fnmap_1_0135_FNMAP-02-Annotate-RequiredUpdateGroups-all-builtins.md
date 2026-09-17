@@ -1,3 +1,4 @@
+**End time:** 2026-09-17 19:59 -0300
 **Start time:** 2026-09-17 19:24 -0300
 # [0135] FNMAP-02-Annotate-RequiredUpdateGroups-all-builtins
 
@@ -31,12 +32,12 @@ Second foundation task of epic psl-fnmap (inventory 08 FNMAP-02). Annotate every
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Every [WEBuiltinFunction]/[WEFormula] method listed in 05 has RequiredUpdateGroups matching the matrix
-- [ ] Pure transforms (colors/vectors/etc.) use NeverUpdating; number formatters use WeFormatCulture only
-- [ ] City formulae use per-field City* ids — no CityConfigurationMisc
-- [ ] Autosuggest / suggestUpdateGroupsFromFormulae unions the new annotations
-- [ ] No observer systems added in this task
-- [ ] Compile succeeds after user builds solution
+- [x] Every [WEBuiltinFunction]/[WEFormula] method listed in 05 has RequiredUpdateGroups matching the matrix
+- [x] Pure transforms (colors/vectors/etc.) use NeverUpdating; number formatters use WeFormatCulture only
+- [x] City formulae use per-field City* ids — no CityConfigurationMisc
+- [x] Autosuggest / suggestUpdateGroupsFromFormulae unions the new annotations
+- [x] No observer systems added in this task
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -46,6 +47,7 @@ Second foundation task of epic psl-fnmap (inventory 08 FNMAP-02). Annotate every
 2. WENumberFormattingFn → WeFormatCulture only (settled 06 §9)
 3. Attached sidewalk: AttachedParentNet + CityLeftHandTraffic (settled 06 §10)
 4. Do not invent groups not in 04 catalog
+5. Annotated 53 BuiltinFn methods per 05-formula-to-groups.md; 24 intentionally unannotated (City getters, Instancing, Parameter, Variables). Spot-check tests added. Also set propagateFormulaeFrozen default to false (XML/CreateDefault/UI/binary pre-v7) without version bump — validated with FNMAP-02.
 
 ---
 

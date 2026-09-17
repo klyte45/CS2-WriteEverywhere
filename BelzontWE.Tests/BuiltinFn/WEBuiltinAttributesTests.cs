@@ -119,6 +119,56 @@ namespace BelzontWE.Tests.BuiltinFn
             Assert.That(attr.RequiredUpdateGroups, Is.EqualTo(new uint[] { (uint)WEBuiltinUpdateGroups.DayNightEffect }));
         }
 
+        [Test]
+        public void GetOffsetForNearestSidewalk_HasAttachedAndLhtAnnotations()
+        {
+            var method = typeof(BelzontWE.Builtin.WEAttachedFn).GetMethod(nameof(BelzontWE.Builtin.WEAttachedFn.GetOffsetForNearestSidewalk));
+            var attr = method.GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(attr?.RequiredUpdateGroups, Is.EqualTo(new uint[]
+            {
+                (uint)WEBuiltinUpdateGroups.AttachedParentNet,
+                (uint)WEBuiltinUpdateGroups.CityLeftHandTraffic
+            }));
+        }
+
+        [Test]
+        public void NumberFormatting_UsesWeFormatCultureOnly()
+        {
+            var method = typeof(BelzontWE.Builtin.WENumberFormattingFn).GetMethod(
+                nameof(BelzontWE.Builtin.WENumberFormattingFn.To4DigitsValue),
+                new[] { typeof(float) });
+            var attr = method.GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(attr?.RequiredUpdateGroups, Is.EqualTo(new uint[] { (uint)WEBuiltinUpdateGroups.WeFormatCulture }));
+        }
+
+        [Test]
+        public void GetTargetDestinationDynamic_IncludesSimulationFrame()
+        {
+            var method = typeof(BelzontWE.Builtin.WEVehicleFn).GetMethod(nameof(BelzontWE.Builtin.WEVehicleFn.GetTargetDestinationDynamic));
+            var attr = method.GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(attr?.RequiredUpdateGroups, Does.Contain((uint)WEBuiltinUpdateGroups.SimulationFrame));
+            Assert.That(attr?.RequiredUpdateGroups, Does.Contain((uint)WEBuiltinUpdateGroups.VehicleTarget));
+        }
+
+        [Test]
+        public void CitySystemGetters_HaveNoRequiredUpdateGroups()
+        {
+            var conf = typeof(BelzontWE.Builtin.WECityFn).GetMethod(nameof(BelzontWE.Builtin.WECityFn.GetCityConfSystem))
+                .GetCustomAttribute<WEFormulaAttribute>();
+            var city = typeof(BelzontWE.Builtin.WECityFn).GetMethod(nameof(BelzontWE.Builtin.WECityFn.GetCitySystem))
+                .GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(conf?.RequiredUpdateGroups, Is.Null.Or.Empty);
+            Assert.That(city?.RequiredUpdateGroups, Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void PureColorHelpers_UseNeverUpdating()
+        {
+            var method = typeof(BelzontWE.Builtin.WEColorsFn).GetMethod(nameof(BelzontWE.Builtin.WEColorsFn.GetContrastColor));
+            var attr = method.GetCustomAttribute<WEFormulaAttribute>();
+            Assert.That(attr?.RequiredUpdateGroups, Is.EqualTo(new uint[] { (uint)WEBuiltinUpdateGroups.NeverUpdating }));
+        }
+
         private class DummyFormulaClass
         {
             [WEFormula(typeof(string), "desc")]

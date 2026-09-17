@@ -70,10 +70,10 @@ namespace BelzontWE.Tests.IO
         }
 
         [Test]
-        public void TransformXml_PropagateFormulaeFrozen_DefaultsTrueAndOmitsWhenTrue()
+        public void TransformXml_PropagateFormulaeFrozen_DefaultsFalseAndOmitsWhenFalse()
         {
             var transform = new WETextDataXml.TransformXml();
-            Assert.IsTrue(transform.propagateFormulaeFrozen);
+            Assert.IsFalse(transform.propagateFormulaeFrozen);
 
             var serializer = new XmlSerializer(typeof(WETextDataXml.TransformXml));
             var sw = new StringWriter();
@@ -81,28 +81,28 @@ namespace BelzontWE.Tests.IO
             var doc = XDocument.Parse(sw.ToString());
             Assert.IsNull(doc.Root.Attribute("propagateFormulaeFrozen"));
 
-            transform.propagateFormulaeFrozen = false;
+            transform.propagateFormulaeFrozen = true;
             sw = new StringWriter();
             serializer.Serialize(sw, transform);
             doc = XDocument.Parse(sw.ToString());
-            Assert.AreEqual("false", doc.Root.Attribute("propagateFormulaeFrozen")?.Value);
+            Assert.AreEqual("true", doc.Root.Attribute("propagateFormulaeFrozen")?.Value);
 
             var missingAttrXml = "<TransformXml />";
             var loaded = (WETextDataXml.TransformXml)serializer.Deserialize(new StringReader(missingAttrXml));
-            Assert.IsTrue(loaded.propagateFormulaeFrozen);
+            Assert.IsFalse(loaded.propagateFormulaeFrozen);
         }
 
         [Test]
         public void XmlExtensions_PropagateFormulaeFrozen_RoundTrip()
         {
-            var component = new WETextDataTransform { propagateFormulaeFrozen = false, scale = UnityEngine.Vector3.one };
+            var component = new WETextDataTransform { propagateFormulaeFrozen = true, scale = UnityEngine.Vector3.one };
             var xml = component.ToXml();
-            Assert.IsFalse(xml.propagateFormulaeFrozen);
+            Assert.IsTrue(xml.propagateFormulaeFrozen);
             var back = xml.ToComponent();
-            Assert.IsFalse(back.propagateFormulaeFrozen);
+            Assert.IsTrue(back.propagateFormulaeFrozen);
 
-            Assert.IsTrue(((WETextDataXml.TransformXml)null).ToComponent().propagateFormulaeFrozen);
-            Assert.IsTrue(new WETextDataXml.TransformXml().ToComponent().propagateFormulaeFrozen);
+            Assert.IsFalse(((WETextDataXml.TransformXml)null).ToComponent().propagateFormulaeFrozen);
+            Assert.IsFalse(new WETextDataXml.TransformXml().ToComponent().propagateFormulaeFrozen);
         }
     }
 }

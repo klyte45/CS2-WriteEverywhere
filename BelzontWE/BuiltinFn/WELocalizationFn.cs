@@ -1,4 +1,4 @@
-﻿using Belzont.Utils;
+using Belzont.Utils;
 using Game.UI.Localization;
 using System.Collections.Generic;
 
@@ -7,10 +7,10 @@ namespace BelzontWE.Builtin
     [WEBuiltinFunction("Localization")]
     public static class WELocalizationFn
     {
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.GameLocale])]
         public static string Translate(string str) => LocalizedString.Id(str).Translate();
 
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.GameLocale])]
         public static string TranslateWithArgs(string str, Dictionary<string, string> vars)
         {
             var result = Translate(str);

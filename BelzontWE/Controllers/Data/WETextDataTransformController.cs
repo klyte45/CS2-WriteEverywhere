@@ -50,7 +50,7 @@ namespace BelzontWE
         public MultiUIValueBinding<int> ArrayInstancingGapMetersFormulaeCompileResult { get; private set; }
         public MultiUIValueBinding<string[]> ArrayInstancingGapMetersFormulaeCompileResultErrorArgs { get; private set; }
 
-        /// <summary>PSL: when true (default), freeze inherits to children.</summary>
+        /// <summary>PSL: when true, freeze inherits to children (default false).</summary>
         public MultiUIValueBinding<bool> PropagateFormulaeFrozen { get; private set; }
 
         /// <summary>PSL update-group membership (empty = not PSL).</summary>
@@ -100,7 +100,7 @@ namespace BelzontWE
 
             ArrayAxisGrowthOrder = new(default, $"{PREFIX}{nameof(ArrayAxisGrowthOrder)}", EventCaller, CallBinder, (x, _) => (int)x, (x, _) => (ArrayInstancingAxisOrder)x);
 
-            PropagateFormulaeFrozen = new(true, $"{PREFIX}{nameof(PropagateFormulaeFrozen)}", EventCaller, CallBinder);
+            PropagateFormulaeFrozen = new(false, $"{PREFIX}{nameof(PropagateFormulaeFrozen)}", EventCaller, CallBinder);
             UpdateGroups = new(System.Array.Empty<uint>(), $"{PREFIX}{nameof(UpdateGroups)}", EventCaller, CallBinder);
             InheritedFormulaeFrozen = new(false, $"{PREFIX}{nameof(InheritedFormulaeFrozen)}", EventCaller, CallBinder);
 

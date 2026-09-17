@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Unity.Mathematics;
@@ -10,21 +10,21 @@ namespace BelzontWE.Builtin
     {
         public static Func<CultureInfo> GetCurrentCulture = () => WEModData.InstanceWE?.FormatCulture ?? CultureInfo.InvariantCulture;
 
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To4DigitsValue(float value) => DoIntReduction(value, 4);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To3DigitsValue(float value) => DoIntReduction(value, 3);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To4DigitsValue(int value) => DoIntReduction(value, 4);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To3DigitsValue(int value) => DoIntReduction(value, 3);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To4DigitsValue(long value) => DoIntReduction(value, 4);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To3DigitsValue(long value) => DoIntReduction(value, 3);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To4DigitsValue(short value) => DoIntReduction(value, 4);
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string To3DigitsValue(short value) => DoIntReduction(value, 3);
 
         private static readonly string[] orders = new[] { "", "k", "M", "G", "T", "P", "E" };

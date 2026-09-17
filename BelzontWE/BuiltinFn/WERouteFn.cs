@@ -1,4 +1,4 @@
-﻿using Colossal.Entities;
+using Colossal.Entities;
 using Game.Common;
 using Game.Objects;
 using Game.Routes;
@@ -40,14 +40,14 @@ namespace BelzontWE.Builtin
             var em = World.DefaultGameObjectInjectionWorld.EntityManager;
             return WEUtitlitiesFn.GetEntityName(GetWaypointStaticDestinationEntity_binding(entity));
         };
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RouteNumber])]
         public static string GetTransportLineNumber(Entity reference) => GetTransportLineNumber_binding?.Invoke(reference) ?? "<!>";
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RouteDestination, (uint)WEBuiltinUpdateGroups.EntityDisplayName, (uint)WEBuiltinUpdateGroups.GameLocale])]
         public static string GetWaypointStaticDestinationName(Entity waypointEntity) => GetWaypointStaticDestinationName_binding?.Invoke(waypointEntity) ?? "???";
-        [WEFormula(typeof(Entity))]
+        [WEFormula(typeof(Entity), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RouteDestination])]
         public static Entity GetWaypointStaticDestinationEntity(Entity waypointEntity) => GetWaypointStaticDestinationEntity_binding?.Invoke(waypointEntity) ?? default;
 
-        [WEFormula(typeof(Entity))]
+        [WEFormula(typeof(Entity), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RouteWaypoints])]
         public static Entity GetNthWaypoint(Entity entity, Dictionary<string, string> vars) => !vars.TryGetValue("!wp#", out var idxStr)
                 ? default
                 : idxStr.StartsWith("~") && !vars.TryGetValue(idxStr[1..], out idxStr)

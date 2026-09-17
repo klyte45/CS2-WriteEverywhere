@@ -1,4 +1,4 @@
-﻿using Colossal.Mathematics;
+using Colossal.Mathematics;
 using Game.City;
 using Game.Net;
 using Game.Objects;
@@ -17,7 +17,7 @@ namespace BelzontWE.Builtin
         private static CityConfigurationSystem system;
         private static CityConfigurationSystem System => system ??= World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<CityConfigurationSystem>();
 
-        [WEFormula(typeof(float3))]
+        [WEFormula(typeof(float3), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.AttachedParentNet, (uint)WEBuiltinUpdateGroups.CityLeftHandTraffic])]
         public static float3 GetOffsetForNearestSidewalk(Entity e)
         {
             var outputRef = new NativeReference<float3>(Allocator.TempJob);

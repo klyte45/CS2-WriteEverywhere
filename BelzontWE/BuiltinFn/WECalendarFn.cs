@@ -27,7 +27,7 @@ namespace BelzontWE.Builtin
         public static Func<DateTimeFormatInfo> GetDateTimeFormatter_binding = () =>
             WEModData.InstanceWE.FormatCulture.DateTimeFormat;
 
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.CalendarClockMinute, (uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string GetTimeStringWeLocale(Entity reference, Dictionary<string, string> vars)
         {
             var time = GetNormalizedTime_binding() * 24;
@@ -43,7 +43,7 @@ namespace BelzontWE.Builtin
                 return $"{Math.Floor(time):00}:{math.floor(time * 60 % 60):00}";
             }
         }
-        [WEFormula(typeof(string))]
+        [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.CalendarDate, (uint)WEBuiltinUpdateGroups.WeFormatCulture])]
         public static string GetFormattedDateWeLocale(Entity reference, Dictionary<string, string> vars)
         {
             var time = GetCurrentDateTime_binding();
