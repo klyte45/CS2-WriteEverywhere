@@ -2,7 +2,7 @@ using Unity.Mathematics;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Vectors")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Vectors)]
     public class WEVectorsFn
     {
         [WEFormula(typeof(float3), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.NeverUpdating])] public static float3 ToX00(float f) => new(f, 0, 0);

@@ -5,6 +5,10 @@ namespace BelzontWE
     [AttributeUsage(AttributeTargets.Class, Inherited = false)]
     public sealed class WEBuiltinFunctionAttribute : Attribute
     {
+        /// <summary>
+        /// Full i18n key for the Formulae picker category (e.g. <see cref="WEFormulaCategoryI18n.Vehicle"/>).
+        /// Soft-dep mods pass the same shape via <c>UpdateGroupBridge.RegisterFormulaUtilityClass</c>.
+        /// </summary>
         public string Category { get; }
         public WEBuiltinFunctionAttribute(string category)
         {

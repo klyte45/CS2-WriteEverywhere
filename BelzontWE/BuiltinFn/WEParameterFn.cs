@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Parameter")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Parameter)]
     public static class WEParameterFn
     {
         private const string REL_VAR_PREFIX = "!!r";

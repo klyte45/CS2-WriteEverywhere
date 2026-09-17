@@ -4,7 +4,7 @@ using ColorExtensions = Belzont.Utils.ColorExtensions;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Colors")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Colors)]
     public static class WEColorsFn
     {
         [WEFormula(typeof(Color), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.NeverUpdating])]

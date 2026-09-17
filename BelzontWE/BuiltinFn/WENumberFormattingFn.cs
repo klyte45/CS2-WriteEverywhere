@@ -5,7 +5,7 @@ using Unity.Mathematics;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("NumberFormatting")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.NumberFormatting)]
     public class WENumberFormattingFn
     {
         public static Func<CultureInfo> GetCurrentCulture = () => WEModData.InstanceWE?.FormatCulture ?? CultureInfo.InvariantCulture;

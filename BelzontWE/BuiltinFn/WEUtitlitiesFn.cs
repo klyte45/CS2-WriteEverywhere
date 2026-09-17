@@ -9,7 +9,7 @@ using Color = UnityEngine.Color;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Utilities")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Utilities)]
     public class WEUtitlitiesFn
     {
         private static NameSystem nameSys;

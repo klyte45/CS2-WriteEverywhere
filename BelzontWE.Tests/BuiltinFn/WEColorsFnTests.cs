@@ -112,7 +112,7 @@ namespace BelzontWE.Tests.BuiltinFn
         public void WEColorsFn_WEBuiltinFunctionAttribute_CategoryIsColors()
         {
             var attr = typeof(WEColorsFn).GetCustomAttribute<WEBuiltinFunctionAttribute>();
-            Assert.AreEqual("Colors", attr.Category);
+            Assert.AreEqual(WEFormulaCategoryI18n.Colors, attr.Category);
         }
 
         [Test]

@@ -617,3 +617,4 @@ K45::WE.vuio[updateGroups.0x00001403]	Réseau parent attaché
 K45::WE.vuio[updateGroups.0x00001501]	Nom d'affichage de l'entité
 K45::WE.vuio[updateGroups.0x00001502]	Canaux de couleur du maillage
 K45::WE.vuio[updateGroups.unsetGroup]	<groupe non défini>
+K45::WE.formulaCategory[BelzontWE.Colors]	Couleurs

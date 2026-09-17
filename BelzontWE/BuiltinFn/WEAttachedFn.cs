@@ -11,7 +11,7 @@ using Unity.Mathematics;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Attached")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Attached)]
     public static class WEAttachedFn
     {
         private static CityConfigurationSystem system;

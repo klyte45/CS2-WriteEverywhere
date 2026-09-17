@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Localization")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Localization)]
     public static class WELocalizationFn
     {
         [WEFormula(typeof(string), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.GameLocale])]

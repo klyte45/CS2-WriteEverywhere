@@ -9,7 +9,7 @@ using Transform = Game.Objects.Transform;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Road")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Road)]
     public static class WERoadFn
     {
         public struct WENodeElementCache : IComponentData

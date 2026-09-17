@@ -1,10 +1,10 @@
-﻿using BelzontWE.Utils;
+using BelzontWE.Utils;
 using Game.Simulation;
 using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Effects")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Effects)]
     public static class WEEffectsFn
     {
         private static PlanetarySystem planetarySystem;

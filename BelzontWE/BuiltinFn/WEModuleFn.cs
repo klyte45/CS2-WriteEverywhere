@@ -5,7 +5,7 @@ using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Module")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Module)]
     public static class WEModuleFn
     {
         private static readonly Dictionary<string, bool> moduleStates = [];

@@ -11,7 +11,7 @@ using Target = Game.Common.Target;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Vehicle")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Vehicle)]
     public static class WEVehicleFn
     {
         public const string LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

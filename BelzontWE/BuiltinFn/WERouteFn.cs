@@ -8,7 +8,7 @@ using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Route")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Route)]
     public static class WERouteFn
     {
         public static Func<Entity, string> GetTransportLineNumber_binding = (entity) =>

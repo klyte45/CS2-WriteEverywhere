@@ -8,7 +8,7 @@ import { FormulaeService } from "services/FormulaeService";
 import { EnforceType, getClassNameFrom, getDllNameFrom, WEArrayIndexingDesc, WEComponentTypeDesc, WEDescType, WEFormulaeElement, WEFormulaeMathOperation, WEMathOperationDesc, WEMemberType, WEStringDesc } from "services/WEFormulaeElement";
 import { IndexedComponentListing, IndexedStaticMethodsListing } from "services/WorldPickerService";
 import { breakIntoFlexComponents } from "utils/breakIntoFlexComponents";
-import { translate, translate_formulaCategory } from "utils/translate";
+import { translate, translate_formulaCategory, translate_fullKey } from "utils/translate";
 
 const engine = (window as any).engine as Engine;
 
@@ -358,7 +358,16 @@ function getLabel(key: string, level: number, currentNavigation: (string | numbe
 function getTooltip(key: string, level: number, currentNavigation: (string | number)[]) {
     if (currentNavigation[0] == "5") {
         switch (level) {
-            case 2: return translate_formulaCategory("" + currentNavigation[0], key + "_tooltip", key);
+            case 2: {
+                // Category id may already be a full i18n key from the backend.
+                if (key.includes("::")) {
+                    const tooltipKey = key.endsWith("]")
+                        ? key.slice(0, -1) + "_tooltip]"
+                        : key + "_tooltip";
+                    return translate_fullKey(tooltipKey, "");
+                }
+                return translate_formulaCategory("" + currentNavigation[1], key + "_tooltip", "");
+            }
             case 3: return translate_formulaCategory("" + currentNavigation[1], currentNavigation[2] + "." + key + "_tooltip", "");
         }
     }

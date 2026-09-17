@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Instancing")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Instancing)]
     public static class WEInstancingFn
     {
         [WEFormula(typeof(int))]

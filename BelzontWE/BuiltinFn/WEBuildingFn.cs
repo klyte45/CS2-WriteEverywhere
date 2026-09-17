@@ -5,7 +5,7 @@ using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Building")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Building)]
     public static class WEBuildingFn
     {
         public static Func<Entity, Entity> GetBuildingRoad_binding = (entity)

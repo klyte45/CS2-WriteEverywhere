@@ -71,6 +71,22 @@ namespace BelzontWE
                 dest.Add(formulae);
         }
 
+        /// <summary>
+        /// Attribute RequiredUpdateGroups win when non-empty; otherwise bridge registry.
+        /// </summary>
+        internal static bool TryResolveRequiredGroups(MethodInfo mi, out uint[] groups)
+        {
+            groups = null;
+            if (mi == null) return false;
+            var attr = mi.GetCustomAttribute<WEFormulaAttribute>();
+            if (attr?.RequiredUpdateGroups != null && attr.RequiredUpdateGroups.Length > 0)
+            {
+                groups = attr.RequiredUpdateGroups;
+                return true;
+            }
+            return WEUpdateGroupFormulaBridgeRegistry.TryGetRequiredGroups(mi, out groups);
+        }
+
         private static void AppendFromFormulaeString(string formulae, List<uint> unique)
         {
             var parts = WEFormulaeHelper.GetPathParts(formulae);
@@ -85,11 +101,10 @@ namespace BelzontWE
                 var methodName = split[1].Split('.')[0];
                 var mi = WEFormulaeHelper.FindAvailableStaticFormulaMethod(className, methodName);
                 if (mi == null) continue;
-                var attr = mi.GetCustomAttribute<WEFormulaAttribute>();
-                if (attr?.RequiredUpdateGroups == null) continue;
-                for (int g = 0; g < attr.RequiredUpdateGroups.Length; g++)
+                if (!TryResolveRequiredGroups(mi, out var groups) || groups == null) continue;
+                for (int g = 0; g < groups.Length; g++)
                 {
-                    var id = attr.RequiredUpdateGroups[g];
+                    var id = groups[g];
                     if (!unique.Contains(id))
                         unique.Add(id);
                 }

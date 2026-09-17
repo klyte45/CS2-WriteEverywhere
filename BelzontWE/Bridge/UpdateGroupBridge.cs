@@ -32,6 +32,28 @@ namespace BelzontWE.Bridge
             return snap is Dictionary<uint, string> dict ? dict : new Dictionary<uint, string>(snap);
         }
 
+        /// <summary>
+        /// Soft-dep equivalent of <see cref="WEBuiltinFunctionAttribute"/> on a formula utility class.
+        /// <paramref name="category"/> must be a full i18n key (same shape as <see cref="WEFormulaCategoryI18n"/>).
+        /// Call this before <see cref="RegisterFormulaRequiredUpdateGroups"/>.
+        /// </summary>
+        public static bool RegisterFormulaUtilityClass(Type utilityClass, string category)
+            => WEUpdateGroupFormulaBridgeRegistry.RegisterUtilityClass(utilityClass, category);
+
+        /// <summary>
+        /// Removes a previously registered utility class and its formula method group entries.
+        /// </summary>
+        public static bool UnregisterFormulaUtilityClass(Type utilityClass)
+            => WEUpdateGroupFormulaBridgeRegistry.UnregisterUtilityClass(utilityClass);
+
+        /// <summary>
+        /// Soft-dep equivalent of <see cref="WEFormulaAttribute.RequiredUpdateGroups"/>.
+        /// <paramref name="method"/> must be a registerable formula method and its declaring type must already be registered via <see cref="RegisterFormulaUtilityClass"/>.
+        /// Re-registering the same method replaces prior groups.
+        /// </summary>
+        public static bool RegisterFormulaRequiredUpdateGroups(MethodInfo method, uint[] groups)
+            => WEUpdateGroupFormulaBridgeRegistry.RegisterFormulaRequiredUpdateGroups(method, groups);
+
         private static WEUpdateGroupSystem ResolveSystem()
         {
             var world = World.DefaultGameObjectInjectionWorld;

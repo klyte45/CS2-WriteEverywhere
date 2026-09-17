@@ -1,4 +1,4 @@
-﻿
+
 
 using Belzont.Interfaces;
 using Belzont.Utils;
@@ -415,12 +415,22 @@ namespace BelzontWE
             }
         }
 
+        /// <summary>
+        /// Shared formula-method rules for the scanner and soft-dep bridge registration.
+        /// Requires static + the same signature shape as <see cref="FilterAvailableMethodsForFormulae"/>.
+        /// </summary>
+        public static bool IsRegisterableFormulaMethod(MethodInfo m)
+        {
+            if (m == null || !m.IsStatic) return false;
+            return IsValidFormulaMethod(m);
+        }
+
         public static IEnumerable<MethodInfo> FilterAvailableMethodsForFormulae(Type currentComponentType, string className = null, string method = null)
         {
             CACHED_AVAILABLE_STATIC_METHODS ??= AppDomain.CurrentDomain.GetAssemblies()
                                                  .SelectMany(assembly => SafeGetTypes(assembly))
                                                  .SelectMany(x => SafeGetMethods(x, BindingFlags.Static | BindingFlags.Public))
-                                                 .Where(m => IsValidFormulaMethod(m))
+                                                 .Where(m => IsRegisterableFormulaMethod(m))
                                                  .ToList();
 
             return CACHED_AVAILABLE_STATIC_METHODS.Where(m => CheckMethodIsCompatible(currentComponentType, className, method, m));

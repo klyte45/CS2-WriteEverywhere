@@ -1,4 +1,4 @@
-﻿using Colossal.Reflection;
+using Colossal.Reflection;
 using System.Reflection;
 
 namespace BelzontWE
@@ -33,6 +33,13 @@ namespace BelzontWE
                 weTooltip = attr.Description;
                 weCategory = attrBtn.Category;
                 dllName = mi.DeclaringType.Assembly.GetName().Name;
+            }
+            else if (WEUpdateGroupFormulaBridgeRegistry.TryGetCategory(mi.DeclaringType, out weCategory))
+            {
+                source = WEMemberSource.Formulae;
+                dllName = mi.DeclaringType.Assembly.GetName().Name;
+                if (mi.TryGetAttribute<WEFormulaAttribute>(out var bridgeAttr))
+                    weTooltip = bridgeAttr.Description;
             }
             else if (mi.DeclaringType.Namespace.EndsWith(".Formulas") || mi.DeclaringType.Namespace.EndsWith(".Formulaes"))
             {

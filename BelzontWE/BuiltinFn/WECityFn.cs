@@ -1,10 +1,10 @@
-﻿using Game.City;
+using Game.City;
 using Game.Simulation;
 using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("City")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.City)]
     public static class WECityFn
     {
         private static CityConfigurationSystem cityConfSystem;

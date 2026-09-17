@@ -5,7 +5,7 @@ using Unity.Entities;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Renter")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Renter)]
     public class WERenterFn
     {
         [WEFormula(typeof(TradeCost), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.CompanyTradeCost])]

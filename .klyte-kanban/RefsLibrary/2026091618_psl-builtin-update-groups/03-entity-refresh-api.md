@@ -72,7 +72,7 @@ A Frozen WE node matches an entity-bounded condition iff:
 
 1. On successful formulae eval that enables Frozen, for each membership id whose catalog scope is **E**, resolve domain entity via a **per-feature binder** (table in [04](04-group-catalog.md) / [05](05-formula-to-groups.md)) using the eval-time geometry entity + component graph, and store pairs in a new buffer e.g. `WEUpdateGroupDomain` `{ uint GroupId; Entity Domain; }` (design name illustrative).
 2. Thaw job: for conditions with `Subject != Null`, require some buffer row with `GroupId` matching the condition **and** `Domain == Subject` (or match any membership `g` that equals the condition’s id family **and** domain row for that `g`).
-3. If no domain row (old saves / G-only membership): entity condition **does not match** (safe miss); global condition still matches by id only.
+3. If no domain row for that membership id (old saves / binder miss / buffer absent): entity condition **matches like a global** (all such WE nodes thaw for that id). When domain rows exist for the id, require `Domain == Subject`.
 
 Alternative spike if buffer cost is high: reverse index `NativeParallelMultiHashMap<Entity, Entity>` subject → WE nodes maintained on freeze/thaw — see [06](06-research-gaps.md).
 

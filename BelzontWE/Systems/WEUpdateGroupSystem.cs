@@ -155,16 +155,26 @@ namespace BelzontWE
                                 break;
                             }
 
-                            // Entity-scoped: require domain row for this membership id.
-                            if (!hasDomain) continue;
+                            // Entity-scoped: missing domain binding → global-like thaw for this id.
+                            // When rows exist for the id, require Domain == Subject.
+                            if (!hasDomain)
+                            {
+                                match = true;
+                                break;
+                            }
+                            bool foundRowForId = false;
                             for (int d = 0; d < domains.Length; d++)
                             {
-                                if (domains[d].GroupId == id && domains[d].Domain == cond.Subject)
+                                if (domains[d].GroupId != id) continue;
+                                foundRowForId = true;
+                                if (domains[d].Domain == cond.Subject)
                                 {
                                     match = true;
                                     break;
                                 }
                             }
+                            if (!foundRowForId)
+                                match = true;
                             if (match) break;
                         }
                     }

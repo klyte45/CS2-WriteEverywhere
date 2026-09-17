@@ -47,7 +47,7 @@ namespace BelzontWE.Tests.BuiltinFn
         public void WECalendarFn_WEBuiltinFunctionAttribute_CategoryIsCalendar()
         {
             var attr = typeof(WECalendarFn).GetCustomAttribute<WEBuiltinFunctionAttribute>();
-            Assert.AreEqual("Calendar", attr.Category);
+            Assert.AreEqual(WEFormulaCategoryI18n.Calendar, attr.Category);
         }
 
         [Test]

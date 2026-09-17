@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Variables")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Variables)]
     public class WEVariablesFn
     {
         [WEFormula(typeof(string))]

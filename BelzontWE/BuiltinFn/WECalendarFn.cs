@@ -7,7 +7,7 @@ using Unity.Mathematics;
 
 namespace BelzontWE.Builtin
 {
-    [WEBuiltinFunction("Calendar")]
+    [WEBuiltinFunction(WEFormulaCategoryI18n.Calendar)]
     public static class WECalendarFn
     {
         private static TimeSystem timeSystem;

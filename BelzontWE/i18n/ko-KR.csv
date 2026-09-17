@@ -617,3 +617,4 @@ K45::WE.vuio[updateGroups.0x00001403]	부착된 부모 네트워크
 K45::WE.vuio[updateGroups.0x00001501]	엔티티 표시 이름
 K45::WE.vuio[updateGroups.0x00001502]	메시 색상 채널
 K45::WE.vuio[updateGroups.unsetGroup]	<미설정 그룹>
+K45::WE.formulaCategory[BelzontWE.Colors]	색상
