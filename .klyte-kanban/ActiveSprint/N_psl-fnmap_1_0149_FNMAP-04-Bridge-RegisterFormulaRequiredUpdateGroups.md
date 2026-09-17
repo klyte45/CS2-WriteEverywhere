@@ -44,17 +44,12 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 
 ## Implementation Notes
 
-1. Extend UpdateGroupBridge with e.g. RegisterFormulaRequiredUpdateGroups(Assembly, className, methodName, uint[] groups) — or MethodInfo + groups if safe under reverse-patch; prefer string identity matching &Class;Method tokens
-2. Store registrations in a side map consulted by WEUpdateGroupFormulaAnnotations when MethodInfo has no/empty WEFormulaAttribute.RequiredUpdateGroups (attribute wins on conflict — document)
-3. Keep Obsolete reverse-patch guidance on bridge class
-4. Optional: clear/unregister API if needed for hot reload
-5. Do not invent new update-group ids here — mods register their own ns via existing RegisterUpdateGroup*
-6. API shape: RegisterFormulaRequiredUpdateGroups(MethodInfo method, uint[] groups) [+ optional Assembly if needed for ownership]; MethodInfo is the recommended identity key so overloads are unambiguous
-7. Do NOT prefer className/methodName string keys for registration — those recreate FindAvailableStaticFormulaMethod overload ambiguity
-8. Store registrations keyed by MethodInfo (or stable MethodHandle/token) in a side map; WEUpdateGroupFormulaAnnotations consults the map when the method has no/empty WEFormulaAttribute.RequiredUpdateGroups (attribute path remains for WE builtins that can use annotations; bridge is the supported path for soft-dep mods)
-9. Keep Obsolete reverse-patch guidance on UpdateGroupBridge
-10. Optional: clear/unregister API if needed for hot reload
-11. Do not invent new update-group ids here — mods register their own ns via existing RegisterUpdateGroup*
+1. API shape: RegisterFormulaRequiredUpdateGroups(MethodInfo method, uint[] groups) [+ optional Assembly if needed for ownership]; MethodInfo is the required identity key so overloads are unambiguous
+2. Do not use className/methodName string keys for registration — those recreate FindAvailableStaticFormulaMethod overload ambiguity
+3. Store registrations keyed by MethodInfo (or stable MethodHandle/token) in a side map; WEUpdateGroupFormulaAnnotations consults the map when the method has no/empty WEFormulaAttribute.RequiredUpdateGroups (attribute path remains for first-party WE builtins; bridge is the supported path for soft-dep module authors)
+4. Keep Obsolete reverse-patch guidance on UpdateGroupBridge
+5. Optional: clear/unregister API if needed for hot reload
+6. Do not invent new update-group ids here — mods register their own ns via existing RegisterUpdateGroup*
 
 ---
 
