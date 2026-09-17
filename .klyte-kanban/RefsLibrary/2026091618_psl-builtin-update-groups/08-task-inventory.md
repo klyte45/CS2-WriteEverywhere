@@ -1,6 +1,26 @@
 # Task inventory — `psl-fnmap`
 
-*Part of pack `2026091618_psl-builtin-update-groups`. Docs only — **no Kanban epic/tasks created here**. Sprint strategy deferred.*
+*Part of pack `2026091618_psl-builtin-update-groups`.*
+
+**Board status (2026-09-16):** All **15** first-wave tasks created on **backlog** under epic **`psl-fnmap`** (detailing matched Sprint_016 / `psl-layout`). Sprint strategy still TBD — not pulled into a sprint.
+
+| Inventory id | Board id | Title |
+|--------------|----------|-------|
+| FNMAP-01 | [0134] | FNMAP-01-Lock-id-layout-expand-WEBuiltinUpdateGroups |
+| FNMAP-02 | [0135] | FNMAP-02-Annotate-RequiredUpdateGroups-all-builtins |
+| FNMAP-03 | [0136] | FNMAP-03-Entity-scoped-Refresh-domain-binding |
+| FNMAP-obs-0x00 | [0137] | FNMAP-obs-0x00-Effects-DayNight-verification |
+| FNMAP-obs-0x01 | [0138] | FNMAP-obs-0x01-Calendar-minute-date-observer |
+| FNMAP-obs-0x02 | [0139] | FNMAP-obs-0x02-Locale-GameLocale-WeFormatCulture |
+| FNMAP-obs-0x03 | [0140] | FNMAP-obs-0x03-City-config-Harmony-live-stats-poll |
+| FNMAP-obs-0x04 | [0141] | FNMAP-obs-0x04-Module-LoadedMods-cache-clear |
+| FNMAP-obs-0x05 | [0142] | FNMAP-obs-0x05-SimulationFrame-band-observer |
+| FNMAP-obs-0x10 | [0143] | FNMAP-obs-0x10-Route-number-destination-color |
+| FNMAP-obs-0x11 | [0144] | FNMAP-obs-0x11-Vehicle-Target-AssignedLine-Consist |
+| FNMAP-obs-0x12 | [0145] | FNMAP-obs-0x12-Building-address-renter-events |
+| FNMAP-obs-0x13 | [0146] | FNMAP-obs-0x13-Company-TradeCost-ChangeFilter |
+| FNMAP-obs-0x14 | [0147] | FNMAP-obs-0x14-Road-node-agg-attached-parent |
+| FNMAP-obs-0x15 | [0148] | FNMAP-obs-0x15-Named-entity-MeshColor |
 
 Derived from [00-README](00-README.md), [01](01-id-layout-feature-event.md)–[06](06-research-gaps.md), and [07-observer-placement](07-observer-placement/00-README.md) (settled AskQuestion tables included).
 
@@ -10,7 +30,7 @@ Derived from [00-README](00-README.md), [01](01-id-layout-feature-event.md)–[0
 
 | Column | Meaning |
 |--------|---------|
-| **Id** | Proposed board task id under future epic **`psl-fnmap`** |
+| **Id** | Inventory / board title prefix under epic **`psl-fnmap`** |
 | **Depends** | Hard prerequisites before meaningful DoD |
 | **Scope** | G = global thaw only; E = needs entity Refresh (FNMAP-03) |
 | **Refs** | Authoritative research docs |
@@ -22,17 +42,17 @@ Interval policy for all observer systems: [07-observer-placement/00-README.md](0
 ## Dependency sketch
 
 ```text
-FNMAP-01  (enum + i18n keys)
+FNMAP-01  [0134]  (enum + i18n keys)
     │
-    ├─► FNMAP-02  (annotations on builtins)
+    ├─► FNMAP-02  [0135]  (annotations on builtins)
     │
-    ├─► FNMAP-obs-0x00 … 0x05   (global observers — can ship after FNMAP-01; annotations optional but preferred)
+    ├─► FNMAP-obs-0x00 … 0x05   [0137]…[0142]  (global observers)
     │
-    └─► FNMAP-03  (entity EnqueueExact + domain buffer)
+    └─► FNMAP-03  [0136]  (entity EnqueueExact + domain buffer)
             │
-            └─► FNMAP-obs-0x10 … 0x15  (entity observers)
+            └─► FNMAP-obs-0x10 … 0x15  [0143]…[0148]  (entity observers)
                     │
-                    └─► FNMAP-obs-0x15 also soft-depends on FNMAP-obs-0x02 (GameLocale)
+                    └─► FNMAP-obs-0x15 also soft-depends on FNMAP-obs-0x02 [0139]
 ```
 
 Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (duplicate agg fan-out); `0x13` ↔ `0x12` (renter binding).
@@ -41,11 +61,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ## Foundation tasks
 
-### FNMAP-01 — Lock id layout + expand enum + locale keys
+### FNMAP-01 — Lock id layout + expand enum + locale keys — board **[0134]**
 
 | | |
 |--|--|
-| **Depends** | Research pack review |
+| **Depends** | Research pack review; PSL-07 [0132] |
 | **Scope** | Product: `WEBuiltinUpdateGroups` + pending i18n |
 | **Refs** | [01](01-id-layout-feature-event.md), [04](04-group-catalog.md) |
 
@@ -58,11 +78,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-02 — Annotate `RequiredUpdateGroups` on all builtins
+### FNMAP-02 — Annotate `RequiredUpdateGroups` on all builtins — board **[0135]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01 (ids exist) |
+| **Depends** | FNMAP-01 [0134] |
 | **Scope** | Product: `[WEFormula]` / autosuggest |
 | **Refs** | [05](05-formula-to-groups.md), [04](04-group-catalog.md) |
 
@@ -74,11 +94,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-03 — Entity-scoped Refresh + domain binding
+### FNMAP-03 — Entity-scoped Refresh + domain binding — board **[0136]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01 recommended; design locked in [03](03-entity-refresh-api.md) |
+| **Depends** | FNMAP-01 [0134] recommended; PSL-05 [0130]; design locked in [03](03-entity-refresh-api.md) |
 | **Scope** | Product: `WEUpdateGroupSystem` + `UpdateGroupBridge` + freeze-time domain buffer |
 | **Refs** | [02](02-global-vs-entity-bounded.md), [03](03-entity-refresh-api.md), [06](06-research-gaps.md) §1 / §6 |
 
@@ -91,17 +111,17 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 - Allow multiple domain rows per layout / same GroupId different Domain ([06](06-research-gaps.md) §6).
 - Optional spike before lock: buffer cost vs reverse index on a busy save ([06](06-research-gaps.md) §1).
 
-**Blocks:** all `FNMAP-obs-0x10`…`0x15`.
+**Blocks:** all `FNMAP-obs-0x10`…`0x15` ([0143]…[0148]).
 
 ---
 
 ## Global observer tasks (`FNMAP-obs-0x0*`)
 
-### FNMAP-obs-0x00 — Effects (DayNight / NeverUpdating)
+### FNMAP-obs-0x00 — Effects (DayNight / NeverUpdating) — board **[0137]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01 (locale); FNMAP-03 **not** required |
+| **Depends** | FNMAP-01 [0134]; FNMAP-03 **not** required |
 | **Scope** | G — mostly verification |
 | **Refs** | [feature-0x00-effects.md](07-observer-placement/feature-0x00-effects.md) |
 
@@ -113,11 +133,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-obs-0x01 — Calendar
+### FNMAP-obs-0x01 — Calendar — board **[0138]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01; FNMAP-02 for `WECalendarFn` |
+| **Depends** | FNMAP-01 [0134]; FNMAP-02 [0135] for `WECalendarFn` |
 | **Scope** | G |
 | **Refs** | [feature-0x01-calendar.md](07-observer-placement/feature-0x01-calendar.md) |
 
@@ -125,15 +145,15 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 - Poll observer: interval **64**, GameSimulation only; date via `GetCurrentDateTime()`; enqueue on minute-band / date change.
 - Product goal: frozen minute-band clock is intentional.
-- Culture reformat stays on `WeFormatCulture` (`FNMAP-obs-0x02`), not Calendar.
+- Culture reformat stays on `WeFormatCulture` (`FNMAP-obs-0x02` [0139]), not Calendar.
 
 ---
 
-### FNMAP-obs-0x02 — Locale / culture
+### FNMAP-obs-0x02 — Locale / culture — board **[0139]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01; FNMAP-02 for translate / format / name formulae |
+| **Depends** | FNMAP-01 [0134]; FNMAP-02 [0135] for translate / format / name formulae |
 | **Scope** | G — event + setter (no poll system) |
 | **Refs** | [feature-0x02-locale-culture.md](07-observer-placement/feature-0x02-locale-culture.md) |
 
@@ -142,15 +162,15 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 - `GameLocale`: direct `EnqueueExact` in `onActiveDictionaryChanged` (**always**, even if locale id unchanged).
 - `WeFormatCulture`: dedupe enqueue in culture setter; enqueue on invalid-culture attempt (fallback en-US).
 - **No** auto-sync FormatCulture ↔ game locale.
-- Soft prerequisite for correct name thaw under locale switches (`FNMAP-obs-0x15`).
+- Soft prerequisite for correct name thaw under locale switches (`FNMAP-obs-0x15` [0148]).
 
 ---
 
-### FNMAP-obs-0x03 — City config + live stats
+### FNMAP-obs-0x03 — City config + live stats — board **[0140]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01; FNMAP-02 for city formulae |
+| **Depends** | FNMAP-01 [0134]; FNMAP-02 [0135] for city formulae |
 | **Scope** | G |
 | **Refs** | [feature-0x03-city.md](07-observer-placement/feature-0x03-city.md) |
 
@@ -163,11 +183,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-obs-0x04 — Loaded mods / module cache
+### FNMAP-obs-0x04 — Loaded mods / module cache — board **[0141]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01; FNMAP-02 for `WEModuleFn` |
+| **Depends** | FNMAP-01 [0134]; FNMAP-02 [0135] for `WEModuleFn` |
 | **Scope** | G — Paradox event extend |
 | **Refs** | [feature-0x04-module.md](07-observer-placement/feature-0x04-module.md) |
 
@@ -180,11 +200,11 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-obs-0x05 — Simulation frame
+### FNMAP-obs-0x05 — Simulation frame — board **[0142]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-01; FNMAP-02 for dynamic destination (and any live-sim helpers) |
+| **Depends** | FNMAP-01 [0134]; FNMAP-02 [0135] for dynamic destination (and any live-sim helpers) |
 | **Scope** | G |
 | **Refs** | [feature-0x05-simulation.md](07-observer-placement/feature-0x05-simulation.md) |
 
@@ -193,19 +213,19 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 - Observer enqueue `SimulationFrame` at interval **32** (forbid `1`).
 - Explicit early-out when `selectedSpeed == 0`.
 - GameSimulation only (no EditorSimulation).
-- Soft couple: dynamic destination also uses entity groups from `FNMAP-obs-0x11`.
+- Soft couple: dynamic destination also uses entity groups from `FNMAP-obs-0x11` [0144].
 
 ---
 
 ## Entity observer tasks (`FNMAP-obs-0x1*`)
 
-All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and annotations exist.
+All hard-depend on **FNMAP-03 [0136]**. Prefer FNMAP-01/02 landed first so ids and annotations exist.
 
-### FNMAP-obs-0x10 — Route
+### FNMAP-obs-0x10 — Route — board **[0143]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02 |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02 [0134]/[0135] |
 | **Scope** | E |
 | **Refs** | [feature-0x10-route.md](07-observer-placement/feature-0x10-route.md) |
 
@@ -219,11 +239,11 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ---
 
-### FNMAP-obs-0x11 — Vehicle
+### FNMAP-obs-0x11 — Vehicle — board **[0144]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02; soft `FNMAP-obs-0x05`, `0x10` |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02; soft `FNMAP-obs-0x05` [0142], `0x10` [0143] |
 | **Scope** | E |
 | **Refs** | [feature-0x11-vehicle.md](07-observer-placement/feature-0x11-vehicle.md) |
 
@@ -237,11 +257,11 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ---
 
-### FNMAP-obs-0x12 — Building
+### FNMAP-obs-0x12 — Building — board **[0145]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02 |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02 |
 | **Scope** | E |
 | **Refs** | [feature-0x12-building.md](07-observer-placement/feature-0x12-building.md) |
 
@@ -254,11 +274,11 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ---
 
-### FNMAP-obs-0x13 — Company / trade cost
+### FNMAP-obs-0x13 — Company / trade cost — board **[0146]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02 |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02 |
 | **Scope** | E |
 | **Refs** | [feature-0x13-company.md](07-observer-placement/feature-0x13-company.md) |
 
@@ -272,11 +292,11 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ---
 
-### FNMAP-obs-0x14 — Road / net
+### FNMAP-obs-0x14 — Road / net — board **[0147]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02 |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02 |
 | **Scope** | E (+ inline WE hooks) |
 | **Refs** | [feature-0x14-road-net.md](07-observer-placement/feature-0x14-road-net.md) |
 
@@ -289,11 +309,11 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ---
 
-### FNMAP-obs-0x15 — Named entity / mesh color
+### FNMAP-obs-0x15 — Named entity / mesh color — board **[0148]**
 
 | | |
 |--|--|
-| **Depends** | FNMAP-03; FNMAP-01/02; soft **FNMAP-obs-0x02** |
+| **Depends** | FNMAP-03 [0136]; FNMAP-01/02; soft **FNMAP-obs-0x02 [0139]** |
 | **Scope** | E |
 | **Refs** | [feature-0x15-named-mesh.md](07-observer-placement/feature-0x15-named-mesh.md) |
 
@@ -322,12 +342,12 @@ All hard-depend on **FNMAP-03**. Prefer FNMAP-01/02 landed first so ids and anno
 
 ## Count summary
 
-| Tier | Task ids | Count |
-|------|----------|-------|
-| Foundation | FNMAP-01, 02, 03 | 3 |
-| Global observers | FNMAP-obs-0x00 … 0x05 | 6 |
-| Entity observers | FNMAP-obs-0x10 … 0x15 | 6 |
-| **Total first-wave** | | **15** |
+| Tier | Task ids | Board | Count |
+|------|----------|-------|-------|
+| Foundation | FNMAP-01, 02, 03 | [0134]–[0136] | 3 |
+| Global observers | FNMAP-obs-0x00 … 0x05 | [0137]–[0142] | 6 |
+| Entity observers | FNMAP-obs-0x10 … 0x15 | [0143]–[0148] | 6 |
+| **Total first-wave** | | | **15** |
 
 Plus optional deferred items above (create only if needed after playtest / spike).
 
@@ -335,17 +355,17 @@ Plus optional deferred items above (create only if needed after playtest / spike
 
 ## Explicitly out of scope for this inventory
 
-- Creating the Kanban epic / backlog / sprint (discuss next).
+- Pulling tasks into a sprint (discuss next).
 - Product code in this pack.
 - Reopening PSL-01…08 DoD.
 
 ---
 
-## Acceptance before board creation
+## Acceptance before sprint pull
 
 Reviewers confirm:
 
 1. Fifteen first-wave ids and dependency sketch are enough granularity (merge/split OK later).
 2. Settled observer decisions in [07](07-observer-placement/00-README.md) match intended DoD.
-3. FNMAP-03 remains the hard gate for all entity observers.
-4. Sprint strategy (which subset, order, parallel tracks) is a **separate** discussion — not decided here.
+3. FNMAP-03 [0136] remains the hard gate for all entity observers.
+4. Sprint strategy (which subset, order, parallel tracks) is a **separate** discussion.

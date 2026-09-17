@@ -35,7 +35,7 @@ Does **not** reopen PSL-01…08 product DoD. Consumes PSL-07 annotation shape (`
 | [05-formula-to-groups.md](05-formula-to-groups.md) | Every builtin method ↔ groups (many-to-many) |
 | [06-research-gaps.md](06-research-gaps.md) | Open spikes; why work may split across tasks |
 | [07-observer-placement/](07-observer-placement/00-README.md) | **Where** each feature’s Refresh hooks live (one doc per feature; code sketches) |
-| [08-task-inventory.md](08-task-inventory.md) | Proposed `psl-fnmap` task list (15 first-wave + deferred) — sprint strategy TBD |
+| [08-task-inventory.md](08-task-inventory.md) | Proposed `psl-fnmap` task list — **board [0134]–[0148]** on backlog; sprint TBD |
 
 ## Non-goals
 

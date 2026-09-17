@@ -66,7 +66,7 @@ Per-doc sections must match this table.
 
 ## Future board (non-binding)
 
-Expect **one backlog task per feature doc** under epic `psl-fnmap` (e.g. `FNMAP-obs-0x01` …), after FNMAP-01/03 as needed. Global features can proceed with existing global `RefreshGroup`; entity features need FNMAP-03 entity Refresh first.
+**Created on backlog** under epic `psl-fnmap`: [0134]–[0148] — see [08-task-inventory.md](../08-task-inventory.md). Sprint strategy TBD. Entity features need FNMAP-03 [0136] first.
 
 ## Shared references
 
