@@ -1,3 +1,4 @@
+**End time:** 2026-09-17 20:30 -0300
 **Start time:** 2026-09-17 20:05 -0300
 # [0149] FNMAP-04-Bridge-RegisterFormulaRequiredUpdateGroups
 
@@ -33,17 +34,17 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] UpdateGroupBridge exposes a registration API (params identify formula method + RequiredUpdateGroups uint[]) without requiring mods to reference WEFormulaAttribute
-- [ ] Registered entries are consumed by WEUpdateGroupFormulaAnnotations / suggestUpdateGroupsFromFormulae the same way attribute metadata is (union into suggestions)
-- [ ] Overwrite / replace semantics for re-register of the same method are defined and tested
-- [ ] Does not require hard dependency on BelzontWE types beyond reverse-patch bridge call pattern
-- [ ] Unit or bridge-style tests cover register → collect path
-- [ ] Compile succeeds after user builds solution
-- [ ] Primary registration overload takes MethodInfo (not class/method name strings) plus RequiredUpdateGroups uint[]
-- [ ] Registration validates MethodInfo against the same formula-method rules as WEFormulaeHelper.IsValidFormulaMethod / FilterAvailableMethodsForFormulae: must be static; 1 parameter, or 2 with second Dictionary<string,string>; non-void return; reject invalid MethodInfo (do not register)
-- [ ] Bridge exposes a second API to register the utility/host class (Type or similar) mirroring WEBuiltinFunctionAttribute — at least category (and any other fields needed for Formulae picker parity)
-- [ ] RegisterFormulaRequiredUpdateGroups rejects MethodInfo whose DeclaringType is not already class-registered
-- [ ] Class registration is a prerequisite documented for mod authors; order: class then methods
+- [x] UpdateGroupBridge exposes a registration API (params identify formula method + RequiredUpdateGroups uint[]) without requiring mods to reference WEFormulaAttribute
+- [x] Registered entries are consumed by WEUpdateGroupFormulaAnnotations / suggestUpdateGroupsFromFormulae the same way attribute metadata is (union into suggestions)
+- [x] Overwrite / replace semantics for re-register of the same method are defined and tested
+- [x] Does not require hard dependency on BelzontWE types beyond reverse-patch bridge call pattern
+- [x] Unit or bridge-style tests cover register → collect path
+- [x] Compile succeeds after user builds solution
+- [x] Primary registration overload takes MethodInfo (not class/method name strings) plus RequiredUpdateGroups uint[]
+- [x] Registration validates MethodInfo against the same formula-method rules as WEFormulaeHelper.IsValidFormulaMethod / FilterAvailableMethodsForFormulae: must be static; 1 parameter, or 2 with second Dictionary<string,string>; non-void return; reject invalid MethodInfo (do not register)
+- [x] Bridge exposes a second API to register the utility/host class (Type or similar) mirroring WEBuiltinFunctionAttribute — at least category (and any other fields needed for Formulae picker parity)
+- [x] RegisterFormulaRequiredUpdateGroups rejects MethodInfo whose DeclaringType is not already class-registered
+- [x] Class registration is a prerequisite documented for mod authors; order: class then methods
 
 ---
 
