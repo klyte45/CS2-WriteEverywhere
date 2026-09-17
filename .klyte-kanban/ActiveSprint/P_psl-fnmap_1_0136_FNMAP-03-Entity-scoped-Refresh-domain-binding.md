@@ -1,7 +1,7 @@
+**Start time:** 2026-09-17 19:59 -0300
 # [0136] FNMAP-03-Entity-scoped-Refresh-domain-binding
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/02-global-vs-entity-bounded.md
