@@ -65,6 +65,7 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 14. Also corrected FNMAP-03 thaw: missing domain subject/rows for E-scoped membership → global-like unfreeze (not safe miss); updated RefsLibrary 03-entity-refresh-api.md
 15. API: RegisterFormulaUtilityClass(Type, category) then RegisterFormulaRequiredUpdateGroups(MethodInfo, uint[]); UnregisterFormulaUtilityClass clears class + methods
 16. Shared WEFormulaeHelper.IsRegisterableFormulaMethod; WEUpdateGroupFormulaBridgeRegistry side maps; annotations prefer attribute then bridge; WEStaticMethodDesc.From uses bridge category
+17. Category on WEBuiltinFunction / RegisterFormulaUtilityClass is a full i18n key (WEFormulaCategoryI18n.*); UI translate_formulaCategory accepts full keys; added missing BelzontWE.Colors locale
 
 ---
 
