@@ -1,7 +1,7 @@
+**Start time:** 2026-09-17 20:05 -0300
 # [0149] FNMAP-04-Bridge-RegisterFormulaRequiredUpdateGroups
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 BelzontWE/Bridge/UpdateGroupBridge.cs
