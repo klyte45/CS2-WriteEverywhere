@@ -1,0 +1,618 @@
+key	it-IT
+::BK45_WE_AlternateFixedCamera	Alterna fotocamera fissa
+::BK45_WE_CycleEditAxisLock	Modalità blocco asse
+::BK45_WE_EnablePicker	Attiva strumento WE
+::BK45_WE_MoveText	Sposta testo
+::BK45_WE_NextText	Seleziona testo successivo
+::BK45_WE_PerspectiveXY	Vista frontale
+::BK45_WE_PerspectiveXZ	Vista dall'alto
+::BK45_WE_PerspectiveZY	Vista laterale
+::BK45_WE_PrecisionHigherNum	Aumenta valore di modifica
+::BK45_WE_PrecisionLowerNum	Riduci valore di modifica
+::BK45_WE_PreviousText	Seleziona testo precedente
+::BK45_WE_RotateText	Ruota testo
+::BK45_WE_ToggleLockCameraRotation	Attiva/disattiva blocco rotazione fotocamera fissa
+::BkActionMoveDown	Sposta in basso
+::BkActionMoveLeft	Sposta a sinistra
+::BkActionMoveRight	Sposta a destra
+::BkActionMoveUp	Sposta in alto
+::BkActionRotateClockwise	Ruota in senso orario
+::BkActionRotateCounterClockwise	Ruota in senso antiorario
+::LTempDisableRendering	Disattiva temporaneamente il rendering
+::DTempDisableRendering	Disattiva temporaneamente il rendering di tutte le istanze WE. Usalo per guadagnare FPS senza perdere i dati WE.
+::LUseVT	Usa Texturing virtuale
+::DUseVT	Fa sì che la mod registri tutti gli atlas di immagini nel sistema di Texturing virtuale (VT) del gioco. Consigliato se usi molte texture e/o non hai molta RAM disponibile, al costo di texture sfocate nei layout piccoli.\n\nQualsiasi modifica a questa impostazione richiede il riavvio del gioco per essere applicata completamente.\n\nNOTA: i layout di tipo Rendering Prop usano sempre VT
+::LRequiredLodForFormulaesUpdate	Livello di dettaglio richiesto per aggiornare le formule
+::DRequiredLodForFormulaesUpdate	Più alto è il numero, più vicino alla fotocamera deve essere il layout di testo per aggiornare le formule. Aumenta questa impostazione per ottenere più prestazioni a costo di un'area di aggiornamento più piccola.
+::DActionMoveLeft	Sposta l'elemento a sinistra di un valore di precisione
+::DActionMoveRight	Sposta l'elemento a destra di un valore di precisione
+::DActionMoveUp	Sposta l'elemento in alto di un valore di precisione
+::DActionNextText	Quando un oggetto è selezionato e contiene testi, seleziona il successivo
+::DActionPerspectiveXY	Sposta il testo in modifica su/giù e sinistra/destra; ruota verso il centro della mesh della parola frontale
+::DActionPerspectiveXZ	Sposta il testo in modifica sinistra/destra e avanti/indietro; ruota verso il centro superiore della parola
+::DActionPerspectiveZY	Sposta il testo in modifica su/giù e avanti/indietro; ruota verso il centro laterale della mesh della parola
+::DActionPreviousText	Quando un oggetto è selezionato e contiene testi, seleziona il precedente
+::DActionRotateClockwise	Ruota l'elemento in senso orario di un valore di precisione
+::DActionRotateCounterClockwise	Ruota l'elemento in senso antiorario di un valore di precisione
+::DAlternateFixedCamera	Durante la modifica del testo, alterna la fotocamera tra la vista predefinita del gioco e la fotocamera fissa sulla prospettiva in modifica.
+::DEnableTool	Attiva lo strumento di selezione di Write Everywhere per modificare i testi di qualsiasi prop in città
+::DFontQuality	Aumenta questo valore per migliorare la qualità dei caratteri del font nella vista di gioco. Un valore molto alto può sovraccaricare l'uso delle texture di questa mod, richiedendo una dimensione iniziale della texture maggiore per evitare glitch e mappature errate delle lettere.
+::DFontsFolder	Aggiungi in questa cartella i font che vuoi usare in gioco
+::DFontsFolderRefresh	Applica le modifiche apportate alla cartella dei font
+::DFramesCheckUpdate	Numero di frame tra ogni controllo di cambiamento del testo. Aumenta questo valore se la mod rallenta il gioco
+::DLocaleDateFormat	Esempio di formattazione della data
+::DLocaleFomatting	Inserisci il locale ISO da usare quando questa mod formatta una data o un numero
+::DLocaleName	Nome visualizzato del locale attuale
+::DLocaleNumberFormat	Esempio di formattazione del numero
+::DMouseToolMove	Durante la modifica di un testo, tieni premuto questo pulsante del mouse e trascina per spostare la mesh del testo sugli assi XY attualmente selezionati nell'interfaccia della mod.
+::DMouseToolRotate	Durante la modifica di un testo, tieni premuto questo pulsante del mouse e trascina a sinistra-destra per ruotare la mesh del testo.
+::DSpritesFolder	Aggiungi qui sottocartelle con immagini perché vengano caricate in gioco. Gli atlas possono servire a diversi scopi, ad esempio mostrare un'immagine speciale ogni volta che un valore cambia. Il valore sarà usato per trovare un'immagine con quel nome nell'atlas.\n\nRegole di compatibilità delle immagini:\n- Tutte le immagini devono essere PNG\n- La loro dimensione deve essere inferiore o uguale a 512x512\n- Possono avere un file di informazioni aggiuntive. Il file deve chiamarsi <[IMG_NAME_WITHOUT_EXT]_info.xml > e può contenere informazioni come nell'esempio seguente: \n\<ImageInformation pixelsPerMeters="100"\>\<Borders pxLeft="0" pxRight="0" pxTop="0" pxBottom="0" /\>\</ImageInformation\>
+::DSpritesRefresh	Ricarica tutte le immagini dai moduli Write Everywhere installati e tutte le immagini locali.
+::DModulesSublayoutsRefresh	Ricarica tutti i sottolayout dai moduli Write Everywhere installati.
+::DSpritesFolderRefresh	Ricarica tutte le immagini nella cartella degli sprite.
+::DPrefabLayoutsRefresh	Ricarica tutti i layout predefiniti dei prefab memorizzati nelle cartelle dei layout.\n\nIl processo di caricamento userà il nome del file per stabilire a quale prefab appartiene.\n\nVerranno caricati solo i file con estensione <*.wedefault.xml>.\n\nI file possono essere in sottocartelle. Se per lo stesso prefab si trovano più file, verranno uniti in gioco.
+::DStartTextureSizeFont	Questa sarà la dimensione predefinita che un font userà quando crea la texture per memorizzare i glifi. Aumenta questo valore solo se noti problemi di mappatura delle lettere.
+::DToggleLockCameraRotation	Attiva/disattiva la rotazione della fotocamera insieme al testo sul piano di modifica attuale; applicabile solo quando la modalità fotocamera è fissa sul testo.
+::DToolIncreaseMovementStrenght	Fa sì che ogni pixel di movimento del mouse durante lo spostamento o la rotazione di un testo cambi di un passo <bigger>.
+::DToolReduceMovementStrenght	Fa sì che ogni pixel di movimento del mouse durante lo spostamento o la rotazione di un testo cambi di un passo <smaller>.
+::GFont	Font
+::GFormatting	Formattazione
+::GItemEditing	Modifica elemento
+::GSprites	Sprite
+::GToolControls	Controlli degli strumenti
+::GViewPerspective	Vista e prospettiva
+::GLayoutDefaults	Layout predefiniti
+::LActionCycleAxisLock	Cicla modalità blocco asse
+::LActionMoveDown	Sposta in basso
+::LActionMoveLeft	Sposta a sinistra
+::LActionMoveRight	Sposta a destra
+::LActionMoveUp	Sposta in alto
+::LActionNextText	Seleziona testo successivo
+::LActionPerspectiveXY	Vista frontale (XY)
+::LActionPerspectiveXZ	Vista dall'alto (XZ)
+::LActionPerspectiveZY	Vista laterale destra (ZY)
+::LActionPreviousText	Seleziona testo precedente
+::LActionRotateClockwise	Ruota in senso orario
+::LActionRotateCounterClockwise	Ruota in senso antiorario
+::LAlternateFixedCamera	Alterna fotocamera fissa
+::LEnableTool	Attiva strumento WE
+::LFontQuality	Qualità dei glifi
+::LFontsFolder	Vai alla cartella dei file font
+::LFontsFolderRefresh	Aggiorna font caricati
+::LFramesCheckUpdate	Intervallo aggiornamento testo
+::LLocaleDateFormat	Formattazione data
+::LLocaleFomatting	Locale usato per la formattazione
+::LLocaleName	Nome del locale
+::LLocaleNumberFormat	Formattazione numeri
+::LMouseToolMove	Pulsante clic per spostare
+::LMouseToolRotate	Pulsante clic per ruotare
+::LSpritesFolder	Vai alla cartella dei file sprite
+::LSpritesRefresh	Aggiorna tutti gli sprite
+::LModulesSublayoutsRefresh	Ricarica sottotemplate dei moduli
+::LPrefabLayoutsRefresh	Aggiorna layout predefiniti dei prefab caricati
+::LStartTextureSizeFont	Dimensione iniziale texture per ogni font
+::LToggleLockCameraRotation	Attiva/disattiva blocco rotazione fotocamera fissa
+::LToolIncreaseMovementStrenght	Aumenta passo di precisione
+::LToolReduceMovementStrenght	Riduci passo di precisione
+::LTemplateItemsPerFrame	Template elaborati per frame
+::DTemplateItemsPerFrame	Quanti elementi template vengono elaborati a ogni frame di gioco.\n\nAumenta questo valore se il caricamento richiede troppo tempo.
+::M	Write Everywhere
+::TKeybinding	Scorciatoie
+::TSourcesTab	Sorgenti
+K45::WE.vuio[appearenceSettings.appearenceTitle]	Impostazioni aspetto
+K45::WE.vuio[appearenceSettings.CoatStrength]	Intensità vernice
+K45::WE.vuio[appearenceSettings.emissiveColor]	Colore emissione
+K45::WE.vuio[appearenceSettings.EmissiveExposureWeight]	Esposizione emissiva
+K45::WE.vuio[appearenceSettings.EmissiveIntensity]	Intensità emissiva
+K45::WE.vuio[appearenceSettings.mainColor]	Colore principale
+K45::WE.vuio[appearenceSettings.Metallic]	Metallico
+K45::WE.vuio[appearenceSettings.Smoothness]	Levigatezza
+K45::WE.vuio[cancelBtn]	Annulla
+K45::WE.vuio[cityFontsTab.addFont]	Aggiungi font
+K45::WE.vuio[cityFontsTab.addFontDialog.errorLoadingFontMsg]	Percorso o file non valido. Operazione annullata!
+K45::WE.vuio[cityFontsTab.addFontDialog.text]	Seleziona il font da importare
+K45::WE.vuio[cityFontsTab.addFontDialog.title]	Importa font
+K45::WE.vuio[cityFontsTab.confirmDeleteText]	Sei sicuro di voler eliminare questo font dalla città?\nI layout che usano questo font torneranno al font predefinito.
+K45::WE.vuio[cityFontsTab.confirmOverrideOnRename]	Esiste già un font con lo stesso nome. Confermi la sovrascrittura?
+K45::WE.vuio[cityFontsTab.delete]	Elimina dalla città
+K45::WE.vuio[cityFontsTab.duplicate]	Duplica
+K45::WE.vuio[cityFontsTab.duplicateDialog.text]	Inserisci il nome del nuovo font.\nDeve contenere solo caratteri alfanumerici e underscore.
+K45::WE.vuio[cityFontsTab.duplicateDialog.title]	Duplica font
+K45::WE.vuio[cityFontsTab.rename]	Rinomina
+K45::WE.vuio[cityFontsTab.renameDialog.text]	Inserisci il nuovo nome di questo font. Nota: gli usi del font non saranno influenzati dal cambio di nome.\nDeve contenere solo caratteri alfanumerici, spazi e underscore.
+K45::WE.vuio[cityFontsTab.renameDialog.title]	Rinomina font
+K45::WE.vuio[cityFontsTab.typeAboveToPreview]	Digita un testo nel campo sopra per anteprima di questo font
+K45::WE.vuio[cityLayoutsTab.addTemplateFromXml]	Aggiungi template da XML...
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.errorLoadingFontMsg]	Impossibile caricare il file. Controlla il percorso e il contenuto, poi riprova.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.text]	Seleziona il file di layout da importare.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.title]	Aggiungi template da XML
+K45::WE.vuio[cityLayoutsTab.confirmDeleteText]	Sei sicuro di voler eliminare questo layout dalla città?\n(Non eliminerà alcun layout salvato in un file)
+K45::WE.vuio[cityLayoutsTab.confirmOverrideOnRename]	Esiste già un template con lo stesso nome. Confermi la sovrascrittura?
+K45::WE.vuio[cityLayoutsTab.delete]	Elimina dalla città
+K45::WE.vuio[cityLayoutsTab.duplicate]	Duplica
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.text]	Inserisci il nome del nuovo layout
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.title]	Duplica layout
+K45::WE.vuio[cityLayoutsTab.exportXml]	Esporta come XML
+K45::WE.vuio[cityLayoutsTab.exportXml.back]	Indietro
+K45::WE.vuio[cityLayoutsTab.exportXml.goToFileFolder]	Vai alla cartella dei file esportati
+K45::WE.vuio[cityLayoutsTab.exportXml.successMessage]	Layout esportato correttamente come "{name}"
+K45::WE.vuio[cityLayoutsTab.exportXml.text]	Inserisci il nome del file in cui esportare questo template. Se esiste già un file con questo nome, verrà aggiunto un suffisso per non sovrascrivere quello esistente
+K45::WE.vuio[cityLayoutsTab.exportXml.title]	Esporta come XML
+K45::WE.vuio[cityLayoutsTab.rename]	Rinomina
+K45::WE.vuio[cityLayoutsTab.renameDialog.text]	Inserisci il nuovo nome di questo template
+K45::WE.vuio[cityLayoutsTab.renameDialog.title]	Rinomina layout
+K45::WE.vuio[cityLayoutsTab.usages]	Usi nelle istanze di template
+K45::WE.vuio[formulaeEditor.addDialog.title]	Aggiungi nuovo stadio
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_component]	Componente: {0}
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_field]	Campo: {1} (Tipo = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_instanceMethod]	Metodo di istanza: {1}() (Tipo restituito = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_property]	Proprietà: {1} (Tipo = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_staticMethod]	Metodo statico: {0}.{1}(<previous stage value>) : {2}
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_0]	Gioco
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_1]	Unity Engine
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_2]	CoUI
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_3]	Sistema
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_4]	Mod
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_5]	Formule
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_-1]	<Sconosciuto>
+K45::WE.vuio[formulaeEditor.addDialog.loading]	Caricamento dati... Attendere
+K45::WE.vuio[formulaeEditor.addDialog.noWay]	Non c'è modo di proseguire da qui!
+K45::WE.vuio[formulaeEditor.addDialog.navigate]	Naviga tra
+K45::WE.vuio[formulaeEditor.addDialog.runStatic]	Metodo statico
+K45::WE.vuio[formulaeEditor.addDialog.pickAnyComponent]	Scegli qualsiasi componente
+K45::WE.vuio[formulaeEditor.addDialog.pickFromCurrent]	Componente dall'attuale
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexingFieldLabel]	Numero indice
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexing]	Indicizzazione array/lista
+K45::WE.vuio[formulaeEditor.addStageEnd]	Aggiungi stadio alla fine
+K45::WE.vuio[formulaeEditor.descType.componentGetter]	Ottieni componente
+K45::WE.vuio[formulaeEditor.descType.fieldGetter]	Carica campo
+K45::WE.vuio[formulaeEditor.descType.parameterlessInstanceMethodCall]	Chiama metodo di istanza
+K45::WE.vuio[formulaeEditor.descType.propertyGetter]	Ottieni proprietà
+K45::WE.vuio[formulaeEditor.descType.staticMethod]	Chiamata metodo statico
+K45::WE.vuio[formulaeEditor.descType.arrayIndexing]	Indicizzazione array/lista
+K45::WE.vuio[formulaeEditor.editorFootnote]	Nota: puoi anche copiare/modificare/incollare la formula nella finestra di modifica contenuto.
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysStringInfo]	Il testo finale sarà sempre di tipo String
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysColorInfo]	Il testo finale sarà sempre di tipo Color
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloatInfo]	Il testo finale sarà sempre di tipo Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningString]	Conversione implicita a String
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColor]	Conversione implicita a Color
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat]	Conversione implicita a Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColorFail]	Colore non valido! Sarà sempre magenta (#FF00FF)
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloatFail]	Numero non valido! Sarà sempre Not a Number
+K45::WE.vuio[formulaeEditor.removeLastStage]	Rimuovi ultimo stadio
+K45::WE.vuio[formulaeEditor.title]	Stadi della formula
+K45::WE.vuio[loadBtn]	Carica
+K45::WE.vuio[mainUi.tab.CityAtlases]	Atlas città
+K45::WE.vuio[mainUi.tab.CityFonts]	Font città
+K45::WE.vuio[mainUi.tab.CityLayouts]	Layout città
+K45::WE.vuio[mainUi.tab.PrefabTemplatesReplacements]	Configurazione template prefab
+K45::WE.vuio[saveBtn]	Salva
+K45::WE.vuio[shaderProperties.dynamicObjectsDecalFilter]	Filtro decal per oggetti dinamici
+K45::WE.vuio[shaderProperties.supportBuildingDecals]	Supporta decal edifici
+K45::WE.vuio[shaderProperties.supportCreatureDecals]	Supporta decal creature
+K45::WE.vuio[shaderProperties.supportOtherDecals]	Supporta altri decal (???)
+K45::WE.vuio[shaderProperties.supportRoadDecals]	Supporta decal strade
+K45::WE.vuio[shaderProperties.supportTerrainDecals]	Supporta decal terreno
+K45::WE.vuio[shaderProperties.title]	Proprietà shader
+K45::WE.vuio[template.loadXmlDialog.dialogText]	Seleziona il file di layout da importare.
+K45::WE.vuio[template.loadXmlDialog.error.1]	Impossibile caricare il file. Controlla il percorso e il contenuto, poi riprova.
+K45::WE.vuio[template.loadXmlDialog.title]	Carica da XML
+K45::WE.vuio[template.saveCityDialog.error.1]	Questo nodo non può essere salvato come template città perché ha un figlio di tipo Template. I template città devono essere composti solo da nodi Testo e Immagine.
+K45::WE.vuio[template.saveCityDialog.dialogText]	Inserisci il nome con cui salvare questo template. Questo nome collegherà gli elementi segnaposto a questo layout (impostato nel campo nome dell'elemento segnaposto)
+K45::WE.vuio[template.saveCityDialog.title]	Salva come template della città attuale
+K45::WE.vuio[textHierarchyWindow.addEmptyChild]	Aggiungi vuoto come figlio
+K45::WE.vuio[textHierarchyWindow.addEmptyRoot]	Aggiungi vuoto alla radice
+K45::WE.vuio[textHierarchyWindow.addEmptySibling]	Aggiungi vuoto come fratello
+K45::WE.vuio[textHierarchyWindow.addItem]	Aggiungi nodo...
+K45::WE.vuio[textHierarchyWindow.clearClipboard]	Svuota appunti
+K45::WE.vuio[textHierarchyWindow.confirmOverrideCityTemplateQuestion]	Esiste già un template città con questo nome. Sovrascrivere?
+K45::WE.vuio[textHierarchyWindow.copiedInfoSuffix]	DA COPIARE
+K45::WE.vuio[textHierarchyWindow.copy]	Copia
+K45::WE.vuio[textHierarchyWindow.cut]	Taglia
+K45::WE.vuio[textHierarchyWindow.cuttedInfoSuffix]	DA TAGLIARE
+K45::WE.vuio[textHierarchyWindow.delete]	Elimina elemento
+K45::WE.vuio[textHierarchyWindow.exportLayoutAsDefault]	Esporta selezione come layout predefinito del prefab
+K45::WE.vuio[textHierarchyWindow.exportLayoutXml]	Esporta selezione come xml...
+K45::WE.vuio[textHierarchyWindow.exportOrSave]	Esporta/salva...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asChild]	Importa layout da xml come figlio...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asSibling]	Importa layout da xml come fratello...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.toRoot]	Importa layout da xml alla radice...
+K45::WE.vuio[textHierarchyWindow.importOrLoad]	Importa/carica...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asChild]	Carica da template città come figlio...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asSibling]	Carica da template città come fratello...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.toRoot]	Carica da template città alla radice...
+K45::WE.vuio[textHierarchyWindow.pasteAsChildren]	...come figlio del nodo attuale
+K45::WE.vuio[textHierarchyWindow.pasteAsSibling]	...come fratello del nodo attuale
+K45::WE.vuio[textHierarchyWindow.pasteAt]	Incolla...
+K45::WE.vuio[textHierarchyWindow.pasteAtRoot]	...alla radice dell'albero elementi
+K45::WE.vuio[textHierarchyWindow.saveAsCityTemplate]	Salva come template della città attuale...
+K45::WE.vuio[textHierarchyWindow.title]	Albero componenti WE
+K45::WE.vuio[textValueSettings.atlas]	Atlas
+K45::WE.vuio[textValueSettings.contentType]	Tipo di contenuto
+K45::WE.vuio[textValueSettings.contentType.0]	Testo
+K45::WE.vuio[textValueSettings.contentType.1]	Immagine
+K45::WE.vuio[textValueSettings.contentType.2]	Segnaposto
+K45::WE.vuio[textValueSettings.contentType.4]	Texture bianca
+K45::WE.vuio[textValueSettings.fixedText]	Testo
+K45::WE.vuio[textValueSettings.fontFieldTitle]	Font del testo
+K45::WE.vuio[textValueSettings.formulae]	Formula
+K45::WE.vuio[textValueSettings.focusInFormulaePanel]	Metti a fuoco nel pannello formule
+K45::WE.vuio[textValueSettings.heightCm]	Altezza base (cm)
+K45::WE.vuio[textValueSettings.heightWidthCm]	Larghezza x Altezza (cm)
+K45::WE.vuio[textValueSettings.image]	Immagine
+K45::WE.vuio[textValueSettings.importNewFont]	Importa font
+K45::WE.vuio[textValueSettings.maxWidth]	Larghezza massima testo (m)
+K45::WE.vuio[textValueSettings.title]	Contenuto
+K45::WE.vuio[textValueSettings.useAbsoluteSize]	Modifica dimensione assoluta
+K45::WE.vuio[textValueSettings.useFormulae]	Attiva/disattiva uso formule
+K45::WE.vuio[textValueSettings.widthCm]	Larghezza (cm)
+K45::WE.vuio[textValueSettings.widthDistortion]	Distorsione orizzontale
+K45::WE.vuio[toolOption.actions]	Azioni
+K45::WE.vuio[toolOption.addText.tooltip]	Aggiungi testo
+K45::WE.vuio[toolOption.AppearenceBtn.tooltip]	Impostazioni aspetto
+K45::WE.vuio[toolOption.editingPlane]	Piano di modifica
+K45::WE.vuio[toolOption.editingPlane_XY.tooltip]	Sposta in XY, ruota in Z (fronte)
+K45::WE.vuio[toolOption.editingPlane_XZ.tooltip]	Sposta in XZ, ruota in Y (alto)
+K45::WE.vuio[toolOption.editingPlane_ZY.tooltip]	Sposta in ZY, ruota in X (destra)
+K45::WE.vuio[toolOption.itemName]	Nome
+K45::WE.vuio[toolOption.itemNamePlaceholder]	Nome layout città
+K45::WE.vuio[toolOption.lockCamera.tooltip]	Blocca fotocamera su area e angolo del piano di modifica
+K45::WE.vuio[toolOption.lockRotationView.tooltip]	Blocca rotazione fotocamera quando fissa
+K45::WE.vuio[toolOption.mousePrecision]	Precisione mouse
+K45::WE.vuio[toolOption.mousePrecision_down.tooltip]	Riduci la forza dei movimenti del mouse durante la modifica di posizione/rotazione del testo
+K45::WE.vuio[toolOption.mousePrecision_up.tooltip]	Aumenta la forza dei movimenti del mouse durante la modifica di posizione/rotazione del testo
+K45::WE.vuio[toolOption.moveMode.descriptionBoth]	Sposta in qualsiasi direzione
+K45::WE.vuio[toolOption.moveMode.descriptionHorizontal]	Sposta solo in orizzontale
+K45::WE.vuio[toolOption.moveMode.descriptionVertical]	Sposta solo in verticale
+K45::WE.vuio[toolOption.moveMode.tooltip]	Cicla le modalità per bloccare/sbloccare un asse sul piano attuale. Attualmente:
+K45::WE.vuio[toolOption.picker.tooltip]	Seleziona un altro oggetto
+K45::WE.vuio[toolOption.decalProjectionCube.tooltip]	Attiva/disattiva cubo di proiezione decal
+K45::WE.vuio[toolOption.position]	Posizione
+K45::WE.vuio[toolOption.removeText.tooltip]	Rimuovi testo
+K45::WE.vuio[toolOption.rotation]	Rotazione
+K45::WE.vuio[toolOption.selectItem]	Seleziona un elemento
+K45::WE.vuio[toolOption.ShaderBtn.tooltip]	Proprietà shader
+K45::WE.vuio[appearenceSettings.glassColor]	Colore/trasp. base vetro
+K45::WE.vuio[appearenceSettings.glassRefraction]	Rifrazione vetro
+K45::WE.vuio[shaderProperties.shaderType]	Tipo di shader
+K45::WE.vuio[shaderProperties.shaderType.0]	Predefinito
+K45::WE.vuio[shaderProperties.shaderType.1]	Vetro
+K45::WE.vuio[appearenceSettings.glassTint]	Assorbimento tinta
+K45::WE.vuio[appearenceSettings.glassClearness]	Trasparenza vetro
+K45::WE.vuio[appearenceSettings.colorMask1]	Maschera colore #1
+K45::WE.vuio[appearenceSettings.colorMask2]	Maschera colore #2
+K45::WE.vuio[appearenceSettings.colorMask3]	Maschera colore #3
+K45::WE.vuio[appearenceSettings.normalStrength]	Intensità normali
+K45::WE.vuio[appearenceSettings.glassThickness]	Spessore vetro
+::NTK45::WE.generatingAtlasesCache	WE: Cache atlas
+::NDK45::WE.generatingAtlasesCache	Aggiornamento cache atlas di Write Everywhere
+::NDK45::WE.generatingAtlasesCache.deletingOld	Eliminazione cache precedente
+::NDK45::WE.generatingAtlasesCache.loadingFolders	Caricamento atlas {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Caricamento atlas interno
+::NDK45::WE.generatingAtlasesCache.complete	Caricamento completato
+::NTK45::WE.loadingPrefabTemplates	WE: Layout predefiniti prefab
+::NDK45::WE.loadingPrefabTemplates	Caricamento layout predefiniti dei prefab
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Recupero indici di tutti i prefab
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Indici prefab caricati.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Cancellazione cache...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Smontaggio template precedenti ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Ricerca file...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Caricamento {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Caricamento completato
+K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	Nessun prefab caricato con nome: '{prefabName}'. Ignorato...
+K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Caricamento template predefinito per il prefab '{prefabName}' non riuscito. Controlla il log della mod per maggiori informazioni ({validationResults})
+::NTK45::WE.errorLoadingPrefabTemplates	WE: Errore nel caricamento di alcuni layout prefab
+::NDK45::WE.errorLoadingPrefabTemplates	Clicca per i dettagli
+K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Alcuni file non sono stati caricati a causa di errori. Controlla il log per maggiori dettagli.
+K45::WE.vuio[cityAtlasesTab.usages]	Usi nelle istanze di template
+K45::WE.vuio[cityAtlasesTab.imageCount]	Numero immagini
+K45::WE.vuio[cityAtlasesTab.textureSize]	Dimensione texture
+K45::WE.vuio[cityAtlasesTab.source]	Sorgente
+K45::WE.vuio[cityAtlasesTab.source.saveGame]	Salvataggio/Città
+K45::WE.vuio[cityAtlasesTab.source.libraryFolder]	Cartella libreria
+K45::WE.vuio[cityAtlasesTab.delete]	Elimina dal salvataggio città
+K45::WE.vuio[cityAtlasesTab.export]	Esporta
+K45::WE.vuio[cityAtlasesTab.addToSavegame]	Aggiungi al salvataggio città
+K45::WE.vuio[cityAtlasesTab.export.title]	Esporta atlas
+K45::WE.vuio[cityAtlasesTab.export.text]	Digita il nome della cartella di esportazione
+K45::WE.vuio[cityAtlasesTab.export.successMessage]	L'atlas è stato esportato correttamente come "{name}" nella cartella di esportazione atlas
+K45::WE.vuio[cityAtlasesTab.export.goToFileFolder]	Vai alla cartella di esportazione atlas
+K45::WE.vuio[cityAtlasesTab.export.back]	Indietro
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.title]	Aggiungi atlas a questo salvataggio
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.text]	Digita il nome di questo atlas nel salvataggio. Per sovrascrivere un atlas esistente, elimina prima la versione attuale.
+K45::WE.vuio[cityAtlasesTab.confirmDeleteText]	Sei sicuro di voler rimuovere l'atlas '{name}' dal salvataggio?\n\nNota: questa azione non cancellerà alcun file su disco. Se esiste un atlas con lo stesso nome nella cartella locale, sostituirà quello rimosso.
+K45::WE.vuio[cityAtlasesTab.localAtlasesSection]	Atlas cartella locale
+K45::WE.vuio[cityAtlasesTab.cityAtlasesSection]	Atlas del salvataggio
+K45::WE.vuio[cityAtlasesTab.noCityAtlases]	<Nessun atlas nel salvataggio>
+K45::WE.vuio[cityAtlasesTab.noLocalAtlases]	<Nessuna sottocartella trovata nella cartella locale degli atlas>
+K45::WE.vuio[formulaeTitleName.material.0.MainColor]	Colore principale
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveColor]	Colore emissione
+K45::WE.vuio[formulaeTitleName.material.0.GlassColor]	???
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask1]	Maschera colore #1
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask2]	Maschera colore #2
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask3]	Maschera colore #3
+K45::WE.vuio[formulaeTitleName.material.0.Metallic]	Metallico
+K45::WE.vuio[formulaeTitleName.material.0.Smoothness]	Levigatezza
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveIntensity]	Intensità emissiva
+K45::WE.vuio[formulaeTitleName.material.0.CoatStrength]	Intensità vernice
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveExposureWeight]	Esposizione emissiva
+K45::WE.vuio[formulaeTitleName.material.0.GlassRefraction]	???
+K45::WE.vuio[formulaeTitleName.material.0.NormalStrength]	???
+K45::WE.vuio[formulaeTitleName.material.0.GlassThickness]	???
+K45::WE.vuio[formulaeTitleName.material.1.MainColor]	Colore principale
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveColor]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassColor]	Colore/trasp. base vetro
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask1]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask2]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask3]	???
+K45::WE.vuio[formulaeTitleName.material.1.Metallic]	Assorbimento tinta
+K45::WE.vuio[formulaeTitleName.material.1.Smoothness]	Trasparenza vetro
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveIntensity]	???
+K45::WE.vuio[formulaeTitleName.material.1.CoatStrength]	Colore/trasp. base vetro
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveExposureWeight]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassRefraction]	Rifrazione vetro
+K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Intensità normali
+K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Spessore vetro
+K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Contenuto testo
+K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Immagine atlas
+::NDK45::WE.generatingAtlasesCacheMod.loading	Caricamento atlas {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} caricato
+::NDK45::WE.generatingAtlasesCacheMod.error	Errore nel caricamento dell'atlas {atlasName} dalla mod '{mod}'
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas per la mod {mod}
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Errore nel caricamento dell'atlas da un'altra mod
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	L'atlas <{atlasName}> della mod <{mod}> non è stato caricato. Contatta l'autore di <{mod}> per ricevere supporto.\n\nDettagli errore:
+K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Font dalle mod
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.templateFromMods]	Template dalle mod
+K45::WE.vuio[cityAtlasesTab.modTitlePattern]	{ModName} (mod)
+K45::WE.vuio[prefabTemplatesReplacementsTab.currentCitySourceTitle]	<Città attuale>
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplace]	Font da sostituire
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplace]	Atlas da sostituire
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplace]	Sottotemplate da sostituire
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplaceTab]	Font
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplaceTab]	Atlas
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplaceTab]	Sottotemplate
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveBtn]	Salva impostazioni di sostituzione
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadBtn]	Carica impostazioni di sostituzione
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogTitle]	Salva sostituzioni
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogText]	Digita il nome del file in cui salvare le impostazioni di sostituzione attuali.
+K45::WE.vuio[prefabTemplatesReplacementsTab.confirmOverrideText]	Il file esiste già. Sostituire?
+K45::WE.vuio[prefabTemplatesReplacementsTab.savedAtDialogTemplate]	Salvato nel file:\n{path}
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogTitle]	Carica sostituzioni
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogText]	Seleziona il file di sostituzione da caricare.
+K45::WE.vuio[prefabTemplatesReplacementsTab.goToSavedReplacementsFolder]	Vai alla cartella delle sostituzioni salvate
+K45::WE.vuio[textValueSettings.decalAreaThickness]	Larghezza area di contatto decal
+K45::WE.vuio[shaderProperties.shaderType.2]	Decal (solo immagine, testo e texture bianca)
+K45::WE.vuio[shaderProperties.useOn.dynamicObjectsDecalFilter]	Copri mesh oggetti dinamici
+K45::WE.vuio[shaderProperties.useOn.supportBuildingDecals]	Copri mesh edifici
+K45::WE.vuio[shaderProperties.useOn.supportCreatureDecals]	Copri mesh creature
+K45::WE.vuio[shaderProperties.useOn.supportOtherDecals]	Copri altre mesh
+K45::WE.vuio[shaderProperties.useOn.supportRoadDecals]	Copri mesh strade
+K45::WE.vuio[shaderProperties.useOn.supportTerrainDecals]	Copri mesh terreno
+K45::WE.vuio[appearenceSettings.affectSmoothness]	Influisce sulla levigatezza
+K45::WE.vuio[appearenceSettings.useGlobalLight]	Usa luce globale
+K45::WE.vuio[appearenceSettings.affectAO]	Influisce sull'occlusione ambientale
+K45::WE.vuio[appearenceSettings.affectEmission]	Influisce sull'emissione
+K45::WE.vuio[appearenceSettings.drawOrder]	Ordine di disegno
+K45::WE.vuio[toolOption.pivot]	Pivot posizione
+K45::WE.vuio[toolOption.pivot_Left.tooltip]	Sinistra
+K45::WE.vuio[toolOption.pivot_Center.tooltip]	Centro
+K45::WE.vuio[toolOption.pivot_Right.tooltip]	Destra
+K45::WE.vuio[toolOption.pivot_Top.tooltip]	Alto
+K45::WE.vuio[toolOption.pivot_Middle.tooltip]	Mezzo
+K45::WE.vuio[toolOption.pivot_Bottom.tooltip]	Basso
+K45::WE.vuio[formulaeError]	Errore nella formula
+K45::WE.vuio[formulaeError.1]	Tipo di componente non trovato per {0}
+K45::WE.vuio[formulaeError.3]	Membro {0} non trovato nel tipo di componente {1}
+K45::WE.vuio[formulaeError.4]	I componenti possono essere ottenuti solo da un'Entity
+K45::WE.vuio[formulaeError.5]	Trovati più componenti con il nome {0}
+K45::WE.vuio[formulaeError.6]	Ogni blocco di recupero componente deve essere una coppia di nome componente e navigazione campo, separati da un punto e virgola
+K45::WE.vuio[formulaeError.8]	Classe o metodo non trovato.
+K45::WE.vuio[formulaeError.9]	La classe o il metodo corrisponde a più di un risultato. Sii più specifico.\n({0}::{1} `{2}`)
+K45::WE.vuio[formulaeError.10]	Il tipo di membro {1} non è né una lista né un array (indicizzazione {0})
+K45::WE.vuio[formulaeError.11]	Operazione aritmetica non valida: {0} {1} {2} (la virgola è il separatore decimale)
+K45::WE.vuio[layoutVariables.title]	Variabili del layout
+K45::WE.vuio[layoutVariables.key]	Chiave
+K45::WE.vuio[layoutVariables.value]	Valore
+K45::WE.vuio[layoutVariables.addVariable]	Aggiungi variabile
+K45::WE.vuio[layoutVariables.removeVariable]	Rimuovi variabile
+K45::WE.vuio[layoutVariables.noVariablesLbl]	Nessuna variabile registrata
+K45::WE.vuio[toolOption.VariablesBtn.tooltip]	Impostazioni variabili
+K45::WE.vuio[toolOption.InstancingBtn.tooltip]	Impostazioni istanziazione
+K45::WE.vuio[instancingSettings.title]	Impostazioni istanziazione
+K45::WE.vuio[instancingSettings.showWhenLabel]	Mostra quando
+K45::WE.vuio[instancingSettings.showWhenTooltip]	Questo componente del layout e tutti i suoi figli verranno renderizzati solo se il valore della formula è maggiore di 0.
+K45::WE.vuio[instancingSettings.showWhenAlways]	Sempre
+K45::WE.vuio[formulaeTitleName.transform.MustDrawFn]	Deve renderizzare se maggiore di 0
+K45::WE.vuio[formulaeError.255]	Il tipo restituito non è compatibile
+K45::WE.vuio[instancingSettings.arraysOnlyForTemplates]	Gli array sono disponibili solo per i segnaposto dei template
+K45::WE.vuio[instancingSettings.arrayTitle]	Array
+K45::WE.vuio[instancingSettings.arrayInstances]	Istanze per asse
+K45::WE.vuio[instancingSettings.arrayDistanceCm]	Spazio tra le istanze (cm)
+K45::WE.vuio[instancingSettings.arrayGrowthOrder]	Ordine di creazione degli assi
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XYZ]	XYZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XZY]	XZY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YXZ]	YXZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YZX]	YZX
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZXY]	ZXY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZYX]	ZYX
+K45::WE.vuio[instancingSettings.arrayInfo]	All'interno di un template, puoi ottenere il valore dell'indice attuale controllando la variabile "$idx" (senza virgolette)
+K45::WE.vuio[cityFontsTab.cleanCache]	Pulisci testi in cache
+K45::WE.vuio[formulaeEditor.addDialog.mathOperation]	Operazione matematica
+K45::WE.vuio[formulaeEditor.descType.mathOperation]	Operazione matematica
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationValue]	Valore
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationType]	Operazione
+K45::WE.vuio[mathOperationType.ADD]	Somma
+K45::WE.vuio[mathOperationType.SUBTRACT]	Sottrai
+K45::WE.vuio[mathOperationType.MULTIPLY]	Moltiplica
+K45::WE.vuio[mathOperationType.DIVIDE]	Dividi
+K45::WE.vuio[formulaeEditor.mathOp.force.Float]	Forza il risultato come tipo a virgola mobile
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationForceDecimals]	Forza il risultato come tipo a virgola mobile
+K45::WE.vuio[instancingSettings.totalInstancesCount]	Numero totale di istanze
+K45::WE.vuio[instancingSettings.zPivot]	Pivot asse Z
+K45::WE.vuio[instancingSettings.axisAlignment]	Allineamento ultima riga
+K45::WE.vuio[instancingSettings.pivotZ.Front]	Fronte
+K45::WE.vuio[instancingSettings.pivotZ.Middle]	Mezzo
+K45::WE.vuio[instancingSettings.pivotZ.Back]	Retro
+K45::WE.vuio[instancingSettings.placingAlignment.Start]	Inizio
+K45::WE.vuio[instancingSettings.placingAlignment.Center]	Centro
+K45::WE.vuio[instancingSettings.placingAlignment.End]	Fine
+K45::WE.vuio[instancingSettings.placingAlignment.Justified]	Giustificato
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
+K45::WE.vuio[textValueSettings.scaleByAxis]	Scala per asse
+K45::WE.vuio[textValueSettings.contentType.5]	Trasformatore matrice
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	Il testo finale sarà sempre di tipo Float3
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat3Fail]	Conversione implicita a Float3
+K45::WE.vuio[textValueSettings.offsetPosition]	Offset posizione (m)
+K45::WE.vuio[textValueSettings.offsetRotation]	Offset rotazione (°)
+K45::WE.vuio[textValueSettings.resizeHeightOnTextOverflow]	Ridimensiona altezza se il testo supera il limite
+K45::WE.vuio[mathOperationType.MODULUS]	Modulo (resto della divisione)
+K45::WE.vuio[mathOperationType.EQUALS]	Uguale a
+K45::WE.vuio[mathOperationType.GREATER]	Maggiore di
+K45::WE.vuio[mathOperationType.LESSER]	Minore di
+K45::WE.vuio[mathOperationType.AND]	AND logico
+K45::WE.vuio[mathOperationType.OR]	OR logico
+K45::WE.vuio[mathOperationType.XOR]	OR esclusivo logico
+K45::WE.vuio[mathOperationType.NOT]	NOT logico
+K45::WE.vuio[textValueSettings.childrenRefersToFrontFace]	I figli si riferiscono alla faccia frontale
+K45::WE.vuio[textValueSettings.contentType.6]	Cubo bianco
+K45::WE.vuio[textValueSettings.dimensions]	Dimensioni (LxAxP) (cm)
+K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	Seleziona dalla gerarchia moduli del prefab
+K45::WE.vuio[textValueSettings.flipZ]	Inverti asse Z
+::NTK45::WE.loadingLocalMeshes	[WE] Mesh locali
+::NDK45::WE.loadingLocalMeshes	Avvio caricamento
+::LMeshesFolder	Vai alla cartella delle mesh
+::DMeshesFolder	Questa cartella contiene i file OBJ che questa mod può caricare come modelli 3D in gioco
+::LMeshesRefresh	Ricarica mesh
+::DMeshesRefresh	Ricarica tutti i modelli 3D dalla cartella delle mesh
+::GMeshes	Mesh personalizzate
+K45::WE.vuio[textValueSettings.mesh]	Mesh
+K45::WE.vuio[textValueSettings.defaultPlane]	<Piano predefinito>
+::NTK45::WE.errorLoadingAtlasesCache	[WE] Errore nel caricamento di alcune immagini locali
+::NDK45::WE.errorLoadingAtlasesCache	Clicca per i dettagli
+K45::WE.ATLAS_MANAGER[errorDialogHeader]	Alcune immagini non sono state caricate durante il caricamento degli atlas.
+::NTK45::WE.errorLoadingModuleAtlasesCache	Errore nel caricamento dell'atlas {atlasName} dalla mod '{mod}'
+::NDK45::WE.errorLoadingModuleAtlasesCache	Clicca per i dettagli
+K45::WE.vuio[appearenceSettings.metallicOpacity]	Opacità metallico
+K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	Opzioni
+K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	Sposta in XY, ruota in Z (retro)
+K45::WE.vuio[toolOption.editingPlane_BackZY.tooltip]	Sposta in ZY, ruota in X (sinistra)
+K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	Sposta in XZ, ruota in Y (basso)
+K45::WE.vuio[toolOption.planeTilt.up]	Aumenta inclinazione fotocamera fissa (positivo mostra la faccia renderizzata di default)
+K45::WE.vuio[toolOption.planeTilt.down]	Riduci inclinazione fotocamera fissa (positivo mostra la faccia renderizzata di default)
+K45::WE.vuio[shaderProperties.renderBackface]	Renderizza faccia posteriore
+::BK45_WE_InstanceNavZNext	Naviga array: Z+ (successivo)
+::BK45_WE_InstanceNavZPrev	Naviga array: Z- (precedente)
+::BK45_WE_InstanceNavXNext	Naviga array: X+ (successivo)
+::BK45_WE_InstanceNavXPrev	Naviga array: X- (precedente)
+::BK45_WE_InstanceNavYNext	Naviga array: Y+ (successivo)
+::BK45_WE_InstanceNavYPrev	Naviga array: Y- (precedente)
+::LActionInstanceNavZNext	Array Z+ (successivo)
+::DActionInstanceNavZNext	Sposta la fotocamera all'istanza successiva lungo l'asse Z dell'array
+::LActionInstanceNavZPrev	Array Z- (precedente)
+::DActionInstanceNavZPrev	Sposta la fotocamera all'istanza precedente lungo l'asse Z dell'array
+::LActionInstanceNavXNext	Array X+ (successivo)
+::DActionInstanceNavXNext	Sposta la fotocamera all'istanza successiva lungo l'asse X dell'array
+::LActionInstanceNavXPrev	Array X- (precedente)
+::DActionInstanceNavXPrev	Sposta la fotocamera all'istanza precedente lungo l'asse X dell'array
+::LActionInstanceNavYNext	Array Y+ (successivo)
+::DActionInstanceNavYNext	Sposta la fotocamera all'istanza successiva lungo l'asse Y dell'array
+::LActionInstanceNavYPrev	Array Y- (precedente)
+::DActionInstanceNavYPrev	Sposta la fotocamera all'istanza precedente lungo l'asse Y dell'array
+::BK45_WE_TreeNavNext	Albero: seleziona elemento successivo
+::BK45_WE_TreeNavPrev	Albero: seleziona elemento precedente
+::BK45_WE_TreeToggleFold	Albero: comprimi/espandi elemento
+::BK45_WE_TreeDelete	Albero: elimina elemento (con conferma)
+::BK45_WE_TreeFoldAll	Albero: comprimi tutto
+::BK45_WE_TreeUnfoldAll	Albero: espandi tutto
+::LActionTreeNavNext	Albero: elemento successivo
+::DActionTreeNavNext	Sposta la selezione all'elemento visibile successivo nell'albero del layout (Page Down)
+::LActionTreeNavPrev	Albero: elemento precedente
+::DActionTreeNavPrev	Sposta la selezione all'elemento visibile precedente nell'albero del layout (Page Up)
+::LActionTreeToggleFold	Albero: alterna compressione
+::DActionTreeToggleFold	Comprimi o espandi l'elemento selezionato nell'albero del layout (Space)
+::LActionTreeDelete	Albero: elimina elemento
+::DActionTreeDelete	Mostra una finestra di conferma per eliminare l'elemento selezionato nell'albero del layout (Delete)
+::LActionTreeFoldAll	Albero: comprimi tutto
+::DActionTreeFoldAll	Comprimi tutti gli elementi nell'albero del layout (Home)
+::LActionTreeUnfoldAll	Albero: espandi tutto
+::DActionTreeUnfoldAll	Espandi ricorsivamente tutti gli elementi nell'albero del layout (End)
+K45::WE.vuio[instancingSettings.instanceNavTitle]	Navigazione istanze array
+K45::WE.vuio[instancingSettings.instanceNav.x]	Asse X
+K45::WE.vuio[instancingSettings.instanceNav.y]	Asse Y
+K45::WE.vuio[instancingSettings.instanceNav.z]	Asse Z
+K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	Sei sicuro di voler eliminare questo elemento?
+K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	Annulla
+::GArrayItemView	Elemento istanza (array)
+::GItemTreeNavigation	Elemento albero (gerarchia layout)
+K45::WE.vuio[textValueSettings.contentType.7]	Prop del gioco
+K45::WE.vuio[textValueSettings.gamePropName]	Nome prefab
+K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Nome prop
+K45::WE.vuio[formulaeEditor.addDialog.inputString]	Testo iniziale
+K45::WE.formulaCategory[BelzontWE]	Write Everywhere
+K45::WE.formulaCategory[BelzontWE.Instancing]	Istanziazione
+K45::WE.formulaCategory[BelzontWE.Localization]	Localizzazione
+K45::WE.formulaCategory[BelzontWE.Variables]	Variabili
+K45::WE.formulaCategory[BelzontWE.Attached]	Prop allegati
+K45::WE.formulaCategory[BelzontWE.Building]	Edifici
+K45::WE.formulaCategory[BelzontWE.Calendar]	Calendario
+K45::WE.formulaCategory[BelzontWE.City]	Città
+K45::WE.formulaCategory[BelzontWE.Effects]	Effetti
+K45::WE.formulaCategory[BelzontWE.Module]	Moduli WE
+K45::WE.formulaCategory[BelzontWE.Parameter]	Parametri
+K45::WE.formulaCategory[BelzontWE.Renter]	Inquilini
+K45::WE.formulaCategory[BelzontWE.Road]	Strade
+K45::WE.formulaCategory[BelzontWE.Route]	Percorsi
+K45::WE.formulaCategory[BelzontWE.Utilities]	Utilità
+K45::WE.formulaCategory[BelzontWE.Vehicle]	Veicolo
+K45::WE.vuio[toolOption.keysHelp.tooltip]	Info scorciatoie da tastiera
+K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Formattazione numeri
+K45::WE.formulaCategory[BelzontWE.Vectors]	Vettori
+::LFormulaeUnfreezeAll	Forza scongelamento di tutte le formule
+::DFormulaeUnfreezeAll	Disattiva il tag formule-congelate su ogni elemento di testo Write Everywhere. L'appartenenza ai gruppi di aggiornamento viene mantenuta; i layout si aggiorneranno al prossimo controllo naturale delle formule.
+K45::WE.vuio[updateGroups.title]	Gruppi di aggiornamento
+K45::WE.vuio[updateGroups.hexColumn]	Id
+K45::WE.vuio[updateGroups.labelColumn]	Etichetta
+K45::WE.vuio[updateGroups.addHex]	Aggiungi id hex
+K45::WE.vuio[updateGroups.addRegistered]	Aggiungi gruppo registrato
+K45::WE.vuio[updateGroups.noGroupsLbl]	Nessun gruppo di aggiornamento su questo elemento.
+K45::WE.vuio[updateGroups.inheritedFromParent]	Congelamento ereditato dal padre — i gruppi locali non si modificano qui.
+K45::WE.vuio[updateGroups.remove]	Rimuovi
+K45::WE.vuio[updateGroups.unionSuggestions]	Suggerimenti unione formule
+K45::WE.vuio[updateGroups.invalidHex]	Id hex non valido
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	Gruppi di aggiornamento
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	Propaga congelamento ai figli
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	Se attivo, i figli saltano le formule mentre questo ramo è congelato.
+K45::WE.vuio[updateGroups.0x00000000]	Mai aggiornato
+K45::WE.vuio[updateGroups.0x00000001]	Effetto luce notturna
+K45::WE.vuio[updateGroups.0x00000101]	Minuto dell'orologio
+K45::WE.vuio[updateGroups.0x00000102]	Data del calendario
+K45::WE.vuio[updateGroups.0x00000201]	Locale di gioco
+K45::WE.vuio[updateGroups.0x00000202]	Cultura formattazione WE
+K45::WE.vuio[updateGroups.0x00000301]	Guida a sinistra
+K45::WE.vuio[updateGroups.0x00000302]	Nome città
+K45::WE.vuio[updateGroups.0x00000303]	Tema città
+K45::WE.vuio[updateGroups.0x00000304]	Disastri naturali
+K45::WE.vuio[updateGroups.0x00000305]	Sblocca tutto
+K45::WE.vuio[updateGroups.0x00000306]	Denaro illimitato
+K45::WE.vuio[updateGroups.0x00000307]	Sblocca tessere mappa
+K45::WE.vuio[updateGroups.0x00000308]	Popolazione
+K45::WE.vuio[updateGroups.0x00000309]	Denaro città
+K45::WE.vuio[updateGroups.0x0000030A]	XP città
+K45::WE.vuio[updateGroups.0x00000401]	Mod caricate
+K45::WE.vuio[updateGroups.0x00000501]	Frame di simulazione
+K45::WE.vuio[updateGroups.0x00001001]	Numero percorso
+K45::WE.vuio[updateGroups.0x00001002]	Waypoint del percorso
+K45::WE.vuio[updateGroups.0x00001003]	Destinazione del percorso
+K45::WE.vuio[updateGroups.0x00001004]	Colore del percorso
+K45::WE.vuio[updateGroups.0x00001101]	Obiettivo veicolo
+K45::WE.vuio[updateGroups.0x00001102]	Identità veicolo
+K45::WE.vuio[updateGroups.0x00001103]	Composizione veicolo
+K45::WE.vuio[updateGroups.0x00001104]	Linea assegnata
+K45::WE.vuio[updateGroups.0x00001201]	Indirizzo edificio
+K45::WE.vuio[updateGroups.0x00001202]	Inquilino principale
+K45::WE.vuio[updateGroups.0x00001301]	Costo commercio azienda
+K45::WE.vuio[updateGroups.0x00001401]	Dati extra nodo strada
+K45::WE.vuio[updateGroups.0x00001402]	Aggregazione strada
+K45::WE.vuio[updateGroups.0x00001403]	Rete padre allegata
+K45::WE.vuio[updateGroups.0x00001501]	Nome visualizzato entità
+K45::WE.vuio[updateGroups.0x00001502]	Canali colore mesh

@@ -290,19 +290,19 @@ K45::WE.vuio[appearenceSettings.glassThickness]	Glass thickness	Grossura do vidr
 ::NDK45::WE.generatingAtlasesCache.loadingFolders	Loading atlas {atlasName} ({progress})	Carregando atlas {atlasName} ({progress})
 ::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Loading internal atlas	Carregando atlas interno
 ::NDK45::WE.generatingAtlasesCache.complete	Loading complete	Carregamento concluído
-Menu.NOTIFICATION_TITLE[K45::WE.loadingPrefabTemplates]	WE: Prefabs default layouts	WE: Layouts padrão dos prefabs
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates]	Loading default layout of prefabs	Carregando arquivos de layout padrão
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.gettingPrefabIndexes]	Getting all prefabs indexes	Obtendo todos os índices dos prefabs
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.prefabIndexesLoaded]	Prefab indexes loaded.	Índices de prefabs carregados.
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.erasingCachedLayouts]	Erasing cache...	Apagando cache...
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.disposedOldLayout]	Disposing old templates ({progress})	Desmontando templates antigos ({progress})
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.searchingForFiles]	Searching for files...	Procurando arquivos...
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile]	({progress}) Loading {fileName}	({progress}) Carregando {fileName}
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.loadingPrefabTemplates.loadingComplete]	Loading complete	Carregamento concluído
+::NTK45::WE.loadingPrefabTemplates	WE: Prefabs default layouts	WE: Layouts padrão dos prefabs
+::NDK45::WE.loadingPrefabTemplates	Loading default layout of prefabs	Carregando arquivos de layout padrão
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Getting all prefabs indexes	Obtendo todos os índices dos prefabs
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab indexes loaded.	Índices de prefabs carregados.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Erasing cache...	Apagando cache...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Disposing old templates ({progress})	Desmontando templates antigos ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Searching for files...	Procurando arquivos...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Loading {fileName}	({progress}) Carregando {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Loading complete	Carregamento concluído
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	No prefab loaded with name: '{prefabName}'. Skipping...	Nenhum prefab encontrado com o nome '{prefabName}'. Ignorando...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Failed loding default template for prefab '{prefabName}'. Checktmod log to more information ({validationResults})	Falha ao carregar o template padrão do prefab '{prefabName}'. Verifique o log para detalhes ({validationResults})
-Menu.NOTIFICATION_TITLE[K45::WE.errorLoadingPrefabTemplates]	WE: Error loading some prefab layouts	WE: Erro ao carregar alguns layouts de prefab
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.errorLoadingPrefabTemplates]	Click for details	Clique para detalhes
+::NTK45::WE.errorLoadingPrefabTemplates	WE: Error loading some prefab layouts	WE: Erro ao carregar alguns layouts de prefab
+::NDK45::WE.errorLoadingPrefabTemplates	Click for details	Clique para detalhes
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Some files were not loaded due errors. Check log for more details.	Alguns arquivos não foram carregados devido a erros. Confira o log do mod para mais detalhes.
 K45::WE.vuio[cityAtlasesTab.usages]	Usages in templates instances	Usos em templates instanciados
 K45::WE.vuio[cityAtlasesTab.imageCount]	Images count	Total de imagens
@@ -355,10 +355,10 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Normals strength	Efeit
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Glass thickness	Grossura do vidro
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Text content	Conteúdo de texto
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Atlas image	Imagem do atlas
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.generatingAtlasesCacheMod.loading]	Loading atlas {atlasName} ({progress})	Carregando atlas {atlasName} ({progress})
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.generatingAtlasesCacheMod.complete]	Atlas {atlasName} loaded	Atlas {atlasName} carregado
-Menu.NOTIFICATION_DESCRIPTION[K45::WE.generatingAtlasesCacheMod.error]	Error loading atlas {atlasName} from mod '{mod}'	Erro ao carregar atlas {atlasName} do mod '{mod}'
-Menu.NOTIFICATION_TITLE[K45::WE.generatingAtlasesCacheMod]	[WE] Atlas for mod {mod}	[WE] Atlas do mod {mod}
+::NDK45::WE.generatingAtlasesCacheMod.loading	Loading atlas {atlasName} ({progress})	Carregando atlas {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} loaded	Atlas {atlasName} carregado
+::NDK45::WE.generatingAtlasesCacheMod.error	Error loading atlas {atlasName} from mod '{mod}'	Erro ao carregar atlas {atlasName} do mod '{mod}'
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas for mod {mod}	[WE] Atlas do mod {mod}
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Error loading atlas from another mod	Erro ao carregar atlas de outro mod
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	The atlas <{atlasName}> of the mod <{mod}> failed loading. Contact the author from <{mod}> to get support.\n\nError details:	O atlas <{atlasName}> do mod <{mod}> falhou ao ser carregado. Contate o autor de <{mod}> para obter suporte.\n\nDetalhes do errro:
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Fonts from mods	Fontes de mods

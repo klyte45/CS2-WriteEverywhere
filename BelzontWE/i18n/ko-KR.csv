@@ -1,0 +1,618 @@
+key	ko-KR
+::BK45_WE_AlternateFixedCamera	고정 카메라 전환
+::BK45_WE_CycleEditAxisLock	축 잠금 모드
+::BK45_WE_EnablePicker	WE 도구 사용
+::BK45_WE_MoveText	텍스트 이동
+::BK45_WE_NextText	다음 텍스트 선택
+::BK45_WE_PerspectiveXY	정면 보기
+::BK45_WE_PerspectiveXZ	위쪽 보기
+::BK45_WE_PerspectiveZY	오른쪽 보기
+::BK45_WE_PrecisionHigherNum	변경 값 증가
+::BK45_WE_PrecisionLowerNum	변경 값 감소
+::BK45_WE_PreviousText	이전 텍스트 선택
+::BK45_WE_RotateText	텍스트 회전
+::BK45_WE_ToggleLockCameraRotation	고정 카메라 회전 잠금 전환
+::BkActionMoveDown	아래로 이동
+::BkActionMoveLeft	왼쪽으로 이동
+::BkActionMoveRight	오른쪽으로 이동
+::BkActionMoveUp	위로 이동
+::BkActionRotateClockwise	시계 방향 회전
+::BkActionRotateCounterClockwise	반시계 방향 회전
+::LTempDisableRendering	렌더링 일시 비활성화
+::DTempDisableRendering	모든 WE 인스턴스의 렌더링을 일시적으로 비활성화합니다. WE 데이터를 잃지 않고 FPS를 높일 때 사용하세요.
+::LUseVT	가상 텍스처 사용
+::DUseVT	모드가 모든 이미지 아틀라스를 게임의 가상 텍스처 시스템에 등록합니다. 텍스처를 많이 사용하거나 RAM이 부족한 경우 권장되지만, 작은 레이아웃에서는 텍스처가 흐릿해질 수 있습니다.\n\n이 설정을 변경하면 완전히 적용하려면 게임을 다시 시작해야 합니다.\n\n참고: Prop 렌더링 레이아웃은 항상 VT를 사용합니다
+::LRequiredLodForFormulaesUpdate	수식 업데이트에 필요한 세부 수준
+::DRequiredLodForFormulaesUpdate	숫자가 클수록 수식이 업데이트되려면 텍스트 레이아웃이 카메라에 더 가까워야 합니다. 이 설정을 높이면 업데이트 영역이 줄어드는 대신 성능이 향상됩니다.
+::DActionMoveLeft	정밀도 값만큼 항목을 왼쪽으로 이동
+::DActionMoveRight	정밀도 값만큼 항목을 오른쪽으로 이동
+::DActionMoveUp	정밀도 값만큼 항목을 위로 이동
+::DActionNextText	객체가 선택되어 있고 텍스트가 있으면 다음 텍스트를 선택합니다
+::DActionPerspectiveXY	현재 편집 중인 텍스트를 위/아래 및 좌/우로 이동하고, 전면 단어 메시 중심을 향해 회전합니다
+::DActionPerspectiveXZ	현재 편집 중인 텍스트를 좌/우 및 앞/뒤로 이동하고, 단어 상단 중심을 향해 회전합니다
+::DActionPerspectiveZY	현재 편집 중인 텍스트를 위/아래 및 앞/뒤로 이동하고, 단어 측면 메시 중심을 향해 회전합니다
+::DActionPreviousText	객체가 선택되어 있고 텍스트가 있으면 이전 텍스트를 선택합니다
+::DActionRotateClockwise	정밀도 값만큼 항목을 시계 방향으로 회전
+::DActionRotateCounterClockwise	정밀도 값만큼 항목을 반시계 방향으로 회전
+::DAlternateFixedCamera	텍스트 편집 시 기본 게임 시점과 현재 편집 원근을 바라보는 고정 카메라 사이를 전환합니다.
+::DEnableTool	도시의 모든 prop에서 텍스트를 편집할 수 있는 Write Everywhere 피커 도구를 활성화합니다
+::DFontQuality	이 값을 높이면 월드 뷰에서 글꼴 문자의 품질이 향상됩니다. 값이 너무 높으면 이 모드의 텍스처 사용량이 과도해져, 텍스트 깨짐과 문자 매핑 오류를 피하려면 더 큰 초기 텍스처 크기가 필요할 수 있습니다.
+::DFontsFolder	게임에서 사용할 글꼴을 해당 폴더에 추가하세요
+::DFontsFolderRefresh	글꼴 폴더의 변경 사항을 적용합니다
+::DFramesCheckUpdate	각 텍스트 변경 확인 사이의 프레임 수입니다. 모드로 인해 게임이 느려지면 이 값을 높이세요
+::DLocaleDateFormat	날짜 형식 예시
+::DLocaleFomatting	이 모드가 날짜나 숫자를 형식화할 때 사용할 ISO 로케일을 입력하세요
+::DLocaleName	현재 로케일의 표시 이름
+::DLocaleNumberFormat	숫자 형식 예시
+::DMouseToolMove	텍스트 편집 중 이 마우스 버튼을 누른 채 드래그하면 모드 UI에서 현재 선택된 XY 축을 따라 텍스트 메시를 이동합니다.
+::DMouseToolRotate	텍스트 편집 중 이 마우스 버튼을 누른 채 좌우로 드래그하면 텍스트 메시를 회전합니다.
+::DSpritesFolder	여기에 이미지가 있는 하위 폴더를 추가하면 게임에서 불러옵니다. 아틀라스는 값이 바뀔 때마다 특정 이미지를 표시하는 등 여러 용도로 사용할 수 있습니다. 값은 아틀라스에서 해당 이름의 이미지를 찾는 데 사용됩니다.\n\n이미지 호환성 규칙:\n- 모든 이미지는 PNG여야 합니다\n- 크기는 512x512 이하여야 합니다\n- 추가 정보 파일이 있을 수 있습니다. 파일 이름은 <[IMG_NAME_WITHOUT_EXT]_info.xml > 형식이어야 하며 아래와 같은 정보를 가질 수 있습니다: \n\<ImageInformation pixelsPerMeters="100"\>\<Borders pxLeft="0" pxRight="0" pxTop="0" pxBottom="0" /\>\</ImageInformation\>
+::DSpritesRefresh	설치된 Write Everywhere 모듈의 모든 이미지와 모든 로컬 이미지를 다시 불러옵니다.
+::DModulesSublayoutsRefresh	설치된 Write Everywhere 모듈의 모든 서브템플릿을 다시 불러옵니다.
+::DSpritesFolderRefresh	스프라이트 폴더 안의 모든 이미지를 다시 불러옵니다.
+::DPrefabLayoutsRefresh	레이아웃 폴더에 저장된 모든 prefab 기본 레이아웃을 다시 불러옵니다.\n\n불러오기 과정에서 파일 이름으로 어떤 prefab에 속하는지 판별합니다.\n\n확장자가 <*.wedefault.xml>인 파일만 불러옵니다.\n\n파일은 하위 폴더에 있을 수 있습니다. 같은 prefab에 파일이 둘 이상이면 게임에서 병합됩니다.
+::DStartTextureSizeFont	글꼴이 글리프를 저장할 텍스처를 만들 때 기본적으로 사용하는 크기입니다. 글자 매핑 문제가 있는 글꼴을 경험할 때만 이 값을 높이세요.
+::DToggleLockCameraRotation	현재 편집 평면에서 텍스트와 함께 카메라 회전을 전환합니다. 카메라 모드가 텍스트에 고정된 경우에만 적용됩니다.
+::DToolIncreaseMovementStrenght	텍스트를 이동하거나 회전할 때 마우스 한 픽셀 이동이 <bigger> 단계로 변경되도록 합니다.
+::DToolReduceMovementStrenght	텍스트를 이동하거나 회전할 때 마우스 한 픽셀 이동이 <smaller> 단계로 변경되도록 합니다.
+::GFont	글꼴
+::GFormatting	서식
+::GItemEditing	항목 편집
+::GSprites	스프라이트
+::GToolControls	도구 조작
+::GViewPerspective	보기 및 원근
+::GLayoutDefaults	기본 레이아웃
+::LActionCycleAxisLock	축 잠금 모드 순환
+::LActionMoveDown	아래로 이동
+::LActionMoveLeft	왼쪽으로 이동
+::LActionMoveRight	오른쪽으로 이동
+::LActionMoveUp	위로 이동
+::LActionNextText	다음 텍스트 선택
+::LActionPerspectiveXY	정면 보기 (XY)
+::LActionPerspectiveXZ	위쪽 보기 (XZ)
+::LActionPerspectiveZY	오른쪽 보기 (ZY)
+::LActionPreviousText	이전 텍스트 선택
+::LActionRotateClockwise	시계 방향 회전
+::LActionRotateCounterClockwise	반시계 방향 회전
+::LAlternateFixedCamera	고정 카메라 전환
+::LEnableTool	WE 도구 사용
+::LFontQuality	글리프 품질
+::LFontsFolder	글꼴 파일 폴더로 이동
+::LFontsFolderRefresh	불러온 글꼴 새로고침
+::LFramesCheckUpdate	텍스트 업데이트 간격
+::LLocaleDateFormat	날짜 형식
+::LLocaleFomatting	서식에 사용하는 로케일
+::LLocaleName	로케일 이름
+::LLocaleNumberFormat	숫자 형식
+::LMouseToolMove	이동용 클릭 버튼
+::LMouseToolRotate	회전용 클릭 버튼
+::LSpritesFolder	스프라이트 파일 폴더로 이동
+::LSpritesRefresh	모든 스프라이트 새로고침
+::LModulesSublayoutsRefresh	모듈 서브템플릿 다시 불러오기
+::LPrefabLayoutsRefresh	불러온 기본 prefab 레이아웃 새로고침
+::LStartTextureSizeFont	각 글꼴의 초기 텍스처 크기
+::LToggleLockCameraRotation	고정 카메라 회전 잠금 전환
+::LToolIncreaseMovementStrenght	정밀도 단계 증가
+::LToolReduceMovementStrenght	정밀도 단계 감소
+::LTemplateItemsPerFrame	프레임당 처리되는 템플릿
+::DTemplateItemsPerFrame	게임 프레임마다 처리되는 템플릿 항목 수입니다.\n\n모두 불러오는 데 너무 오래 걸리면 이 값을 높이세요.
+::M	Write Everywhere
+::TKeybinding	키 할당
+::TSourcesTab	소스
+K45::WE.vuio[appearenceSettings.appearenceTitle]	외형 설정
+K45::WE.vuio[appearenceSettings.CoatStrength]	코팅 강도
+K45::WE.vuio[appearenceSettings.emissiveColor]	발광 색상
+K45::WE.vuio[appearenceSettings.EmissiveExposureWeight]	발광 노출
+K45::WE.vuio[appearenceSettings.EmissiveIntensity]	발광 강도
+K45::WE.vuio[appearenceSettings.mainColor]	기본 색상
+K45::WE.vuio[appearenceSettings.Metallic]	금속성
+K45::WE.vuio[appearenceSettings.Smoothness]	매끄러움
+K45::WE.vuio[cancelBtn]	취소
+K45::WE.vuio[cityFontsTab.addFont]	글꼴 추가
+K45::WE.vuio[cityFontsTab.addFontDialog.errorLoadingFontMsg]	경로 또는 파일이 잘못되었습니다. 중단합니다!
+K45::WE.vuio[cityFontsTab.addFontDialog.text]	가져올 글꼴을 선택하세요
+K45::WE.vuio[cityFontsTab.addFontDialog.title]	글꼴 가져오기
+K45::WE.vuio[cityFontsTab.confirmDeleteText]	이 글꼴을 도시에서 삭제하시겠습니까?\n이 글꼴을 사용하는 레이아웃은 기본 글꼴을 사용하도록 재설정됩니다.
+K45::WE.vuio[cityFontsTab.confirmOverrideOnRename]	같은 이름의 글꼴이 이미 있습니다. 덮어쓰시겠습니까?
+K45::WE.vuio[cityFontsTab.delete]	도시에서 삭제
+K45::WE.vuio[cityFontsTab.duplicate]	복제
+K45::WE.vuio[cityFontsTab.duplicateDialog.text]	새 글꼴 이름을 입력하세요.\n영숫자와 밑줄(_)만 사용할 수 있습니다.
+K45::WE.vuio[cityFontsTab.duplicateDialog.title]	글꼴 복제
+K45::WE.vuio[cityFontsTab.rename]	이름 바꾸기
+K45::WE.vuio[cityFontsTab.renameDialog.text]	이 글꼴의 새 이름을 입력하세요. 이름을 바꿔도 글꼴 사용처는 영향을 받지 않습니다.\n영숫자, 공백, 밑줄(_)만 사용할 수 있습니다.
+K45::WE.vuio[cityFontsTab.renameDialog.title]	글꼴 이름 바꾸기
+K45::WE.vuio[cityFontsTab.typeAboveToPreview]	위 입력란에 텍스트를 입력하여 이 글꼴을 미리 보세요
+K45::WE.vuio[cityLayoutsTab.addTemplateFromXml]	XML에서 템플릿 추가...
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.errorLoadingFontMsg]	파일을 불러올 수 없습니다. 경로와 내용을 확인한 뒤 다시 시도하세요.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.text]	가져올 레이아웃 파일을 선택하세요.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.title]	XML에서 템플릿 추가
+K45::WE.vuio[cityLayoutsTab.confirmDeleteText]	이 레이아웃을 도시에서 삭제하시겠습니까?\n(파일로 저장된 레이아웃은 삭제되지 않습니다)
+K45::WE.vuio[cityLayoutsTab.confirmOverrideOnRename]	같은 이름의 템플릿이 이미 있습니다. 덮어쓰시겠습니까?
+K45::WE.vuio[cityLayoutsTab.delete]	도시에서 삭제
+K45::WE.vuio[cityLayoutsTab.duplicate]	복제
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.text]	새 레이아웃 이름을 입력하세요
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.title]	레이아웃 복제
+K45::WE.vuio[cityLayoutsTab.exportXml]	XML로 내보내기
+K45::WE.vuio[cityLayoutsTab.exportXml.back]	뒤로
+K45::WE.vuio[cityLayoutsTab.exportXml.goToFileFolder]	내보낸 파일 폴더로 이동
+K45::WE.vuio[cityLayoutsTab.exportXml.successMessage]	레이아웃을 "{name}"으로 성공적으로 내보냈습니다
+K45::WE.vuio[cityLayoutsTab.exportXml.text]	이 템플릿을 내보낼 파일 이름을 입력하세요. 같은 이름의 파일이 있으면 기존 파일을 덮어쓰지 않도록 접미사가 추가됩니다
+K45::WE.vuio[cityLayoutsTab.exportXml.title]	XML로 내보내기
+K45::WE.vuio[cityLayoutsTab.rename]	이름 바꾸기
+K45::WE.vuio[cityLayoutsTab.renameDialog.text]	이 템플릿의 새 이름을 입력하세요
+K45::WE.vuio[cityLayoutsTab.renameDialog.title]	레이아웃 이름 바꾸기
+K45::WE.vuio[cityLayoutsTab.usages]	템플릿 인스턴스에서의 사용
+K45::WE.vuio[formulaeEditor.addDialog.title]	새 단계 추가
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_component]	컴포넌트: {0}
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_field]	필드: {1} (형식 = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_instanceMethod]	인스턴스 메서드: {1}() (반환 형식 = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_property]	속성: {1} (형식 = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_staticMethod]	정적 메서드: {0}.{1}(<previous stage value>) : {2}
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_0]	게임
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_1]	Unity Engine
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_2]	CoUI
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_3]	시스템
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_4]	모드
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_5]	수식
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_-1]	<알 수 없음>
+K45::WE.vuio[formulaeEditor.addDialog.loading]	데이터 불러오는 중... 잠시 기다려 주세요
+K45::WE.vuio[formulaeEditor.addDialog.noWay]	여기서는 더 이상 진행할 수 없습니다!
+K45::WE.vuio[formulaeEditor.addDialog.navigate]	탐색
+K45::WE.vuio[formulaeEditor.addDialog.runStatic]	정적 메서드
+K45::WE.vuio[formulaeEditor.addDialog.pickAnyComponent]	아무 컴포넌트 선택
+K45::WE.vuio[formulaeEditor.addDialog.pickFromCurrent]	현재에서 컴포넌트
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexingFieldLabel]	인덱스 번호
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexing]	배열/목록 인덱싱
+K45::WE.vuio[formulaeEditor.addStageEnd]	끝에 단계 추가
+K45::WE.vuio[formulaeEditor.descType.componentGetter]	컴포넌트 가져오기
+K45::WE.vuio[formulaeEditor.descType.fieldGetter]	필드 불러오기
+K45::WE.vuio[formulaeEditor.descType.parameterlessInstanceMethodCall]	인스턴스 메서드 호출
+K45::WE.vuio[formulaeEditor.descType.propertyGetter]	속성 가져오기
+K45::WE.vuio[formulaeEditor.descType.staticMethod]	정적 메서드 호출
+K45::WE.vuio[formulaeEditor.descType.arrayIndexing]	배열/목록 인덱싱
+K45::WE.vuio[formulaeEditor.editorFootnote]	콘텐츠 편집기 창에서도 수식을 복사/편집/붙여넣기할 수 있습니다.
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysStringInfo]	최종 텍스트는 항상 String 형식입니다
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysColorInfo]	최종 텍스트는 항상 Color 형식입니다
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloatInfo]	최종 텍스트는 항상 Float 형식입니다
+K45::WE.vuio[formulaeEditor.implicitConversionWarningString]	String으로 암시적 변환
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColor]	Color로 암시적 변환
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat]	Float로 암시적 변환
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColorFail]	잘못된 색상입니다! 항상 마젠타(#FF00FF)가 됩니다
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloatFail]	잘못된 숫자입니다! 항상 Not a Number가 됩니다
+K45::WE.vuio[formulaeEditor.removeLastStage]	마지막 단계 제거
+K45::WE.vuio[formulaeEditor.title]	수식 단계
+K45::WE.vuio[loadBtn]	불러오기
+K45::WE.vuio[mainUi.tab.CityAtlases]	도시 아틀라스
+K45::WE.vuio[mainUi.tab.CityFonts]	도시 글꼴
+K45::WE.vuio[mainUi.tab.CityLayouts]	도시 레이아웃
+K45::WE.vuio[mainUi.tab.PrefabTemplatesReplacements]	Prefab 템플릿 설정
+K45::WE.vuio[saveBtn]	저장
+K45::WE.vuio[shaderProperties.dynamicObjectsDecalFilter]	동적 객체용 데칼 필터
+K45::WE.vuio[shaderProperties.supportBuildingDecals]	건물 데칼 지원
+K45::WE.vuio[shaderProperties.supportCreatureDecals]	생물 데칼 지원
+K45::WE.vuio[shaderProperties.supportOtherDecals]	기타(???) 데칼 지원
+K45::WE.vuio[shaderProperties.supportRoadDecals]	도로 데칼 지원
+K45::WE.vuio[shaderProperties.supportTerrainDecals]	지형 데칼 지원
+K45::WE.vuio[shaderProperties.title]	셰이더 속성
+K45::WE.vuio[template.loadXmlDialog.dialogText]	가져올 레이아웃 파일을 선택하세요.
+K45::WE.vuio[template.loadXmlDialog.error.1]	파일을 불러올 수 없습니다. 경로와 내용을 확인한 뒤 다시 시도하세요.
+K45::WE.vuio[template.loadXmlDialog.title]	XML에서 불러오기
+K45::WE.vuio[template.saveCityDialog.error.1]	자식 중 Template 유형이 있어 이 노드를 도시 템플릿으로 저장할 수 없습니다. 도시 템플릿은 Text 및 Image 노드로만 구성되어야 합니다.
+K45::WE.vuio[template.saveCityDialog.dialogText]	이 템플릿을 저장할 이름을 입력하세요. 이 이름은 플레이스홀더 항목을 이 레이아웃에 연결하는 데 사용됩니다(플레이스홀더 항목의 항목 이름 필드에 설정).
+K45::WE.vuio[template.saveCityDialog.title]	현재 도시 템플릿으로 저장
+K45::WE.vuio[textHierarchyWindow.addEmptyChild]	빈 항목을 자식으로 추가
+K45::WE.vuio[textHierarchyWindow.addEmptyRoot]	루트에 빈 항목 추가
+K45::WE.vuio[textHierarchyWindow.addEmptySibling]	빈 항목을 형제로 추가
+K45::WE.vuio[textHierarchyWindow.addItem]	노드 추가...
+K45::WE.vuio[textHierarchyWindow.clearClipboard]	클립보드 지우기
+K45::WE.vuio[textHierarchyWindow.confirmOverrideCityTemplateQuestion]	같은 이름의 도시 템플릿이 이미 있습니다. 덮어쓰시겠습니까?
+K45::WE.vuio[textHierarchyWindow.copiedInfoSuffix]	복사 예정
+K45::WE.vuio[textHierarchyWindow.copy]	복사
+K45::WE.vuio[textHierarchyWindow.cut]	잘라내기
+K45::WE.vuio[textHierarchyWindow.cuttedInfoSuffix]	잘라내기 예정
+K45::WE.vuio[textHierarchyWindow.delete]	항목 삭제
+K45::WE.vuio[textHierarchyWindow.exportLayoutAsDefault]	선택을 prefab 기본 레이아웃으로 내보내기
+K45::WE.vuio[textHierarchyWindow.exportLayoutXml]	선택을 XML로 내보내기...
+K45::WE.vuio[textHierarchyWindow.exportOrSave]	내보내기/저장...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asChild]	XML에서 레이아웃을 자식으로 가져오기...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asSibling]	XML에서 레이아웃을 형제로 가져오기...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.toRoot]	XML에서 레이아웃을 루트에 가져오기...
+K45::WE.vuio[textHierarchyWindow.importOrLoad]	가져오기/불러오기...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asChild]	도시 템플릿에서 자식으로 불러오기...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asSibling]	도시 템플릿에서 형제로 불러오기...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.toRoot]	도시 템플릿에서 루트에 불러오기...
+K45::WE.vuio[textHierarchyWindow.pasteAsChildren]	...현재 노드의 자식으로
+K45::WE.vuio[textHierarchyWindow.pasteAsSibling]	...현재 노드의 형제로
+K45::WE.vuio[textHierarchyWindow.pasteAt]	붙여넣기...
+K45::WE.vuio[textHierarchyWindow.pasteAtRoot]	...요소 트리 루트에
+K45::WE.vuio[textHierarchyWindow.saveAsCityTemplate]	현재 도시 템플릿으로 저장...
+K45::WE.vuio[textHierarchyWindow.title]	WE 컴포넌트 트리
+K45::WE.vuio[textValueSettings.atlas]	아틀라스
+K45::WE.vuio[textValueSettings.contentType]	콘텐츠 유형
+K45::WE.vuio[textValueSettings.contentType.0]	텍스트
+K45::WE.vuio[textValueSettings.contentType.1]	이미지
+K45::WE.vuio[textValueSettings.contentType.2]	플레이스홀더
+K45::WE.vuio[textValueSettings.contentType.4]	흰색 텍스처
+K45::WE.vuio[textValueSettings.fixedText]	텍스트
+K45::WE.vuio[textValueSettings.fontFieldTitle]	텍스트 글꼴
+K45::WE.vuio[textValueSettings.formulae]	수식
+K45::WE.vuio[textValueSettings.focusInFormulaePanel]	수식 패널에 포커스
+K45::WE.vuio[textValueSettings.heightCm]	기본 높이 (cm)
+K45::WE.vuio[textValueSettings.heightWidthCm]	너비 x 높이 (cm)
+K45::WE.vuio[textValueSettings.image]	이미지
+K45::WE.vuio[textValueSettings.importNewFont]	글꼴 가져오기
+K45::WE.vuio[textValueSettings.maxWidth]	최대 텍스트 너비 (m)
+K45::WE.vuio[textValueSettings.title]	콘텐츠
+K45::WE.vuio[textValueSettings.useAbsoluteSize]	절대 크기 편집
+K45::WE.vuio[textValueSettings.useFormulae]	수식 사용 전환
+K45::WE.vuio[textValueSettings.widthCm]	너비 (cm)
+K45::WE.vuio[textValueSettings.widthDistortion]	가로 왜곡
+K45::WE.vuio[toolOption.actions]	작업
+K45::WE.vuio[toolOption.addText.tooltip]	텍스트 추가
+K45::WE.vuio[toolOption.AppearenceBtn.tooltip]	외형 설정
+K45::WE.vuio[toolOption.editingPlane]	편집 평면
+K45::WE.vuio[toolOption.editingPlane_XY.tooltip]	XY에서 이동, Z에서 회전 (정면)
+K45::WE.vuio[toolOption.editingPlane_XZ.tooltip]	XZ에서 이동, Y에서 회전 (위)
+K45::WE.vuio[toolOption.editingPlane_ZY.tooltip]	ZY에서 이동, X에서 회전 (오른쪽)
+K45::WE.vuio[toolOption.itemName]	이름
+K45::WE.vuio[toolOption.itemNamePlaceholder]	도시 레이아웃 이름
+K45::WE.vuio[toolOption.lockCamera.tooltip]	카메라를 편집 평면 영역과 각도에 고정
+K45::WE.vuio[toolOption.lockRotationView.tooltip]	고정 시 카메라 회전 잠금
+K45::WE.vuio[toolOption.mousePrecision]	마우스 정밀도
+K45::WE.vuio[toolOption.mousePrecision_down.tooltip]	텍스트 위치/회전 편집 시 마우스 이동 강도 감소
+K45::WE.vuio[toolOption.mousePrecision_up.tooltip]	텍스트 위치/회전 편집 시 마우스 이동 강도 증가
+K45::WE.vuio[toolOption.moveMode.descriptionBoth]	모든 방향으로 이동
+K45::WE.vuio[toolOption.moveMode.descriptionHorizontal]	가로로만 이동
+K45::WE.vuio[toolOption.moveMode.descriptionVertical]	세로로만 이동
+K45::WE.vuio[toolOption.moveMode.tooltip]	현재 평면에서 축 잠금/해제 모드를 전환합니다. 현재:
+K45::WE.vuio[toolOption.picker.tooltip]	다른 객체 선택
+K45::WE.vuio[toolOption.decalProjectionCube.tooltip]	데칼 투영 큐브 전환
+K45::WE.vuio[toolOption.position]	위치
+K45::WE.vuio[toolOption.removeText.tooltip]	텍스트 제거
+K45::WE.vuio[toolOption.rotation]	회전
+K45::WE.vuio[toolOption.selectItem]	항목 선택
+K45::WE.vuio[toolOption.ShaderBtn.tooltip]	셰이더 속성
+K45::WE.vuio[appearenceSettings.glassColor]	유리 기본 색상/투명도
+K45::WE.vuio[appearenceSettings.glassRefraction]	유리 굴절
+K45::WE.vuio[shaderProperties.shaderType]	셰이더 유형
+K45::WE.vuio[shaderProperties.shaderType.0]	기본
+K45::WE.vuio[shaderProperties.shaderType.1]	유리
+K45::WE.vuio[appearenceSettings.glassTint]	틴트 흡수
+K45::WE.vuio[appearenceSettings.glassClearness]	유리 투명도
+K45::WE.vuio[appearenceSettings.colorMask1]	색상 마스크 #1
+K45::WE.vuio[appearenceSettings.colorMask2]	색상 마스크 #2
+K45::WE.vuio[appearenceSettings.colorMask3]	색상 마스크 #3
+K45::WE.vuio[appearenceSettings.normalStrength]	노멀 강도
+K45::WE.vuio[appearenceSettings.glassThickness]	유리 두께
+::NTK45::WE.generatingAtlasesCache	WE: 아틀라스 캐시
+::NDK45::WE.generatingAtlasesCache	Write Everywhere 아틀라스 캐시 업데이트 중
+::NDK45::WE.generatingAtlasesCache.deletingOld	이전 캐시 삭제 중
+::NDK45::WE.generatingAtlasesCache.loadingFolders	아틀라스 {atlasName} 불러오는 중 ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	내부 아틀라스 불러오는 중
+::NDK45::WE.generatingAtlasesCache.complete	불러오기 완료
+::NTK45::WE.loadingPrefabTemplates	WE: Prefab 기본 레이아웃
+::NDK45::WE.loadingPrefabTemplates	Prefab 기본 레이아웃 불러오는 중
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	모든 prefab 인덱스 가져오는 중
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab 인덱스를 불러왔습니다.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	캐시 지우는 중...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	이전 템플릿 정리 중 ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	파일 검색 중...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) {fileName} 불러오는 중
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	불러오기 완료
+K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	이름이 '{prefabName}'인 prefab을 찾을 수 없습니다. 건너뜁니다...
+K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Prefab '{prefabName}'의 기본 템플릿을 불러오지 못했습니다. 자세한 내용은 모드 로그를 확인하세요 ({validationResults})
+::NTK45::WE.errorLoadingPrefabTemplates	WE: 일부 prefab 레이아웃 불러오기 오류
+::NDK45::WE.errorLoadingPrefabTemplates	자세한 내용을 보려면 클릭하세요
+K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	오류로 인해 일부 파일을 불러오지 못했습니다. 자세한 내용은 로그를 확인하세요.
+K45::WE.vuio[cityAtlasesTab.usages]	템플릿 인스턴스에서의 사용
+K45::WE.vuio[cityAtlasesTab.imageCount]	이미지 수
+K45::WE.vuio[cityAtlasesTab.textureSize]	텍스처 크기
+K45::WE.vuio[cityAtlasesTab.source]	소스
+K45::WE.vuio[cityAtlasesTab.source.saveGame]	세이브 게임/도시
+K45::WE.vuio[cityAtlasesTab.source.libraryFolder]	라이브러리 폴더
+K45::WE.vuio[cityAtlasesTab.delete]	도시 세이브게임에서 삭제
+K45::WE.vuio[cityAtlasesTab.export]	내보내기
+K45::WE.vuio[cityAtlasesTab.addToSavegame]	도시 세이브게임에 추가
+K45::WE.vuio[cityAtlasesTab.export.title]	아틀라스 내보내기
+K45::WE.vuio[cityAtlasesTab.export.text]	내보낼 폴더 이름을 입력하세요
+K45::WE.vuio[cityAtlasesTab.export.successMessage]	아틀라스가 아틀라스 내보내기 폴더에 "{name}"으로 성공적으로 내보내졌습니다
+K45::WE.vuio[cityAtlasesTab.export.goToFileFolder]	아틀라스 내보내기 폴더로 이동
+K45::WE.vuio[cityAtlasesTab.export.back]	뒤로
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.title]	이 세이브게임에 아틀라스 추가
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.text]	세이브게임 내 이 아틀라스의 이름을 입력하세요. 기존 아틀라스를 덮어쓰려면 먼저 현재 버전을 삭제하세요.
+K45::WE.vuio[cityAtlasesTab.confirmDeleteText]	세이브게임에서 아틀라스 '{name}'을(를) 제거하시겠습니까?\n\n참고: 이 작업은 디스크의 파일을 삭제하지 않습니다. 로컬 폴더에 같은 이름의 아틀라스가 있으면 제거된 아틀라스를 대체합니다.
+K45::WE.vuio[cityAtlasesTab.localAtlasesSection]	로컬 폴더 아틀라스
+K45::WE.vuio[cityAtlasesTab.cityAtlasesSection]	세이브게임 아틀라스
+K45::WE.vuio[cityAtlasesTab.noCityAtlases]	<세이브게임에 아틀라스 없음>
+K45::WE.vuio[cityAtlasesTab.noLocalAtlases]	<로컬 아틀라스 폴더에 하위 폴더 없음>
+K45::WE.vuio[formulaeTitleName.material.0.MainColor]	기본 색상
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveColor]	발광 색상
+K45::WE.vuio[formulaeTitleName.material.0.GlassColor]	???
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask1]	색상 마스크 #1
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask2]	색상 마스크 #2
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask3]	색상 마스크 #3
+K45::WE.vuio[formulaeTitleName.material.0.Metallic]	금속성
+K45::WE.vuio[formulaeTitleName.material.0.Smoothness]	매끄러움
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveIntensity]	발광 강도
+K45::WE.vuio[formulaeTitleName.material.0.CoatStrength]	코팅 강도
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveExposureWeight]	발광 노출
+K45::WE.vuio[formulaeTitleName.material.0.GlassRefraction]	???
+K45::WE.vuio[formulaeTitleName.material.0.NormalStrength]	???
+K45::WE.vuio[formulaeTitleName.material.0.GlassThickness]	???
+K45::WE.vuio[formulaeTitleName.material.1.MainColor]	기본 색상
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveColor]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassColor]	유리 기본 색상/투명도
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask1]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask2]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask3]	???
+K45::WE.vuio[formulaeTitleName.material.1.Metallic]	틴트 흡수
+K45::WE.vuio[formulaeTitleName.material.1.Smoothness]	유리 투명도
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveIntensity]	???
+K45::WE.vuio[formulaeTitleName.material.1.CoatStrength]	유리 기본 색상/투명도
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveExposureWeight]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassRefraction]	유리 굴절
+K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	노멀 강도
+K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	유리 두께
+K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	텍스트 내용
+K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	아틀라스 이미지
+::NDK45::WE.generatingAtlasesCacheMod.loading	아틀라스 {atlasName} 불러오는 중 ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	아틀라스 {atlasName}을(를) 불러왔습니다
+::NDK45::WE.generatingAtlasesCacheMod.error	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
+::NTK45::WE.generatingAtlasesCacheMod	[WE] 모드 {mod}용 아틀라스
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	다른 모드에서 아틀라스 불러오기 오류
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	모드 <{mod}>의 아틀라스 <{atlasName}>을(를) 불러오지 못했습니다. 지원을 받으려면 <{mod}>의 제작자에게 문의하세요.\n\n오류 세부 정보:
+K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	모드의 글꼴
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.templateFromMods]	모드의 템플릿
+K45::WE.vuio[cityAtlasesTab.modTitlePattern]	{ModName} (모드)
+K45::WE.vuio[prefabTemplatesReplacementsTab.currentCitySourceTitle]	<현재 도시>
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplace]	바꿀 글꼴
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplace]	바꿀 아틀라스
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplace]	바꿀 서브템플릿
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplaceTab]	글꼴
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplaceTab]	아틀라스
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplaceTab]	서브템플릿
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveBtn]	교체 설정 저장
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadBtn]	교체 설정 불러오기
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogTitle]	교체 저장
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogText]	현재 교체 설정을 저장할 파일 이름을 입력하세요.
+K45::WE.vuio[prefabTemplatesReplacementsTab.confirmOverrideText]	파일이 이미 있습니다. 바꾸시겠습니까?
+K45::WE.vuio[prefabTemplatesReplacementsTab.savedAtDialogTemplate]	파일에 저장됨:\n{path}
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogTitle]	교체 불러오기
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogText]	불러올 교체 파일을 선택하세요.
+K45::WE.vuio[prefabTemplatesReplacementsTab.goToSavedReplacementsFolder]	저장된 교체 폴더로 이동
+K45::WE.vuio[textValueSettings.decalAreaThickness]	데칼 접촉 영역 너비
+K45::WE.vuio[shaderProperties.shaderType.2]	데칼 (이미지, 텍스트 및 흰색 텍스처만)
+K45::WE.vuio[shaderProperties.useOn.dynamicObjectsDecalFilter]	동적 객체 메시에 적용
+K45::WE.vuio[shaderProperties.useOn.supportBuildingDecals]	건물 메시에 적용
+K45::WE.vuio[shaderProperties.useOn.supportCreatureDecals]	생물 메시에 적용
+K45::WE.vuio[shaderProperties.useOn.supportOtherDecals]	기타 메시에 적용
+K45::WE.vuio[shaderProperties.useOn.supportRoadDecals]	도로 메시에 적용
+K45::WE.vuio[shaderProperties.useOn.supportTerrainDecals]	지형 메시에 적용
+K45::WE.vuio[appearenceSettings.affectSmoothness]	매끄러움에 영향
+K45::WE.vuio[appearenceSettings.useGlobalLight]	전역 조명 사용
+K45::WE.vuio[appearenceSettings.affectAO]	앰비언트 오클루전에 영향
+K45::WE.vuio[appearenceSettings.affectEmission]	발광에 영향
+K45::WE.vuio[appearenceSettings.drawOrder]	그리기 순서
+K45::WE.vuio[toolOption.pivot]	위치 피벗
+K45::WE.vuio[toolOption.pivot_Left.tooltip]	왼쪽
+K45::WE.vuio[toolOption.pivot_Center.tooltip]	가운데
+K45::WE.vuio[toolOption.pivot_Right.tooltip]	오른쪽
+K45::WE.vuio[toolOption.pivot_Top.tooltip]	위
+K45::WE.vuio[toolOption.pivot_Middle.tooltip]	중간
+K45::WE.vuio[toolOption.pivot_Bottom.tooltip]	아래
+K45::WE.vuio[formulaeError]	수식 오류
+K45::WE.vuio[formulaeError.1]	{0}에 대한 컴포넌트 형식을 찾을 수 없습니다
+K45::WE.vuio[formulaeError.3]	컴포넌트 형식 {1}에서 멤버 {0}을(를) 찾을 수 없습니다
+K45::WE.vuio[formulaeError.4]	컴포넌트는 Entity에서만 가져올 수 있습니다
+K45::WE.vuio[formulaeError.5]	이름 {0}에 대해 여러 컴포넌트가 발견되었습니다
+K45::WE.vuio[formulaeError.6]	각 컴포넌트 가져오기 블록은 세미콜론으로 구분된 컴포넌트 이름과 필드 탐색 쌍이어야 합니다
+K45::WE.vuio[formulaeError.8]	클래스 또는 메서드를 찾을 수 없습니다.
+K45::WE.vuio[formulaeError.9]	클래스 또는 메서드가 둘 이상의 결과와 일치합니다. 더 구체적으로 지정하세요.\n({0}::{1} `{2}`)
+K45::WE.vuio[formulaeError.10]	멤버 형식 {1}은(는) 목록이나 배열 형식이 아닙니다 ({0} 인덱싱)
+K45::WE.vuio[formulaeError.11]	잘못된 산술 연산: {0} {1} {2} (쉼표가 소수점 구분 기호입니다)
+K45::WE.vuio[layoutVariables.title]	레이아웃 변수
+K45::WE.vuio[layoutVariables.key]	키
+K45::WE.vuio[layoutVariables.value]	값
+K45::WE.vuio[layoutVariables.addVariable]	변수 추가
+K45::WE.vuio[layoutVariables.removeVariable]	변수 제거
+K45::WE.vuio[layoutVariables.noVariablesLbl]	등록된 변수 없음
+K45::WE.vuio[toolOption.VariablesBtn.tooltip]	변수 설정
+K45::WE.vuio[toolOption.InstancingBtn.tooltip]	인스턴싱 설정
+K45::WE.vuio[instancingSettings.title]	인스턴싱 설정
+K45::WE.vuio[instancingSettings.showWhenLabel]	표시 조건
+K45::WE.vuio[instancingSettings.showWhenTooltip]	이 레이아웃 컴포넌트와 모든 자식은 수식 값이 0보다 클 때만 렌더링됩니다.
+K45::WE.vuio[instancingSettings.showWhenAlways]	항상
+K45::WE.vuio[formulaeTitleName.transform.MustDrawFn]	0보다 크면 렌더링
+K45::WE.vuio[formulaeError.255]	반환 형식이 호환되지 않습니다
+K45::WE.vuio[instancingSettings.arraysOnlyForTemplates]	배열은 템플릿 플레이스홀더에서만 사용할 수 있습니다
+K45::WE.vuio[instancingSettings.arrayTitle]	배열
+K45::WE.vuio[instancingSettings.arrayInstances]	축별 인스턴스
+K45::WE.vuio[instancingSettings.arrayDistanceCm]	인스턴스 간격 (cm)
+K45::WE.vuio[instancingSettings.arrayGrowthOrder]	축 생성 순서
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XYZ]	XYZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XZY]	XZY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YXZ]	YXZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YZX]	YZX
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZXY]	ZXY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZYX]	ZYX
+K45::WE.vuio[instancingSettings.arrayInfo]	템플릿 안에서 변수 "$idx"(따옴표 없음)를 확인하면 현재 인덱스 값을 얻을 수 있습니다
+K45::WE.vuio[cityFontsTab.cleanCache]	캐시된 텍스트 지우기
+K45::WE.vuio[formulaeEditor.addDialog.mathOperation]	수학 연산
+K45::WE.vuio[formulaeEditor.descType.mathOperation]	수학 연산
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationValue]	값
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationType]	연산
+K45::WE.vuio[mathOperationType.ADD]	더하기
+K45::WE.vuio[mathOperationType.SUBTRACT]	빼기
+K45::WE.vuio[mathOperationType.MULTIPLY]	곱하기
+K45::WE.vuio[mathOperationType.DIVIDE]	나누기
+K45::WE.vuio[formulaeEditor.mathOp.force.Float]	결과를 부동 소수점 형식으로 강제
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationForceDecimals]	결과를 부동 소수점 형식으로 강제
+K45::WE.vuio[instancingSettings.totalInstancesCount]	총 인스턴스 수
+K45::WE.vuio[instancingSettings.zPivot]	Z축 피벗
+K45::WE.vuio[instancingSettings.axisAlignment]	마지막 줄 정렬
+K45::WE.vuio[instancingSettings.pivotZ.Front]	앞
+K45::WE.vuio[instancingSettings.pivotZ.Middle]	중간
+K45::WE.vuio[instancingSettings.pivotZ.Back]	뒤
+K45::WE.vuio[instancingSettings.placingAlignment.Start]	시작
+K45::WE.vuio[instancingSettings.placingAlignment.Center]	가운데
+K45::WE.vuio[instancingSettings.placingAlignment.End]	끝
+K45::WE.vuio[instancingSettings.placingAlignment.Justified]	양쪽 맞춤
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
+K45::WE.vuio[textValueSettings.scaleByAxis]	축별 배율
+K45::WE.vuio[textValueSettings.contentType.5]	행렬 변환기
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	최종 텍스트는 항상 Float3 형식입니다
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat3Fail]	Float3로 암시적 변환
+K45::WE.vuio[textValueSettings.offsetPosition]	오프셋 위치 (m)
+K45::WE.vuio[textValueSettings.offsetRotation]	오프셋 회전 (°)
+K45::WE.vuio[textValueSettings.resizeHeightOnTextOverflow]	텍스트 넘침 시 높이 조절
+K45::WE.vuio[mathOperationType.MODULUS]	나머지 (나눗셈의 나머지)
+K45::WE.vuio[mathOperationType.EQUALS]	같음
+K45::WE.vuio[mathOperationType.GREATER]	보다 큼
+K45::WE.vuio[mathOperationType.LESSER]	보다 작음
+K45::WE.vuio[mathOperationType.AND]	논리 AND
+K45::WE.vuio[mathOperationType.OR]	논리 OR
+K45::WE.vuio[mathOperationType.XOR]	논리 배타적 OR
+K45::WE.vuio[mathOperationType.NOT]	논리 NOT
+K45::WE.vuio[textValueSettings.childrenRefersToFrontFace]	자식이 전면을 기준으로 함
+K45::WE.vuio[textValueSettings.contentType.6]	흰색 큐브
+K45::WE.vuio[textValueSettings.dimensions]	크기 (가로x세로x깊이) (cm)
+K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	prefab 모듈 계층에서 선택
+K45::WE.vuio[textValueSettings.flipZ]	Z축 뒤집기
+::NTK45::WE.loadingLocalMeshes	[WE] 로컬 메시
+::NDK45::WE.loadingLocalMeshes	불러오기 시작
+::LMeshesFolder	메시 폴더로 이동
+::DMeshesFolder	이 폴더는 모드가 게임에서 3D 모델로 불러올 수 있는 OBJ 파일을 저장합니다
+::LMeshesRefresh	메시 다시 불러오기
+::DMeshesRefresh	메시 폴더의 모든 3D 모델을 다시 불러옵니다
+::GMeshes	사용자 지정 메시
+K45::WE.vuio[textValueSettings.mesh]	메시
+K45::WE.vuio[textValueSettings.defaultPlane]	<기본 평면>
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 일부 로컬 이미지 불러오기 오류
+::NDK45::WE.errorLoadingAtlasesCache	자세한 내용을 보려면 클릭하세요
+K45::WE.ATLAS_MANAGER[errorDialogHeader]	아틀라스를 불러오는 중 일부 이미지에 실패했습니다.
+::NTK45::WE.errorLoadingModuleAtlasesCache	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
+::NDK45::WE.errorLoadingModuleAtlasesCache	자세한 내용을 보려면 클릭하세요
+K45::WE.vuio[appearenceSettings.metallicOpacity]	금속 불투명도
+K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	옵션
+K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	XY에서 이동, Z에서 회전 (뒤)
+K45::WE.vuio[toolOption.editingPlane_BackZY.tooltip]	ZY에서 이동, X에서 회전 (왼쪽)
+K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	XZ에서 이동, Y에서 회전 (아래)
+K45::WE.vuio[toolOption.planeTilt.up]	고정 카메라 기울기 증가 (양수는 기본 렌더링 면을 표시)
+K45::WE.vuio[toolOption.planeTilt.down]	고정 카메라 기울기 감소 (양수는 기본 렌더링 면을 표시)
+K45::WE.vuio[shaderProperties.renderBackface]	뒷면 렌더링
+::BK45_WE_InstanceNavZNext	배열 탐색: Z+ (다음)
+::BK45_WE_InstanceNavZPrev	배열 탐색: Z- (이전)
+::BK45_WE_InstanceNavXNext	배열 탐색: X+ (다음)
+::BK45_WE_InstanceNavXPrev	배열 탐색: X- (이전)
+::BK45_WE_InstanceNavYNext	배열 탐색: Y+ (다음)
+::BK45_WE_InstanceNavYPrev	배열 탐색: Y- (이전)
+::LActionInstanceNavZNext	배열 Z+ (다음)
+::DActionInstanceNavZNext	배열의 Z축을 따라 다음 인스턴스로 카메라를 이동합니다
+::LActionInstanceNavZPrev	배열 Z- (이전)
+::DActionInstanceNavZPrev	배열의 Z축을 따라 이전 인스턴스로 카메라를 이동합니다
+::LActionInstanceNavXNext	배열 X+ (다음)
+::DActionInstanceNavXNext	배열의 X축을 따라 다음 인스턴스로 카메라를 이동합니다
+::LActionInstanceNavXPrev	배열 X- (이전)
+::DActionInstanceNavXPrev	배열의 X축을 따라 이전 인스턴스로 카메라를 이동합니다
+::LActionInstanceNavYNext	배열 Y+ (다음)
+::DActionInstanceNavYNext	배열의 Y축을 따라 다음 인스턴스로 카메라를 이동합니다
+::LActionInstanceNavYPrev	배열 Y- (이전)
+::DActionInstanceNavYPrev	배열의 Y축을 따라 이전 인스턴스로 카메라를 이동합니다
+::BK45_WE_TreeNavNext	트리: 다음 항목 선택
+::BK45_WE_TreeNavPrev	트리: 이전 항목 선택
+::BK45_WE_TreeToggleFold	트리: 항목 접기/펼치기
+::BK45_WE_TreeDelete	트리: 항목 삭제 (확인 포함)
+::BK45_WE_TreeFoldAll	트리: 모두 접기
+::BK45_WE_TreeUnfoldAll	트리: 모두 펼치기
+::LActionTreeNavNext	트리: 다음 항목
+::DActionTreeNavNext	레이아웃 트리에서 다음 표시 항목으로 선택 이동 (Page Down)
+::LActionTreeNavPrev	트리: 이전 항목
+::DActionTreeNavPrev	레이아웃 트리에서 이전 표시 항목으로 선택 이동 (Page Up)
+::LActionTreeToggleFold	트리: 접기 전환
+::DActionTreeToggleFold	레이아웃 트리에서 현재 선택된 항목을 접거나 펼칩니다 (Space)
+::LActionTreeDelete	트리: 항목 삭제
+::DActionTreeDelete	레이아웃 트리에서 현재 선택된 항목을 삭제할지 확인하는 대화상자를 표시합니다 (Delete)
+::LActionTreeFoldAll	트리: 모두 접기
+::DActionTreeFoldAll	레이아웃 트리의 모든 항목을 접습니다 (Home)
+::LActionTreeUnfoldAll	트리: 모두 펼치기
+::DActionTreeUnfoldAll	레이아웃 트리의 모든 항목을 재귀적으로 펼칩니다 (End)
+K45::WE.vuio[instancingSettings.instanceNavTitle]	배열 인스턴스 탐색
+K45::WE.vuio[instancingSettings.instanceNav.x]	X축
+K45::WE.vuio[instancingSettings.instanceNav.y]	Y축
+K45::WE.vuio[instancingSettings.instanceNav.z]	Z축
+K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	이 항목을 삭제하시겠습니까?
+K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	취소
+::GArrayItemView	인스턴스 항목 (배열)
+::GItemTreeNavigation	트리 항목 (레이아웃 계층)
+K45::WE.vuio[textValueSettings.contentType.7]	게임의 Prop
+K45::WE.vuio[textValueSettings.gamePropName]	Prefab 이름
+K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Prop 이름
+K45::WE.vuio[formulaeEditor.addDialog.inputString]	초기 텍스트
+K45::WE.formulaCategory[BelzontWE]	Write Everywhere
+K45::WE.formulaCategory[BelzontWE.Instancing]	인스턴싱
+K45::WE.formulaCategory[BelzontWE.Localization]	현지화
+K45::WE.formulaCategory[BelzontWE.Variables]	변수
+K45::WE.formulaCategory[BelzontWE.Attached]	부착된 Prop
+K45::WE.formulaCategory[BelzontWE.Building]	건물
+K45::WE.formulaCategory[BelzontWE.Calendar]	달력
+K45::WE.formulaCategory[BelzontWE.City]	도시
+K45::WE.formulaCategory[BelzontWE.Effects]	효과
+K45::WE.formulaCategory[BelzontWE.Module]	WE 모듈
+K45::WE.formulaCategory[BelzontWE.Parameter]	매개변수
+K45::WE.formulaCategory[BelzontWE.Renter]	임차인
+K45::WE.formulaCategory[BelzontWE.Road]	도로
+K45::WE.formulaCategory[BelzontWE.Route]	노선
+K45::WE.formulaCategory[BelzontWE.Utilities]	유틸리티
+K45::WE.formulaCategory[BelzontWE.Vehicle]	차량
+K45::WE.vuio[toolOption.keysHelp.tooltip]	키 단축키 정보
+K45::WE.formulaCategory[BelzontWE.NumberFormatting]	숫자 서식
+K45::WE.formulaCategory[BelzontWE.Vectors]	벡터
+::LFormulaeUnfreezeAll	모든 수식 강제 동결 해제
+::DFormulaeUnfreezeAll	모든 Write Everywhere 텍스트 항목에서 수식 동결 태그를 비활성화합니다. 업데이트 그룹 멤버십은 유지되며, 다음 자연 수식 확인 시 레이아웃이 새로고침됩니다.
+K45::WE.vuio[updateGroups.title]	업데이트 그룹
+K45::WE.vuio[updateGroups.hexColumn]	Id
+K45::WE.vuio[updateGroups.labelColumn]	레이블
+K45::WE.vuio[updateGroups.addHex]	hex id 추가
+K45::WE.vuio[updateGroups.addRegistered]	등록된 그룹 추가
+K45::WE.vuio[updateGroups.noGroupsLbl]	이 항목에 업데이트 그룹이 없습니다.
+K45::WE.vuio[updateGroups.inheritedFromParent]	부모에서 동결을 상속함 — 로컬 그룹은 여기서 편집하지 않습니다.
+K45::WE.vuio[updateGroups.remove]	제거
+K45::WE.vuio[updateGroups.unionSuggestions]	수식 제안 합치기
+K45::WE.vuio[updateGroups.invalidHex]	잘못된 hex id
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	업데이트 그룹
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	동결을 자식에 전파
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	켜면 이 분기가 동결된 동안 자식은 수식을 건너뜁니다.
+K45::WE.vuio[updateGroups.0x00000000]	업데이트 안 함
+K45::WE.vuio[updateGroups.0x00000001]	야간 조명 효과
+K45::WE.vuio[updateGroups.0x00000101]	시계 분
+K45::WE.vuio[updateGroups.0x00000102]	달력 날짜
+K45::WE.vuio[updateGroups.0x00000201]	게임 로케일
+K45::WE.vuio[updateGroups.0x00000202]	WE 서식 문화
+K45::WE.vuio[updateGroups.0x00000301]	좌측 통행
+K45::WE.vuio[updateGroups.0x00000302]	도시 이름
+K45::WE.vuio[updateGroups.0x00000303]	도시 테마
+K45::WE.vuio[updateGroups.0x00000304]	자연 재해
+K45::WE.vuio[updateGroups.0x00000305]	모두 잠금 해제
+K45::WE.vuio[updateGroups.0x00000306]	무제한 자금
+K45::WE.vuio[updateGroups.0x00000307]	지도 타일 잠금 해제
+K45::WE.vuio[updateGroups.0x00000308]	인구
+K45::WE.vuio[updateGroups.0x00000309]	도시 자금
+K45::WE.vuio[updateGroups.0x0000030A]	도시 XP
+K45::WE.vuio[updateGroups.0x00000401]	불러온 모드
+K45::WE.vuio[updateGroups.0x00000501]	시뮬레이션 프레임
+K45::WE.vuio[updateGroups.0x00001001]	노선 번호
+K45::WE.vuio[updateGroups.0x00001002]	노선 경유지
+K45::WE.vuio[updateGroups.0x00001003]	노선 목적지
+K45::WE.vuio[updateGroups.0x00001004]	노선 색상
+K45::WE.vuio[updateGroups.0x00001101]	차량 대상
+K45::WE.vuio[updateGroups.0x00001102]	차량 식별
+K45::WE.vuio[updateGroups.0x00001103]	차량 편성
+K45::WE.vuio[updateGroups.0x00001104]	할당된 노선
+K45::WE.vuio[updateGroups.0x00001201]	건물 주소
+K45::WE.vuio[updateGroups.0x00001202]	주요 임차인
+K45::WE.vuio[updateGroups.0x00001301]	회사 거래 비용
+K45::WE.vuio[updateGroups.0x00001401]	도로 노드 추가 데이터
+K45::WE.vuio[updateGroups.0x00001402]	도로 집계
+K45::WE.vuio[updateGroups.0x00001403]	부착된 부모 네트워크
+K45::WE.vuio[updateGroups.0x00001501]	엔티티 표시 이름
+K45::WE.vuio[updateGroups.0x00001502]	메시 색상 채널

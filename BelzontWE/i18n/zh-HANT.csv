@@ -1,0 +1,618 @@
+key	zh-HANT
+::BK45_WE_AlternateFixedCamera	切換固定攝影機
+::BK45_WE_CycleEditAxisLock	軸鎖定模式
+::BK45_WE_EnablePicker	啟用 WE 工具
+::BK45_WE_MoveText	移動文字
+::BK45_WE_NextText	選取下一個文字
+::BK45_WE_PerspectiveXY	正面視圖
+::BK45_WE_PerspectiveXZ	俯視圖
+::BK45_WE_PerspectiveZY	右側視圖
+::BK45_WE_PrecisionHigherNum	增加變更數值
+::BK45_WE_PrecisionLowerNum	減少變更數值
+::BK45_WE_PreviousText	選取上一個文字
+::BK45_WE_RotateText	旋轉文字
+::BK45_WE_ToggleLockCameraRotation	切換鎖定固定攝影機旋轉
+::BkActionMoveDown	向下移動
+::BkActionMoveLeft	向左移動
+::BkActionMoveRight	向右移動
+::BkActionMoveUp	向上移動
+::BkActionRotateClockwise	順時針旋轉
+::BkActionRotateCounterClockwise	逆時針旋轉
+::LTempDisableRendering	暫時停用算繪
+::DTempDisableRendering	暫時停用所有 WE 實體的算繪。可用來提升幀率且不會遺失 WE 資料。
+::LUseVT	使用虛擬貼圖
+::DUseVT	讓模組將所有影像圖集註冊到遊戲的虛擬貼圖系統。若使用大量貼圖及／或可用記憶體較少，建議啟用此選項，代價是小型版面的貼圖可能較模糊。\n\n變更此設定需重新啟動遊戲才會完全生效。\n\n注意：道具算繪類型的版面一律使用虛擬貼圖
+::LRequiredLodForFormulaesUpdate	公式更新所需細節等級
+::DRequiredLodForFormulaesUpdate	數值越高，文字版面需越靠近攝影機才會更新公式。提高此設定可提升效能，但更新範圍會縮小。
+::DActionMoveLeft	將項目向左移動一個精度值
+::DActionMoveRight	將項目向右移動一個精度值
+::DActionMoveUp	將項目向上移動一個精度值
+::DActionNextText	當選取的物件含有文字時，選取下一個文字
+::DActionPerspectiveXY	上下左右移動目前編輯的文字；朝向文字網格正面中心旋轉
+::DActionPerspectiveXZ	左右前後移動目前編輯的文字；朝向文字頂部中心旋轉
+::DActionPerspectiveZY	上下前後移動目前編輯的文字；朝向文字側面網格中心旋轉
+::DActionPreviousText	當選取的物件含有文字時，選取上一個文字
+::DActionRotateClockwise	將項目順時針旋轉一個精度值
+::DActionRotateCounterClockwise	將項目逆時針旋轉一個精度值
+::DAlternateFixedCamera	編輯文字時，在預設遊戲視角與面向目前編輯透視的固定攝影機之間切換。
+::DEnableTool	啟用 Write Everywhere 選取工具，以編輯城市中任何道具上的文字
+::DFontQuality	提高此數值可改善世界視圖中字型字元的品質。數值過高可能使本模組的貼圖用量過載，需較大的初始貼圖尺寸才能避免文字異常與字元對應錯誤。
+::DFontsFolder	將遊戲中要使用的字型放入此資料夾
+::DFontsFolderRefresh	套用字型資料夾中的變更
+::DFramesCheckUpdate	每次文字變更檢查之間的幀數。若模組導致遊戲變慢，請提高此數值
+::DLocaleDateFormat	日期格式範例
+::DLocaleFomatting	輸入本模組格式化日期或數字時要使用的 ISO 地區代碼
+::DLocaleName	目前地區設定的顯示名稱
+::DLocaleNumberFormat	數字格式範例
+::DMouseToolMove	編輯文字時，按住此滑鼠按鍵並拖曳，即可沿模組介面目前選取的 XY 軸移動文字網格。
+::DMouseToolRotate	編輯文字時，按住此滑鼠按鍵並左右拖曳以旋轉文字網格。
+::DSpritesFolder	在此新增含影像的子資料夾以載入遊戲。圖集可用於多種用途，例如數值變更時顯示特定影像。系統會以該數值在圖集中尋找同名影像。\n\n影像相容規則：\n- 所有影像必須為 PNG\n- 尺寸不得超過 512x512\n- 可附帶額外資訊檔。檔名須符合 <[IMG_NAME_WITHOUT_EXT]_info.xml > 格式，內容可如下例： \n\<ImageInformation pixelsPerMeters="100"\>\<Borders pxLeft="0" pxRight="0" pxTop="0" pxBottom="0" /\>\</ImageInformation\>
+::DSpritesRefresh	重新載入所有已安裝 Write Everywhere 模組的影像與所有本機影像。
+::DModulesSublayoutsRefresh	重新載入所有已安裝 Write Everywhere 模組的子版面。
+::DSpritesFolderRefresh	重新載入影像資料夾內的所有影像。
+::DPrefabLayoutsRefresh	重新載入版面資料夾中儲存的所有預製件預設版面。\n\n載入時會依檔名判斷所屬預製件。\n\n僅會載入副檔名為 <*.wedefault.xml> 的檔案。\n\n檔案可放在子資料夾中。若同一預製件找到多個檔案，遊戲內會合併它們。
+::DStartTextureSizeFont	字型建立字形貼圖時的預設尺寸。僅在字型出現字元對應問題時才提高此數值。
+::DToggleLockCameraRotation	切換是否讓攝影機隨目前編輯平面上的文字一起旋轉；僅在攝影機固定於文字時適用。
+::DToolIncreaseMovementStrenght	使移動或旋轉文字時，滑鼠每移動一像素以<bigger>步幅變更。
+::DToolReduceMovementStrenght	使移動或旋轉文字時，滑鼠每移動一像素以<smaller>步幅變更。
+::GFont	字型
+::GFormatting	格式
+::GItemEditing	項目編輯
+::GSprites	影像
+::GToolControls	工具控制
+::GViewPerspective	視圖與透視
+::GLayoutDefaults	預設版面
+::LActionCycleAxisLock	循環切換軸鎖定模式
+::LActionMoveDown	向下移動
+::LActionMoveLeft	向左移動
+::LActionMoveRight	向右移動
+::LActionMoveUp	向上移動
+::LActionNextText	選取下一個文字
+::LActionPerspectiveXY	正面視圖 (XY)
+::LActionPerspectiveXZ	俯視圖 (XZ)
+::LActionPerspectiveZY	右側視圖 (ZY)
+::LActionPreviousText	選取上一個文字
+::LActionRotateClockwise	順時針旋轉
+::LActionRotateCounterClockwise	逆時針旋轉
+::LAlternateFixedCamera	切換固定攝影機
+::LEnableTool	啟用 WE 工具
+::LFontQuality	字形品質
+::LFontsFolder	開啟字型檔案資料夾
+::LFontsFolderRefresh	重新整理已載入字型
+::LFramesCheckUpdate	文字更新間隔
+::LLocaleDateFormat	日期格式
+::LLocaleFomatting	格式化使用的地區設定
+::LLocaleName	地區名稱
+::LLocaleNumberFormat	數字格式
+::LMouseToolMove	點擊以移動
+::LMouseToolRotate	點擊以旋轉
+::LSpritesFolder	開啟影像檔案資料夾
+::LSpritesRefresh	重新整理所有影像
+::LModulesSublayoutsRefresh	重新載入模組子版面
+::LPrefabLayoutsRefresh	重新整理已載入的預製件預設版面
+::LStartTextureSizeFont	各字型的初始貼圖尺寸
+::LToggleLockCameraRotation	切換鎖定固定攝影機旋轉
+::LToolIncreaseMovementStrenght	增加精度步幅
+::LToolReduceMovementStrenght	減少精度步幅
+::LTemplateItemsPerFrame	每幀處理的範本數
+::DTemplateItemsPerFrame	每個遊戲幀處理多少個範本項目。\n\n若全部載入耗時過久，請提高此數值。
+::M	Write Everywhere
+::TKeybinding	按鍵綁定
+::TSourcesTab	來源
+K45::WE.vuio[appearenceSettings.appearenceTitle]	外觀設定
+K45::WE.vuio[appearenceSettings.CoatStrength]	塗層強度
+K45::WE.vuio[appearenceSettings.emissiveColor]	發光顏色
+K45::WE.vuio[appearenceSettings.EmissiveExposureWeight]	發光曝光
+K45::WE.vuio[appearenceSettings.EmissiveIntensity]	發光強度
+K45::WE.vuio[appearenceSettings.mainColor]	主色
+K45::WE.vuio[appearenceSettings.Metallic]	金屬度
+K45::WE.vuio[appearenceSettings.Smoothness]	平滑度
+K45::WE.vuio[cancelBtn]	取消
+K45::WE.vuio[cityFontsTab.addFont]	新增字型
+K45::WE.vuio[cityFontsTab.addFontDialog.errorLoadingFontMsg]	路徑或檔案無效。已中止！
+K45::WE.vuio[cityFontsTab.addFontDialog.text]	選取要匯入的字型
+K45::WE.vuio[cityFontsTab.addFontDialog.title]	匯入字型
+K45::WE.vuio[cityFontsTab.confirmDeleteText]	確定要從此城市刪除此字型嗎？\n使用此字型的版面將改回預設字型。
+K45::WE.vuio[cityFontsTab.confirmOverrideOnRename]	已有同名字型。確定覆寫？
+K45::WE.vuio[cityFontsTab.delete]	從城市刪除
+K45::WE.vuio[cityFontsTab.duplicate]	複製
+K45::WE.vuio[cityFontsTab.duplicateDialog.text]	輸入新字型名稱。\n僅可使用英數字元與底線。
+K45::WE.vuio[cityFontsTab.duplicateDialog.title]	複製字型
+K45::WE.vuio[cityFontsTab.rename]	重新命名
+K45::WE.vuio[cityFontsTab.renameDialog.text]	輸入此字型的新名稱。注意：變更名稱不會影響已使用該字型的位置。\n僅可使用英數字元、空格與底線。
+K45::WE.vuio[cityFontsTab.renameDialog.title]	重新命名字型
+K45::WE.vuio[cityFontsTab.typeAboveToPreview]	在上方輸入框輸入文字以預覽此字型
+K45::WE.vuio[cityLayoutsTab.addTemplateFromXml]	從 XML 新增範本...
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.errorLoadingFontMsg]	無法載入檔案。請檢查路徑與內容後再試。
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.text]	選取要匯入的版面檔案。
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.title]	從 XML 新增範本
+K45::WE.vuio[cityLayoutsTab.confirmDeleteText]	確定要從此城市刪除此版面嗎？\n（不會刪除任何已儲存到檔案的版面）
+K45::WE.vuio[cityLayoutsTab.confirmOverrideOnRename]	已有同名範本。確定覆寫？
+K45::WE.vuio[cityLayoutsTab.delete]	從城市刪除
+K45::WE.vuio[cityLayoutsTab.duplicate]	複製
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.text]	輸入新版面名稱
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.title]	複製版面
+K45::WE.vuio[cityLayoutsTab.exportXml]	匯出為 XML
+K45::WE.vuio[cityLayoutsTab.exportXml.back]	返回
+K45::WE.vuio[cityLayoutsTab.exportXml.goToFileFolder]	開啟匯出檔案資料夾
+K45::WE.vuio[cityLayoutsTab.exportXml.successMessage]	版面已成功匯出為「{name}」
+K45::WE.vuio[cityLayoutsTab.exportXml.text]	輸入此範本匯出的檔案名稱。若已有同名檔案，將加上後綴以免覆寫現有檔案
+K45::WE.vuio[cityLayoutsTab.exportXml.title]	匯出為 XML
+K45::WE.vuio[cityLayoutsTab.rename]	重新命名
+K45::WE.vuio[cityLayoutsTab.renameDialog.text]	輸入此範本的新名稱
+K45::WE.vuio[cityLayoutsTab.renameDialog.title]	重新命名版面
+K45::WE.vuio[cityLayoutsTab.usages]	範本實體中的使用處
+K45::WE.vuio[formulaeEditor.addDialog.title]	新增階段
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_component]	元件：{0}
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_field]	欄位：{1}（類型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_instanceMethod]	實例方法：{1}()（回傳類型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_property]	屬性：{1}（類型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_staticMethod]	靜態方法：{0}.{1}(<previous stage value>) : {2}
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_0]	遊戲
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_1]	Unity Engine
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_2]	CoUI
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_3]	系統
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_4]	模組
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_5]	公式
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_-1]	<Unknown>
+K45::WE.vuio[formulaeEditor.addDialog.loading]	正在載入資料... 請稍候
+K45::WE.vuio[formulaeEditor.addDialog.noWay]	此處無法繼續！
+K45::WE.vuio[formulaeEditor.addDialog.navigate]	瀏覽
+K45::WE.vuio[formulaeEditor.addDialog.runStatic]	靜態方法
+K45::WE.vuio[formulaeEditor.addDialog.pickAnyComponent]	選取任意元件
+K45::WE.vuio[formulaeEditor.addDialog.pickFromCurrent]	目前的元件
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexingFieldLabel]	索引編號
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexing]	陣列／清單索引
+K45::WE.vuio[formulaeEditor.addStageEnd]	在結尾新增階段
+K45::WE.vuio[formulaeEditor.descType.componentGetter]	取得元件
+K45::WE.vuio[formulaeEditor.descType.fieldGetter]	載入欄位
+K45::WE.vuio[formulaeEditor.descType.parameterlessInstanceMethodCall]	呼叫實例方法
+K45::WE.vuio[formulaeEditor.descType.propertyGetter]	取得屬性
+K45::WE.vuio[formulaeEditor.descType.staticMethod]	呼叫靜態方法
+K45::WE.vuio[formulaeEditor.descType.arrayIndexing]	陣列／清單索引
+K45::WE.vuio[formulaeEditor.editorFootnote]	注意：您也可以在內容編輯視窗中複製／編輯／貼上公式。
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysStringInfo]	最終文字的類型一律為 String
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysColorInfo]	最終文字的類型一律為 Color
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloatInfo]	最終文字的類型一律為 Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningString]	隱式轉換為 String
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColor]	隱式轉換為 Color
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat]	隱式轉換為 Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColorFail]	無效顏色！將一律為洋紅色 (#FF00FF)
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloatFail]	無效數字！將一律為 Not a Number
+K45::WE.vuio[formulaeEditor.removeLastStage]	移除最後一個階段
+K45::WE.vuio[formulaeEditor.title]	公式階段
+K45::WE.vuio[loadBtn]	載入
+K45::WE.vuio[mainUi.tab.CityAtlases]	城市圖集
+K45::WE.vuio[mainUi.tab.CityFonts]	城市字型
+K45::WE.vuio[mainUi.tab.CityLayouts]	城市版面
+K45::WE.vuio[mainUi.tab.PrefabTemplatesReplacements]	預製件範本設定
+K45::WE.vuio[saveBtn]	儲存
+K45::WE.vuio[shaderProperties.dynamicObjectsDecalFilter]	動態物件貼花篩選
+K45::WE.vuio[shaderProperties.supportBuildingDecals]	支援建築貼花
+K45::WE.vuio[shaderProperties.supportCreatureDecals]	支援生物貼花
+K45::WE.vuio[shaderProperties.supportOtherDecals]	支援其他 (???) 貼花
+K45::WE.vuio[shaderProperties.supportRoadDecals]	支援道路貼花
+K45::WE.vuio[shaderProperties.supportTerrainDecals]	支援地形貼花
+K45::WE.vuio[shaderProperties.title]	著色器屬性
+K45::WE.vuio[template.loadXmlDialog.dialogText]	選取要匯入的版面檔案。
+K45::WE.vuio[template.loadXmlDialog.error.1]	無法載入檔案。請檢查路徑與內容後再試。
+K45::WE.vuio[template.loadXmlDialog.title]	從 XML 載入
+K45::WE.vuio[template.saveCityDialog.error.1]	此節點無法儲存為城市範本，因其子節點中有範本類型。城市範本只能由文字與影像節點組成。
+K45::WE.vuio[template.saveCityDialog.dialogText]	輸入此範本的儲存名稱。此名稱會將預留項目連結到此版面（設定於預留項目的項目名稱欄位）
+K45::WE.vuio[template.saveCityDialog.title]	儲存為目前城市範本
+K45::WE.vuio[textHierarchyWindow.addEmptyChild]	新增空白子節點
+K45::WE.vuio[textHierarchyWindow.addEmptyRoot]	在根層新增空白
+K45::WE.vuio[textHierarchyWindow.addEmptySibling]	新增空白同層節點
+K45::WE.vuio[textHierarchyWindow.addItem]	新增節點...
+K45::WE.vuio[textHierarchyWindow.clearClipboard]	清除剪貼簿
+K45::WE.vuio[textHierarchyWindow.confirmOverrideCityTemplateQuestion]	已有同名城市範本。要覆寫嗎？
+K45::WE.vuio[textHierarchyWindow.copiedInfoSuffix]	即將複製
+K45::WE.vuio[textHierarchyWindow.copy]	複製
+K45::WE.vuio[textHierarchyWindow.cut]	剪下
+K45::WE.vuio[textHierarchyWindow.cuttedInfoSuffix]	即將剪下
+K45::WE.vuio[textHierarchyWindow.delete]	刪除項目
+K45::WE.vuio[textHierarchyWindow.exportLayoutAsDefault]	將選取項匯出為預製件預設版面
+K45::WE.vuio[textHierarchyWindow.exportLayoutXml]	將選取項匯出為 XML...
+K45::WE.vuio[textHierarchyWindow.exportOrSave]	匯出／儲存...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asChild]	從 XML 匯入版面為子節點...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asSibling]	從 XML 匯入版面為同層節點...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.toRoot]	從 XML 匯入版面到根層...
+K45::WE.vuio[textHierarchyWindow.importOrLoad]	匯入／載入...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asChild]	從城市範本載入為子節點...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asSibling]	從城市範本載入為同層節點...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.toRoot]	從城市範本載入到根層...
+K45::WE.vuio[textHierarchyWindow.pasteAsChildren]	...作為目前節點的子節點
+K45::WE.vuio[textHierarchyWindow.pasteAsSibling]	...作為目前節點的同層節點
+K45::WE.vuio[textHierarchyWindow.pasteAt]	貼上...
+K45::WE.vuio[textHierarchyWindow.pasteAtRoot]	...到元素樹根層
+K45::WE.vuio[textHierarchyWindow.saveAsCityTemplate]	儲存為目前城市範本...
+K45::WE.vuio[textHierarchyWindow.title]	WE 元件樹
+K45::WE.vuio[textValueSettings.atlas]	圖集
+K45::WE.vuio[textValueSettings.contentType]	內容類型
+K45::WE.vuio[textValueSettings.contentType.0]	文字
+K45::WE.vuio[textValueSettings.contentType.1]	影像
+K45::WE.vuio[textValueSettings.contentType.2]	預留位置
+K45::WE.vuio[textValueSettings.contentType.4]	白色貼圖
+K45::WE.vuio[textValueSettings.fixedText]	文字
+K45::WE.vuio[textValueSettings.fontFieldTitle]	文字字型
+K45::WE.vuio[textValueSettings.formulae]	公式
+K45::WE.vuio[textValueSettings.focusInFormulaePanel]	聚焦公式面板
+K45::WE.vuio[textValueSettings.heightCm]	基準高度 (cm)
+K45::WE.vuio[textValueSettings.heightWidthCm]	寬度 x 高度 (cm)
+K45::WE.vuio[textValueSettings.image]	影像
+K45::WE.vuio[textValueSettings.importNewFont]	匯入字型
+K45::WE.vuio[textValueSettings.maxWidth]	最大文字寬度 (m)
+K45::WE.vuio[textValueSettings.title]	內容
+K45::WE.vuio[textValueSettings.useAbsoluteSize]	編輯絕對尺寸
+K45::WE.vuio[textValueSettings.useFormulae]	切換使用公式
+K45::WE.vuio[textValueSettings.widthCm]	寬度 (cm)
+K45::WE.vuio[textValueSettings.widthDistortion]	水平變形
+K45::WE.vuio[toolOption.actions]	動作
+K45::WE.vuio[toolOption.addText.tooltip]	新增文字
+K45::WE.vuio[toolOption.AppearenceBtn.tooltip]	外觀設定
+K45::WE.vuio[toolOption.editingPlane]	編輯平面
+K45::WE.vuio[toolOption.editingPlane_XY.tooltip]	在 XY 移動，繞 Z 旋轉（正面）
+K45::WE.vuio[toolOption.editingPlane_XZ.tooltip]	在 XZ 移動，繞 Y 旋轉（俯視）
+K45::WE.vuio[toolOption.editingPlane_ZY.tooltip]	在 ZY 移動，繞 X 旋轉（右側）
+K45::WE.vuio[toolOption.itemName]	名稱
+K45::WE.vuio[toolOption.itemNamePlaceholder]	城市版面名稱
+K45::WE.vuio[toolOption.lockCamera.tooltip]	將攝影機鎖定到編輯平面區域與角度
+K45::WE.vuio[toolOption.lockRotationView.tooltip]	固定時鎖定攝影機旋轉
+K45::WE.vuio[toolOption.mousePrecision]	滑鼠精度
+K45::WE.vuio[toolOption.mousePrecision_down.tooltip]	降低編輯文字位置／旋轉時滑鼠移動的強度
+K45::WE.vuio[toolOption.mousePrecision_up.tooltip]	提高編輯文字位置／旋轉時滑鼠移動的強度
+K45::WE.vuio[toolOption.moveMode.descriptionBoth]	任意方向移動
+K45::WE.vuio[toolOption.moveMode.descriptionHorizontal]	僅水平移動
+K45::WE.vuio[toolOption.moveMode.descriptionVertical]	僅垂直移動
+K45::WE.vuio[toolOption.moveMode.tooltip]	切換模式以鎖定／解除鎖定目前平面的軸。目前：
+K45::WE.vuio[toolOption.picker.tooltip]	選取另一物件
+K45::WE.vuio[toolOption.decalProjectionCube.tooltip]	切換貼花投影立方體
+K45::WE.vuio[toolOption.position]	位置
+K45::WE.vuio[toolOption.removeText.tooltip]	移除文字
+K45::WE.vuio[toolOption.rotation]	旋轉
+K45::WE.vuio[toolOption.selectItem]	選取項目
+K45::WE.vuio[toolOption.ShaderBtn.tooltip]	著色器屬性
+K45::WE.vuio[appearenceSettings.glassColor]	玻璃底色／透明度
+K45::WE.vuio[appearenceSettings.glassRefraction]	玻璃折射
+K45::WE.vuio[shaderProperties.shaderType]	著色器類型
+K45::WE.vuio[shaderProperties.shaderType.0]	預設
+K45::WE.vuio[shaderProperties.shaderType.1]	玻璃
+K45::WE.vuio[appearenceSettings.glassTint]	色調吸收
+K45::WE.vuio[appearenceSettings.glassClearness]	玻璃清晰度
+K45::WE.vuio[appearenceSettings.colorMask1]	色彩遮罩 #1
+K45::WE.vuio[appearenceSettings.colorMask2]	色彩遮罩 #2
+K45::WE.vuio[appearenceSettings.colorMask3]	色彩遮罩 #3
+K45::WE.vuio[appearenceSettings.normalStrength]	法線強度
+K45::WE.vuio[appearenceSettings.glassThickness]	玻璃厚度
+::NTK45::WE.generatingAtlasesCache	WE：圖集快取
+::NDK45::WE.generatingAtlasesCache	正在更新 Write Everywhere 的圖集快取
+::NDK45::WE.generatingAtlasesCache.deletingOld	正在刪除舊快取
+::NDK45::WE.generatingAtlasesCache.loadingFolders	正在載入圖集 {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	正在載入內部圖集
+::NDK45::WE.generatingAtlasesCache.complete	載入完成
+::NTK45::WE.loadingPrefabTemplates	WE：預製件預設版面
+::NDK45::WE.loadingPrefabTemplates	正在載入預製件的預設版面
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	正在取得所有預製件索引
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	預製件索引已載入。
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	正在清除快取...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	正在釋放舊範本 ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	正在搜尋檔案...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) 正在載入 {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	載入完成
+K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	找不到名稱為「{prefabName}」的預製件。略過...
+K45::WE.TEMPLATE_MANAGER[invalidFileContent]	載入預製件「{prefabName}」的預設範本失敗。詳情請查看模組記錄 ({validationResults})
+::NTK45::WE.errorLoadingPrefabTemplates	WE：載入部分預製件版面時發生錯誤
+::NDK45::WE.errorLoadingPrefabTemplates	點擊查看詳情
+K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	部分檔案因錯誤未能載入。詳情請查看記錄。
+K45::WE.vuio[cityAtlasesTab.usages]	範本實體中的使用處
+K45::WE.vuio[cityAtlasesTab.imageCount]	影像數量
+K45::WE.vuio[cityAtlasesTab.textureSize]	貼圖尺寸
+K45::WE.vuio[cityAtlasesTab.source]	來源
+K45::WE.vuio[cityAtlasesTab.source.saveGame]	存檔／城市
+K45::WE.vuio[cityAtlasesTab.source.libraryFolder]	資料庫資料夾
+K45::WE.vuio[cityAtlasesTab.delete]	從城市存檔刪除
+K45::WE.vuio[cityAtlasesTab.export]	匯出
+K45::WE.vuio[cityAtlasesTab.addToSavegame]	加入城市存檔
+K45::WE.vuio[cityAtlasesTab.export.title]	匯出圖集
+K45::WE.vuio[cityAtlasesTab.export.text]	輸入匯出資料夾名稱
+K45::WE.vuio[cityAtlasesTab.export.successMessage]	圖集已成功匯出為「{name}」，位於圖集匯出資料夾
+K45::WE.vuio[cityAtlasesTab.export.goToFileFolder]	開啟圖集匯出資料夾
+K45::WE.vuio[cityAtlasesTab.export.back]	返回
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.title]	將圖集加入此存檔
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.text]	輸入此圖集在存檔中的名稱。若要覆寫存檔中現有圖集，請先刪除目前版本。
+K45::WE.vuio[cityAtlasesTab.confirmDeleteText]	確定要從存檔移除圖集「{name}」嗎？\n\n注意：此動作不會刪除磁碟上的任何檔案。若本機資料夾有同名圖集，將取代被移除的圖集。
+K45::WE.vuio[cityAtlasesTab.localAtlasesSection]	本機資料夾圖集
+K45::WE.vuio[cityAtlasesTab.cityAtlasesSection]	存檔圖集
+K45::WE.vuio[cityAtlasesTab.noCityAtlases]	<存檔中沒有圖集>
+K45::WE.vuio[cityAtlasesTab.noLocalAtlases]	<本機圖集資料夾中找不到子資料夾>
+K45::WE.vuio[formulaeTitleName.material.0.MainColor]	主色
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveColor]	發光顏色
+K45::WE.vuio[formulaeTitleName.material.0.GlassColor]	???
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask1]	色彩遮罩 #1
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask2]	色彩遮罩 #2
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask3]	色彩遮罩 #3
+K45::WE.vuio[formulaeTitleName.material.0.Metallic]	金屬度
+K45::WE.vuio[formulaeTitleName.material.0.Smoothness]	平滑度
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveIntensity]	發光強度
+K45::WE.vuio[formulaeTitleName.material.0.CoatStrength]	塗層強度
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveExposureWeight]	發光曝光
+K45::WE.vuio[formulaeTitleName.material.0.GlassRefraction]	???
+K45::WE.vuio[formulaeTitleName.material.0.NormalStrength]	???
+K45::WE.vuio[formulaeTitleName.material.0.GlassThickness]	???
+K45::WE.vuio[formulaeTitleName.material.1.MainColor]	主色
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveColor]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassColor]	玻璃底色／透明度
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask1]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask2]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask3]	???
+K45::WE.vuio[formulaeTitleName.material.1.Metallic]	色調吸收
+K45::WE.vuio[formulaeTitleName.material.1.Smoothness]	玻璃清晰度
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveIntensity]	???
+K45::WE.vuio[formulaeTitleName.material.1.CoatStrength]	玻璃底色／透明度
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveExposureWeight]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassRefraction]	玻璃折射
+K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	法線強度
+K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	玻璃厚度
+K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	文字內容
+K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	圖集影像
+::NDK45::WE.generatingAtlasesCacheMod.loading	正在載入圖集 {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	圖集 {atlasName} 已載入
+::NDK45::WE.generatingAtlasesCacheMod.error	從模組「{mod}」載入圖集 {atlasName} 時發生錯誤
+::NTK45::WE.generatingAtlasesCacheMod	[WE] 模組 {mod} 的圖集
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	從其他模組載入圖集時發生錯誤
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	模組 <{mod}> 的圖集 <{atlasName}> 載入失敗。請聯絡 <{mod}> 的作者以取得支援。\n\n錯誤詳情：
+K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	來自模組的字型
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.templateFromMods]	來自模組的範本
+K45::WE.vuio[cityAtlasesTab.modTitlePattern]	{ModName}（模組）
+K45::WE.vuio[prefabTemplatesReplacementsTab.currentCitySourceTitle]	<目前城市>
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplace]	要替換的字型
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplace]	要替換的圖集
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplace]	要替換的子範本
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplaceTab]	字型
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplaceTab]	圖集
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplaceTab]	子範本
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveBtn]	儲存替換設定
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadBtn]	載入替換設定
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogTitle]	儲存替換
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogText]	輸入用來儲存目前替換設定的檔案名稱。
+K45::WE.vuio[prefabTemplatesReplacementsTab.confirmOverrideText]	檔案已存在。要取代嗎？
+K45::WE.vuio[prefabTemplatesReplacementsTab.savedAtDialogTemplate]	已儲存至檔案：\n{path}
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogTitle]	載入替換
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogText]	選取要載入的替換檔案。
+K45::WE.vuio[prefabTemplatesReplacementsTab.goToSavedReplacementsFolder]	開啟已儲存替換資料夾
+K45::WE.vuio[textValueSettings.decalAreaThickness]	貼花接觸區寬度
+K45::WE.vuio[shaderProperties.shaderType.2]	貼花（僅影像、文字與白色貼圖）
+K45::WE.vuio[shaderProperties.useOn.dynamicObjectsDecalFilter]	覆蓋動態物件網格
+K45::WE.vuio[shaderProperties.useOn.supportBuildingDecals]	覆蓋建築網格
+K45::WE.vuio[shaderProperties.useOn.supportCreatureDecals]	覆蓋生物網格
+K45::WE.vuio[shaderProperties.useOn.supportOtherDecals]	覆蓋其他網格
+K45::WE.vuio[shaderProperties.useOn.supportRoadDecals]	覆蓋道路網格
+K45::WE.vuio[shaderProperties.useOn.supportTerrainDecals]	覆蓋地形網格
+K45::WE.vuio[appearenceSettings.affectSmoothness]	影響平滑度
+K45::WE.vuio[appearenceSettings.useGlobalLight]	使用全域光源
+K45::WE.vuio[appearenceSettings.affectAO]	影響環境光遮蔽
+K45::WE.vuio[appearenceSettings.affectEmission]	影響發光
+K45::WE.vuio[appearenceSettings.drawOrder]	繪製順序
+K45::WE.vuio[toolOption.pivot]	位置樞軸
+K45::WE.vuio[toolOption.pivot_Left.tooltip]	左
+K45::WE.vuio[toolOption.pivot_Center.tooltip]	中
+K45::WE.vuio[toolOption.pivot_Right.tooltip]	右
+K45::WE.vuio[toolOption.pivot_Top.tooltip]	上
+K45::WE.vuio[toolOption.pivot_Middle.tooltip]	中間
+K45::WE.vuio[toolOption.pivot_Bottom.tooltip]	下
+K45::WE.vuio[formulaeError]	公式錯誤
+K45::WE.vuio[formulaeError.1]	找不到 {0} 的元件類型
+K45::WE.vuio[formulaeError.3]	在元件類型 {1} 中找不到成員 {0}
+K45::WE.vuio[formulaeError.4]	元件只能從 Entity 取得
+K45::WE.vuio[formulaeError.5]	名稱 {0} 找到多個元件
+K45::WE.vuio[formulaeError.6]	每個元件取得區塊必須是元件名稱與欄位導覽的配對，以分號分隔
+K45::WE.vuio[formulaeError.8]	找不到類別或方法。
+K45::WE.vuio[formulaeError.9]	類別或方法符合多個結果。請更具體。\n({0}::{1} `{2}`)
+K45::WE.vuio[formulaeError.10]	成員類型 {1} 不是清單或陣列類型（索引 {0}）
+K45::WE.vuio[formulaeError.11]	無效的算術運算：{0} {1} {2}（逗號為小數分隔符）
+K45::WE.vuio[layoutVariables.title]	版面變數
+K45::WE.vuio[layoutVariables.key]	鍵
+K45::WE.vuio[layoutVariables.value]	值
+K45::WE.vuio[layoutVariables.addVariable]	新增變數
+K45::WE.vuio[layoutVariables.removeVariable]	移除變數
+K45::WE.vuio[layoutVariables.noVariablesLbl]	尚未註冊變數
+K45::WE.vuio[toolOption.VariablesBtn.tooltip]	變數設定
+K45::WE.vuio[toolOption.InstancingBtn.tooltip]	實例化設定
+K45::WE.vuio[instancingSettings.title]	實例化設定
+K45::WE.vuio[instancingSettings.showWhenLabel]	顯示條件
+K45::WE.vuio[instancingSettings.showWhenTooltip]	僅當公式值大於 0 時，才會算繪此版面元件及其所有子項。
+K45::WE.vuio[instancingSettings.showWhenAlways]	一律顯示
+K45::WE.vuio[formulaeTitleName.transform.MustDrawFn]	大於 0 時必須算繪
+K45::WE.vuio[formulaeError.255]	回傳類型不相容
+K45::WE.vuio[instancingSettings.arraysOnlyForTemplates]	陣列僅適用於範本預留位置
+K45::WE.vuio[instancingSettings.arrayTitle]	陣列
+K45::WE.vuio[instancingSettings.arrayInstances]	各軸實例數
+K45::WE.vuio[instancingSettings.arrayDistanceCm]	實例間距 (cm)
+K45::WE.vuio[instancingSettings.arrayGrowthOrder]	軸建立順序
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XYZ]	XYZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XZY]	XZY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YXZ]	YXZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YZX]	YZX
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZXY]	ZXY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZYX]	ZYX
+K45::WE.vuio[instancingSettings.arrayInfo]	在範本中，可透過變數 "$idx"（不含引號）取得目前索引值
+K45::WE.vuio[cityFontsTab.cleanCache]	清除文字快取
+K45::WE.vuio[formulaeEditor.addDialog.mathOperation]	數學運算
+K45::WE.vuio[formulaeEditor.descType.mathOperation]	數學運算
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationValue]	數值
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationType]	運算
+K45::WE.vuio[mathOperationType.ADD]	加
+K45::WE.vuio[mathOperationType.SUBTRACT]	減
+K45::WE.vuio[mathOperationType.MULTIPLY]	乘
+K45::WE.vuio[mathOperationType.DIVIDE]	除
+K45::WE.vuio[formulaeEditor.mathOp.force.Float]	強制結果為浮點數類型
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationForceDecimals]	強制結果為浮點數類型
+K45::WE.vuio[instancingSettings.totalInstancesCount]	實例總數
+K45::WE.vuio[instancingSettings.zPivot]	Z 軸樞軸
+K45::WE.vuio[instancingSettings.axisAlignment]	末行對齊
+K45::WE.vuio[instancingSettings.pivotZ.Front]	前
+K45::WE.vuio[instancingSettings.pivotZ.Middle]	中
+K45::WE.vuio[instancingSettings.pivotZ.Back]	後
+K45::WE.vuio[instancingSettings.placingAlignment.Start]	開始
+K45::WE.vuio[instancingSettings.placingAlignment.Center]	置中
+K45::WE.vuio[instancingSettings.placingAlignment.End]	結束
+K45::WE.vuio[instancingSettings.placingAlignment.Justified]	齊行
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
+K45::WE.vuio[textValueSettings.scaleByAxis]	依軸縮放
+K45::WE.vuio[textValueSettings.contentType.5]	矩陣轉換器
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	最終文字的類型一律為 Float3
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat3Fail]	隱式轉換為 Float3
+K45::WE.vuio[textValueSettings.offsetPosition]	位移位置 (m)
+K45::WE.vuio[textValueSettings.offsetRotation]	位移旋轉 (°)
+K45::WE.vuio[textValueSettings.resizeHeightOnTextOverflow]	文字溢位時調整高度
+K45::WE.vuio[mathOperationType.MODULUS]	取餘數（除法餘數）
+K45::WE.vuio[mathOperationType.EQUALS]	等於
+K45::WE.vuio[mathOperationType.GREATER]	大於
+K45::WE.vuio[mathOperationType.LESSER]	小於
+K45::WE.vuio[mathOperationType.AND]	邏輯 AND
+K45::WE.vuio[mathOperationType.OR]	邏輯 OR
+K45::WE.vuio[mathOperationType.XOR]	邏輯互斥 OR
+K45::WE.vuio[mathOperationType.NOT]	邏輯 NOT
+K45::WE.vuio[textValueSettings.childrenRefersToFrontFace]	子項以正面為基準
+K45::WE.vuio[textValueSettings.contentType.6]	白色立方體
+K45::WE.vuio[textValueSettings.dimensions]	尺寸（寬x高x深）(cm)
+K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	從預製件模組階層選取
+K45::WE.vuio[textValueSettings.flipZ]	翻轉 Z 軸
+::NTK45::WE.loadingLocalMeshes	[WE] 本機網格
+::NDK45::WE.loadingLocalMeshes	開始載入
+::LMeshesFolder	開啟網格資料夾
+::DMeshesFolder	此資料夾存放本模組可在遊戲中載入為 3D 模型的 OBJ 檔案
+::LMeshesRefresh	重新載入網格
+::DMeshesRefresh	重新載入網格資料夾中的所有 3D 模型
+::GMeshes	自訂網格
+K45::WE.vuio[textValueSettings.mesh]	網格
+K45::WE.vuio[textValueSettings.defaultPlane]	<預設平面>
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 載入部分本機影像時發生錯誤
+::NDK45::WE.errorLoadingAtlasesCache	點擊查看詳情
+K45::WE.ATLAS_MANAGER[errorDialogHeader]	載入圖集時部分影像失敗。
+::NTK45::WE.errorLoadingModuleAtlasesCache	從模組「{mod}」載入圖集 {atlasName} 時發生錯誤
+::NDK45::WE.errorLoadingModuleAtlasesCache	點擊查看詳情
+K45::WE.vuio[appearenceSettings.metallicOpacity]	金屬不透明度
+K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	選項
+K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	在 XY 移動，繞 Z 旋轉（背面）
+K45::WE.vuio[toolOption.editingPlane_BackZY.tooltip]	在 ZY 移動，繞 X 旋轉（左側）
+K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	在 XZ 移動，繞 Y 旋轉（底部）
+K45::WE.vuio[toolOption.planeTilt.up]	增加固定攝影機傾角（正值顯示預設算繪面）
+K45::WE.vuio[toolOption.planeTilt.down]	減少固定攝影機傾角（正值顯示預設算繪面）
+K45::WE.vuio[shaderProperties.renderBackface]	算繪背面
+::BK45_WE_InstanceNavZNext	瀏覽陣列：Z+（下一個）
+::BK45_WE_InstanceNavZPrev	瀏覽陣列：Z-（上一個）
+::BK45_WE_InstanceNavXNext	瀏覽陣列：X+（下一個）
+::BK45_WE_InstanceNavXPrev	瀏覽陣列：X-（上一個）
+::BK45_WE_InstanceNavYNext	瀏覽陣列：Y+（下一個）
+::BK45_WE_InstanceNavYPrev	瀏覽陣列：Y-（上一個）
+::LActionInstanceNavZNext	陣列 Z+（下一個）
+::DActionInstanceNavZNext	將攝影機移至陣列 Z 軸上的下一個實例
+::LActionInstanceNavZPrev	陣列 Z-（上一個）
+::DActionInstanceNavZPrev	將攝影機移至陣列 Z 軸上的上一個實例
+::LActionInstanceNavXNext	陣列 X+（下一個）
+::DActionInstanceNavXNext	將攝影機移至陣列 X 軸上的下一個實例
+::LActionInstanceNavXPrev	陣列 X-（上一個）
+::DActionInstanceNavXPrev	將攝影機移至陣列 X 軸上的上一個實例
+::LActionInstanceNavYNext	陣列 Y+（下一個）
+::DActionInstanceNavYNext	將攝影機移至陣列 Y 軸上的下一個實例
+::LActionInstanceNavYPrev	陣列 Y-（上一個）
+::DActionInstanceNavYPrev	將攝影機移至陣列 Y 軸上的上一個實例
+::BK45_WE_TreeNavNext	樹狀：選取下一個項目
+::BK45_WE_TreeNavPrev	樹狀：選取上一個項目
+::BK45_WE_TreeToggleFold	樹狀：摺疊／展開項目
+::BK45_WE_TreeDelete	樹狀：刪除項目（需確認）
+::BK45_WE_TreeFoldAll	樹狀：全部摺疊
+::BK45_WE_TreeUnfoldAll	樹狀：全部展開
+::LActionTreeNavNext	樹狀：下一個項目
+::DActionTreeNavNext	將選取移至版面樹中下一個可見項目（Page Down）
+::LActionTreeNavPrev	樹狀：上一個項目
+::DActionTreeNavPrev	將選取移至版面樹中上一個可見項目（Page Up）
+::LActionTreeToggleFold	樹狀：切換摺疊
+::DActionTreeToggleFold	摺疊或展開版面樹中目前選取的項目（Space）
+::LActionTreeDelete	樹狀：刪除項目
+::DActionTreeDelete	顯示確認對話框以刪除版面樹中目前選取的項目（Delete）
+::LActionTreeFoldAll	樹狀：全部摺疊
+::DActionTreeFoldAll	摺疊版面樹中的所有項目（Home）
+::LActionTreeUnfoldAll	樹狀：全部展開
+::DActionTreeUnfoldAll	遞迴展開版面樹中的所有項目（End）
+K45::WE.vuio[instancingSettings.instanceNavTitle]	陣列實例導覽
+K45::WE.vuio[instancingSettings.instanceNav.x]	X 軸
+K45::WE.vuio[instancingSettings.instanceNav.y]	Y 軸
+K45::WE.vuio[instancingSettings.instanceNav.z]	Z 軸
+K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	確定要刪除此項目嗎？
+K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	取消
+::GArrayItemView	實例項目（陣列）
+::GItemTreeNavigation	樹狀項目（版面階層）
+K45::WE.vuio[textValueSettings.contentType.7]	遊戲道具
+K45::WE.vuio[textValueSettings.gamePropName]	預製件名稱
+K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	道具名稱
+K45::WE.vuio[formulaeEditor.addDialog.inputString]	初始文字
+K45::WE.formulaCategory[BelzontWE]	Write Everywhere
+K45::WE.formulaCategory[BelzontWE.Instancing]	實例化
+K45::WE.formulaCategory[BelzontWE.Localization]	本地化
+K45::WE.formulaCategory[BelzontWE.Variables]	變數
+K45::WE.formulaCategory[BelzontWE.Attached]	附加道具
+K45::WE.formulaCategory[BelzontWE.Building]	建築
+K45::WE.formulaCategory[BelzontWE.Calendar]	日曆
+K45::WE.formulaCategory[BelzontWE.City]	城市
+K45::WE.formulaCategory[BelzontWE.Effects]	效果
+K45::WE.formulaCategory[BelzontWE.Module]	WE 模組
+K45::WE.formulaCategory[BelzontWE.Parameter]	參數
+K45::WE.formulaCategory[BelzontWE.Renter]	承租者
+K45::WE.formulaCategory[BelzontWE.Road]	道路
+K45::WE.formulaCategory[BelzontWE.Route]	路線
+K45::WE.formulaCategory[BelzontWE.Utilities]	公用程式
+K45::WE.formulaCategory[BelzontWE.Vehicle]	車輛
+K45::WE.vuio[toolOption.keysHelp.tooltip]	快捷鍵說明
+K45::WE.formulaCategory[BelzontWE.NumberFormatting]	數字格式
+K45::WE.formulaCategory[BelzontWE.Vectors]	向量
+::LFormulaeUnfreezeAll	強制解凍所有公式
+::DFormulaeUnfreezeAll	停用所有 Write Everywhere 文字項目的公式凍結標記。更新群組成員資格會保留；版面將在下一次自然公式檢查時重新整理。
+K45::WE.vuio[updateGroups.title]	更新群組
+K45::WE.vuio[updateGroups.hexColumn]	Id
+K45::WE.vuio[updateGroups.labelColumn]	標籤
+K45::WE.vuio[updateGroups.addHex]	新增十六進位 id
+K45::WE.vuio[updateGroups.addRegistered]	新增已註冊群組
+K45::WE.vuio[updateGroups.noGroupsLbl]	此項目沒有更新群組。
+K45::WE.vuio[updateGroups.inheritedFromParent]	凍結狀態繼承自父項 — 此處不編輯本機群組。
+K45::WE.vuio[updateGroups.remove]	移除
+K45::WE.vuio[updateGroups.unionSuggestions]	聯集公式建議
+K45::WE.vuio[updateGroups.invalidHex]	無效的十六進位 id
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	更新群組
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	將凍結傳播至子項
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	啟用時，此分支凍結期間子項會跳過公式。
+K45::WE.vuio[updateGroups.0x00000000]	永不更新
+K45::WE.vuio[updateGroups.0x00000001]	夜間燈光效果
+K45::WE.vuio[updateGroups.0x00000101]	時鐘分鐘
+K45::WE.vuio[updateGroups.0x00000102]	日曆日期
+K45::WE.vuio[updateGroups.0x00000201]	遊戲地區設定
+K45::WE.vuio[updateGroups.0x00000202]	WE 格式文化
+K45::WE.vuio[updateGroups.0x00000301]	左側通行
+K45::WE.vuio[updateGroups.0x00000302]	城市名稱
+K45::WE.vuio[updateGroups.0x00000303]	城市主題
+K45::WE.vuio[updateGroups.0x00000304]	天然災害
+K45::WE.vuio[updateGroups.0x00000305]	全部解鎖
+K45::WE.vuio[updateGroups.0x00000306]	無限資金
+K45::WE.vuio[updateGroups.0x00000307]	解鎖地圖區塊
+K45::WE.vuio[updateGroups.0x00000308]	人口
+K45::WE.vuio[updateGroups.0x00000309]	城市資金
+K45::WE.vuio[updateGroups.0x0000030A]	城市經驗值
+K45::WE.vuio[updateGroups.0x00000401]	已載入模組
+K45::WE.vuio[updateGroups.0x00000501]	模擬幀
+K45::WE.vuio[updateGroups.0x00001001]	路線編號
+K45::WE.vuio[updateGroups.0x00001002]	路線途經點
+K45::WE.vuio[updateGroups.0x00001003]	路線目的地
+K45::WE.vuio[updateGroups.0x00001004]	路線顏色
+K45::WE.vuio[updateGroups.0x00001101]	車輛目標
+K45::WE.vuio[updateGroups.0x00001102]	車輛識別
+K45::WE.vuio[updateGroups.0x00001103]	車輛編組
+K45::WE.vuio[updateGroups.0x00001104]	指派路線
+K45::WE.vuio[updateGroups.0x00001201]	建築地址
+K45::WE.vuio[updateGroups.0x00001202]	主要承租者
+K45::WE.vuio[updateGroups.0x00001301]	公司貿易成本
+K45::WE.vuio[updateGroups.0x00001401]	道路節點額外資料
+K45::WE.vuio[updateGroups.0x00001402]	道路聚合
+K45::WE.vuio[updateGroups.0x00001403]	附加父級網路
+K45::WE.vuio[updateGroups.0x00001501]	實體顯示名稱
+K45::WE.vuio[updateGroups.0x00001502]	網格色彩通道

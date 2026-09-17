@@ -1,0 +1,618 @@
+key	ja-JP
+::BK45_WE_AlternateFixedCamera	固定カメラを切り替え
+::BK45_WE_CycleEditAxisLock	軸ロックモード
+::BK45_WE_EnablePicker	WEツールを有効化
+::BK45_WE_MoveText	テキストを移動
+::BK45_WE_NextText	次のテキストを選択
+::BK45_WE_PerspectiveXY	正面ビュー
+::BK45_WE_PerspectiveXZ	上面ビュー
+::BK45_WE_PerspectiveZY	右側面ビュー
+::BK45_WE_PrecisionHigherNum	変化量を増やす
+::BK45_WE_PrecisionLowerNum	変化量を減らす
+::BK45_WE_PreviousText	前のテキストを選択
+::BK45_WE_RotateText	テキストを回転
+::BK45_WE_ToggleLockCameraRotation	固定カメラの回転ロックを切り替え
+::BkActionMoveDown	下に移動
+::BkActionMoveLeft	左に移動
+::BkActionMoveRight	右に移動
+::BkActionMoveUp	上に移動
+::BkActionRotateClockwise	時計回りに回転
+::BkActionRotateCounterClockwise	反時計回りに回転
+::LTempDisableRendering	レンダリングを一時無効化
+::DTempDisableRendering	すべてのWEインスタンスのレンダリングを一時的に無効にします。WEデータを失わずにFPSを向上させるために使用します。
+::LUseVT	仮想テクスチャを使用
+::DUseVT	モッドがすべての画像アトラスをゲームの仮想テクスチャ（VT）システムに登録します。多くのテクスチャを使用する場合や、利用可能なRAMが少ない場合に推奨されますが、小さなレイアウトではテクスチャがぼやける場合があります。\n\nこの設定の変更を完全に反映するには、ゲームの再起動が必要です。\n\n注意：プロップレンダリングのレイアウトは常にVTを使用します
+::LRequiredLodForFormulaesUpdate	数式更新に必要な詳細レベル
+::DRequiredLodForFormulaesUpdate	数値が大きいほど、数式を更新するためにテキストレイアウトがカメラに近づいている必要があります。この設定を上げると、更新範囲が狭くなる代わりにパフォーマンスが向上します。
+::DActionMoveLeft	精度値1つ分だけアイテムを左に移動
+::DActionMoveRight	精度値1つ分だけアイテムを右に移動
+::DActionMoveUp	精度値1つ分だけアイテムを上に移動
+::DActionNextText	オブジェクトが選択され、テキストを含む場合、次のテキストを選択します
+::DActionPerspectiveXY	編集中のテキストを上下・左右に移動し、単語メッシュの中心に向かって前面方向へ回転します
+::DActionPerspectiveXZ	編集中のテキストを左右・前後に移動し、単語上面の中心に向かって回転します
+::DActionPerspectiveZY	編集中のテキストを上下・前後に移動し、単語側面メッシュの中心に向かって回転します
+::DActionPreviousText	オブジェクトが選択され、テキストを含む場合、前のテキストを選択します
+::DActionRotateClockwise	精度値1つ分だけアイテムを時計回りに回転
+::DActionRotateCounterClockwise	精度値1つ分だけアイテムを反時計回りに回転
+::DAlternateFixedCamera	テキスト編集中、ゲームの標準ビューと、現在編集中の視点を向く固定カメラを切り替えます。
+::DEnableTool	Write Everywhereのピッカーツールを有効にし、市内の任意のプロップのテキストを編集できます
+::DFontQuality	この値を上げると、ワールドビューでのフォント文字の品質が向上します。値が非常に高いと、このモッドのテクスチャ使用量が過大になり、テキストの不具合や文字マッピングの誤りを避けるためにより大きな初期テクスチャサイズが必要になる場合があります。
+::DFontsFolder	ゲーム中に使用したいフォントをこのフォルダに追加してください
+::DFontsFolderRefresh	フォントフォルダでの変更を適用します
+::DFramesCheckUpdate	テキスト変更チェックの間隔（フレーム数）。モッドがゲームの遅延を引き起こしている場合は、この値を上げてください
+::DLocaleDateFormat	日付フォーマットの例
+::DLocaleFomatting	このモッドが日付や数値をフォーマットする際に使用するISOロケールを入力してください
+::DLocaleName	現在のロケールの表示名
+::DLocaleNumberFormat	数値フォーマットの例
+::DMouseToolMove	テキスト編集中、このマウスボタンを押しながらドラッグすると、モッドUIで現在選択されているXY軸に沿ってテキストメッシュを移動します。
+::DMouseToolRotate	テキスト編集中、このマウスボタンを押しながら左右にドラッグすると、テキストメッシュを回転します。
+::DSpritesFolder	ここに画像のサブフォルダを追加すると、ゲーム内に読み込まれます。アトラスは、値が変わるたびに特別な画像を表示するなど、さまざまな用途に使えます。その値はアトラス内で同名の画像を探すために使われます。\n\n画像の互換性ルール：\n- すべての画像はPNGである必要があります\n- サイズは512x512以下である必要があります\n- 追加の情報ファイルを持てます。ファイル名は <[IMG_NAME_WITHOUT_EXT]_info.xml > のパターンで、以下の例のような情報を含められます： \n\<ImageInformation pixelsPerMeters="100"\>\<Borders pxLeft="0" pxRight="0" pxTop="0" pxBottom="0" /\>\</ImageInformation\>
+::DSpritesRefresh	インストール済みのWrite Everywhereモジュールのすべての画像と、すべてのローカル画像を再読み込みします。
+::DModulesSublayoutsRefresh	インストール済みのWrite Everywhereモジュールのすべてのサブテンプレートを再読み込みします。
+::DSpritesFolderRefresh	スプライトフォルダ内のすべての画像を再読み込みします。
+::DPrefabLayoutsRefresh	レイアウトフォルダに保存されているすべてのプレハブ既定レイアウトを再読み込みします。\n\n読み込み処理はファイル名から、どのプレハブに属するかを判定します。\n\n拡張子が <*.wedefault.xml> のファイルのみが読み込まれます。\n\nファイルはサブフォルダにあっても構いません。同じプレハブに複数のファイルが見つかった場合、ゲーム内でマージされます。
+::DStartTextureSizeFont	フォントがグリフを格納するテクスチャを作成する際の既定サイズです。文字マッピングの問題が発生している場合にのみ、この値を上げてください。
+::DToggleLockCameraRotation	現在の編集平面でテキストと一緒にカメラを回転するかどうかを切り替えます。カメラモードがテキストに固定されている場合にのみ適用されます。
+::DToolIncreaseMovementStrenght	テキストの移動または回転中にマウスが動く各ピクセルが、<bigger> のステップで変化するようにします。
+::DToolReduceMovementStrenght	テキストの移動または回転中にマウスが動く各ピクセルが、<smaller> のステップで変化するようにします。
+::GFont	フォント
+::GFormatting	書式設定
+::GItemEditing	アイテム編集
+::GSprites	スプライト
+::GToolControls	ツール操作
+::GViewPerspective	表示と視点
+::GLayoutDefaults	既定レイアウト
+::LActionCycleAxisLock	軸ロックモードを切り替え
+::LActionMoveDown	下に移動
+::LActionMoveLeft	左に移動
+::LActionMoveRight	右に移動
+::LActionMoveUp	上に移動
+::LActionNextText	次のテキストを選択
+::LActionPerspectiveXY	正面ビュー（XY）
+::LActionPerspectiveXZ	上面ビュー（XZ）
+::LActionPerspectiveZY	右側面ビュー（ZY）
+::LActionPreviousText	前のテキストを選択
+::LActionRotateClockwise	時計回りに回転
+::LActionRotateCounterClockwise	反時計回りに回転
+::LAlternateFixedCamera	固定カメラを切り替え
+::LEnableTool	WEツールを有効化
+::LFontQuality	グリフの品質
+::LFontsFolder	フォントファイルフォルダを開く
+::LFontsFolderRefresh	読み込み済みフォントを更新
+::LFramesCheckUpdate	テキスト更新間隔
+::LLocaleDateFormat	日付フォーマット
+::LLocaleFomatting	書式設定に使用するロケール
+::LLocaleName	ロケール名
+::LLocaleNumberFormat	数値フォーマット
+::LMouseToolMove	移動用クリックボタン
+::LMouseToolRotate	回転用クリックボタン
+::LSpritesFolder	スプライトファイルフォルダを開く
+::LSpritesRefresh	すべてのスプライトを更新
+::LModulesSublayoutsRefresh	モジュールのサブテンプレートを再読み込み
+::LPrefabLayoutsRefresh	読み込み済みの既定プレハブレイアウトを更新
+::LStartTextureSizeFont	各フォントの初期テクスチャサイズ
+::LToggleLockCameraRotation	固定カメラの回転ロックを切り替え
+::LToolIncreaseMovementStrenght	精度ステップを増やす
+::LToolReduceMovementStrenght	精度ステップを減らす
+::LTemplateItemsPerFrame	フレームごとに処理するテンプレート数
+::DTemplateItemsPerFrame	各ゲームフレームで処理するテンプレートアイテムの数です。\n\nすべて読み込むのに時間がかかりすぎる場合は、この値を上げてください。
+::M	Write Everywhere
+::TKeybinding	キーバインド
+::TSourcesTab	ソース
+K45::WE.vuio[appearenceSettings.appearenceTitle]	外観設定
+K45::WE.vuio[appearenceSettings.CoatStrength]	コート強度
+K45::WE.vuio[appearenceSettings.emissiveColor]	発光色
+K45::WE.vuio[appearenceSettings.EmissiveExposureWeight]	発光露出
+K45::WE.vuio[appearenceSettings.EmissiveIntensity]	発光強度
+K45::WE.vuio[appearenceSettings.mainColor]	メインカラー
+K45::WE.vuio[appearenceSettings.Metallic]	メタリック
+K45::WE.vuio[appearenceSettings.Smoothness]	スムースネス
+K45::WE.vuio[cancelBtn]	キャンセル
+K45::WE.vuio[cityFontsTab.addFont]	フォントを追加
+K45::WE.vuio[cityFontsTab.addFontDialog.errorLoadingFontMsg]	パスまたはファイルが無効です。中止します！
+K45::WE.vuio[cityFontsTab.addFontDialog.text]	インポートするフォントを選択してください
+K45::WE.vuio[cityFontsTab.addFontDialog.title]	フォントをインポート
+K45::WE.vuio[cityFontsTab.confirmDeleteText]	このフォントを都市から削除してもよろしいですか？\nこのフォントを使用しているレイアウトは、既定フォントを使うように再設定されます。
+K45::WE.vuio[cityFontsTab.confirmOverrideOnRename]	同じ名前のフォントが既に存在します。上書きしますか？
+K45::WE.vuio[cityFontsTab.delete]	都市から削除
+K45::WE.vuio[cityFontsTab.duplicate]	複製
+K45::WE.vuio[cityFontsTab.duplicateDialog.text]	新しいフォントの名前を入力してください。\n英数字とアンダースコアのみ使用できます。
+K45::WE.vuio[cityFontsTab.duplicateDialog.title]	フォントを複製
+K45::WE.vuio[cityFontsTab.rename]	名前を変更
+K45::WE.vuio[cityFontsTab.renameDialog.text]	このフォントの新しい名前を入力してください。フォント名の変更は、既に使用されている箇所には影響しません。\n英数字、スペース、アンダースコアのみ使用できます。
+K45::WE.vuio[cityFontsTab.renameDialog.title]	フォント名を変更
+K45::WE.vuio[cityFontsTab.typeAboveToPreview]	上の入力欄にテキストを入力して、このフォントをプレビューできます
+K45::WE.vuio[cityLayoutsTab.addTemplateFromXml]	XMLからテンプレートを追加...
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.errorLoadingFontMsg]	ファイルを読み込めませんでした。ファイルパスと内容を確認して、もう一度お試しください。
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.text]	インポートするレイアウトファイルを選択してください。
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.title]	XMLからテンプレートを追加
+K45::WE.vuio[cityLayoutsTab.confirmDeleteText]	このレイアウトを都市から削除してもよろしいですか？\n（ファイルに保存されたレイアウトは削除されません）
+K45::WE.vuio[cityLayoutsTab.confirmOverrideOnRename]	同じ名前のテンプレートが既に存在します。上書きしますか？
+K45::WE.vuio[cityLayoutsTab.delete]	都市から削除
+K45::WE.vuio[cityLayoutsTab.duplicate]	複製
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.text]	新しいレイアウトの名前を入力してください
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.title]	レイアウトを複製
+K45::WE.vuio[cityLayoutsTab.exportXml]	XMLとしてエクスポート
+K45::WE.vuio[cityLayoutsTab.exportXml.back]	戻る
+K45::WE.vuio[cityLayoutsTab.exportXml.goToFileFolder]	エクスポート済みファイルのフォルダを開く
+K45::WE.vuio[cityLayoutsTab.exportXml.successMessage]	レイアウトを「{name}」として正常にエクスポートしました
+K45::WE.vuio[cityLayoutsTab.exportXml.text]	このテンプレートをエクスポートするファイル名を入力してください。同名のファイルが既にある場合、既存ファイルを上書きしないよう接尾辞が追加されます
+K45::WE.vuio[cityLayoutsTab.exportXml.title]	XMLとしてエクスポート
+K45::WE.vuio[cityLayoutsTab.rename]	名前を変更
+K45::WE.vuio[cityLayoutsTab.renameDialog.text]	このテンプレートの新しい名前を入力してください
+K45::WE.vuio[cityLayoutsTab.renameDialog.title]	レイアウト名を変更
+K45::WE.vuio[cityLayoutsTab.usages]	テンプレートインスタンスでの使用箇所
+K45::WE.vuio[formulaeEditor.addDialog.title]	新しいステージを追加
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_component]	コンポーネント: {0}
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_field]	フィールド: {1}（型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_instanceMethod]	インスタンスメソッド: {1}()（戻り値の型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_property]	プロパティ: {1}（型 = {0}）
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_staticMethod]	静的メソッド: {0}.{1}(<previous stage value>) : {2}
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_0]	ゲーム
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_1]	Unity Engine
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_2]	CoUI
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_3]	System
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_4]	Mod
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_5]	数式
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_-1]	<Unknown>
+K45::WE.vuio[formulaeEditor.addDialog.loading]	データを読み込み中... お待ちください
+K45::WE.vuio[formulaeEditor.addDialog.noWay]	ここから先には進めません！
+K45::WE.vuio[formulaeEditor.addDialog.navigate]	ナビゲート
+K45::WE.vuio[formulaeEditor.addDialog.runStatic]	静的メソッド
+K45::WE.vuio[formulaeEditor.addDialog.pickAnyComponent]	任意のコンポーネントを選択
+K45::WE.vuio[formulaeEditor.addDialog.pickFromCurrent]	現在からのコンポーネント
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexingFieldLabel]	インデックス番号
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexing]	配列/リストのインデックス指定
+K45::WE.vuio[formulaeEditor.addStageEnd]	末尾にステージを追加
+K45::WE.vuio[formulaeEditor.descType.componentGetter]	コンポーネントを取得
+K45::WE.vuio[formulaeEditor.descType.fieldGetter]	フィールドを読み込み
+K45::WE.vuio[formulaeEditor.descType.parameterlessInstanceMethodCall]	インスタンスメソッドを呼び出し
+K45::WE.vuio[formulaeEditor.descType.propertyGetter]	プロパティを取得
+K45::WE.vuio[formulaeEditor.descType.staticMethod]	静的メソッド呼び出し
+K45::WE.vuio[formulaeEditor.descType.arrayIndexing]	配列/リストのインデックス指定
+K45::WE.vuio[formulaeEditor.editorFootnote]	数式はコンテンツエディタウィンドウでもコピー/編集/貼り付けできます。
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysStringInfo]	最終テキストは常に String 型になります
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysColorInfo]	最終テキストは常に Color 型になります
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloatInfo]	最終テキストは常に Float 型になります
+K45::WE.vuio[formulaeEditor.implicitConversionWarningString]	String への暗黙変換
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColor]	Color への暗黙変換
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat]	Float への暗黙変換
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColorFail]	無効な色です！常にマゼンタ（#FF00FF）になります
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloatFail]	無効な数値です！常に Not a Number になります
+K45::WE.vuio[formulaeEditor.removeLastStage]	最後のステージを削除
+K45::WE.vuio[formulaeEditor.title]	数式ステージ
+K45::WE.vuio[loadBtn]	読み込み
+K45::WE.vuio[mainUi.tab.CityAtlases]	都市アトラス
+K45::WE.vuio[mainUi.tab.CityFonts]	都市フォント
+K45::WE.vuio[mainUi.tab.CityLayouts]	都市レイアウト
+K45::WE.vuio[mainUi.tab.PrefabTemplatesReplacements]	プレハブテンプレート設定
+K45::WE.vuio[saveBtn]	保存
+K45::WE.vuio[shaderProperties.dynamicObjectsDecalFilter]	動的オブジェクト用デカールフィルター
+K45::WE.vuio[shaderProperties.supportBuildingDecals]	建物デカールに対応
+K45::WE.vuio[shaderProperties.supportCreatureDecals]	クリーチャーデカールに対応
+K45::WE.vuio[shaderProperties.supportOtherDecals]	その他（???）のデカールに対応
+K45::WE.vuio[shaderProperties.supportRoadDecals]	道路デカールに対応
+K45::WE.vuio[shaderProperties.supportTerrainDecals]	地形デカールに対応
+K45::WE.vuio[shaderProperties.title]	シェーダープロパティ
+K45::WE.vuio[template.loadXmlDialog.dialogText]	インポートするレイアウトファイルを選択してください。
+K45::WE.vuio[template.loadXmlDialog.error.1]	ファイルを読み込めませんでした。ファイルパスと内容を確認して、もう一度お試しください。
+K45::WE.vuio[template.loadXmlDialog.title]	XMLから読み込み
+K45::WE.vuio[template.saveCityDialog.error.1]	このノードは子にテンプレート型があるため、都市テンプレートとして保存できません。都市テンプレートはテキストと画像のノードのみで構成する必要があります。
+K45::WE.vuio[template.saveCityDialog.dialogText]	このテンプレートの保存名を入力してください。この名前は、プレースホルダーアイテムをこのレイアウトに紐づけるために使われます（プレースホルダーアイテムの名前フィールドに設定）
+K45::WE.vuio[template.saveCityDialog.title]	現在の都市テンプレートとして保存
+K45::WE.vuio[textHierarchyWindow.addEmptyChild]	子として空を追加
+K45::WE.vuio[textHierarchyWindow.addEmptyRoot]	ルートに空を追加
+K45::WE.vuio[textHierarchyWindow.addEmptySibling]	兄弟として空を追加
+K45::WE.vuio[textHierarchyWindow.addItem]	ノードを追加...
+K45::WE.vuio[textHierarchyWindow.clearClipboard]	クリップボードをクリア
+K45::WE.vuio[textHierarchyWindow.confirmOverrideCityTemplateQuestion]	同じ名前の都市テンプレートが既にあります。上書きしますか？
+K45::WE.vuio[textHierarchyWindow.copiedInfoSuffix]	コピー対象
+K45::WE.vuio[textHierarchyWindow.copy]	コピー
+K45::WE.vuio[textHierarchyWindow.cut]	切り取り
+K45::WE.vuio[textHierarchyWindow.cuttedInfoSuffix]	切り取り対象
+K45::WE.vuio[textHierarchyWindow.delete]	アイテムを削除
+K45::WE.vuio[textHierarchyWindow.exportLayoutAsDefault]	選択をプレハブ既定レイアウトとしてエクスポート
+K45::WE.vuio[textHierarchyWindow.exportLayoutXml]	選択をXMLとしてエクスポート...
+K45::WE.vuio[textHierarchyWindow.exportOrSave]	エクスポート/保存...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asChild]	XMLからレイアウトを子としてインポート...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asSibling]	XMLからレイアウトを兄弟としてインポート...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.toRoot]	XMLからレイアウトをルートにインポート...
+K45::WE.vuio[textHierarchyWindow.importOrLoad]	インポート/読み込み...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asChild]	都市テンプレートから子として読み込み...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asSibling]	都市テンプレートから兄弟として読み込み...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.toRoot]	都市テンプレートからルートに読み込み...
+K45::WE.vuio[textHierarchyWindow.pasteAsChildren]	...現在のノードの子として
+K45::WE.vuio[textHierarchyWindow.pasteAsSibling]	...現在のノードの兄弟として
+K45::WE.vuio[textHierarchyWindow.pasteAt]	貼り付け...
+K45::WE.vuio[textHierarchyWindow.pasteAtRoot]	...要素ツリーのルートに
+K45::WE.vuio[textHierarchyWindow.saveAsCityTemplate]	現在の都市テンプレートとして保存...
+K45::WE.vuio[textHierarchyWindow.title]	WEのコンポーネントツリー
+K45::WE.vuio[textValueSettings.atlas]	アトラス
+K45::WE.vuio[textValueSettings.contentType]	コンテンツタイプ
+K45::WE.vuio[textValueSettings.contentType.0]	テキスト
+K45::WE.vuio[textValueSettings.contentType.1]	画像
+K45::WE.vuio[textValueSettings.contentType.2]	プレースホルダー
+K45::WE.vuio[textValueSettings.contentType.4]	白いテクスチャ
+K45::WE.vuio[textValueSettings.fixedText]	テキスト
+K45::WE.vuio[textValueSettings.fontFieldTitle]	テキストフォント
+K45::WE.vuio[textValueSettings.formulae]	数式
+K45::WE.vuio[textValueSettings.focusInFormulaePanel]	数式パネルにフォーカス
+K45::WE.vuio[textValueSettings.heightCm]	基準の高さ（cm）
+K45::WE.vuio[textValueSettings.heightWidthCm]	幅 × 高さ（cm）
+K45::WE.vuio[textValueSettings.image]	画像
+K45::WE.vuio[textValueSettings.importNewFont]	フォントをインポート
+K45::WE.vuio[textValueSettings.maxWidth]	テキスト最大幅（m）
+K45::WE.vuio[textValueSettings.title]	コンテンツ
+K45::WE.vuio[textValueSettings.useAbsoluteSize]	絶対サイズを編集
+K45::WE.vuio[textValueSettings.useFormulae]	数式の使用を切り替え
+K45::WE.vuio[textValueSettings.widthCm]	幅（cm）
+K45::WE.vuio[textValueSettings.widthDistortion]	水平方向の歪み
+K45::WE.vuio[toolOption.actions]	操作
+K45::WE.vuio[toolOption.addText.tooltip]	テキストを追加
+K45::WE.vuio[toolOption.AppearenceBtn.tooltip]	外観設定
+K45::WE.vuio[toolOption.editingPlane]	編集平面
+K45::WE.vuio[toolOption.editingPlane_XY.tooltip]	XYで移動、Zで回転（正面）
+K45::WE.vuio[toolOption.editingPlane_XZ.tooltip]	XZで移動、Yで回転（上面）
+K45::WE.vuio[toolOption.editingPlane_ZY.tooltip]	ZYで移動、Xで回転（右側面）
+K45::WE.vuio[toolOption.itemName]	名前
+K45::WE.vuio[toolOption.itemNamePlaceholder]	都市レイアウト名
+K45::WE.vuio[toolOption.lockCamera.tooltip]	カメラを編集平面の領域と角度にロック
+K45::WE.vuio[toolOption.lockRotationView.tooltip]	固定時にカメラ回転をロック
+K45::WE.vuio[toolOption.mousePrecision]	マウス精度
+K45::WE.vuio[toolOption.mousePrecision_down.tooltip]	テキストの位置/回転を編集する際のマウス移動の強さを下げます
+K45::WE.vuio[toolOption.mousePrecision_up.tooltip]	テキストの位置/回転を編集する際のマウス移動の強さを上げます
+K45::WE.vuio[toolOption.moveMode.descriptionBoth]	どの方向にも移動
+K45::WE.vuio[toolOption.moveMode.descriptionHorizontal]	水平方向のみ移動
+K45::WE.vuio[toolOption.moveMode.descriptionVertical]	垂直方向のみ移動
+K45::WE.vuio[toolOption.moveMode.tooltip]	現在の平面で軸のロック/解除モードを切り替えます。現在:
+K45::WE.vuio[toolOption.picker.tooltip]	別のオブジェクトを選択
+K45::WE.vuio[toolOption.decalProjectionCube.tooltip]	デカール投影キューブを切り替え
+K45::WE.vuio[toolOption.position]	位置
+K45::WE.vuio[toolOption.removeText.tooltip]	テキストを削除
+K45::WE.vuio[toolOption.rotation]	回転
+K45::WE.vuio[toolOption.selectItem]	アイテムを選択
+K45::WE.vuio[toolOption.ShaderBtn.tooltip]	シェーダープロパティ
+K45::WE.vuio[appearenceSettings.glassColor]	ガラスの基本色/透明度
+K45::WE.vuio[appearenceSettings.glassRefraction]	ガラスの屈折
+K45::WE.vuio[shaderProperties.shaderType]	シェーダータイプ
+K45::WE.vuio[shaderProperties.shaderType.0]	既定
+K45::WE.vuio[shaderProperties.shaderType.1]	ガラス
+K45::WE.vuio[appearenceSettings.glassTint]	ティント吸収
+K45::WE.vuio[appearenceSettings.glassClearness]	ガラスの透明度
+K45::WE.vuio[appearenceSettings.colorMask1]	カラーマスク #1
+K45::WE.vuio[appearenceSettings.colorMask2]	カラーマスク #2
+K45::WE.vuio[appearenceSettings.colorMask3]	カラーマスク #3
+K45::WE.vuio[appearenceSettings.normalStrength]	法線の強度
+K45::WE.vuio[appearenceSettings.glassThickness]	ガラスの厚さ
+::NTK45::WE.generatingAtlasesCache	WE: アトラスキャッシュ
+::NDK45::WE.generatingAtlasesCache	Write Everywhereのアトラスキャッシュを更新しています
+::NDK45::WE.generatingAtlasesCache.deletingOld	古いキャッシュを削除しています
+::NDK45::WE.generatingAtlasesCache.loadingFolders	アトラス {atlasName} を読み込み中（{progress}）
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	内部アトラスを読み込み中
+::NDK45::WE.generatingAtlasesCache.complete	読み込み完了
+::NTK45::WE.loadingPrefabTemplates	WE: プレハブ既定レイアウト
+::NDK45::WE.loadingPrefabTemplates	プレハブの既定レイアウトを読み込み中
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	すべてのプレハブインデックスを取得中
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	プレハブインデックスを読み込みました。
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	キャッシュを消去中...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	古いテンプレートを破棄中（{progress}）
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	ファイルを検索中...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	（{progress}）{fileName} を読み込み中
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	読み込み完了
+K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	名前 '{prefabName}' のプレハブは読み込まれていません。スキップします...
+K45::WE.TEMPLATE_MANAGER[invalidFileContent]	プレハブ '{prefabName}' の既定テンプレートの読み込みに失敗しました。詳細はモッドのログを確認してください（{validationResults}）
+::NTK45::WE.errorLoadingPrefabTemplates	WE: 一部のプレハブレイアウトの読み込みエラー
+::NDK45::WE.errorLoadingPrefabTemplates	クリックして詳細を表示
+K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	エラーのため一部のファイルが読み込まれませんでした。詳細はログを確認してください。
+K45::WE.vuio[cityAtlasesTab.usages]	テンプレートインスタンスでの使用箇所
+K45::WE.vuio[cityAtlasesTab.imageCount]	画像数
+K45::WE.vuio[cityAtlasesTab.textureSize]	テクスチャサイズ
+K45::WE.vuio[cityAtlasesTab.source]	ソース
+K45::WE.vuio[cityAtlasesTab.source.saveGame]	セーブゲーム/都市
+K45::WE.vuio[cityAtlasesTab.source.libraryFolder]	ライブラリフォルダ
+K45::WE.vuio[cityAtlasesTab.delete]	都市セーブゲームから削除
+K45::WE.vuio[cityAtlasesTab.export]	エクスポート
+K45::WE.vuio[cityAtlasesTab.addToSavegame]	都市セーブゲームに追加
+K45::WE.vuio[cityAtlasesTab.export.title]	アトラスをエクスポート
+K45::WE.vuio[cityAtlasesTab.export.text]	エクスポートフォルダの名前を入力してください
+K45::WE.vuio[cityAtlasesTab.export.successMessage]	アトラスはアトラスエクスポートフォルダに「{name}」として正常にエクスポートされました
+K45::WE.vuio[cityAtlasesTab.export.goToFileFolder]	アトラスエクスポートフォルダを開く
+K45::WE.vuio[cityAtlasesTab.export.back]	戻る
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.title]	このセーブゲームにアトラスを追加
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.text]	セーブゲーム内でのこのアトラスの名前を入力してください。セーブゲーム内の既存アトラスを上書きするには、まず現在のバージョンを削除してください。
+K45::WE.vuio[cityAtlasesTab.confirmDeleteText]	セーブゲームからアトラス '{name}' を削除してもよろしいですか？\n\n注意：この操作ではディスク上のファイルは削除されません。ローカルフォルダに同名のアトラスがある場合、削除したアトラスの代わりにそれが使われます。
+K45::WE.vuio[cityAtlasesTab.localAtlasesSection]	ローカルフォルダのアトラス
+K45::WE.vuio[cityAtlasesTab.cityAtlasesSection]	セーブゲームのアトラス
+K45::WE.vuio[cityAtlasesTab.noCityAtlases]	<セーブゲームにアトラスなし>
+K45::WE.vuio[cityAtlasesTab.noLocalAtlases]	<アトラスのローカルフォルダにサブフォルダが見つかりません>
+K45::WE.vuio[formulaeTitleName.material.0.MainColor]	メインカラー
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveColor]	発光色
+K45::WE.vuio[formulaeTitleName.material.0.GlassColor]	???
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask1]	カラーマスク #1
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask2]	カラーマスク #2
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask3]	カラーマスク #3
+K45::WE.vuio[formulaeTitleName.material.0.Metallic]	メタリック
+K45::WE.vuio[formulaeTitleName.material.0.Smoothness]	スムースネス
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveIntensity]	発光強度
+K45::WE.vuio[formulaeTitleName.material.0.CoatStrength]	コート強度
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveExposureWeight]	発光露出
+K45::WE.vuio[formulaeTitleName.material.0.GlassRefraction]	???
+K45::WE.vuio[formulaeTitleName.material.0.NormalStrength]	???
+K45::WE.vuio[formulaeTitleName.material.0.GlassThickness]	???
+K45::WE.vuio[formulaeTitleName.material.1.MainColor]	メインカラー
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveColor]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassColor]	ガラスの基本色/透明度
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask1]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask2]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask3]	???
+K45::WE.vuio[formulaeTitleName.material.1.Metallic]	ティント吸収
+K45::WE.vuio[formulaeTitleName.material.1.Smoothness]	ガラスの透明度
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveIntensity]	???
+K45::WE.vuio[formulaeTitleName.material.1.CoatStrength]	ガラスの基本色/透明度
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveExposureWeight]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassRefraction]	ガラスの屈折
+K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	法線の強度
+K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	ガラスの厚さ
+K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	テキスト内容
+K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	アトラス画像
+::NDK45::WE.generatingAtlasesCacheMod.loading	アトラス {atlasName} を読み込み中（{progress}）
+::NDK45::WE.generatingAtlasesCacheMod.complete	アトラス {atlasName} を読み込みました
+::NDK45::WE.generatingAtlasesCacheMod.error	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
+::NTK45::WE.generatingAtlasesCacheMod	[WE] モッド {mod} のアトラス
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	別のモッドからのアトラス読み込みエラー
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	モッド <{mod}> のアトラス <{atlasName}> の読み込みに失敗しました。<{mod}> の作者にサポートを依頼してください。\n\nエラー詳細:
+K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	モッドのフォント
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.templateFromMods]	モッドのテンプレート
+K45::WE.vuio[cityAtlasesTab.modTitlePattern]	{ModName}（モッド）
+K45::WE.vuio[prefabTemplatesReplacementsTab.currentCitySourceTitle]	<現在の都市>
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplace]	置換するフォント
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplace]	置換するアトラス
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplace]	置換するサブテンプレート
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplaceTab]	フォント
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplaceTab]	アトラス
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplaceTab]	サブテンプレート
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveBtn]	置換設定を保存
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadBtn]	置換設定を読み込み
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogTitle]	置換を保存
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogText]	現在の置換設定を保存するファイル名を入力してください。
+K45::WE.vuio[prefabTemplatesReplacementsTab.confirmOverrideText]	ファイルは既に存在します。置き換えますか？
+K45::WE.vuio[prefabTemplatesReplacementsTab.savedAtDialogTemplate]	次のファイルに保存しました：\n{path}
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogTitle]	置換を読み込み
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogText]	読み込む置換ファイルを選択してください。
+K45::WE.vuio[prefabTemplatesReplacementsTab.goToSavedReplacementsFolder]	保存済み置換フォルダを開く
+K45::WE.vuio[textValueSettings.decalAreaThickness]	デカール接触面の幅
+K45::WE.vuio[shaderProperties.shaderType.2]	デカール（画像・テキスト・白いテクスチャのみ）
+K45::WE.vuio[shaderProperties.useOn.dynamicObjectsDecalFilter]	動的オブジェクトのメッシュを覆う
+K45::WE.vuio[shaderProperties.useOn.supportBuildingDecals]	建物のメッシュを覆う
+K45::WE.vuio[shaderProperties.useOn.supportCreatureDecals]	クリーチャーのメッシュを覆う
+K45::WE.vuio[shaderProperties.useOn.supportOtherDecals]	その他のメッシュを覆う
+K45::WE.vuio[shaderProperties.useOn.supportRoadDecals]	道路のメッシュを覆う
+K45::WE.vuio[shaderProperties.useOn.supportTerrainDecals]	地形のメッシュを覆う
+K45::WE.vuio[appearenceSettings.affectSmoothness]	スムースネスに影響
+K45::WE.vuio[appearenceSettings.useGlobalLight]	グローバルライトを使用
+K45::WE.vuio[appearenceSettings.affectAO]	アンビエントオクルージョンに影響
+K45::WE.vuio[appearenceSettings.affectEmission]	発光に影響
+K45::WE.vuio[appearenceSettings.drawOrder]	描画順
+K45::WE.vuio[toolOption.pivot]	位置ピボット
+K45::WE.vuio[toolOption.pivot_Left.tooltip]	左
+K45::WE.vuio[toolOption.pivot_Center.tooltip]	中央
+K45::WE.vuio[toolOption.pivot_Right.tooltip]	右
+K45::WE.vuio[toolOption.pivot_Top.tooltip]	上
+K45::WE.vuio[toolOption.pivot_Middle.tooltip]	中
+K45::WE.vuio[toolOption.pivot_Bottom.tooltip]	下
+K45::WE.vuio[formulaeError]	数式のエラー
+K45::WE.vuio[formulaeError.1]	{0} のコンポーネント型が見つかりません
+K45::WE.vuio[formulaeError.3]	メンバー {0} がコンポーネント型 {1} に見つかりません
+K45::WE.vuio[formulaeError.4]	コンポーネントは Entity からのみ取得できます
+K45::WE.vuio[formulaeError.5]	名前 {0} に複数のコンポーネントが見つかりました
+K45::WE.vuio[formulaeError.6]	各コンポーネント取得ブロックは、セミコロンで区切られたコンポーネント名とフィールドナビゲートのペアである必要があります
+K45::WE.vuio[formulaeError.8]	クラスまたはメソッドが見つかりません。
+K45::WE.vuio[formulaeError.9]	クラスまたはメソッドが複数の結果に一致します。より具体的に指定してください。\n（{0}::{1} `{2}`）
+K45::WE.vuio[formulaeError.10]	メンバー型 {1} はリストでも配列でもありません（インデックス指定 {0}）
+K45::WE.vuio[formulaeError.11]	無効な算術演算: {0} {1} {2}（カンマは小数点区切りです）
+K45::WE.vuio[layoutVariables.title]	レイアウト変数
+K45::WE.vuio[layoutVariables.key]	キー
+K45::WE.vuio[layoutVariables.value]	値
+K45::WE.vuio[layoutVariables.addVariable]	変数を追加
+K45::WE.vuio[layoutVariables.removeVariable]	変数を削除
+K45::WE.vuio[layoutVariables.noVariablesLbl]	変数が登録されていません
+K45::WE.vuio[toolOption.VariablesBtn.tooltip]	変数設定
+K45::WE.vuio[toolOption.InstancingBtn.tooltip]	インスタンス設定
+K45::WE.vuio[instancingSettings.title]	インスタンス設定
+K45::WE.vuio[instancingSettings.showWhenLabel]	表示条件
+K45::WE.vuio[instancingSettings.showWhenTooltip]	このレイアウトコンポーネントとそのすべての子は、数式の値が0より大きい場合にのみレンダリングされます。
+K45::WE.vuio[instancingSettings.showWhenAlways]	常に
+K45::WE.vuio[formulaeTitleName.transform.MustDrawFn]	0より大きい場合にレンダリング
+K45::WE.vuio[formulaeError.255]	戻り値の型が互換性がありません
+K45::WE.vuio[instancingSettings.arraysOnlyForTemplates]	配列はテンプレートのプレースホルダーでのみ利用できます
+K45::WE.vuio[instancingSettings.arrayTitle]	配列
+K45::WE.vuio[instancingSettings.arrayInstances]	軸ごとのインスタンス数
+K45::WE.vuio[instancingSettings.arrayDistanceCm]	インスタンス間の間隔（cm）
+K45::WE.vuio[instancingSettings.arrayGrowthOrder]	軸の作成順
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XYZ]	XYZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XZY]	XZY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YXZ]	YXZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YZX]	YZX
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZXY]	ZXY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZYX]	ZYX
+K45::WE.vuio[instancingSettings.arrayInfo]	テンプレート内では、変数 "$idx"（引用符なし）を確認することで現在のインデックス値を取得できます
+K45::WE.vuio[cityFontsTab.cleanCache]	キャッシュ済みテキストをクリア
+K45::WE.vuio[formulaeEditor.addDialog.mathOperation]	数学演算
+K45::WE.vuio[formulaeEditor.descType.mathOperation]	数学演算
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationValue]	値
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationType]	演算
+K45::WE.vuio[mathOperationType.ADD]	加算
+K45::WE.vuio[mathOperationType.SUBTRACT]	減算
+K45::WE.vuio[mathOperationType.MULTIPLY]	乗算
+K45::WE.vuio[mathOperationType.DIVIDE]	除算
+K45::WE.vuio[formulaeEditor.mathOp.force.Float]	結果を浮動小数点型に強制
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationForceDecimals]	結果を浮動小数点型に強制
+K45::WE.vuio[instancingSettings.totalInstancesCount]	インスタンス総数
+K45::WE.vuio[instancingSettings.zPivot]	Z軸ピボット
+K45::WE.vuio[instancingSettings.axisAlignment]	最終行の揃え
+K45::WE.vuio[instancingSettings.pivotZ.Front]	前
+K45::WE.vuio[instancingSettings.pivotZ.Middle]	中
+K45::WE.vuio[instancingSettings.pivotZ.Back]	後
+K45::WE.vuio[instancingSettings.placingAlignment.Start]	開始
+K45::WE.vuio[instancingSettings.placingAlignment.Center]	中央
+K45::WE.vuio[instancingSettings.placingAlignment.End]	終了
+K45::WE.vuio[instancingSettings.placingAlignment.Justified]	両端揃え
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
+K45::WE.vuio[textValueSettings.scaleByAxis]	軸ごとのスケール
+K45::WE.vuio[textValueSettings.contentType.5]	行列トランスフォーマー
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	最終テキストは常に Float3 型になります
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat3Fail]	Float3 への暗黙変換
+K45::WE.vuio[textValueSettings.offsetPosition]	位置オフセット（m）
+K45::WE.vuio[textValueSettings.offsetRotation]	回転オフセット（°）
+K45::WE.vuio[textValueSettings.resizeHeightOnTextOverflow]	テキスト溢れ時に高さをリサイズ
+K45::WE.vuio[mathOperationType.MODULUS]	剰余（除算の余り）
+K45::WE.vuio[mathOperationType.EQUALS]	等しい
+K45::WE.vuio[mathOperationType.GREATER]	より大きい
+K45::WE.vuio[mathOperationType.LESSER]	より小さい
+K45::WE.vuio[mathOperationType.AND]	論理積（AND）
+K45::WE.vuio[mathOperationType.OR]	論理和（OR）
+K45::WE.vuio[mathOperationType.XOR]	排他的論理和（XOR）
+K45::WE.vuio[mathOperationType.NOT]	論理否定（NOT）
+K45::WE.vuio[textValueSettings.childrenRefersToFrontFace]	子は前面を基準にする
+K45::WE.vuio[textValueSettings.contentType.6]	白いキューブ
+K45::WE.vuio[textValueSettings.dimensions]	寸法（幅×高×奥）（cm）
+K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	プレハブモジュール階層から選択
+K45::WE.vuio[textValueSettings.flipZ]	Z軸を反転
+::NTK45::WE.loadingLocalMeshes	[WE] ローカルメッシュ
+::NDK45::WE.loadingLocalMeshes	読み込みを開始しています
+::LMeshesFolder	メッシュフォルダを開く
+::DMeshesFolder	このフォルダには、このモッドがゲーム内で3Dモデルとして読み込めるOBJファイルが格納されます
+::LMeshesRefresh	メッシュを再読み込み
+::DMeshesRefresh	メッシュフォルダからすべての3Dモデルを再読み込みします
+::GMeshes	カスタムメッシュ
+K45::WE.vuio[textValueSettings.mesh]	メッシュ
+K45::WE.vuio[textValueSettings.defaultPlane]	<既定の平面>
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 一部のローカル画像の読み込みエラー
+::NDK45::WE.errorLoadingAtlasesCache	クリックして詳細を確認
+K45::WE.ATLAS_MANAGER[errorDialogHeader]	アトラス読み込み時に一部の画像で失敗しました。
+::NTK45::WE.errorLoadingModuleAtlasesCache	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
+::NDK45::WE.errorLoadingModuleAtlasesCache	クリックして詳細を確認
+K45::WE.vuio[appearenceSettings.metallicOpacity]	メタリックの不透明度
+K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	オプション
+K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	XYで移動、Zで回転（背面）
+K45::WE.vuio[toolOption.editingPlane_BackZY.tooltip]	ZYで移動、Xで回転（左側面）
+K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	XZで移動、Yで回転（下面）
+K45::WE.vuio[toolOption.planeTilt.up]	固定カメラの傾きを増やす（正の値で既定の描画面を表示）
+K45::WE.vuio[toolOption.planeTilt.down]	固定カメラの傾きを減らす（正の値で既定の描画面を表示）
+K45::WE.vuio[shaderProperties.renderBackface]	裏面をレンダリング
+::BK45_WE_InstanceNavZNext	配列をナビゲート: Z+（次）
+::BK45_WE_InstanceNavZPrev	配列をナビゲート: Z-（前）
+::BK45_WE_InstanceNavXNext	配列をナビゲート: X+（次）
+::BK45_WE_InstanceNavXPrev	配列をナビゲート: X-（前）
+::BK45_WE_InstanceNavYNext	配列をナビゲート: Y+（次）
+::BK45_WE_InstanceNavYPrev	配列をナビゲート: Y-（前）
+::LActionInstanceNavZNext	配列 Z+（次）
+::DActionInstanceNavZNext	配列のZ軸に沿って次のインスタンスへカメラを移動します
+::LActionInstanceNavZPrev	配列 Z-（前）
+::DActionInstanceNavZPrev	配列のZ軸に沿って前のインスタンスへカメラを移動します
+::LActionInstanceNavXNext	配列 X+（次）
+::DActionInstanceNavXNext	配列のX軸に沿って次のインスタンスへカメラを移動します
+::LActionInstanceNavXPrev	配列 X-（前）
+::DActionInstanceNavXPrev	配列のX軸に沿って前のインスタンスへカメラを移動します
+::LActionInstanceNavYNext	配列 Y+（次）
+::DActionInstanceNavYNext	配列のY軸に沿って次のインスタンスへカメラを移動します
+::LActionInstanceNavYPrev	配列 Y-（前）
+::DActionInstanceNavYPrev	配列のY軸に沿って前のインスタンスへカメラを移動します
+::BK45_WE_TreeNavNext	ツリー: 次のアイテムを選択
+::BK45_WE_TreeNavPrev	ツリー: 前のアイテムを選択
+::BK45_WE_TreeToggleFold	ツリー: アイテムを折りたたみ/展開
+::BK45_WE_TreeDelete	ツリー: アイテムを削除（確認あり）
+::BK45_WE_TreeFoldAll	ツリー: すべて折りたたむ
+::BK45_WE_TreeUnfoldAll	ツリー: すべて展開
+::LActionTreeNavNext	ツリー: 次のアイテム
+::DActionTreeNavNext	レイアウトツリーで次の表示中アイテムへ選択を移動します（Page Down）
+::LActionTreeNavPrev	ツリー: 前のアイテム
+::DActionTreeNavPrev	レイアウトツリーで前の表示中アイテムへ選択を移動します（Page Up）
+::LActionTreeToggleFold	ツリー: 折りたたみを切り替え
+::DActionTreeToggleFold	レイアウトツリーで現在選択中のアイテムを折りたたみまたは展開します（Space）
+::LActionTreeDelete	ツリー: アイテムを削除
+::DActionTreeDelete	レイアウトツリーで現在選択中のアイテムを削除する確認ダイアログを表示します（Delete）
+::LActionTreeFoldAll	ツリー: すべて折りたたむ
+::DActionTreeFoldAll	レイアウトツリーのすべてのアイテムを折りたたみます（Home）
+::LActionTreeUnfoldAll	ツリー: すべて展開
+::DActionTreeUnfoldAll	レイアウトツリーのすべてのアイテムを再帰的に展開します（End）
+K45::WE.vuio[instancingSettings.instanceNavTitle]	配列インスタンスのナビゲート
+K45::WE.vuio[instancingSettings.instanceNav.x]	X軸
+K45::WE.vuio[instancingSettings.instanceNav.y]	Y軸
+K45::WE.vuio[instancingSettings.instanceNav.z]	Z軸
+K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	このアイテムを削除してもよろしいですか？
+K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	キャンセル
+::GArrayItemView	インスタンスアイテム（配列）
+::GItemTreeNavigation	ツリーアイテム（レイアウト階層）
+K45::WE.vuio[textValueSettings.contentType.7]	ゲームのプロップ
+K45::WE.vuio[textValueSettings.gamePropName]	プレハブ名
+K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	プロップ名
+K45::WE.vuio[formulaeEditor.addDialog.inputString]	初期テキスト
+K45::WE.formulaCategory[BelzontWE]	Write Everywhere
+K45::WE.formulaCategory[BelzontWE.Instancing]	インスタンス化
+K45::WE.formulaCategory[BelzontWE.Localization]	ローカライズ
+K45::WE.formulaCategory[BelzontWE.Variables]	変数
+K45::WE.formulaCategory[BelzontWE.Attached]	アタッチされたプロップ
+K45::WE.formulaCategory[BelzontWE.Building]	建物
+K45::WE.formulaCategory[BelzontWE.Calendar]	カレンダー
+K45::WE.formulaCategory[BelzontWE.City]	都市
+K45::WE.formulaCategory[BelzontWE.Effects]	エフェクト
+K45::WE.formulaCategory[BelzontWE.Module]	WEモジュール
+K45::WE.formulaCategory[BelzontWE.Parameter]	パラメータ
+K45::WE.formulaCategory[BelzontWE.Renter]	入居者
+K45::WE.formulaCategory[BelzontWE.Road]	道路
+K45::WE.formulaCategory[BelzontWE.Route]	ルート
+K45::WE.formulaCategory[BelzontWE.Utilities]	ユーティリティ
+K45::WE.formulaCategory[BelzontWE.Vehicle]	車両
+K45::WE.vuio[toolOption.keysHelp.tooltip]	キーショートカット情報
+K45::WE.formulaCategory[BelzontWE.NumberFormatting]	数値フォーマット
+K45::WE.formulaCategory[BelzontWE.Vectors]	ベクトル
+::LFormulaeUnfreezeAll	すべての数式の凍結を強制解除
+::DFormulaeUnfreezeAll	すべてのWrite Everywhereテキストアイテムの数式凍結タグを無効にします。更新グループの所属は維持され、レイアウトは次の通常の数式チェック時に更新されます。
+K45::WE.vuio[updateGroups.title]	更新グループ
+K45::WE.vuio[updateGroups.hexColumn]	Id
+K45::WE.vuio[updateGroups.labelColumn]	ラベル
+K45::WE.vuio[updateGroups.addHex]	16進Idを追加
+K45::WE.vuio[updateGroups.addRegistered]	登録済みグループを追加
+K45::WE.vuio[updateGroups.noGroupsLbl]	このアイテムに更新グループはありません。
+K45::WE.vuio[updateGroups.inheritedFromParent]	親から凍結を継承 — ローカルグループはここでは編集しません。
+K45::WE.vuio[updateGroups.remove]	削除
+K45::WE.vuio[updateGroups.unionSuggestions]	数式の提案を統合
+K45::WE.vuio[updateGroups.invalidHex]	無効な16進Id
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	更新グループ
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	凍結を子に伝播
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	オンのとき、この分岐が凍結中は子が数式をスキップします。
+K45::WE.vuio[updateGroups.0x00000000]	更新しない
+K45::WE.vuio[updateGroups.0x00000001]	夜間ライト効果
+K45::WE.vuio[updateGroups.0x00000101]	時計の分
+K45::WE.vuio[updateGroups.0x00000102]	カレンダーの日付
+K45::WE.vuio[updateGroups.0x00000201]	ゲームのロケール
+K45::WE.vuio[updateGroups.0x00000202]	WEフォーマットカルチャ
+K45::WE.vuio[updateGroups.0x00000301]	左側通行
+K45::WE.vuio[updateGroups.0x00000302]	都市名
+K45::WE.vuio[updateGroups.0x00000303]	都市テーマ
+K45::WE.vuio[updateGroups.0x00000304]	自然災害
+K45::WE.vuio[updateGroups.0x00000305]	すべてアンロック
+K45::WE.vuio[updateGroups.0x00000306]	無制限のお金
+K45::WE.vuio[updateGroups.0x00000307]	マップタイルをアンロック
+K45::WE.vuio[updateGroups.0x00000308]	人口
+K45::WE.vuio[updateGroups.0x00000309]	都市のお金
+K45::WE.vuio[updateGroups.0x0000030A]	都市XP
+K45::WE.vuio[updateGroups.0x00000401]	読み込み済みモッド
+K45::WE.vuio[updateGroups.0x00000501]	シミュレーションフレーム
+K45::WE.vuio[updateGroups.0x00001001]	路線番号
+K45::WE.vuio[updateGroups.0x00001002]	路線ウェイポイント
+K45::WE.vuio[updateGroups.0x00001003]	路線の行き先
+K45::WE.vuio[updateGroups.0x00001004]	路線の色
+K45::WE.vuio[updateGroups.0x00001101]	車両のターゲット
+K45::WE.vuio[updateGroups.0x00001102]	車両の識別
+K45::WE.vuio[updateGroups.0x00001103]	車両編成
+K45::WE.vuio[updateGroups.0x00001104]	割り当て路線
+K45::WE.vuio[updateGroups.0x00001201]	建物の住所
+K45::WE.vuio[updateGroups.0x00001202]	主な入居者
+K45::WE.vuio[updateGroups.0x00001301]	企業の取引コスト
+K45::WE.vuio[updateGroups.0x00001401]	道路ノードの追加データ
+K45::WE.vuio[updateGroups.0x00001402]	道路の集約
+K45::WE.vuio[updateGroups.0x00001403]	アタッチされた親ネット
+K45::WE.vuio[updateGroups.0x00001501]	エンティティ表示名
+K45::WE.vuio[updateGroups.0x00001502]	メッシュのカラーチャンネル

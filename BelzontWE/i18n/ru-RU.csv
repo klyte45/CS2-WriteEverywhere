@@ -1,0 +1,618 @@
+key	ru-RU
+::BK45_WE_AlternateFixedCamera	Альтернативная фиксированная камера
+::BK45_WE_CycleEditAxisLock	Режим блокировки оси
+::BK45_WE_EnablePicker	Включить инструмент WE
+::BK45_WE_MoveText	Переместить текст
+::BK45_WE_NextText	Выбрать следующий текст
+::BK45_WE_PerspectiveXY	Вид спереди
+::BK45_WE_PerspectiveXZ	Вид сверху
+::BK45_WE_PerspectiveZY	Вид справа
+::BK45_WE_PrecisionHigherNum	Увеличить шаг изменения
+::BK45_WE_PrecisionLowerNum	Уменьшить шаг изменения
+::BK45_WE_PreviousText	Выбрать предыдущий текст
+::BK45_WE_RotateText	Вращать текст
+::BK45_WE_ToggleLockCameraRotation	Переключить блокировку вращения фиксированной камеры
+::BkActionMoveDown	Переместить вниз
+::BkActionMoveLeft	Переместить влево
+::BkActionMoveRight	Переместить вправо
+::BkActionMoveUp	Переместить вверх
+::BkActionRotateClockwise	Вращать по часовой стрелке
+::BkActionRotateCounterClockwise	Вращать против часовой стрелки
+::LTempDisableRendering	Временно отключить отрисовку
+::DTempDisableRendering	Временно отключает отрисовку всех экземпляров WE. Используйте, чтобы повысить FPS, не теряя данные WE.
+::LUseVT	Использовать виртуальные текстуры
+::DUseVT	Заставляет мод регистрировать все атласы изображений в системе виртуальных текстур (VT) игры. Рекомендуется, если вы используете много текстур и/или у вас мало ОЗУ, ценой размытых текстур на небольших макетах.\n\nЛюбое изменение этого параметра требует перезапуска игры для полного применения.\n\nПРИМЕЧАНИЕ: макеты типа «отрисовка пропов» всегда используют VT
+::LRequiredLodForFormulaesUpdate	Требуемый уровень детализации для обновления формул
+::DRequiredLodForFormulaesUpdate	Чем выше число, тем ближе к камере должен быть текстовый макет, чтобы его формулы обновлялись. Увеличьте значение для большей производительности ценой меньшей области обновления.
+::DActionMoveLeft	Переместить элемент влево на один шаг точности
+::DActionMoveRight	Переместить элемент вправо на один шаг точности
+::DActionMoveUp	Переместить элемент вверх на один шаг точности
+::DActionNextText	Когда выбран объект с текстами, выбирает следующий
+::DActionPerspectiveXY	Перемещает редактируемый текст вверх/вниз и влево/вправо; поворачивает к центру сетки слова спереди
+::DActionPerspectiveXZ	Перемещает редактируемый текст влево/вправо и вперёд/назад; поворачивает к верхнему центру слова
+::DActionPerspectiveZY	Перемещает редактируемый текст вверх/вниз и вперёд/назад; поворачивает к центру боковой сетки слова
+::DActionPreviousText	Когда выбран объект с текстами, выбирает предыдущий
+::DActionRotateClockwise	Вращать элемент по часовой стрелке на один шаг точности
+::DActionRotateCounterClockwise	Вращать элемент против часовой стрелки на один шаг точности
+::DAlternateFixedCamera	Переключает камеру при редактировании текста между стандартным видом игры и фиксированной камерой текущей перспективы редактирования.
+::DEnableTool	Включает инструмент выбора Write Everywhere для редактирования текстов на любом пропе в городе
+::DFontQuality	Увеличьте это значение, чтобы повысить качество символов шрифта в мировом виде. Слишком высокое значение может перегрузить использование текстур этим модом, требуя большего начального размера текстуры, чтобы избежать глюков текста и неверного сопоставления букв.
+::DFontsFolder	Добавьте шрифты, которые хотите использовать в игре, в эту папку
+::DFontsFolderRefresh	Применить изменения, сделанные в папке шрифтов
+::DFramesCheckUpdate	Число кадров между каждой проверкой изменения текста. Увеличьте значение, если мод замедляет игру
+::DLocaleDateFormat	Пример форматирования даты
+::DLocaleFomatting	Укажите ISO-локаль, используемую этим модом при форматировании даты или числа
+::DLocaleName	Отображаемое имя текущей локали
+::DLocaleNumberFormat	Пример форматирования числа
+::DMouseToolMove	При редактировании текста удерживайте эту кнопку мыши и перетаскивайте, чтобы перемещать сетку текста по осям XY, выбранным в UI мода.
+::DMouseToolRotate	При редактировании текста удерживайте эту кнопку мыши и перетаскивайте влево-вправо, чтобы вращать сетку текста.
+::DSpritesFolder	Добавьте сюда подпапки с изображениями, чтобы они загружались в игру. Атласы можно использовать для разных ролей, например показывать особое изображение при каждом изменении значения. Значение используется для поиска изображения с таким именем в атласе.\n\nПравила совместимости изображений:\n- Все изображения должны быть PNG\n- Их размер должен быть не больше 512x512\n- У них может быть дополнительный файл сведений. Файл должен называться по шаблону <[IMG_NAME_WITHOUT_EXT]_info.xml > и может содержать сведения как в примере ниже: \n\<ImageInformation pixelsPerMeters="100"\>\<Borders pxLeft="0" pxRight="0" pxTop="0" pxBottom="0" /\>\</ImageInformation\>
+::DSpritesRefresh	Перезагрузить все изображения из установленных модулей Write Everywhere и все локальные изображения.
+::DModulesSublayoutsRefresh	Перезагрузить все подшаблоны из установленных модулей Write Everywhere.
+::DSpritesFolderRefresh	Перезагрузить все изображения из папки спрайтов.
+::DPrefabLayoutsRefresh	Перезагрузить все стандартные макеты префабов, хранящиеся в папках макетов.\n\nПри загрузке имя файла используется, чтобы определить, какому префабу он принадлежит.\n\nЗагружаются только файлы с расширением <*.wedefault.xml>.\n\nФайлы могут быть в подпапках. Если для одного префаба найдено несколько файлов, они будут объединены в игре.
+::DStartTextureSizeFont	Это размер, который шрифт использует по умолчанию при создании текстуры для хранения глифов. Увеличивайте только если у шрифтов проблемы с сопоставлением букв.
+::DToggleLockCameraRotation	Переключает вращение камеры вместе с текстом в текущей плоскости редактирования; применимо только когда камера зафиксирована на тексте.
+::DToolIncreaseMovementStrenght	Делает так, что каждый пиксель движения мыши при перемещении или вращении текста меняет значение на <bigger> шаг.
+::DToolReduceMovementStrenght	Делает так, что каждый пиксель движения мыши при перемещении или вращении текста меняет значение на <smaller> шаг.
+::GFont	Шрифты
+::GFormatting	Форматирование
+::GItemEditing	Редактирование элемента
+::GSprites	Спрайты
+::GToolControls	Управление инструментами
+::GViewPerspective	Вид и перспектива
+::GLayoutDefaults	Стандартные макеты
+::LActionCycleAxisLock	Переключить режим блокировки оси
+::LActionMoveDown	Переместить вниз
+::LActionMoveLeft	Переместить влево
+::LActionMoveRight	Переместить вправо
+::LActionMoveUp	Переместить вверх
+::LActionNextText	Выбрать следующий текст
+::LActionPerspectiveXY	Вид спереди (XY)
+::LActionPerspectiveXZ	Вид сверху (XZ)
+::LActionPerspectiveZY	Вид справа (ZY)
+::LActionPreviousText	Выбрать предыдущий текст
+::LActionRotateClockwise	Вращать по часовой стрелке
+::LActionRotateCounterClockwise	Вращать против часовой стрелки
+::LAlternateFixedCamera	Альтернативная фиксированная камера
+::LEnableTool	Включить инструмент WE
+::LFontQuality	Качество глифов
+::LFontsFolder	Перейти к папке шрифтов
+::LFontsFolderRefresh	Обновить загруженные шрифты
+::LFramesCheckUpdate	Интервал обновления текста
+::LLocaleDateFormat	Форматирование даты
+::LLocaleFomatting	Локаль для форматирования
+::LLocaleName	Имя локали
+::LLocaleNumberFormat	Форматирование чисел
+::LMouseToolMove	Кнопка для перемещения
+::LMouseToolRotate	Кнопка для вращения
+::LSpritesFolder	Перейти к папке спрайтов
+::LSpritesRefresh	Обновить все спрайты
+::LModulesSublayoutsRefresh	Перезагрузить подшаблоны модулей
+::LPrefabLayoutsRefresh	Обновить загруженные стандартные макеты префабов
+::LStartTextureSizeFont	Начальный размер текстуры для каждого шрифта
+::LToggleLockCameraRotation	Переключить блокировку вращения фиксированной камеры
+::LToolIncreaseMovementStrenght	Увеличить шаг точности
+::LToolReduceMovementStrenght	Уменьшить шаг точности
+::LTemplateItemsPerFrame	Шаблонов обрабатывается за кадр
+::DTemplateItemsPerFrame	Сколько элементов шаблонов обрабатывается за каждый игровой кадр.\n\nУвеличьте значение, если загрузка занимает слишком долго.
+::M	Write Everywhere
+::TKeybinding	Горячие клавиши
+::TSourcesTab	Источники
+K45::WE.vuio[appearenceSettings.appearenceTitle]	Настройки внешнего вида
+K45::WE.vuio[appearenceSettings.CoatStrength]	Сила покрытия
+K45::WE.vuio[appearenceSettings.emissiveColor]	Цвет свечения
+K45::WE.vuio[appearenceSettings.EmissiveExposureWeight]	Экспозиция свечения
+K45::WE.vuio[appearenceSettings.EmissiveIntensity]	Интенсивность свечения
+K45::WE.vuio[appearenceSettings.mainColor]	Основной цвет
+K45::WE.vuio[appearenceSettings.Metallic]	Металличность
+K45::WE.vuio[appearenceSettings.Smoothness]	Гладкость
+K45::WE.vuio[cancelBtn]	Отмена
+K45::WE.vuio[cityFontsTab.addFont]	Добавить шрифт
+K45::WE.vuio[cityFontsTab.addFontDialog.errorLoadingFontMsg]	Неверный путь или файл. Отмена!
+K45::WE.vuio[cityFontsTab.addFontDialog.text]	Выберите шрифт для импорта
+K45::WE.vuio[cityFontsTab.addFontDialog.title]	Импорт шрифта
+K45::WE.vuio[cityFontsTab.confirmDeleteText]	Удалить этот шрифт из города?\nМакеты, использующие этот шрифт, будут переведены на шрифт по умолчанию.
+K45::WE.vuio[cityFontsTab.confirmOverrideOnRename]	Шрифт с таким именем уже существует. Перезаписать?
+K45::WE.vuio[cityFontsTab.delete]	Удалить из города
+K45::WE.vuio[cityFontsTab.duplicate]	Дублировать
+K45::WE.vuio[cityFontsTab.duplicateDialog.text]	Введите имя нового шрифта.\nДопускаются только буквы, цифры и подчёркивания.
+K45::WE.vuio[cityFontsTab.duplicateDialog.title]	Дублировать шрифт
+K45::WE.vuio[cityFontsTab.rename]	Переименовать
+K45::WE.vuio[cityFontsTab.renameDialog.text]	Введите новое имя для этого шрифта. Обратите внимание: места использования шрифта не изменятся при смене имени.\nДопускаются только буквы, цифры, пробелы и подчёркивания.
+K45::WE.vuio[cityFontsTab.renameDialog.title]	Переименовать шрифт
+K45::WE.vuio[cityFontsTab.typeAboveToPreview]	Введите текст в поле выше, чтобы просмотреть этот шрифт
+K45::WE.vuio[cityLayoutsTab.addTemplateFromXml]	Добавить шаблон из XML...
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.errorLoadingFontMsg]	Не удалось загрузить файл. Проверьте путь и содержимое файла и попробуйте снова.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.text]	Выберите файл макета для импорта.
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.title]	Добавить шаблон из XML
+K45::WE.vuio[cityLayoutsTab.confirmDeleteText]	Удалить этот макет из города?\n(Макеты, сохранённые в файлы, не будут удалены)
+K45::WE.vuio[cityLayoutsTab.confirmOverrideOnRename]	Шаблон с таким именем уже существует. Перезаписать?
+K45::WE.vuio[cityLayoutsTab.delete]	Удалить из города
+K45::WE.vuio[cityLayoutsTab.duplicate]	Дублировать
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.text]	Введите имя нового макета
+K45::WE.vuio[cityLayoutsTab.duplicateDialog.title]	Дублировать макет
+K45::WE.vuio[cityLayoutsTab.exportXml]	Экспорт в XML
+K45::WE.vuio[cityLayoutsTab.exportXml.back]	Назад
+K45::WE.vuio[cityLayoutsTab.exportXml.goToFileFolder]	Перейти к папке экспортированных файлов
+K45::WE.vuio[cityLayoutsTab.exportXml.successMessage]	Макет успешно экспортирован как "{name}"
+K45::WE.vuio[cityLayoutsTab.exportXml.text]	Введите имя файла, в который будет экспортирован этот шаблон. Если файл с таким именем уже есть, будет добавлен суффикс, чтобы не перезаписать существующий
+K45::WE.vuio[cityLayoutsTab.exportXml.title]	Экспорт в XML
+K45::WE.vuio[cityLayoutsTab.rename]	Переименовать
+K45::WE.vuio[cityLayoutsTab.renameDialog.text]	Введите новое имя для этого шаблона
+K45::WE.vuio[cityLayoutsTab.renameDialog.title]	Переименовать макет
+K45::WE.vuio[cityLayoutsTab.usages]	Использования в экземплярах шаблонов
+K45::WE.vuio[formulaeEditor.addDialog.title]	Добавить новый этап
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_component]	Компонент: {0}
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_field]	Поле: {1} (Тип = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_instanceMethod]	Метод экземпляра: {1}() (Тип возврата = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_property]	Свойство: {1} (Тип = {0})
+K45::WE.vuio[formulaeEditor.addDialog.tooltip_staticMethod]	Статический метод: {0}.{1}(<previous stage value>) : {2}
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_0]	Игра
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_1]	Unity Engine
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_2]	CoUI
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_3]	System
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_4]	Мод
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_5]	Формулы
+K45::WE.vuio[formulaeEditor.addDialog.WEMemberSource_-1]	<Unknown>
+K45::WE.vuio[formulaeEditor.addDialog.loading]	Загрузка данных... Подождите
+K45::WE.vuio[formulaeEditor.addDialog.noWay]	Отсюда дальше идти некуда!
+K45::WE.vuio[formulaeEditor.addDialog.navigate]	Перейти через
+K45::WE.vuio[formulaeEditor.addDialog.runStatic]	Статический метод
+K45::WE.vuio[formulaeEditor.addDialog.pickAnyComponent]	Выбрать любой компонент
+K45::WE.vuio[formulaeEditor.addDialog.pickFromCurrent]	Компонент из текущего
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexingFieldLabel]	Номер индекса
+K45::WE.vuio[formulaeEditor.addDialog.arrayIndexing]	Индексация массива/списка
+K45::WE.vuio[formulaeEditor.addStageEnd]	Добавить этап в конец
+K45::WE.vuio[formulaeEditor.descType.componentGetter]	Получить компонент
+K45::WE.vuio[formulaeEditor.descType.fieldGetter]	Загрузить поле
+K45::WE.vuio[formulaeEditor.descType.parameterlessInstanceMethodCall]	Вызвать метод экземпляра
+K45::WE.vuio[formulaeEditor.descType.propertyGetter]	Получить свойство
+K45::WE.vuio[formulaeEditor.descType.staticMethod]	Вызов статического метода
+K45::WE.vuio[formulaeEditor.descType.arrayIndexing]	Индексация массива/списка
+K45::WE.vuio[formulaeEditor.editorFootnote]	Обратите внимание: формулу также можно копировать/редактировать/вставлять в окне редактора содержимого.
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysStringInfo]	Итоговый текст всегда будет иметь тип String
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysColorInfo]	Итоговый текст всегда будет иметь тип Color
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloatInfo]	Итоговый текст всегда будет иметь тип Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningString]	Неявное преобразование в String
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColor]	Неявное преобразование в Color
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat]	Неявное преобразование в Float
+K45::WE.vuio[formulaeEditor.implicitConversionWarningColorFail]	Неверный цвет! Всегда будет magenta (#FF00FF)
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloatFail]	Неверное число! Всегда будет Not a Number
+K45::WE.vuio[formulaeEditor.removeLastStage]	Удалить последний этап
+K45::WE.vuio[formulaeEditor.title]	Этапы формулы
+K45::WE.vuio[loadBtn]	Загрузить
+K45::WE.vuio[mainUi.tab.CityAtlases]	Атласы города
+K45::WE.vuio[mainUi.tab.CityFonts]	Шрифты города
+K45::WE.vuio[mainUi.tab.CityLayouts]	Макеты города
+K45::WE.vuio[mainUi.tab.PrefabTemplatesReplacements]	Настройка шаблонов префабов
+K45::WE.vuio[saveBtn]	Сохранить
+K45::WE.vuio[shaderProperties.dynamicObjectsDecalFilter]	Фильтр декалей для динамических объектов
+K45::WE.vuio[shaderProperties.supportBuildingDecals]	Поддержка декалей зданий
+K45::WE.vuio[shaderProperties.supportCreatureDecals]	Поддержка декалей существ
+K45::WE.vuio[shaderProperties.supportOtherDecals]	Поддержка прочих (???) декалей
+K45::WE.vuio[shaderProperties.supportRoadDecals]	Поддержка декалей дорог
+K45::WE.vuio[shaderProperties.supportTerrainDecals]	Поддержка декалей рельефа
+K45::WE.vuio[shaderProperties.title]	Свойства шейдера
+K45::WE.vuio[template.loadXmlDialog.dialogText]	Выберите файл макета для импорта.
+K45::WE.vuio[template.loadXmlDialog.error.1]	Не удалось загрузить файл. Проверьте путь и содержимое файла и попробуйте снова.
+K45::WE.vuio[template.loadXmlDialog.title]	Загрузить из XML
+K45::WE.vuio[template.saveCityDialog.error.1]	Этот узел нельзя сохранить как городской шаблон, так как у него есть дочерний элемент типа Template. Городские шаблоны могут состоять только из узлов Text и Image.
+K45::WE.vuio[template.saveCityDialog.dialogText]	Введите имя, под которым будет сохранён шаблон. Это имя связывает элементы-заполнители с этим макетом (задаётся в поле имени элемента-заполнителя)
+K45::WE.vuio[template.saveCityDialog.title]	Сохранить как шаблон текущего города
+K45::WE.vuio[textHierarchyWindow.addEmptyChild]	Добавить пустой как дочерний
+K45::WE.vuio[textHierarchyWindow.addEmptyRoot]	Добавить пустой в корень
+K45::WE.vuio[textHierarchyWindow.addEmptySibling]	Добавить пустой как соседний
+K45::WE.vuio[textHierarchyWindow.addItem]	Добавить узел...
+K45::WE.vuio[textHierarchyWindow.clearClipboard]	Очистить буфер обмена
+K45::WE.vuio[textHierarchyWindow.confirmOverrideCityTemplateQuestion]	Городской шаблон с таким именем уже существует. Перезаписать?
+K45::WE.vuio[textHierarchyWindow.copiedInfoSuffix]	БУДЕТ СКОПИРОВАНО
+K45::WE.vuio[textHierarchyWindow.copy]	Копировать
+K45::WE.vuio[textHierarchyWindow.cut]	Вырезать
+K45::WE.vuio[textHierarchyWindow.cuttedInfoSuffix]	БУДЕТ ВЫРЕЗАНО
+K45::WE.vuio[textHierarchyWindow.delete]	Удалить элемент
+K45::WE.vuio[textHierarchyWindow.exportLayoutAsDefault]	Экспортировать выбранное как стандартный макет префаба
+K45::WE.vuio[textHierarchyWindow.exportLayoutXml]	Экспортировать выбранное как xml...
+K45::WE.vuio[textHierarchyWindow.exportOrSave]	Экспорт/сохранение...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asChild]	Импортировать макет из xml как дочерний...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.asSibling]	Импортировать макет из xml как соседний...
+K45::WE.vuio[textHierarchyWindow.importLayoutXml.toRoot]	Импортировать макет из xml в корень...
+K45::WE.vuio[textHierarchyWindow.importOrLoad]	Импорт/загрузка...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asChild]	Загрузить из городского шаблона как дочерний...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.asSibling]	Загрузить из городского шаблона как соседний...
+K45::WE.vuio[textHierarchyWindow.loadFromCityTemplate.toRoot]	Загрузить из городского шаблона в корень...
+K45::WE.vuio[textHierarchyWindow.pasteAsChildren]	...как дочерний текущего узла
+K45::WE.vuio[textHierarchyWindow.pasteAsSibling]	...как соседний текущего узла
+K45::WE.vuio[textHierarchyWindow.pasteAt]	Вставить...
+K45::WE.vuio[textHierarchyWindow.pasteAtRoot]	...в корень дерева элементов
+K45::WE.vuio[textHierarchyWindow.saveAsCityTemplate]	Сохранить как шаблон текущего города...
+K45::WE.vuio[textHierarchyWindow.title]	Дерево компонентов WE
+K45::WE.vuio[textValueSettings.atlas]	Атлас
+K45::WE.vuio[textValueSettings.contentType]	Тип содержимого
+K45::WE.vuio[textValueSettings.contentType.0]	Текст
+K45::WE.vuio[textValueSettings.contentType.1]	Изображение
+K45::WE.vuio[textValueSettings.contentType.2]	Заполнитель
+K45::WE.vuio[textValueSettings.contentType.4]	Белая текстура
+K45::WE.vuio[textValueSettings.fixedText]	Текст
+K45::WE.vuio[textValueSettings.fontFieldTitle]	Шрифт текста
+K45::WE.vuio[textValueSettings.formulae]	Формула
+K45::WE.vuio[textValueSettings.focusInFormulaePanel]	Фокус на панели формул
+K45::WE.vuio[textValueSettings.heightCm]	Базовая высота (см)
+K45::WE.vuio[textValueSettings.heightWidthCm]	Ширина × высота (см)
+K45::WE.vuio[textValueSettings.image]	Изображение
+K45::WE.vuio[textValueSettings.importNewFont]	Импорт шрифта
+K45::WE.vuio[textValueSettings.maxWidth]	Макс. ширина текста (м)
+K45::WE.vuio[textValueSettings.title]	Содержимое
+K45::WE.vuio[textValueSettings.useAbsoluteSize]	Редактировать абсолютный размер
+K45::WE.vuio[textValueSettings.useFormulae]	Переключить использование формул
+K45::WE.vuio[textValueSettings.widthCm]	Ширина (см)
+K45::WE.vuio[textValueSettings.widthDistortion]	Горизонтальное искажение
+K45::WE.vuio[toolOption.actions]	Действия
+K45::WE.vuio[toolOption.addText.tooltip]	Добавить текст
+K45::WE.vuio[toolOption.AppearenceBtn.tooltip]	Настройки внешнего вида
+K45::WE.vuio[toolOption.editingPlane]	Плоскость редактирования
+K45::WE.vuio[toolOption.editingPlane_XY.tooltip]	Движение по XY, вращение по Z (спереди)
+K45::WE.vuio[toolOption.editingPlane_XZ.tooltip]	Движение по XZ, вращение по Y (сверху)
+K45::WE.vuio[toolOption.editingPlane_ZY.tooltip]	Движение по ZY, вращение по X (справа)
+K45::WE.vuio[toolOption.itemName]	Имя
+K45::WE.vuio[toolOption.itemNamePlaceholder]	Имя городского макета
+K45::WE.vuio[toolOption.lockCamera.tooltip]	Зафиксировать камеру на области и угле плоскости редактирования
+K45::WE.vuio[toolOption.lockRotationView.tooltip]	Блокировать вращение камеры в фиксированном режиме
+K45::WE.vuio[toolOption.mousePrecision]	Точность мыши
+K45::WE.vuio[toolOption.mousePrecision_down.tooltip]	Уменьшить силу движений мыши при редактировании позиции/вращения текста
+K45::WE.vuio[toolOption.mousePrecision_up.tooltip]	Увеличить силу движений мыши при редактировании позиции/вращения текста
+K45::WE.vuio[toolOption.moveMode.descriptionBoth]	Движение в любом направлении
+K45::WE.vuio[toolOption.moveMode.descriptionHorizontal]	Только горизонтальное движение
+K45::WE.vuio[toolOption.moveMode.descriptionVertical]	Только вертикальное движение
+K45::WE.vuio[toolOption.moveMode.tooltip]	Переключайте режимы, чтобы блокировать/разблокировать ось на текущей плоскости. Сейчас:
+K45::WE.vuio[toolOption.picker.tooltip]	Выбрать другой объект
+K45::WE.vuio[toolOption.decalProjectionCube.tooltip]	Переключить куб проекции декали
+K45::WE.vuio[toolOption.position]	Позиция
+K45::WE.vuio[toolOption.removeText.tooltip]	Удалить текст
+K45::WE.vuio[toolOption.rotation]	Вращение
+K45::WE.vuio[toolOption.selectItem]	Выберите элемент
+K45::WE.vuio[toolOption.ShaderBtn.tooltip]	Свойства шейдера
+K45::WE.vuio[appearenceSettings.glassColor]	Базовый цвет/прозр. стекла
+K45::WE.vuio[appearenceSettings.glassRefraction]	Преломление стекла
+K45::WE.vuio[shaderProperties.shaderType]	Тип шейдера
+K45::WE.vuio[shaderProperties.shaderType.0]	По умолчанию
+K45::WE.vuio[shaderProperties.shaderType.1]	Стекло
+K45::WE.vuio[appearenceSettings.glassTint]	Поглощение оттенка
+K45::WE.vuio[appearenceSettings.glassClearness]	Прозрачность стекла
+K45::WE.vuio[appearenceSettings.colorMask1]	Цветовая маска №1
+K45::WE.vuio[appearenceSettings.colorMask2]	Цветовая маска №2
+K45::WE.vuio[appearenceSettings.colorMask3]	Цветовая маска №3
+K45::WE.vuio[appearenceSettings.normalStrength]	Сила нормалей
+K45::WE.vuio[appearenceSettings.glassThickness]	Толщина стекла
+::NTK45::WE.generatingAtlasesCache	WE: кэш атласов
+::NDK45::WE.generatingAtlasesCache	Обновление кэша атласов Write Everywhere
+::NDK45::WE.generatingAtlasesCache.deletingOld	Удаление старого кэша
+::NDK45::WE.generatingAtlasesCache.loadingFolders	Загрузка атласа {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Загрузка внутреннего атласа
+::NDK45::WE.generatingAtlasesCache.complete	Загрузка завершена
+::NTK45::WE.loadingPrefabTemplates	WE: стандартные макеты префабов
+::NDK45::WE.loadingPrefabTemplates	Загрузка стандартных макетов префабов
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Получение индексов всех префабов
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Индексы префабов загружены.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Очистка кэша...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Удаление старых шаблонов ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Поиск файлов...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Загрузка {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Загрузка завершена
+K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	Префаб с именем '{prefabName}' не загружен. Пропуск...
+K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Не удалось загрузить стандартный шаблон для префаба '{prefabName}'. Подробности в логе мода ({validationResults})
+::NTK45::WE.errorLoadingPrefabTemplates	WE: ошибка загрузки некоторых макетов префабов
+::NDK45::WE.errorLoadingPrefabTemplates	Нажмите для подробностей
+K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Некоторые файлы не загружены из‑за ошибок. Подробности в логе.
+K45::WE.vuio[cityAtlasesTab.usages]	Использования в экземплярах шаблонов
+K45::WE.vuio[cityAtlasesTab.imageCount]	Количество изображений
+K45::WE.vuio[cityAtlasesTab.textureSize]	Размер текстуры
+K45::WE.vuio[cityAtlasesTab.source]	Источник
+K45::WE.vuio[cityAtlasesTab.source.saveGame]	Сохранение/город
+K45::WE.vuio[cityAtlasesTab.source.libraryFolder]	Папка библиотеки
+K45::WE.vuio[cityAtlasesTab.delete]	Удалить из сохранения города
+K45::WE.vuio[cityAtlasesTab.export]	Экспорт
+K45::WE.vuio[cityAtlasesTab.addToSavegame]	Добавить в сохранение города
+K45::WE.vuio[cityAtlasesTab.export.title]	Экспорт атласа
+K45::WE.vuio[cityAtlasesTab.export.text]	Введите имя папки экспорта
+K45::WE.vuio[cityAtlasesTab.export.successMessage]	Атлас успешно экспортирован как "{name}" в папку экспорта атласов
+K45::WE.vuio[cityAtlasesTab.export.goToFileFolder]	Перейти к папке экспорта атласов
+K45::WE.vuio[cityAtlasesTab.export.back]	Назад
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.title]	Добавить атлас в это сохранение
+K45::WE.vuio[cityAtlasesTab.addToCityDialog.text]	Введите имя этого атласа внутри сохранения. Чтобы заменить существующий атлас в сохранении, сначала удалите текущую версию.
+K45::WE.vuio[cityAtlasesTab.confirmDeleteText]	Удалить атлас '{name}' из сохранения?\n\nВнимание: это не удалит файлы на диске. Если в локальной папке есть атлас с тем же именем, он заменит удалённый.
+K45::WE.vuio[cityAtlasesTab.localAtlasesSection]	Атласы локальной папки
+K45::WE.vuio[cityAtlasesTab.cityAtlasesSection]	Атласы сохранения
+K45::WE.vuio[cityAtlasesTab.noCityAtlases]	<Нет атласов в сохранении>
+K45::WE.vuio[cityAtlasesTab.noLocalAtlases]	<В локальной папке атласов не найдено подпапок>
+K45::WE.vuio[formulaeTitleName.material.0.MainColor]	Основной цвет
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveColor]	Цвет свечения
+K45::WE.vuio[formulaeTitleName.material.0.GlassColor]	???
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask1]	Цветовая маска №1
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask2]	Цветовая маска №2
+K45::WE.vuio[formulaeTitleName.material.0.ColorMask3]	Цветовая маска №3
+K45::WE.vuio[formulaeTitleName.material.0.Metallic]	Металличность
+K45::WE.vuio[formulaeTitleName.material.0.Smoothness]	Гладкость
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveIntensity]	Интенсивность свечения
+K45::WE.vuio[formulaeTitleName.material.0.CoatStrength]	Сила покрытия
+K45::WE.vuio[formulaeTitleName.material.0.EmissiveExposureWeight]	Экспозиция свечения
+K45::WE.vuio[formulaeTitleName.material.0.GlassRefraction]	???
+K45::WE.vuio[formulaeTitleName.material.0.NormalStrength]	???
+K45::WE.vuio[formulaeTitleName.material.0.GlassThickness]	???
+K45::WE.vuio[formulaeTitleName.material.1.MainColor]	Основной цвет
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveColor]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassColor]	Базовый цвет/прозр. стекла
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask1]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask2]	???
+K45::WE.vuio[formulaeTitleName.material.1.ColorMask3]	???
+K45::WE.vuio[formulaeTitleName.material.1.Metallic]	Поглощение оттенка
+K45::WE.vuio[formulaeTitleName.material.1.Smoothness]	Прозрачность стекла
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveIntensity]	???
+K45::WE.vuio[formulaeTitleName.material.1.CoatStrength]	Базовый цвет/прозр. стекла
+K45::WE.vuio[formulaeTitleName.material.1.EmissiveExposureWeight]	???
+K45::WE.vuio[formulaeTitleName.material.1.GlassRefraction]	Преломление стекла
+K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Сила нормалей
+K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Толщина стекла
+K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Текстовое содержимое
+K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Изображение атласа
+::NDK45::WE.generatingAtlasesCacheMod.loading	Загрузка атласа {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Атлас {atlasName} загружен
+::NDK45::WE.generatingAtlasesCacheMod.error	Ошибка загрузки атласа {atlasName} из мода '{mod}'
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Атлас мода {mod}
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Ошибка загрузки атласа из другого мода
+K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	Атлас <{atlasName}> мода <{mod}> не удалось загрузить. Обратитесь к автору <{mod}> за поддержкой.\n\nПодробности ошибки:
+K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Шрифты из модов
+K45::WE.vuio[cityLayoutsTab.addTemplateXmlDialog.templateFromMods]	Шаблоны из модов
+K45::WE.vuio[cityAtlasesTab.modTitlePattern]	{ModName} (мод)
+K45::WE.vuio[prefabTemplatesReplacementsTab.currentCitySourceTitle]	<Текущий город>
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplace]	Шрифты для замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplace]	Атласы для замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplace]	Подшаблоны для замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.fontsToReplaceTab]	Шрифты
+K45::WE.vuio[prefabTemplatesReplacementsTab.atlasToReplaceTab]	Атласы
+K45::WE.vuio[prefabTemplatesReplacementsTab.subtemplatesToReplaceTab]	Подшаблоны
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveBtn]	Сохранить настройки замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadBtn]	Загрузить настройки замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogTitle]	Сохранить замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.saveSettingsDialogText]	Введите имя файла для сохранения текущих настроек замены.
+K45::WE.vuio[prefabTemplatesReplacementsTab.confirmOverrideText]	Файл уже существует. Заменить?
+K45::WE.vuio[prefabTemplatesReplacementsTab.savedAtDialogTemplate]	Сохранено в файл:\n{path}
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogTitle]	Загрузить замены
+K45::WE.vuio[prefabTemplatesReplacementsTab.loadSettingsDialogText]	Выберите файл замен для загрузки.
+K45::WE.vuio[prefabTemplatesReplacementsTab.goToSavedReplacementsFolder]	Перейти к папке сохранённых замен
+K45::WE.vuio[textValueSettings.decalAreaThickness]	Ширина зоны контакта декали
+K45::WE.vuio[shaderProperties.shaderType.2]	Декаль (только изображение, текст и белая текстура)
+K45::WE.vuio[shaderProperties.useOn.dynamicObjectsDecalFilter]	Накладывать на сетки динамических объектов
+K45::WE.vuio[shaderProperties.useOn.supportBuildingDecals]	Накладывать на сетки зданий
+K45::WE.vuio[shaderProperties.useOn.supportCreatureDecals]	Накладывать на сетки существ
+K45::WE.vuio[shaderProperties.useOn.supportOtherDecals]	Накладывать на прочие сетки
+K45::WE.vuio[shaderProperties.useOn.supportRoadDecals]	Накладывать на сетки дорог
+K45::WE.vuio[shaderProperties.useOn.supportTerrainDecals]	Накладывать на сетки рельефа
+K45::WE.vuio[appearenceSettings.affectSmoothness]	Влияет на гладкость
+K45::WE.vuio[appearenceSettings.useGlobalLight]	Использовать глобальный свет
+K45::WE.vuio[appearenceSettings.affectAO]	Влияет на ambient occlusion
+K45::WE.vuio[appearenceSettings.affectEmission]	Влияет на свечение
+K45::WE.vuio[appearenceSettings.drawOrder]	Порядок отрисовки
+K45::WE.vuio[toolOption.pivot]	Опора позиции
+K45::WE.vuio[toolOption.pivot_Left.tooltip]	Слева
+K45::WE.vuio[toolOption.pivot_Center.tooltip]	По центру
+K45::WE.vuio[toolOption.pivot_Right.tooltip]	Справа
+K45::WE.vuio[toolOption.pivot_Top.tooltip]	Сверху
+K45::WE.vuio[toolOption.pivot_Middle.tooltip]	Посередине
+K45::WE.vuio[toolOption.pivot_Bottom.tooltip]	Снизу
+K45::WE.vuio[formulaeError]	Ошибка в формуле
+K45::WE.vuio[formulaeError.1]	Тип компонента не найден для {0}
+K45::WE.vuio[formulaeError.3]	Член {0} не найден в типе компонента {1}
+K45::WE.vuio[formulaeError.4]	Компоненты можно получать только из Entity
+K45::WE.vuio[formulaeError.5]	Найдено несколько компонентов с именем {0}
+K45::WE.vuio[formulaeError.6]	Каждый блок получения компонента должен быть парой имени компонента и навигации по полю, разделённых точкой с запятой
+K45::WE.vuio[formulaeError.8]	Класс или метод не найден.
+K45::WE.vuio[formulaeError.9]	Класс или метод соответствует более чем одному результату. Уточните запрос.\n({0}::{1} `{2}`)
+K45::WE.vuio[formulaeError.10]	Тип члена {1} не является списком или массивом (индексация {0})
+K45::WE.vuio[formulaeError.11]	Неверная арифметическая операция: {0} {1} {2} (запятая — десятичный разделитель)
+K45::WE.vuio[layoutVariables.title]	Переменные макета
+K45::WE.vuio[layoutVariables.key]	Ключ
+K45::WE.vuio[layoutVariables.value]	Значение
+K45::WE.vuio[layoutVariables.addVariable]	Добавить переменную
+K45::WE.vuio[layoutVariables.removeVariable]	Удалить переменную
+K45::WE.vuio[layoutVariables.noVariablesLbl]	Переменные не зарегистрированы
+K45::WE.vuio[toolOption.VariablesBtn.tooltip]	Настройки переменных
+K45::WE.vuio[toolOption.InstancingBtn.tooltip]	Настройки инстансинга
+K45::WE.vuio[instancingSettings.title]	Настройки инстансинга
+K45::WE.vuio[instancingSettings.showWhenLabel]	Показывать когда
+K45::WE.vuio[instancingSettings.showWhenTooltip]	Этот компонент макета и все его потомки будут отрисовываться только если значение формулы больше 0.
+K45::WE.vuio[instancingSettings.showWhenAlways]	Всегда
+K45::WE.vuio[formulaeTitleName.transform.MustDrawFn]	Отрисовывать, если больше 0
+K45::WE.vuio[formulaeError.255]	Тип возврата несовместим
+K45::WE.vuio[instancingSettings.arraysOnlyForTemplates]	Массивы доступны только для заполнителей шаблонов
+K45::WE.vuio[instancingSettings.arrayTitle]	Массивы
+K45::WE.vuio[instancingSettings.arrayInstances]	Экземпляры по осям
+K45::WE.vuio[instancingSettings.arrayDistanceCm]	Зазор между экземплярами (см)
+K45::WE.vuio[instancingSettings.arrayGrowthOrder]	Порядок создания по осям
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XYZ]	XYZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.XZY]	XZY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YXZ]	YXZ
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.YZX]	YZX
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZXY]	ZXY
+K45::WE.vuio[instancingSettings.arrayGrowthOrder.ZYX]	ZYX
+K45::WE.vuio[instancingSettings.arrayInfo]	Внутри шаблона текущий индекс можно получить через переменную "$idx" (без кавычек)
+K45::WE.vuio[cityFontsTab.cleanCache]	Очистить кэшированные тексты
+K45::WE.vuio[formulaeEditor.addDialog.mathOperation]	Математическая операция
+K45::WE.vuio[formulaeEditor.descType.mathOperation]	Математическая операция
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationValue]	Значение
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationType]	Операция
+K45::WE.vuio[mathOperationType.ADD]	Сложение
+K45::WE.vuio[mathOperationType.SUBTRACT]	Вычитание
+K45::WE.vuio[mathOperationType.MULTIPLY]	Умножение
+K45::WE.vuio[mathOperationType.DIVIDE]	Деление
+K45::WE.vuio[formulaeEditor.mathOp.force.Float]	Принудительно сделать результат типом с плавающей точкой
+K45::WE.vuio[formulaeEditor.addDialog.mathOperationForceDecimals]	Принудительно сделать результат типом с плавающей точкой
+K45::WE.vuio[instancingSettings.totalInstancesCount]	Общее число экземпляров
+K45::WE.vuio[instancingSettings.zPivot]	Опора по оси Z
+K45::WE.vuio[instancingSettings.axisAlignment]	Выравнивание последней линии
+K45::WE.vuio[instancingSettings.pivotZ.Front]	Спереди
+K45::WE.vuio[instancingSettings.pivotZ.Middle]	Посередине
+K45::WE.vuio[instancingSettings.pivotZ.Back]	Сзади
+K45::WE.vuio[instancingSettings.placingAlignment.Start]	Начало
+K45::WE.vuio[instancingSettings.placingAlignment.Center]	Центр
+K45::WE.vuio[instancingSettings.placingAlignment.End]	Конец
+K45::WE.vuio[instancingSettings.placingAlignment.Justified]	По ширине
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
+K45::WE.vuio[textValueSettings.scaleByAxis]	Масштаб по осям
+K45::WE.vuio[textValueSettings.contentType.5]	Матричный трансформатор
+K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	Итоговый текст всегда будет иметь тип Float3
+K45::WE.vuio[formulaeEditor.implicitConversionWarningFloat3Fail]	Неявное преобразование в Float3
+K45::WE.vuio[textValueSettings.offsetPosition]	Смещение позиции (м)
+K45::WE.vuio[textValueSettings.offsetRotation]	Смещение вращения (°)
+K45::WE.vuio[textValueSettings.resizeHeightOnTextOverflow]	Изменять высоту при переполнении текста
+K45::WE.vuio[mathOperationType.MODULUS]	Модуль (остаток от деления)
+K45::WE.vuio[mathOperationType.EQUALS]	Равно
+K45::WE.vuio[mathOperationType.GREATER]	Больше чем
+K45::WE.vuio[mathOperationType.LESSER]	Меньше чем
+K45::WE.vuio[mathOperationType.AND]	Логическое И
+K45::WE.vuio[mathOperationType.OR]	Логическое ИЛИ
+K45::WE.vuio[mathOperationType.XOR]	Исключающее ИЛИ
+K45::WE.vuio[mathOperationType.NOT]	Логическое НЕ
+K45::WE.vuio[textValueSettings.childrenRefersToFrontFace]	Дочерние элементы относительно передней грани
+K45::WE.vuio[textValueSettings.contentType.6]	Белый куб
+K45::WE.vuio[textValueSettings.dimensions]	Размеры (Ш×В×Г) (см)
+K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	Выбрать из иерархии модулей префаба
+K45::WE.vuio[textValueSettings.flipZ]	Отразить ось Z
+::NTK45::WE.loadingLocalMeshes	[WE] Локальные меши
+::NDK45::WE.loadingLocalMeshes	Начало загрузки
+::LMeshesFolder	Перейти к папке мешей
+::DMeshesFolder	В этой папке хранятся OBJ-файлы, которые мод может загружать как 3D-модели в игре
+::LMeshesRefresh	Перезагрузить меши
+::DMeshesRefresh	Перезагрузить все 3D-модели из папки мешей
+::GMeshes	Пользовательские меши
+K45::WE.vuio[textValueSettings.mesh]	Меш
+K45::WE.vuio[textValueSettings.defaultPlane]	<Плоскость по умолчанию>
+::NTK45::WE.errorLoadingAtlasesCache	[WE] Ошибка загрузки некоторых локальных изображений
+::NDK45::WE.errorLoadingAtlasesCache	Нажмите, чтобы посмотреть подробности
+K45::WE.ATLAS_MANAGER[errorDialogHeader]	Некоторые изображения не удалось загрузить при создании атласов.
+::NTK45::WE.errorLoadingModuleAtlasesCache	Ошибка загрузки атласа {atlasName} из мода '{mod}'
+::NDK45::WE.errorLoadingModuleAtlasesCache	Нажмите, чтобы посмотреть подробности
+K45::WE.vuio[appearenceSettings.metallicOpacity]	Непрозрачность металличности
+K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	Параметры
+K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	Движение по XY, вращение по Z (сзади)
+K45::WE.vuio[toolOption.editingPlane_BackZY.tooltip]	Движение по ZY, вращение по X (слева)
+K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	Движение по XZ, вращение по Y (снизу)
+K45::WE.vuio[toolOption.planeTilt.up]	Увеличить наклон фиксированной камеры (положительный показывает грань по умолчанию)
+K45::WE.vuio[toolOption.planeTilt.down]	Уменьшить наклон фиксированной камеры (положительный показывает грань по умолчанию)
+K45::WE.vuio[shaderProperties.renderBackface]	Отрисовывать заднюю грань
+::BK45_WE_InstanceNavZNext	Навигация по массиву: Z+ (следующий)
+::BK45_WE_InstanceNavZPrev	Навигация по массиву: Z− (предыдущий)
+::BK45_WE_InstanceNavXNext	Навигация по массиву: X+ (следующий)
+::BK45_WE_InstanceNavXPrev	Навигация по массиву: X− (предыдущий)
+::BK45_WE_InstanceNavYNext	Навигация по массиву: Y+ (следующий)
+::BK45_WE_InstanceNavYPrev	Навигация по массиву: Y− (предыдущий)
+::LActionInstanceNavZNext	Массив Z+ (следующий)
+::DActionInstanceNavZNext	Переместить камеру к следующему экземпляру вдоль оси Z массива
+::LActionInstanceNavZPrev	Массив Z− (предыдущий)
+::DActionInstanceNavZPrev	Переместить камеру к предыдущему экземпляру вдоль оси Z массива
+::LActionInstanceNavXNext	Массив X+ (следующий)
+::DActionInstanceNavXNext	Переместить камеру к следующему экземпляру вдоль оси X массива
+::LActionInstanceNavXPrev	Массив X− (предыдущий)
+::DActionInstanceNavXPrev	Переместить камеру к предыдущему экземпляру вдоль оси X массива
+::LActionInstanceNavYNext	Массив Y+ (следующий)
+::DActionInstanceNavYNext	Переместить камеру к следующему экземпляру вдоль оси Y массива
+::LActionInstanceNavYPrev	Массив Y− (предыдущий)
+::DActionInstanceNavYPrev	Переместить камеру к предыдущему экземпляру вдоль оси Y массива
+::BK45_WE_TreeNavNext	Дерево: выбрать следующий элемент
+::BK45_WE_TreeNavPrev	Дерево: выбрать предыдущий элемент
+::BK45_WE_TreeToggleFold	Дерево: свернуть/развернуть элемент
+::BK45_WE_TreeDelete	Дерево: удалить элемент (с подтверждением)
+::BK45_WE_TreeFoldAll	Дерево: свернуть всё
+::BK45_WE_TreeUnfoldAll	Дерево: развернуть всё
+::LActionTreeNavNext	Дерево: следующий элемент
+::DActionTreeNavNext	Переместить выделение на следующий видимый элемент в дереве макета (Page Down)
+::LActionTreeNavPrev	Дерево: предыдущий элемент
+::DActionTreeNavPrev	Переместить выделение на предыдущий видимый элемент в дереве макета (Page Up)
+::LActionTreeToggleFold	Дерево: переключить свёрнутость
+::DActionTreeToggleFold	Свернуть или развернуть текущий выбранный элемент в дереве макета (Space)
+::LActionTreeDelete	Дерево: удалить элемент
+::DActionTreeDelete	Показать диалог подтверждения удаления текущего выбранного элемента в дереве макета (Delete)
+::LActionTreeFoldAll	Дерево: свернуть всё
+::DActionTreeFoldAll	Свернуть все элементы в дереве макета (Home)
+::LActionTreeUnfoldAll	Дерево: развернуть всё
+::DActionTreeUnfoldAll	Рекурсивно развернуть все элементы в дереве макета (End)
+K45::WE.vuio[instancingSettings.instanceNavTitle]	Навигация по экземплярам массива
+K45::WE.vuio[instancingSettings.instanceNav.x]	Ось X
+K45::WE.vuio[instancingSettings.instanceNav.y]	Ось Y
+K45::WE.vuio[instancingSettings.instanceNav.z]	Ось Z
+K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	Удалить этот элемент?
+K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	Отмена
+::GArrayItemView	Экземпляр элемента (массив)
+::GItemTreeNavigation	Элемент дерева (иерархия макета)
+K45::WE.vuio[textValueSettings.contentType.7]	Проп из игры
+K45::WE.vuio[textValueSettings.gamePropName]	Имя префаба
+K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Имя пропа
+K45::WE.vuio[formulaeEditor.addDialog.inputString]	Начальный текст
+K45::WE.formulaCategory[BelzontWE]	Write Everywhere
+K45::WE.formulaCategory[BelzontWE.Instancing]	Инстансинг
+K45::WE.formulaCategory[BelzontWE.Localization]	Локализация
+K45::WE.formulaCategory[BelzontWE.Variables]	Переменные
+K45::WE.formulaCategory[BelzontWE.Attached]	Прикреплённые пропы
+K45::WE.formulaCategory[BelzontWE.Building]	Здания
+K45::WE.formulaCategory[BelzontWE.Calendar]	Календарь
+K45::WE.formulaCategory[BelzontWE.City]	Город
+K45::WE.formulaCategory[BelzontWE.Effects]	Эффекты
+K45::WE.formulaCategory[BelzontWE.Module]	Модули WE
+K45::WE.formulaCategory[BelzontWE.Parameter]	Параметры
+K45::WE.formulaCategory[BelzontWE.Renter]	Арендаторы
+K45::WE.formulaCategory[BelzontWE.Road]	Дороги
+K45::WE.formulaCategory[BelzontWE.Route]	Маршруты
+K45::WE.formulaCategory[BelzontWE.Utilities]	Утилиты
+K45::WE.formulaCategory[BelzontWE.Vehicle]	Транспорт
+K45::WE.vuio[toolOption.keysHelp.tooltip]	Справка по горячим клавишам
+K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Форматирование чисел
+K45::WE.formulaCategory[BelzontWE.Vectors]	Векторы
+::LFormulaeUnfreezeAll	Принудительно разморозить все формулы
+::DFormulaeUnfreezeAll	Снять метку заморозки формул со всех текстовых элементов Write Everywhere. Членство в группах обновления сохраняется; макеты обновятся при следующей естественной проверке формул.
+K45::WE.vuio[updateGroups.title]	Группы обновления
+K45::WE.vuio[updateGroups.hexColumn]	Id
+K45::WE.vuio[updateGroups.labelColumn]	Метка
+K45::WE.vuio[updateGroups.addHex]	Добавить hex id
+K45::WE.vuio[updateGroups.addRegistered]	Добавить зарегистрированную группу
+K45::WE.vuio[updateGroups.noGroupsLbl]	У этого элемента нет групп обновления.
+K45::WE.vuio[updateGroups.inheritedFromParent]	Заморозка унаследована от родителя — локальные группы здесь не редактируются.
+K45::WE.vuio[updateGroups.remove]	Удалить
+K45::WE.vuio[updateGroups.unionSuggestions]	Объединить предложения формул
+K45::WE.vuio[updateGroups.invalidHex]	Неверный hex id
+K45::WE.vuio[toolOption.UpdateGroupsBtn.tooltip]	Группы обновления
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	Распространить заморозку на дочерние
+K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	Если включено, дочерние элементы пропускают формулы, пока эта ветка заморожена.
+K45::WE.vuio[updateGroups.0x00000000]	Никогда не обновляется
+K45::WE.vuio[updateGroups.0x00000001]	Эффект ночного освещения
+K45::WE.vuio[updateGroups.0x00000101]	Минута часов
+K45::WE.vuio[updateGroups.0x00000102]	Дата календаря
+K45::WE.vuio[updateGroups.0x00000201]	Локаль игры
+K45::WE.vuio[updateGroups.0x00000202]	Культура форматирования WE
+K45::WE.vuio[updateGroups.0x00000301]	Левостороннее движение
+K45::WE.vuio[updateGroups.0x00000302]	Название города
+K45::WE.vuio[updateGroups.0x00000303]	Тема города
+K45::WE.vuio[updateGroups.0x00000304]	Стихийные бедствия
+K45::WE.vuio[updateGroups.0x00000305]	Разблокировать всё
+K45::WE.vuio[updateGroups.0x00000306]	Неограниченные деньги
+K45::WE.vuio[updateGroups.0x00000307]	Разблокировать клетки карты
+K45::WE.vuio[updateGroups.0x00000308]	Население
+K45::WE.vuio[updateGroups.0x00000309]	Деньги города
+K45::WE.vuio[updateGroups.0x0000030A]	Опыт города
+K45::WE.vuio[updateGroups.0x00000401]	Загруженные моды
+K45::WE.vuio[updateGroups.0x00000501]	Кадр симуляции
+K45::WE.vuio[updateGroups.0x00001001]	Номер маршрута
+K45::WE.vuio[updateGroups.0x00001002]	Точки маршрута
+K45::WE.vuio[updateGroups.0x00001003]	Пункт назначения маршрута
+K45::WE.vuio[updateGroups.0x00001004]	Цвет маршрута
+K45::WE.vuio[updateGroups.0x00001101]	Цель транспорта
+K45::WE.vuio[updateGroups.0x00001102]	Идентичность транспорта
+K45::WE.vuio[updateGroups.0x00001103]	Состав транспорта
+K45::WE.vuio[updateGroups.0x00001104]	Назначенная линия
+K45::WE.vuio[updateGroups.0x00001201]	Адрес здания
+K45::WE.vuio[updateGroups.0x00001202]	Основной арендатор
+K45::WE.vuio[updateGroups.0x00001301]	Стоимость торговли компании
+K45::WE.vuio[updateGroups.0x00001401]	Доп. данные узла дороги
+K45::WE.vuio[updateGroups.0x00001402]	Агрегация дороги
+K45::WE.vuio[updateGroups.0x00001403]	Прикреплённая родительская сеть
+K45::WE.vuio[updateGroups.0x00001501]	Отображаемое имя сущности
+K45::WE.vuio[updateGroups.0x00001502]	Цветовые каналы меша
