@@ -1,0 +1,77 @@
+# [0139] FNMAP-obs-0x02-Locale-GameLocale-WeFormatCulture
+
+**Developed by:** 
+
+## Reference
+
+RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x02-locale-culture.md
+RefsLibrary/2026091618_psl-builtin-update-groups/08-task-inventory.md
+
+## User Story
+
+> Acting as **a WE layout author**, I want **GameLocale and WeFormatCulture Refresh wired to dictionary rebuild and format-culture setter**, so that I **translated and culture-formatted layouts thaw when the game dictionary or WE format culture changes**.
+
+---
+
+## Background
+
+Global observer FNMAP-obs-0x02 Locale/culture. No poll system: GameLocale via direct EnqueueExact in onActiveDictionaryChanged (always); WeFormatCulture via setter dedupe + enqueue on invalid culture attempt. No auto-sync FormatCulture ↔ game locale. Soft prereq for named-entity locale thaw (0x15).
+
+---
+
+## Definition of Ready (DoR)
+
+- [ ] FNMAP-01 [0134] GameLocale / WeFormatCulture ids
+- [ ] FNMAP-02 [0135] translate/format/name formulae annotated (preferred)
+- [ ] feature-0x02-locale-culture.md Settled table accepted
+
+---
+
+## Acceptance Criteria / Definition of Done (DoD)
+
+- [ ] GameLocale: handler on LocalizationManager.onActiveDictionaryChanged always EnqueueExact(GameLocale) even if locale id unchanged
+- [ ] WeFormatCulture: enqueue in culture setter only when culture string actually changes; also enqueue on invalid-culture attempt (fallback en-US)
+- [ ] FormatCulture remains independent of game locale (no auto-sync)
+- [ ] Unsubscribe/dispose paths correct if subscriptions added
+- [ ] Compile succeeds after user builds solution
+
+---
+
+## Implementation Notes
+
+1. Direct event enqueue — no GetUpdateInterval
+2. Wire near existing WE locale/format culture settings
+3. Soft dependency for FNMAP-obs-0x15 name thaw under locale switch
+
+---
+
+## Risk Assessment
+
+| Risk | Likelihood | Mitigation |
+|------|-----------|------------|
+| Dictionary rebuild without id change missed thaw | low | Always enqueue on dictionary rebuild — correct over-thaw |
+
+---
+
+## Related Tasks
+
+### Depends on
+
+- #0134
+- #0135
+
+### Is dependent for
+
+- #0148
+
+### Is related to
+
+- #0138
+
+### Groups with
+
+- FNMAP-obs-G
+
+## Other Notes
+
+Epic psl-fnmap. Size M. Global. Order G2. Backlog N. Soft prereq for 0x15.

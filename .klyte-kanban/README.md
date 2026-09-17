@@ -200,5 +200,5 @@ Run `kk schema task` to see the full JSON schema.
 
 ## Mutable data
 
-- Last task ID: 0138
+- Last task ID: 0139
 - Last sprint number: 016
