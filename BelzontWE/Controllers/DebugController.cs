@@ -35,6 +35,8 @@ namespace BelzontWE.Controllers
             eventCaller($"{PREFIX}createSpecialMeshBRI", CreateSpecialMeshBRI);
             eventCaller($"{PREFIX}refreshUpdateGroups", RefreshUpdateGroups);
             eventCaller($"{PREFIX}refreshUpdateGroupByMask", RefreshUpdateGroupByMask);
+            eventCaller($"{PREFIX}refreshUpdateGroupsForEntity", RefreshUpdateGroupsForEntity);
+            eventCaller($"{PREFIX}refreshUpdateGroupByMaskForEntity", RefreshUpdateGroupByMaskForEntity);
             eventCaller($"{PREFIX}formulaeUnfreezeAll", FormulaeUnfreezeAll);
             eventCaller($"{PREFIX}isFormulaeFrozen", IsFormulaeFrozen);
         }
@@ -49,6 +51,18 @@ namespace BelzontWE.Controllers
         private void RefreshUpdateGroupByMask(uint b, uint f)
         {
             WEUpdateGroupSystem.Instance?.EnqueueMask(b, f);
+        }
+
+        /// <summary>FNMAP-03 playtest: entity-scoped exact RefreshGroup.</summary>
+        private void RefreshUpdateGroupsForEntity(Entity subject, uint[] updateGroupIds)
+        {
+            WEUpdateGroupSystem.Instance?.EnqueueExact(subject, updateGroupIds ?? Array.Empty<uint>());
+        }
+
+        /// <summary>FNMAP-03 playtest: entity-scoped RefreshGroupByMask.</summary>
+        private void RefreshUpdateGroupByMaskForEntity(Entity subject, uint b, uint f)
+        {
+            WEUpdateGroupSystem.Instance?.EnqueueMask(subject, b, f);
         }
 
         /// <summary>PSL-08 playtest: same path as ModData FormulaeUnfreezeAll.</summary>

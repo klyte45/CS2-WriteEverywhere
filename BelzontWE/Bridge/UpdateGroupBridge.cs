@@ -20,6 +20,12 @@ namespace BelzontWE.Bridge
         public static void RefreshGroupByMask(uint b, uint f)
             => ResolveSystem()?.EnqueueMask(b, f);
 
+        public static void RefreshGroup(Entity subject, params uint[] updateGroupIds)
+            => ResolveSystem()?.EnqueueExact(subject, updateGroupIds);
+
+        public static void RefreshGroupByMask(Entity subject, uint b, uint f)
+            => ResolveSystem()?.EnqueueMask(subject, b, f);
+
         public static Dictionary<uint, string> GetRegisteredUpdateGroups()
         {
             var snap = WEUpdateGroupRegistry.SnapshotRegisteredLocales();

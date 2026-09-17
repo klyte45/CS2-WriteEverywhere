@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System.Reflection;
+using Unity.Entities;
 
 namespace BelzontWE.Tests.Systems
 {
@@ -65,10 +66,30 @@ namespace BelzontWE.Tests.Systems
             var exact = WEUpdateGroupMaskCondition.Exact(0xA1B20005);
             Assert.IsTrue(exact.Matches(0xA1B20005));
             Assert.IsFalse(exact.Matches(0xA1B20006));
+            Assert.AreEqual(Entity.Null, exact.Subject);
 
             var mask = new WEUpdateGroupMaskCondition { Base = 0xA1B20000, Flags = 0xFFFF0000 };
             Assert.IsTrue(mask.Matches(0xA1B20005));
             Assert.IsFalse(mask.Matches(0x00B20005));
+        }
+
+        [Test]
+        public void MaskCondition_ExactWithSubject_PreservesEntity()
+        {
+            var subject = new Entity { Index = 42, Version = 7 };
+            var exact = WEUpdateGroupMaskCondition.Exact(subject, 0x00001001);
+            Assert.AreEqual(subject, exact.Subject);
+            Assert.IsTrue(exact.Matches(0x00001001));
+            Assert.IsFalse(exact.Equals(WEUpdateGroupMaskCondition.Exact(0x00001001)));
+        }
+
+        [Test]
+        public void DomainBinder_FeatureBands()
+        {
+            Assert.IsFalse(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.DayNightEffect));
+            Assert.IsTrue(WEUpdateGroupDomainBinder.IsGlobalScoped((uint)WEBuiltinUpdateGroups.SimulationFrame));
+            Assert.IsTrue(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.RouteNumber));
+            Assert.IsTrue(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.MeshColorChannels));
         }
 
         [Test]

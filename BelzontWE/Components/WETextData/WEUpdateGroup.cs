@@ -31,6 +31,7 @@ namespace BelzontWE
             {
                 if (em.HasBuffer<WEUpdateGroup>(entity))
                     em.RemoveComponent<WEUpdateGroup>(entity);
+                WEUpdateGroupDomain.Clear(em, entity);
                 return;
             }
 
@@ -53,6 +54,7 @@ namespace BelzontWE
                 {
                     if (em.HasBuffer<WEUpdateGroup>(entity))
                         em.RemoveComponent<WEUpdateGroup>(entity);
+                    WEUpdateGroupDomain.Clear(em, entity);
                     return;
                 }
 
