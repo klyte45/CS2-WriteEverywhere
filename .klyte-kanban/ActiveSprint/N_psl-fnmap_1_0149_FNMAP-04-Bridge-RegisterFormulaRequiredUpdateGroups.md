@@ -19,7 +19,7 @@ RefsLibrary/2026091518_pseudo-static-layout/07-default-groups-and-formula-hooks.
 
 ## Background
 
-WE module authors are discouraged from taking BelzontWE as a hard dependency, so they cannot apply WEFormulaAttribute / WEBuiltinFunctionAttribute defined in that assembly. Autosuggest still unions RequiredUpdateGroups from [WEFormula] on WE builtins via WEUpdateGroupFormulaAnnotations reflection; mod formula methods are discovered by signature/namespace scan but have no way to attach update-group metadata without those attribute types. UpdateGroupBridge today only registers namespaces/groups and RefreshGroup. Add a bridge API so soft-dependent mods register the same metadata the annotation path would provide, passing MethodInfo + RequiredUpdateGroups (and related params) explicitly — MethodInfo avoids overload/name-string mismatches.
+WE module authors are discouraged from taking BelzontWE as a hard dependency, so they cannot apply WEFormulaAttribute / WEBuiltinFunctionAttribute defined in that assembly. Autosuggest still unions RequiredUpdateGroups from [WEFormula] on WE builtins via WEUpdateGroupFormulaAnnotations reflection; mod formula methods are discovered by signature/namespace scan but have no way to attach update-group / Formulae-category metadata without those attribute types. UpdateGroupBridge today only registers namespaces/groups and RefreshGroup. Add bridge APIs so soft-dependent mods register the same metadata: (1) register the utility/host class (mirrors [WEBuiltinFunction] on BuiltinFn types — category for picker), then (2) register each formula MethodInfo + RequiredUpdateGroups. Method registration must fail unless the MethodInfo declaring type was class-registered first. MethodInfo avoids overload/name-string mismatches; signature must match the formula scanner rules.
 
 ---
 
@@ -41,6 +41,9 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 - [ ] Compile succeeds after user builds solution
 - [ ] Primary registration overload takes MethodInfo (not class/method name strings) plus RequiredUpdateGroups uint[]
 - [ ] Registration validates MethodInfo against the same formula-method rules as WEFormulaeHelper.IsValidFormulaMethod / FilterAvailableMethodsForFormulae: must be static; 1 parameter, or 2 with second Dictionary<string,string>; non-void return; reject invalid MethodInfo (do not register)
+- [ ] Bridge exposes a second API to register the utility/host class (Type or similar) mirroring WEBuiltinFunctionAttribute — at least category (and any other fields needed for Formulae picker parity)
+- [ ] RegisterFormulaRequiredUpdateGroups rejects MethodInfo whose DeclaringType is not already class-registered
+- [ ] Class registration is a prerequisite documented for mod authors; order: class then methods
 
 ---
 
@@ -55,6 +58,10 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 7. Validate MethodInfo before storing: reuse or mirror WEFormulaeHelper.IsValidFormulaMethod (param count/shape, non-void return, not generic, first param not by-ref-like) plus require m.IsStatic (scanner already only enumerates BindingFlags.Static|Public)
 8. Prefer extracting a shared public/internal helper used by both the scanner and the bridge so rules cannot drift
 9. Tests: reject instance methods, void returns, wrong second-param type, and accept valid 1-arg / 2-arg Dictionary signatures
+10. Add RegisterFormulaUtilityClass(Type utilityClass, string category, …) — mirror WEBuiltinFunctionAttribute.Category used by WEStaticMethodDesc.From for Formulae source/weCategory
+11. Formula method register looks up DeclaringType in the class registry; if missing, return false and do not store groups
+12. Class + method registries are the soft-dep equivalent of [WEBuiltinFunction] + [WEFormula]; first-party builtins keep attributes
+13. Optional: unregister class clears or orphans method entries — define and test
 
 ---
 
@@ -65,6 +72,7 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 | WE module authors must not hard-depend on BelzontWE, so they cannot apply annotation types defined there — attribute-based RequiredUpdateGroups is unavailable to them | high | Bridge registration with MethodInfo + uint[] groups via reverse-patch; never require mods to reference WEFormulaAttribute |
 | String class/method identity can miss or hit the wrong overload | low | Require MethodInfo as the registration parameter (not class/method name strings) so the exact overload is bound |
 | Mods pass a MethodInfo that is not a WE formula candidate (instance, void, bad arity) | medium | Validate against IsValidFormulaMethod (+ static) at register time; return false / no-op; unit-test reject paths |
+| Method registered without host class → picker/category metadata missing or inconsistent with BuiltinFn annotation model | medium | Require prior RegisterFormulaUtilityClass(DeclaringType); reject method register otherwise; document call order |
 
 ---
 
