@@ -7,18 +7,152 @@ namespace BelzontWE
     /// <summary>
     /// Locked WE-owned update-group ids under namespace <c>0x0000</c>.
     /// Numeric value is the group id. Mods must claim their own namespaces.
+    /// <para>
+    /// WE local layout (8+8): bits 15..8 = feature family, bits 7..0 = event.
+    /// Full id = <c>(ns &lt;&lt; 16) | (feature &lt;&lt; 8) | event</c> (ns = 0 for WE).
+    /// Family thaw mask constant: <see cref="WEBuiltinUpdateGroupsUtil.FamilyMask"/> (<c>0xFFFFFF00</c>) —
+    /// use <c>RefreshGroupByMask(feature &lt;&lt; 8, FamilyMask)</c> for non-zero features only.
+    /// Never use family-mask thaw for feature <c>0x00</c>: <c>ByMask(0, FamilyMask)</c> also matches
+    /// <see cref="NeverUpdating"/>; observers must enqueue exact Effects events (e.g. <see cref="DayNightEffect"/>).
+    /// </para>
     /// </summary>
     public enum WEBuiltinUpdateGroups : uint
     {
-        /// <summary>Never-updating membership (valid id; empty buffer remains “off”).</summary>
+        // --- Feature 0x00 — Effects (+ NeverUpdating) ---
+
+        /// <summary>Never-updating membership (valid id; empty buffer remains “off”). Not a thaw target.</summary>
         NeverUpdating = 0x00000000u,
 
         /// <summary>Planetary night-light effect on/off (see <see cref="WENightLightSampling"/>).</summary>
         DayNightEffect = 0x00000001u,
+
+        // --- Feature 0x01 — Calendar ---
+
+        /// <summary>Displayed clock string changes (minute-resolution TOD).</summary>
+        CalendarClockMinute = 0x00000101u,
+
+        /// <summary>Formatted date / calendar day changes.</summary>
+        CalendarDate = 0x00000102u,
+
+        // --- Feature 0x02 — Locale / culture ---
+
+        /// <summary>Game localization dictionary / active locale.</summary>
+        GameLocale = 0x00000201u,
+
+        /// <summary>WE FormatCulture / number+date format settings.</summary>
+        WeFormatCulture = 0x00000202u,
+
+        // --- Feature 0x03 — City (config + live stats) ---
+
+        /// <summary><c>CityConfigurationSystem.leftHandTraffic</c>.</summary>
+        CityLeftHandTraffic = 0x00000301u,
+
+        /// <summary>City name / override city name.</summary>
+        CityName = 0x00000302u,
+
+        /// <summary>Default / override theme.</summary>
+        CityTheme = 0x00000303u,
+
+        /// <summary>Natural disasters setting (+ override).</summary>
+        CityNaturalDisasters = 0x00000304u,
+
+        /// <summary>Unlock-all setting (+ override).</summary>
+        CityUnlockAll = 0x00000305u,
+
+        /// <summary>Unlimited-money setting (+ override).</summary>
+        CityUnlimitedMoney = 0x00000306u,
+
+        /// <summary>Unlock map tiles setting (+ override).</summary>
+        CityUnlockMapTiles = 0x00000307u,
+
+        /// <summary>Population on city entity.</summary>
+        CityPopulation = 0x00000308u,
+
+        /// <summary>City money amount.</summary>
+        CityMoney = 0x00000309u,
+
+        /// <summary>City XP.</summary>
+        CityXP = 0x0000030Au,
+
+        // --- Feature 0x04 — Module ---
+
+        /// <summary>Loaded executable mod set.</summary>
+        LoadedMods = 0x00000401u,
+
+        // --- Feature 0x05 — Simulation (global tick) ---
+
+        /// <summary>Global thaw driven by simulation frame index.</summary>
+        SimulationFrame = 0x00000501u,
+
+        // --- Feature 0x10 — Route (entity-bounded) ---
+
+        /// <summary>Route number.</summary>
+        RouteNumber = 0x00001001u,
+
+        /// <summary>Connected waypoints / stop list topology.</summary>
+        RouteWaypoints = 0x00001002u,
+
+        /// <summary>Next-stop destination entity/name (incl. dynamic blinds).</summary>
+        RouteDestination = 0x00001003u,
+
+        /// <summary>Line color.</summary>
+        RouteColor = 0x00001004u,
+
+        // --- Feature 0x11 — Vehicle (entity-bounded) ---
+
+        /// <summary>Vehicle Target / owner-based destination strings.</summary>
+        VehicleTarget = 0x00001101u,
+
+        /// <summary>Plate / serial / convoy id.</summary>
+        VehicleIdentity = 0x00001102u,
+
+        /// <summary>LayoutElement / car number (domain = Controller when present).</summary>
+        VehicleConsist = 0x00001103u,
+
+        /// <summary>Vehicle’s transport line; domain = route via vehicle Target.</summary>
+        VehicleAssignedLine = 0x00001104u,
+
+        // --- Feature 0x12 — Building (entity-bounded) ---
+
+        /// <summary>Road link + house number.</summary>
+        BuildingAddress = 0x00001201u,
+
+        /// <summary>Main renter (Renter buffer [0]).</summary>
+        BuildingMainRenter = 0x00001202u,
+
+        // --- Feature 0x13 — Company / renter (entity-bounded) ---
+
+        /// <summary>Company TradeCost buffer slots.</summary>
+        CompanyTradeCost = 0x00001301u,
+
+        // --- Feature 0x14 — Road / net (entity-bounded) ---
+
+        /// <summary>Net node extra data / prop side cache.</summary>
+        RoadNodeExtraData = 0x00001401u,
+
+        /// <summary>Aggregation membership.</summary>
+        RoadAggregation = 0x00001402u,
+
+        /// <summary>Attached parent edge for sidewalk offset.</summary>
+        AttachedParentNet = 0x00001403u,
+
+        // --- Feature 0x15 — Named entity / mesh cosmetics (entity-bounded) ---
+
+        /// <summary>Entity display name via NameSystem.</summary>
+        EntityDisplayName = 0x00001501u,
+
+        /// <summary>MeshColor channels 0–2.</summary>
+        MeshColorChannels = 0x00001502u,
     }
 
     public static class WEBuiltinUpdateGroupsUtil
     {
+        /// <summary>
+        /// Family thaw mask: match all events that share ns+feature (top 24 bits).
+        /// Do not use with feature <c>0x00</c> base <c>0</c> — that also matches <see cref="WEBuiltinUpdateGroups.NeverUpdating"/>.
+        /// </summary>
+        public const uint FamilyMask = 0xFFFFFF00u;
+
         /// <summary>Locale entry key is the id’s <c>0xXXXXXXXX</c> form.</summary>
         public static string ToLocaleKey(WEBuiltinUpdateGroups group)
             => WEUpdateGroupIdFormatting.ToXmlHex((uint)group);
@@ -28,7 +162,7 @@ namespace BelzontWE
 
         /// <summary>
         /// Registers every enum member. Caller must already own ns <see cref="WEUpdateGroupRegistry.NamespaceWe"/>.
-        /// <see cref="WEBuiltinUpdateGroups.DayNightEffect"/> is refreshed by <see cref="WEDayNightEffectObserverSystem"/>; other ids rely on callers invoking <c>RefreshGroup</c>.
+        /// <see cref="WEBuiltinUpdateGroups.DayNightEffect"/> is refreshed by <see cref="WEDayNightEffectObserverSystem"/>; other ids rely on callers invoking <c>RefreshGroup</c> / future observers.
         /// </summary>
         public static void RegisterBuiltins(Assembly weAssembly)
         {

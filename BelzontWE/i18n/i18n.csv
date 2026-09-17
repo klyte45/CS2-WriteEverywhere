@@ -587,3 +587,35 @@ K45::WE.vuio[instancingSettings.propagateFormulaeFrozen]	Propagate freeze to chi
 K45::WE.vuio[instancingSettings.propagateFormulaeFrozenTooltip]	When on, children skip formulae while this branch is frozen.	Quando ativo, os filhos pulam fórmulas enquanto este ramo estiver congelado.
 K45::WE.vuio[updateGroups.0x00000000]	Never updating	Nunca atualiza
 K45::WE.vuio[updateGroups.0x00000001]	Night light effect	Luz noturna
+K45::WE.vuio[updateGroups.0x00000101]	Clock minute	Minuto do relógio
+K45::WE.vuio[updateGroups.0x00000102]	Calendar date	Data do calendário
+K45::WE.vuio[updateGroups.0x00000201]	Game locale	Idioma do jogo
+K45::WE.vuio[updateGroups.0x00000202]	WE format culture	Cultura de formatação WE
+K45::WE.vuio[updateGroups.0x00000301]	Left-hand traffic	Trânsito à esquerda
+K45::WE.vuio[updateGroups.0x00000302]	City name	Nome da cidade
+K45::WE.vuio[updateGroups.0x00000303]	City theme	Tema da cidade
+K45::WE.vuio[updateGroups.0x00000304]	Natural disasters	Desastres naturais
+K45::WE.vuio[updateGroups.0x00000305]	Unlock all	Desbloquear tudo
+K45::WE.vuio[updateGroups.0x00000306]	Unlimited money	Dinheiro ilimitado
+K45::WE.vuio[updateGroups.0x00000307]	Unlock map tiles	Desbloquear tiles do mapa
+K45::WE.vuio[updateGroups.0x00000308]	Population	População
+K45::WE.vuio[updateGroups.0x00000309]	City money	Dinheiro da cidade
+K45::WE.vuio[updateGroups.0x0000030A]	City XP	XP da cidade
+K45::WE.vuio[updateGroups.0x00000401]	Loaded mods	Mods carregados
+K45::WE.vuio[updateGroups.0x00000501]	Simulation frame	Frame de simulação
+K45::WE.vuio[updateGroups.0x00001001]	Route number	Número da linha
+K45::WE.vuio[updateGroups.0x00001002]	Route waypoints	Paradas da linha
+K45::WE.vuio[updateGroups.0x00001003]	Route destination	Destino da linha
+K45::WE.vuio[updateGroups.0x00001004]	Route color	Cor da linha
+K45::WE.vuio[updateGroups.0x00001101]	Vehicle target	Alvo do veículo
+K45::WE.vuio[updateGroups.0x00001102]	Vehicle identity	Identidade do veículo
+K45::WE.vuio[updateGroups.0x00001103]	Vehicle consist	Composição do veículo
+K45::WE.vuio[updateGroups.0x00001104]	Assigned line	Linha atribuída
+K45::WE.vuio[updateGroups.0x00001201]	Building address	Endereço do edifício
+K45::WE.vuio[updateGroups.0x00001202]	Main renter	Locatário principal
+K45::WE.vuio[updateGroups.0x00001301]	Company trade cost	Custo de comércio da empresa
+K45::WE.vuio[updateGroups.0x00001401]	Road node extra data	Dados extras do nó
+K45::WE.vuio[updateGroups.0x00001402]	Road aggregation	Agregação da via
+K45::WE.vuio[updateGroups.0x00001403]	Attached parent net	Rede pai anexada
+K45::WE.vuio[updateGroups.0x00001501]	Entity display name	Nome de exibição da entidade
+K45::WE.vuio[updateGroups.0x00001502]	Mesh color channels	Canais de cor da malha

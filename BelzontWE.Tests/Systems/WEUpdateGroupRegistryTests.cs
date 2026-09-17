@@ -48,6 +48,15 @@ namespace BelzontWE.Tests.Systems
             Assert.AreEqual(WEBuiltinUpdateGroupsUtil.ToLocaleKey(WEBuiltinUpdateGroups.NeverUpdating), never);
             Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey((uint)WEBuiltinUpdateGroups.DayNightEffect, out var tod));
             Assert.AreEqual("0x00000001", tod);
+
+            foreach (WEBuiltinUpdateGroups group in System.Enum.GetValues(typeof(WEBuiltinUpdateGroups)))
+            {
+                var id = (uint)group;
+                Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey(id, out var key), $"missing locale for {group}");
+                Assert.AreEqual(WEBuiltinUpdateGroupsUtil.ToLocaleKey(id), key);
+            }
+
+            Assert.AreEqual(0xFFFFFF00u, WEBuiltinUpdateGroupsUtil.FamilyMask);
         }
 
         [Test]
