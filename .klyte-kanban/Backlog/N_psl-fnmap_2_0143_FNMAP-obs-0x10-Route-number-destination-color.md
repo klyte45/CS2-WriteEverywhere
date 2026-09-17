@@ -1,0 +1,81 @@
+# [0143] FNMAP-obs-0x10-Route-number-destination-color
+
+**Developed by:** 
+
+## Reference
+
+RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x10-route.md
+RefsLibrary/2026091618_psl-builtin-update-groups/03-entity-refresh-api.md
+BelzontWE/BuiltinFn/WERouteFn.cs
+
+## User Story
+
+> Acting as **a WE layout author**, I want **entity-scoped RouteNumber / RouteDestination / RouteColor observers**, so that I **route-bound layouts thaw only for the route that changed number, topology, or color**.
+
+---
+
+## Background
+
+Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumber Created-after-InitializeSystem only + mod Refresh; RouteDestination topology observer + mod Refresh for blinds; RouteColor ColorUpdated event drain interval 1 special; optional VehicleAssignedLine on route Created/renumber. Ship RouteColor observer even without formula.
+
+---
+
+## Definition of Ready (DoR)
+
+- [ ] FNMAP-03 [0136] entity Refresh + domain binders for route
+- [ ] FNMAP-01 [0134] / FNMAP-02 [0135] route ids + annotations
+- [ ] feature-0x10-route.md Settled table accepted
+
+---
+
+## Acceptance Criteria / Definition of Done (DoD)
+
+- [ ] Entity EnqueueExact(subject=route, …) used for all route groups — never city-wide
+- [ ] RouteNumber: Created drain after InitializeSystem; mod renumber documented as RefreshGroup
+- [ ] RouteDestination: topology Updated/Created observer; custom blinds via mod Refresh
+- [ ] RouteColor: ColorUpdated event observer interval 1 with empty-query early-out
+- [ ] Optional: Refresh VehicleAssignedLine on route Created/renumber
+- [ ] Playtest: create/renumber/recolor route; destination topology change
+- [ ] Compile succeeds after user builds solution
+
+---
+
+## Implementation Notes
+
+1. Interval 1 only for one-frame Created/Event/Updated tags
+2. Soft overlaps FNMAP-obs-0x11 AssignedLine and 0x15 names
+
+---
+
+## Risk Assessment
+
+| Risk | Likelihood | Mitigation |
+|------|-----------|------------|
+| Global Refresh thaws every route layout city-wide | high | Hard DoR on FNMAP-03 |
+
+---
+
+## Related Tasks
+
+### Depends on
+
+- #0136
+- #0134
+- #0135
+
+### Is dependent for
+
+
+
+### Is related to
+
+- #0144
+- #0148
+
+### Groups with
+
+- FNMAP-obs-E
+
+## Other Notes
+
+Epic psl-fnmap. Size L. Entity. Order E10. Blocked on FNMAP-03. Backlog N.
