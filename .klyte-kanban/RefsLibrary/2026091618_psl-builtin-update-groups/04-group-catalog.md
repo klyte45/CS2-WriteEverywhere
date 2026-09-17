@@ -22,7 +22,7 @@ Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key
 
 | Enum name | Id | Scope | Domain | Description | Automatic check |
 |-----------|-----|-------|--------|-------------|-----------------|
-| `CalendarClockMinute` | `0x00000101` | G | — | Displayed clock string changes (minute-resolution TOD) | Poll `TimeSystem.normalizedTime` minute bucket @ **`GetUpdateInterval` 32**; enqueue on change only. **Not** EffectFlagSystem day/night. |
+| `CalendarClockMinute` | `0x00000101` | G | — | Displayed clock string changes (minute-resolution TOD) | Poll `TimeSystem.normalizedTime` minute bucket @ **`GetUpdateInterval` 64**; enqueue on change only. **Not** EffectFlagSystem day/night. |
 | `CalendarDate` | `0x00000102` | G | — | Formatted date / calendar day changes | Same observer; poll `TimeSystem.GetCurrentDateTime()` date components |
 
 `0x00000100` reserved (feature base; do not register as membership).

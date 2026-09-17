@@ -113,7 +113,7 @@ namespace BelzontWE
 }
 ```
 
-Optional hardening (usually unnecessary if phase is GameSimulation only): early-out if `World.GetExistingSystemManaged<SimulationSystem>().selectedSpeed == 0` — pause already skips the phase.
+Optional hardening: early-out if `World.GetExistingSystemManaged<SimulationSystem>().selectedSpeed == 0` — **required** (explicit pause guard; do not rely on phase skip alone).
 
 ### Mod registration
 
@@ -160,10 +160,20 @@ City live stats ([06](../06-research-gaps.md) §11) should use **their own** pol
 3. Add `WESimulationFrameObserverSystem` + `UpdateAt(GameSimulation)`.
 4. `GetUpdateInterval` → power-of-2 constant (`32` default); document tuning.
 5. `OnUpdate` → `EnqueueExact(SimulationFrame)` only.
-6. Verify pause: no thaw while sim paused; resume resumes band.
+6. Verify pause: **explicit `selectedSpeed == 0` early-out**; resume resumes band.
 7. Perf smoke: many Frozen nodes with `SimulationFrame` — raise band if EndFrame thaw dominates.
 
 ---
+
+## Open questions
+
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| `GetUpdateInterval` | **32** (locked) |
+| Pause | **Explicit early-out** when `selectedSpeed == 0` |
+| EditorSimulation | **GameSimulation only** |
 
 ## Sources
 

@@ -35,6 +35,7 @@ Does **not** reopen PSL-01…08 product DoD. Consumes PSL-07 annotation shape (`
 | [05-formula-to-groups.md](05-formula-to-groups.md) | Every builtin method ↔ groups (many-to-many) |
 | [06-research-gaps.md](06-research-gaps.md) | Open spikes; why work may split across tasks |
 | [07-observer-placement/](07-observer-placement/00-README.md) | **Where** each feature’s Refresh hooks live (one doc per feature; code sketches) |
+| [08-task-inventory.md](08-task-inventory.md) | Proposed `psl-fnmap` task list (15 first-wave + deferred) — sprint strategy TBD |
 
 ## Non-goals
 
@@ -43,6 +44,8 @@ Does **not** reopen PSL-01…08 product DoD. Consumes PSL-07 annotation shape (`
 - Shipping i18n locale strings (catalog lists keys only)
 
 ## Suggested future board slices (`psl-fnmap`)
+
+Full inventory (deliverables, deps, settled observer DoD): **[08-task-inventory.md](08-task-inventory.md)**.
 
 Non-binding catalog for a later backlog pass:
 
@@ -54,7 +57,7 @@ Non-binding catalog for a later backlog pass:
 | FNMAP-obs-0x00 … 0x05 | One task per **global** feature observer wiring | [07](07-observer-placement/00-README.md) matching doc |
 | FNMAP-obs-0x10 … 0x15 | One task per **entity** feature observer wiring (after FNMAP-03) | [07](07-observer-placement/00-README.md) matching doc |
 
-Prefer **one backlog task per feature doc** under `07-observer-placement/` rather than a single FNMAP-04/05 mega-task. User may merge/split; create via Kanban only when requested.
+Prefer **one backlog task per feature doc** under `07-observer-placement/` rather than a single FNMAP-04/05 mega-task. User may merge/split; create via Kanban only when requested. Sprint strategy TBD.
 
 ~~FNMAP-04 / FNMAP-05~~ superseded by per-feature `FNMAP-obs-*` slices above.
 

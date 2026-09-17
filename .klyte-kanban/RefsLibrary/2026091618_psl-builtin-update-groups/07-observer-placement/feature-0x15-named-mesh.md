@@ -304,8 +304,14 @@ UpdateGroupBridge.RefreshGroup(meshedEntity, 0x00001502u);
 
 ---
 
-## Open questions (non-blocking for doc)
+## Open questions
 
-- Exact `SystemUpdatePhase` for `MeshColorSystem` at implement time (attribute search was noisy — confirm with kcs2m context / runtime before registering `UpdateAfter`).
-- Whether v1 should Refresh **all** `MeshColor` buffer indices’ owners when multi-mesh entities change non-`[0]` slots (WE only reads `[0]` today — subject remains the entity).
-- Whether destination formulae that call `GetEntityName` on a **different** entity than geometry need extra binder tests beyond TargetEntityEffective (covered by freeze-time domain rows in FNMAP-03).
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| `MeshColorSystem` phase | **Confirm `UpdateAfter<MeshColorSystem>` via kcs2m at implement time** |
+| Multi-mesh `MeshColor` buffer | **Refresh entity when any buffer index changes** (not `[0]` only) |
+| `GetEntityName` off-geometry target | **FNMAP-03 domain rows only** — no extra binder tests in v1 |
+
+---

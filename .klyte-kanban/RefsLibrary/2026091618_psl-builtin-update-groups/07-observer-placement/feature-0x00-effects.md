@@ -217,7 +217,13 @@ public static bool IsNightLightOn(PlanetarySystem planetarySystem)
 
 ## Open questions
 
-1. Is **128** still the desired band for night-light edges (vs 64 / 256), given EndFrame thaw latency?
-2. Should photo-mode / `overrideTime` abrupt lighting jumps be an explicit playtest case for PSL DayNight?
-3. Any second Effects event planned under `0x00` (e.g. continuous brightness) that would need a **different** observer than binary threshold?
-4. Harden against accidental `EnqueueExact(0)` in shared Refresh helpers, or rely on convention only?
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| DayNight `GetUpdateInterval` | **128** (keep current) |
+| Photo-mode / `overrideTime` playtest | **No** — optional manual only |
+| Future Effects events (`0x02`+) | **Maybe later** — reserve catalog only; no second observer design now |
+| `EnqueueExact(0)` guard | **Convention only** — no debug guard in system/bridge |
+
+~~1. Is **128** still the desired band…~~ ~~2. Should photo-mode…~~ ~~3. Any second Effects event…~~ ~~4. Harden against accidental…~~

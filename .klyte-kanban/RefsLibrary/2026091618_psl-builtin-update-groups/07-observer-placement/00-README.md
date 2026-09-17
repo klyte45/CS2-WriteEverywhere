@@ -25,7 +25,7 @@ For each **feature family** in [04-group-catalog.md](../04-group-catalog.md), re
 
 ## Status
 
-Research complete — all twelve feature docs above are filled (code sketches + placement verdicts). Review before creating Kanban `FNMAP-obs-*` tasks.
+Research complete — all twelve feature docs above are filled (code sketches + placement verdicts). **Open questions cleared via AskQuestion (2026-09-16)** — each doc has a **Settled (review)** table. Review before creating Kanban `FNMAP-obs-*` tasks.
 
 ## Update interval policy (locked for implement)
 
@@ -43,20 +43,22 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 | Feature | Observer | Interval | Why |
 |---------|----------|----------|-----|
 | `0x00` | DayNightEffect | **128** | Night threshold flips slowly |
-| `0x01` | Calendar | **32** | Minute/date buckets; snappier than DayNight, not every frame |
-| `0x02` | GameLocale | **No poll system** — enqueue from event (or dirty drain @ **16** if a system is kept) | Locale changes are rare |
+| `0x01` | Calendar | **64** | Minute/date buckets |
+| `0x02` | GameLocale | **N/A** — direct event enqueue | Locale changes are rare |
 | `0x02` | WeFormatCulture | **N/A** (setter hook) | |
 | `0x03` | Live stats (pop/money/XP) | **64** | Live but display-tolerant |
-| `0x03` | Config safety poll (optional) | **256** | Almost never changes mid-session |
+| `0x03` | City config (`UnlockAll`, money, theme, LHT, …) | **N/A** — Harmony + mod Refresh | No mid-session gameplay observer for static config |
 | `0x04` | LoadedMods | **N/A** (Paradox event) | |
 | `0x05` | SimulationFrame | **32** | The band *is* the product; **forbid `1`** |
 | `0x10` | Route Created / ColorUpdated / topology | **1** (special) | One-frame `Created`/`Event`/`Updated` |
-| `0x11` | VehicleTarget side-cache | **64** | Target hops are infrequent vs sim |
+| `0x11` | VehicleTarget | **N/A** (Harmony on transport AI SetTarget) | Side-cache poll deferred |
+| `0x11` | VehicleIdentity | **N/A** — mod Refresh only | |
 | `0x11` | Consist Created/teardown | **1** (special) if tag-based | One-frame tags |
 | `0x12` | Building event drain | **1** (special) | `Event` lifetime |
-| `0x13` | CompanyTradeCost ChangeFilter | **16** | Matches economy writer cadence |
+| `0x13` | CompanyTradeCost ChangeFilter | **16** | Matches economy writer cadence; **EndFrame** phase |
+| `0x13` | Company domain gate fallback | **128** (optional GLOBAL) | Only if domain-intersect at thaw is too complex |
 | `0x14` | Agg / parent Updated queries | **1** (special) | One-frame `Updated`/`Created` |
-| `0x14` | RoadNodeExtraData | **N/A** (inline at rebuild) | |
+| `0x14` | RoadNodeExtraData | **N/A** (inline ModEnd rebuild + 2B erase) | |
 | `0x15` | MeshColor Updated/Event | **1** (special) | One-frame tags |
 | `0x15` | EntityDisplayName | **N/A** (Harmony) | |
 

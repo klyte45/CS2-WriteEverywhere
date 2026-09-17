@@ -27,7 +27,7 @@
 | System | One `WECalendarObserverSystem` (mirror `WEDayNightEffectObserverSystem`) |
 | Phase | `SystemUpdatePhase.GameSimulation` |
 | Ordering | `UpdateAfter<WECalendarObserverSystem, TimeSystem>(GameSimulation)` |
-| Cadence | `GetUpdateInterval` → **32** (locked; power-of-2 ≥ 2 — [interval policy](00-README.md)); **enqueue only on bucket/date change** |
+| Cadence | `GetUpdateInterval` → **64** (locked; power-of-2 ≥ 2 — [interval policy](00-README.md)); **enqueue only on bucket/date change** |
 | Thaw today | `WEUpdateGroupSystem.Instance.EnqueueExact(id)` (global) |
 | Harmony | **None** — `normalizedTime` / `GetCurrentDateTime()` are sufficient; `DebugAdvanceTime` is caught on next poll |
 
@@ -151,8 +151,8 @@ namespace BelzontWE
 
         public override int GetUpdateInterval(SystemUpdatePhase phase)
         {
-            // Locked: minute/date edge-detect. Not 1 (default). DayNight uses 128; clock wants snappier catch-up.
-            return 32;
+            // Locked: minute/date edge-detect. Not 1 (default).
+            return 64;
         }
     }
 }
@@ -194,8 +194,12 @@ Culture-driven reformat of the same minute/date → **`WeFormatCulture` observer
 
 ## Open questions
 
-1. **Sim-speed lag** — at max speed, interval 32 may miss a displayed minute for a fraction of a real-time second; raise to 16 only if playtest complains (still ≥ 2).
-2. **EditorSimulation** — register the same observer there for editor TOD tools, or game-only like current DayNight PreCulling wiring?
-3. **Date key vs formula `AddMonths` quirk** — should the observer replicate `GetFormattedDateWeLocale`’s `AddMonths(Day - Month)` so thaw matches the string authors see?
-4. **Product: frozen ticking clock** — still the [06](../06-research-gaps.md) spike: is minute-band PSL desirable, or should clock stay unannotated / live?
-5. **Alloc** — keep `GetCurrentDateTime()` on the poll path, or switch date detection to `year` + floored `normalizedDate` day index?
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| `GetUpdateInterval` | **64** |
+| EditorSimulation | **GameSimulation only** |
+| Date key | **`GetCurrentDateTime()` year/month/day** |
+| Frozen ticking clock | **Yes** — minute-band PSL is an author goal; keep Calendar groups |
+| Date alloc | **Keep `GetCurrentDateTime()`** on poll path |

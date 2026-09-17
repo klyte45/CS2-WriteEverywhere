@@ -17,7 +17,7 @@
 
 Dynamic destination also unions global **`SimulationFrame` (`0x00000501`)** — observer lives in [feature-0x05-simulation.md](feature-0x05-simulation.md), not here.
 
-**Update interval:** VehicleTarget side-cache poll → **`GetUpdateInterval` = 64** (locked). Consist/Created tag drains → **`1`** (special case). Identity → no WE system. See [interval policy](00-README.md).
+**Update interval:** VehicleTarget → **Harmony on transport AI / SetTarget** (no WE poll in v1). Consist/Created tag drains → **`1`** (special case). Identity → mod Refresh only. See [interval policy](00-README.md).
 
 ---
 
@@ -266,6 +266,19 @@ Mirror pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter<…>(phase)` in 
 | FNMAP-02 | Annotations on `WEVehicleFn` |
 | FNMAP-obs-0x05 | Dynamic destination live tick |
 | FNMAP-obs-0x10 | RouteNumber / destination; overlaps AssignedLine renumber |
+
+---
+
+## Open questions
+
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| VehicleTarget | **Harmony on transport AI / SetTarget path** as primary (side-cache poll deferred unless playtest misses) |
+| VehicleIdentity | **Mod RefreshGroup only** — no first-party observer |
+| VehicleAssignedLine | **With Target observer** — Refresh **route** domain when Target→route resolves |
+| Extra Harmony supplement | **Defer** — no duplicate Harmony layer beyond primary SetTarget hook |
 
 ---
 

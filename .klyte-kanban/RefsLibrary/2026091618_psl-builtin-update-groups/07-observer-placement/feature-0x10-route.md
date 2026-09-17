@@ -341,6 +341,19 @@ UpdateGroupBridge.RefreshGroup(routeEntity, (uint)WEBuiltinUpdateGroups.RouteCol
 
 ---
 
+## Open questions
+
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| RouteNumber observer | **Created-after-InitializeSystem only**; mod renumber → `RefreshGroup` |
+| RouteDestination / blinds | **Topology observer + mod Refresh** for custom blinds text |
+| RouteColor | **ColorUpdated event** observer (interval **1** special case) |
+| VehicleAssignedLine on route change | **Optional** — also Refresh on route Created/renumber |
+
+---
+
 ## Sources
 
 - Catalog: [04-group-catalog.md](../04-group-catalog.md) Feature `0x10`

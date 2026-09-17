@@ -159,7 +159,11 @@ UpdateGroupBridge.RefreshGroup(0x00000401u);
 
 ## Open questions
 
-1. Should bootstrap `reloadAssetsWeStuff()` skip `EnqueueExact` (clear only) to avoid any early enqueue noise, or keep symmetric clear+enqueue with `?.`?
-2. Unsubscribe `onAfterActivePlaysetOrModStatusChanged` in `OnDispose` as part of this task, or leave as pre-existing lifecycle debt?
-3. Any non-Paradox / local executable load path WE cares about that never fires this event (second hook)?
-4. Name of clear API: `ClearModuleStates` vs `InvalidateModuleCache` — prefer match to field name `moduleStates`?
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| Bootstrap `reloadAssetsWeStuff` | **Clear + EnqueueExact** (`?.` safe) |
+| OnDispose unsubscribe | **Yes** — fix in FNMAP-obs-0x04 |
+| Second hook | **Paradox only** — document mod Refresh elsewhere |
+| Clear API name | **`ClearModuleStates()`** |

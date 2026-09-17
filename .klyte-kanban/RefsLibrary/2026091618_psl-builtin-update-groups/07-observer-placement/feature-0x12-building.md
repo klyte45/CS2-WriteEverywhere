@@ -222,7 +222,13 @@ Document once bridge Entity overloads exist.
 
 ## Open questions
 
-1. Confirm exact `SystemUpdatePhase` for WE observers relative to `RoadConnectionSystem` / `AggregateSystem` / event lifetime (events may be short-lived).
-2. Whether curve-only without `RoadConnectionUpdated` is frequent enough to warrant poll v1.
-3. Whether hotel/`TouristFindTargetSystem` renter adds need coverage for `BuildingMainRenter`.
-4. Share aggregate fan-out with `FNMAP-obs-0x14` (`RoadAggregation`) vs duplicate.
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| Observer phase | **`UpdateAfter` RoadConnectionSystem** — same phase as event producers |
+| Curve-only without `RoadConnectionUpdated` | **No v1 poll** — does not happen in vanilla; **mods must call Refresh** |
+| Tourist / hotel renter gap | **Accept gap** — rare empty→renter[0] without `RentersUpdated` |
+| Aggregate → BuildingAddress fan-out | **Duplicate** in building observer (not shared with FNMAP-obs-0x14) |
+
+---

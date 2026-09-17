@@ -200,8 +200,14 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 ## Open questions
 
-1. **Exclude OC / city from ChangeFilter query?** Most WE signs bind processing/commercial renters; excluding OC+city reduces noise.
-2. **Domain gate vs thaw all changed TradeCost entities?** Prefer domain-intersect once `WEUpdateGroupDomain` exists; until then ChangeFilter alone may over-enqueue (still OK if few Frozen members).
-3. **Phase registration:** Exact `UpdateAfter` chain vs single late-`GameSimulation` / EndFrame pass after all economy Burst completes — confirm against WE’s existing update registration style.
-4. **Slot vs resource semantics:** Should future builtins expose resource-keyed getters (vanilla style) so index shift is less of a Refresh hazard? Out of scope for observer, but motivates Refresh on Add.
-5. **Clear-only paths** (`StorageCompanySystem` Clear): confirm ChangeVersion bumps for buffer Clear; if not, add optional subject poll for domain companies.
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| OC / city in ChangeFilter query | **Include all** TradeCost holders — simpler query; accept over-enqueue |
+| Domain gate vs over-enqueue | **Prefer domain-intersect** at thaw once FNMAP-03 lands; **fallback:** if gate is too complex to hold, ship a **128-frame global** thaw pass (acts as GLOBAL safety net) |
+| Phase registration | **Single late GameSimulation / EndFrame** pass after economy Burst completes |
+| Resource-keyed builtins | **Defer v1** — document Refresh-on-Add; no new resource-keyed getters yet |
+| `StorageCompanySystem` Clear | **Verify ChangeVersion** on Clear at implement; no poll unless kcs2m/playtest shows gap |
+
+---

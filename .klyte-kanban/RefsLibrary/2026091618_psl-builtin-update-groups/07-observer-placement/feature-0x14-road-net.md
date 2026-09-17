@@ -99,20 +99,25 @@ LHT is **global** city config (`CityLeftHandTraffic`) — not an `0x14` observer
 
 **Subject:** the **node** entity just rebuilt.
 
-**Why not only 2B:** 2B removes the buffer; consumers already fail soft until rebuild. Thawing before rebuild risks one frame of empty cache then another thaw. Rebuild is authoritative.
+**Why rebuild is primary:** Rebuild is authoritative (`m_versionIdentifier` always changes). **Also enqueue on 2B erase** (settled) — accept possible extra thaw vs one stale frame before ModEnd rebuild.
 
 ```csharp
-// Sketch — after NodeCacheCalculation.Complete() for nodes that got a buffer
-// (track entities in the job, or query nodes that just gained WENetNodeInformation this frame)
+// ModEnd rebuild path — after NodeCacheCalculation.Complete()
 foreach (var node in rebuiltNodes)
 {
     WEUpdateGroupSystem.Instance?.EnqueueExact(
         node,
         (uint)WEBuiltinUpdateGroups.RoadNodeExtraData); // 0x00001401
 }
-```
 
-Optional: also enqueue on 2B erase if under-thaw is preferred over one stale frame — **not** recommended as primary.
+// WENodeExtraDataUpdater2B erase path — same subject = node
+foreach (var node in erasedNodes)
+{
+    WEUpdateGroupSystem.Instance?.EnqueueExact(
+        node,
+        (uint)WEBuiltinUpdateGroups.RoadNodeExtraData);
+}
+```
 
 ---
 
@@ -222,6 +227,19 @@ EndFrame:       WEUpdateGroupSystem thaw drain
 4. Add Modification2B observer after `AggregateSystem` for `RoadAggregation`.
 5. Add Modification3/4 observer(s) for `AttachedParentNet`; keep `CityLeftHandTraffic` on existing city/global path.
 6. DEBUG: `debug.refreshUpdateGroupsForEntity(nodeOrEdge, [0x1401|0x1402|0x1403])`.
+
+---
+
+## Open questions
+
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| `RoadNodeExtraData` enqueue timing | **ModEnd rebuild + 2B erase** — enqueue on both paths |
+| `AttachedParentNet` phases | **Mod3** after `CompositionSelectSystem` **+ Mod4** follow-up after `GeometrySystem` if curve-only misses |
+| `RoadAggregation` Harmony | **ECS only** (`UpdateAfter AggregateSystem`) — Harmony only if playtest misses |
+| Aggregate entity Updated | **Expand** via `AggregateElement` and Refresh member **edges** |
 
 ---
 

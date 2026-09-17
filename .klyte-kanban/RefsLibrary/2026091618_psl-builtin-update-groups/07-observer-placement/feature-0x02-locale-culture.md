@@ -17,10 +17,9 @@ Both are **global** `EnqueueExact` only (no entity subject).
 
 ## Summary
 
-- Vanilla fires `Colossal.Localization.LocalizationManager.onActiveDictionaryChanged` (`Action`) from `NotifyActiveDictionaryChanged` on main thread after `SetActiveLocale`, `ReloadActiveLocale`, and source-rebuild paths. Game UI calls `SetActiveLocale` from `InterfaceSettings` / `LocalizationBindings`.
-- Mirror vanilla `LocaleMeshStateSystem` **or** (preferred) call `EnqueueExact` **directly** from `onActiveDictionaryChanged` — no every-frame system.
-- If a dirty-flag + `OnUpdate` system is kept: **`GetUpdateInterval` → 16** (never default `1`). Locale changes are rare; a few frames of deferral is fine. See [interval policy](00-README.md).
-- WE format culture is independent of game locale after init (`localeFomatting` defaults to `activeLocaleId` once, then lives in `WEModData`). Enqueue `WeFormatCulture` from `LocaleFomatting` / `FormatCulture` setters when the culture string actually changes — no observer system required.
+- Vanilla fires `Colossal.Localization.LocalizationManager.onActiveDictionaryChanged` from `NotifyActiveDictionaryChanged` on main thread after `SetActiveLocale`, `ReloadActiveLocale`, and source-rebuild paths.
+- **`GameLocale`:** **`EnqueueExact` directly in `onActiveDictionaryChanged`** — no observer system. **Always** enqueue (including rebuild without locale id change).
+- **`WeFormatCulture`:** setter hook in `WEModData`; **dedupe when culture string changes**; enqueue even on invalid-culture fallback. **Do not** auto-sync FormatCulture when game locale changes.
 - Do **not** conflate the two ids: dictionary reload can change translated names without changing `CultureInfo` formatting, and vice versa.
 
 ---
@@ -225,8 +224,12 @@ UpdateGroupBridge.RefreshGroup(0x00000202u);
 
 ## Open questions
 
-1. **Auto-sync FormatCulture on game locale?** Today `localeFomatting` is snapshotted at init. Should `GameLocale` handler also set `LocaleFomatting = activeLocaleId` (and thus fire `WeFormatCulture`), or keep formats player-owned forever?
-2. **Dictionary rebuild without locale id change** (AddSource / ReloadActiveLocale): always enqueue `GameLocale` (recommended), or debounce / compare dictionary generation if noise appears during WE i18n load?
-3. **System phase** for `WEGameLocaleObserverSystem`: `MainLoop` vs `UIUpdate` vs no registration beyond `OnCreate` subscribe + enqueue **directly** in the handler (safe because notify is already main-thread — still prefer flag+Update for symmetry with vanilla)?
-4. **Settings apply timing:** does Colossal SettingsUI commit `LocaleFomatting` on every keystroke or on focus loss? If per-keystroke, consider coalesce / only enqueue when `CultureInfo.GetCultureInfo` succeeds and name differs.
-5. **Neutral / invalid culture fallback** to `en-US`: should failed parse still enqueue (text may change to fallback), or only on successful culture id change?
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| Auto-sync FormatCulture on game locale | **No** — keep independent |
+| Dictionary rebuild without id change | **Always enqueue GameLocale** |
+| GameLocale hook | **Direct enqueue in handler** (no system) |
+| WeFormatCulture timing | **Dedupe in setter** when culture string actually changes |
+| Invalid culture / fallback | **Enqueue on change attempt** (even if fallback en-US) |

@@ -171,12 +171,15 @@ Harmony postfix on `XPSystem` queue drain / money Add paths is possible but **no
 
 ## Open questions
 
-1. **Config poll vs Harmony-only:** Is optional low-rate poll for `0x301`–`0x307` required for mod compatibility, or is documenting “mods must RefreshGroup” enough?
-2. **`CityUnlockAll` semantics:** Enqueue on `CityConfigurationSystem.unlockAll` only, or also when Debug enables `UnlockAllSystem` without setting the property?
-3. **`CityUnlimitedMoney` mid-session:** If a mod sets `unlimitedMoney` without updating `PlayerMoney.m_Unlimited`, should WE poll both the config flag and `PlayerMoney.m_Unlimited` / `moneyAmount`?
-4. **Live-stats cadence** — locked at **64**; only reopen if playtest needs snappier money/pop boards (still ≥ 2, never `1`).
-5. **Theme display string:** Formulae likely show prefab name of `defaultTheme` — confirm Refresh on entity change alone is enough (no separate locale event beyond Feature `0x02`).
-6. **Preload ApplyOptions:** Enqueueing before the city is loaded is harmless (no Frozen layouts yet) — confirm we still want it for editor/preview, or restrict observers to Game mode.
+**Settled (review):**
+
+| Topic | Decision |
+|-------|----------|
+| Config safety poll (`0x301`–`0x307`) | **Harmony-only** + mod `RefreshGroup`; no config poll |
+| `CityUnlockAll` / `CityUnlimitedMoney` / `CityTheme` observers | **No gameplay observer** — values don't change mid-session; groups stay for formulae / mod Refresh; Harmony `ApplyOptions` at load/preload only where applicable |
+| `CityLeftHandTraffic`, `CityName`, disasters, unlock tiles | Harmony on apply paths (+ optional mod Refresh) |
+| Live-stats poll | **64** (unchanged) |
+| Preload `ApplyOptions` enqueue | **Always** (even before city loaded) |
 
 ---
 
