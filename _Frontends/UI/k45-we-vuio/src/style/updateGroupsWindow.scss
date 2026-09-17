@@ -43,26 +43,28 @@
         display: flex;
         gap: 6rem;
         align-items: center;
+        flex-grow: 1;
+        width: 100%;
 
-        input {
-            flex-shrink: 1;
+        [class*=search-field_] {
+            flex-grow: 1;
+            min-width: 0;
+            display: flex;
+
+            [class*=actions_],
+            [class*=actions_] button {
+                flex-shrink: 1;
+                width: auto;
+
+                [class*=icon_] {
+                    width: 30rem;
+                }
+            }
         }
-
-        flex-shrink: 1;
     }
 
     .k45_updateGroupsHexError {
         color: var(--negativeColor);
         font-size: var(--fontSizeXS);
-    }
-
-    .k45_updateGroupsRegisteredDropdown {
-        flex-grow: 1;
-        width: inherit;
-
-        >* {
-            flex-grow: 1;
-            width: inherit;
-        }
     }
 }

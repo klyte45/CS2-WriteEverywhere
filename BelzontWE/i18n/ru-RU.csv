@@ -616,3 +616,4 @@ K45::WE.vuio[updateGroups.0x00001402]	Агрегация дороги
 K45::WE.vuio[updateGroups.0x00001403]	Прикреплённая родительская сеть
 K45::WE.vuio[updateGroups.0x00001501]	Отображаемое имя сущности
 K45::WE.vuio[updateGroups.0x00001502]	Цветовые каналы меша
+K45::WE.vuio[updateGroups.unsetGroup]	<группа не задана>

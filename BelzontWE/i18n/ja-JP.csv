@@ -616,3 +616,4 @@ K45::WE.vuio[updateGroups.0x00001402]	道路の集約
 K45::WE.vuio[updateGroups.0x00001403]	アタッチされた親ネット
 K45::WE.vuio[updateGroups.0x00001501]	エンティティ表示名
 K45::WE.vuio[updateGroups.0x00001502]	メッシュのカラーチャンネル
+K45::WE.vuio[updateGroups.unsetGroup]	<未設定グループ>

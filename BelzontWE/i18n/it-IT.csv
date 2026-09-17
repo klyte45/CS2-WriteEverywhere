@@ -616,3 +616,4 @@ K45::WE.vuio[updateGroups.0x00001402]	Aggregazione strada
 K45::WE.vuio[updateGroups.0x00001403]	Rete padre allegata
 K45::WE.vuio[updateGroups.0x00001501]	Nome visualizzato entità
 K45::WE.vuio[updateGroups.0x00001502]	Canali colore mesh
+K45::WE.vuio[updateGroups.unsetGroup]	<gruppo non impostato>

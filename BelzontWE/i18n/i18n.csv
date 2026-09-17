@@ -619,3 +619,4 @@ K45::WE.vuio[updateGroups.0x00001402]	Road aggregation	Agregação da via
 K45::WE.vuio[updateGroups.0x00001403]	Attached parent net	Rede pai anexada
 K45::WE.vuio[updateGroups.0x00001501]	Entity display name	Nome de exibição da entidade
 K45::WE.vuio[updateGroups.0x00001502]	Mesh color channels	Canais de cor da malha
+K45::WE.vuio[updateGroups.unsetGroup]	<unset group>	<grupo não definido>

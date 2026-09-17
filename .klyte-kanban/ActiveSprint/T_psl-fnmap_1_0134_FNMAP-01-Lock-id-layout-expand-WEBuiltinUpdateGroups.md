@@ -1,3 +1,4 @@
+**End time:** 2026-09-17 19:24 -0300
 **Start time:** 2026-09-16 22:58 -0300
 # [0134] FNMAP-01-Lock-id-layout-expand-WEBuiltinUpdateGroups
 
@@ -33,12 +34,12 @@ First foundation task of epic psl-fnmap (inventory 08 FNMAP-01). Expand WEBuilti
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] WEBuiltinUpdateGroups keeps NeverUpdating=0 and DayNightEffect=1; all other catalog members added with exact hex from 04-group-catalog.md
-- [ ] 8+8 layout (feature bits 15..8, event 7..0) and family mask 0xFFFFFF00 documented in code or catalog comment
-- [ ] RegisterBuiltins enumerates every enum member into WE ns 0x0000
-- [ ] One pending i18n row per id in updateGroups_builtin_entries.txt (7 columns)
-- [ ] No RequiredUpdateGroups annotation sweep and no new observers in this task
-- [ ] Compile succeeds after user builds solution
+- [x] WEBuiltinUpdateGroups keeps NeverUpdating=0 and DayNightEffect=1; all other catalog members added with exact hex from 04-group-catalog.md
+- [x] 8+8 layout (feature bits 15..8, event 7..0) and family mask 0xFFFFFF00 documented in code or catalog comment
+- [x] RegisterBuiltins enumerates every enum member into WE ns 0x0000
+- [x] One pending i18n row per id in updateGroups_builtin_entries.txt (7 columns)
+- [x] No RequiredUpdateGroups annotation sweep and no new observers in this task
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -48,6 +49,7 @@ First foundation task of epic psl-fnmap (inventory 08 FNMAP-01). Expand WEBuilti
 2. Avoid family-mask thaw of feature 0x00 matching NeverUpdating (06 §7)
 3. Append BelzontWE/i18n/updateGroups_builtin_entries.txt — never edit i18n.csv
 4. Cross-check 08-task-inventory.md FNMAP-01 deliverables
+5. Validated: full WEBuiltinUpdateGroups catalog + FamilyMask; i18n via kcs2m_i18n_master_append (builtin labels already in master; added updateGroups.unsetGroup + locale fills); VUIO PopupSearchField add UX with alpha-sorted suggestions, table labels without redundant hex, unset placeholder for unregistered ids.
 
 ---
 

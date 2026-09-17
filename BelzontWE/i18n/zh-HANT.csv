@@ -616,3 +616,4 @@ K45::WE.vuio[updateGroups.0x00001402]	道路聚合
 K45::WE.vuio[updateGroups.0x00001403]	附加父級網路
 K45::WE.vuio[updateGroups.0x00001501]	實體顯示名稱
 K45::WE.vuio[updateGroups.0x00001502]	網格色彩通道
+K45::WE.vuio[updateGroups.unsetGroup]	<未設定群組>
