@@ -40,6 +40,7 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 - [ ] Unit or bridge-style tests cover register → collect path
 - [ ] Compile succeeds after user builds solution
 - [ ] Primary registration overload takes MethodInfo (not class/method name strings) plus RequiredUpdateGroups uint[]
+- [ ] Registration validates MethodInfo against the same formula-method rules as WEFormulaeHelper.IsValidFormulaMethod / FilterAvailableMethodsForFormulae: must be static; 1 parameter, or 2 with second Dictionary<string,string>; non-void return; reject invalid MethodInfo (do not register)
 
 ---
 
@@ -51,6 +52,9 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 4. Keep Obsolete reverse-patch guidance on UpdateGroupBridge
 5. Optional: clear/unregister API if needed for hot reload
 6. Do not invent new update-group ids here — mods register their own ns via existing RegisterUpdateGroup*
+7. Validate MethodInfo before storing: reuse or mirror WEFormulaeHelper.IsValidFormulaMethod (param count/shape, non-void return, not generic, first param not by-ref-like) plus require m.IsStatic (scanner already only enumerates BindingFlags.Static|Public)
+8. Prefer extracting a shared public/internal helper used by both the scanner and the bridge so rules cannot drift
+9. Tests: reject instance methods, void returns, wrong second-param type, and accept valid 1-arg / 2-arg Dictionary signatures
 
 ---
 
@@ -60,6 +64,7 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 |------|-----------|------------|
 | WE module authors must not hard-depend on BelzontWE, so they cannot apply annotation types defined there — attribute-based RequiredUpdateGroups is unavailable to them | high | Bridge registration with MethodInfo + uint[] groups via reverse-patch; never require mods to reference WEFormulaAttribute |
 | String class/method identity can miss or hit the wrong overload | low | Require MethodInfo as the registration parameter (not class/method name strings) so the exact overload is bound |
+| Mods pass a MethodInfo that is not a WE formula candidate (instance, void, bad arity) | medium | Validate against IsValidFormulaMethod (+ static) at register time; return false / no-op; unit-test reject paths |
 
 ---
 
