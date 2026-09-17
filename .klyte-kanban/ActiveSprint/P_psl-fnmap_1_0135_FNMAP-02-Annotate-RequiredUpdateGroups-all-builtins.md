@@ -1,7 +1,7 @@
+**Start time:** 2026-09-17 19:24 -0300
 # [0135] FNMAP-02-Annotate-RequiredUpdateGroups-all-builtins
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/05-formula-to-groups.md
