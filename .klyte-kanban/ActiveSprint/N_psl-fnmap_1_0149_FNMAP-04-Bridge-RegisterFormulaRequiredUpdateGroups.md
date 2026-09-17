@@ -39,6 +39,7 @@ WE module authors are discouraged from taking BelzontWE as a hard dependency, so
 - [ ] Does not require hard dependency on BelzontWE types beyond reverse-patch bridge call pattern
 - [ ] Unit or bridge-style tests cover register → collect path
 - [ ] Compile succeeds after user builds solution
+- [ ] Primary registration overload takes MethodInfo (not class/method name strings) plus RequiredUpdateGroups uint[]
 
 ---
 
