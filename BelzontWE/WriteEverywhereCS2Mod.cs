@@ -107,20 +107,46 @@ namespace BelzontWE
             // FNMAP-obs-0x03: live city stats (pop/money/XP); config via Harmony ApplyOptions / SetCityName.
             updateSystem.UpdateAfter<WECityLiveStatsObserverSystem, CitySystem>(SystemUpdatePhase.Modification1);
 
-            static void reloadAssetsWeStuff()
-            {
-                WEAssetsSettingsLoaderUtility.ResetCooldown();
-                MainThreadDispatcher.RegisterUpdater(WEAssetsSettingsLoaderUtility.ReloadAssetsSettings);
-            }
-            (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged += reloadAssetsWeStuff;
-            reloadAssetsWeStuff();
+            SubscribeParadoxPlaysetReload();
+            ReloadAssetsWeStuff();
         }
 
         private static bool s_gameLocaleSubscribed;
+        private static bool s_paradoxPlaysetSubscribed;
+
+        /// <summary>
+        /// FNMAP-obs-0x04: clear module enable cache + thaw LoadedMods, then schedule WE asset-folder reload.
+        /// </summary>
+        private static void ReloadAssetsWeStuff()
+        {
+            Builtin.WEModuleFn.ClearModuleStates();
+            WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.LoadedMods);
+            WEAssetsSettingsLoaderUtility.ResetCooldown();
+            MainThreadDispatcher.RegisterUpdater(WEAssetsSettingsLoaderUtility.ReloadAssetsSettings);
+        }
+
+        private static void SubscribeParadoxPlaysetReload()
+        {
+            if (s_paradoxPlaysetSubscribed) return;
+            var ds = AssetDatabase<ParadoxMods>.instance?.dataSource as ParadoxModsDataSource;
+            if (ds == null) return;
+            ds.onAfterActivePlaysetOrModStatusChanged += ReloadAssetsWeStuff;
+            s_paradoxPlaysetSubscribed = true;
+        }
+
+        private static void UnsubscribeParadoxPlaysetReload()
+        {
+            if (!s_paradoxPlaysetSubscribed) return;
+            var ds = AssetDatabase<ParadoxMods>.instance?.dataSource as ParadoxModsDataSource;
+            if (ds != null)
+                ds.onAfterActivePlaysetOrModStatusChanged -= ReloadAssetsWeStuff;
+            s_paradoxPlaysetSubscribed = false;
+        }
 
         public override void OnDispose()
         {
             UnsubscribeGameLocaleRefresh();
+            UnsubscribeParadoxPlaysetReload();
         }
 
         public unsafe override void DoOnLoad()

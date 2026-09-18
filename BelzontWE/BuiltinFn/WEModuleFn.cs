@@ -10,6 +10,9 @@ namespace BelzontWE.Builtin
     {
         private static readonly Dictionary<string, bool> moduleStates = [];
 
+        /// <summary>FNMAP-obs-0x04 — invalidate cached mod enable / expression results.</summary>
+        internal static void ClearModuleStates() => moduleStates.Clear();
+
         // Matches: <module name> then one operator/paren or end-of-string, then the rest
         private static readonly Regex tokenRegex = new(@"^([^|&()]+)([|&()]|$)(.*$)", RegexOptions.Compiled);
 
