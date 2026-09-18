@@ -34,7 +34,7 @@ Global observer FNMAP-obs-0x03 City. Live stats (pop/money/XP) edge-detect poll 
 - [x] Harmony on ApplyOptions / known apply paths for LHT, CityName, disasters, unlock tiles; always enqueue on preload ApplyOptions
 - [x] No mid-session gameplay observer for UnlockAll, UnlimitedMoney, Theme; no config safety poll @256
 - [x] Groups remain registered for formulae / mod RefreshGroup
-- [ ] Compile succeeds after user builds solution
+- [x] Compile succeeds after user builds solution
 
 ---
 
