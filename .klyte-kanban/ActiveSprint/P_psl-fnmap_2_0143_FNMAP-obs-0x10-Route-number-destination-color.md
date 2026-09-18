@@ -55,6 +55,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 11. RouteDestination fan-out: enqueue consist lead + LayoutElement.m_Vehicle cars, skip controller row to avoid double enqueue. Thaw matches Subject == TargetEntity exactly (no PreferController collapse).
 12. VehicleIdentity locked G (never changes individually); IsEntityScoped 0x11 excludes event 0x02. Mods use global RefreshGroup(VehicleIdentity).
 13. Locked remaining E hooks: Harmony on setter OR inline EnqueueExact at write path — no new ECS observers. Docs 02/00/03/0x11–0x15 + tasks 0144/0145/0147/0148 retargeted. RouteDestination Updated query is the sole shipped E exception.
+14. feature-0x11: VehicleTarget preference flipped to Harmony-only (removed WE observer as primary).
 
 ---
 

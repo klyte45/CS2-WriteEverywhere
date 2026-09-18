@@ -101,10 +101,10 @@ Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assi
 `SetTarget` today only takes `ref Target` — **no entity arg**. Practical options:
 
 1. Harmony postfix on **transport AI methods** that call `SetTarget` / assign Target (have `vehicleEntity`) — narrower but has subject.
-2. WE observer system after transport AI: query vehicles whose `Target.m_Target` differs from a WE side-cache (NativeHashMap) — has subject, more code.
+2. ~~WE observer system~~ (**forbidden** for remaining E — [02](../02-global-vs-entity-bounded.md)).
 3. Transpiler injecting vehicle entity into a WE helper at `SetTarget` call sites — heavy; avoid for v1.
 
-**Locked preference for FNMAP-obs-0x11:** **option 2-style WE observer** (Target change detection with subject) as primary; Harmony on `VehicleUtils.SetTarget` alone is insufficient without entity. Optional Harmony postfix on `TransportCarAISystem` / Train / Aircraft / Watercraft methods that retarget, as a cheap supplement for public-transport signs.
+**Locked preference for FNMAP-obs-0x11:** **option 1** — Harmony on transport AI / managed retarget methods that own `vehicleEntity`. Do **not** ship a Target Updated / side-cache observer.
 
 When Target changes, also consider enqueuing `VehicleAssignedLine` if resolved route domain changed (see below).
 
@@ -134,7 +134,7 @@ When consist changes, Refresh `VehicleConsist` with **controller** subject (and 
 
 | Driver | Hook | Subject |
 |--------|------|---------|
-| Route taken / abandoned / changed | WE observer: `CurrentRoute` Created / Deleted / Updated on transport vehicles | **Vehicle** (Controller lead) |
+| Route taken / abandoned / changed | Harmony / write-path where `CurrentRoute` is added/set/removed | **Vehicle** (Controller lead; fan-out cars if needed) |
 | Displayed number string after line renumber | Global `RouteNumber` ([feature-0x10-route.md](feature-0x10-route.md)) — not this id’s entity subject | — |
 
 **True E:** signal is **`CurrentRoute` on the vehicle**. Domain = consist lead. Do **not** use Route as thaw subject for this id — [02](../02-global-vs-entity-bounded.md).
@@ -222,7 +222,7 @@ UpdateGroupBridge.RefreshGroup(controller, VehicleConsist);
 // Prefer shared helper used by Car/Train/Aircraft/Watercraft patches.
 ```
 
-Avoid Burst-job Harmony inside `IJobChunk.Execute` — patch managed outer `OnUpdate` or non-Burst helpers only if present; otherwise prefer the WE observer system.
+Avoid Burst-job Harmony inside `IJobChunk.Execute` — patch managed outer `OnUpdate` or non-Burst helpers only if present. Do **not** fall back to an ECS Updated observer for E ids.
 
 ### Mod Refresh (Identity)
 
