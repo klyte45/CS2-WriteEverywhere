@@ -80,7 +80,7 @@ Alternative spike if buffer cost is high: reverse index `NativeParallelMultiHash
 
 | Feature | Resolve domain from geometry / eval entity |
 |---------|-----------------------------------------------|
-| Route `0x10` | Always a **`Route`** entity. `RouteNumber` is data on the route, never on vehicles. From geometry: `Route` self; else `CurrentRoute.m_Route`; else `Target→Owner` if owner is `Route`; else one `Owner` hop and repeat |
+| Route `0x10` | Always a **`Route`** entity. `RouteNumber` is data on the route, never on vehicles. From geometry: `Route` self; else `Controller.m_Controller` when present; then `CurrentRoute.m_Route` / `Target→Owner` if owner is `Route`; else one `Owner` hop and repeat |
 | Vehicle `0x11` | Vehicle entity; for consist-wide events use `Controller.m_Controller` when present |
 | Building `0x12` | Building entity (address target) |
 | Company `0x13` | Entity holding `TradeCost` buffer (renter/company) |
