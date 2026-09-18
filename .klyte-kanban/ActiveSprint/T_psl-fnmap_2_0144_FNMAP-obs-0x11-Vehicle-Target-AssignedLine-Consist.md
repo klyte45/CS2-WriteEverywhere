@@ -1,3 +1,4 @@
+**End time:** 2026-09-18 00:24 -0300
 **Start time:** 2026-09-18 00:10 -0300
 # [0144] FNMAP-obs-0x11-Vehicle-Target-AssignedLine-Consist
 
@@ -29,11 +30,11 @@ E Refresh FNMAP-obs-0x11 Vehicle. EntityQuery-bounded observers allowed (flex). 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [x] VehicleTarget: Harmony on transport AI / SetTarget path → EnqueueExact(vehicle, VehicleTarget); no side-cache poll in v1 unless playtest miss
-- [x] VehicleIdentity: no first-party observer; document mod RefreshGroup
-- [x] VehicleAssignedLine: when Target resolves to route, Refresh route domain (and/or assigned-line group per catalog)
-- [x] Consist Created/teardown uses interval 1 special only if tag-based drain shipped
-- [x] No duplicate Harmony supplement beyond primary SetTarget hook
+- [x] VehicleTarget + RouteDestination: EntityQuery Target+Updated + WEPreviousTarget; EnqueueExact with LayoutElement fan-out (skip lead)
+- [x] VehicleIdentity: no first-party observer; catalog G — mod RefreshGroup global only
+- [x] VehicleAssignedLine: EntityQuery CurrentRoute Created/Updated + abandon via WEPreviousCurrentRoute; consist fan-out
+- [x] VehicleConsist: LayoutElement Created/Updated + WEPreviousLayoutHash; Controller+Deleted; interval 1
+- [x] No city-wide ChangeFilter / fingerprint poll
 - [x] Compile succeeds after user builds solution
 
 ---
