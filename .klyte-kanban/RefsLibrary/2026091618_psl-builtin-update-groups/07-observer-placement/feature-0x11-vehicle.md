@@ -54,7 +54,8 @@ Align with [03](../03-entity-refresh-api.md) hybrid B-lite:
 
 | Group | Resolve `Domain` from geometry / eval entity `e` |
 |-------|--------------------------------------------------|
-| `VehicleTarget`, `VehicleIdentity` | `e` (vehicle / car); optional Owner hop to vehicle |
+| `VehicleTarget` | `e` (vehicle / car); optional Owner hop to vehicle |
+| `VehicleIdentity` | **G** — no entity subject |
 | `VehicleConsist`, `VehicleAssignedLine` | `Controller.m_Controller` if present, else `e` (**CurrentRoute** / `LayoutElement` on lead) |
 
 ---
@@ -107,15 +108,14 @@ Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assi
 
 When Target changes, also consider enqueuing `VehicleAssignedLine` if resolved route domain changed (see below).
 
-### `VehicleIdentity` (`0x1102`) — primarily mod Refresh
+### `VehicleIdentity` (`0x1102`) — **G**; mod Refresh only
 
-Vanilla plate/serial/convoy are **index-derived** (`entity.Index`, city/outside seed). They do not change mid-life in stock game.
+Vanilla plate/serial/convoy id never changes individually. Keep the group id for membership; **no first-party observer**. Mods that rewrite identity call **global** `RefreshGroup(VehicleIdentity)` (subject ignored for G).
 
 | Hook | Notes |
 |------|--------|
-| Automatic | **None required** for vanilla correctness |
-| Optional | On vehicle `Created` (spawn): entity Refresh Identity for that vehicle — only if layouts freeze before first paint and miss initial eval (usually not needed) |
-| Mods | Plate/serial override mods **must** call `RefreshGroup(vehicle, VehicleIdentity)` (bridge Entity overload) |
+| Automatic | **None** |
+| Mods | Plate/serial override mods **must** call `RefreshGroup((uint)WEBuiltinUpdateGroups.VehicleIdentity)` (global) |
 
 Do **not** omit the group id — see [04](../04-group-catalog.md) policy / [06](../06-research-gaps.md) spike 3.
 
@@ -128,7 +128,7 @@ Do **not** omit the group id — see [04](../04-group-catalog.md) policy / [06](
 
 Subject = **controller** entity (`Controller.m_Controller` or self if buffer owner).
 
-When consist changes, Refresh `VehicleConsist` (and optionally `VehicleIdentity` for convoy id) with **controller** subject so all cars’ WE nodes bound to that controller thaw.
+When consist changes, Refresh `VehicleConsist` with **controller** subject (and fan-out cars if layouts target cars). Convoy id also lists `VehicleIdentity` (**G**) — optional global Refresh if mods need it.
 
 ### `VehicleAssignedLine` (`0x1104`) — vehicle domain (`CurrentRoute`)
 
@@ -164,8 +164,8 @@ WEUpdateGroupSystem.Instance.EnqueueExact(vehicle, (uint)WEBuiltinUpdateGroups.V
 UpdateGroupBridge.RefreshGroup(vehicle, (uint)WEBuiltinUpdateGroups.VehicleTarget);
 UpdateGroupBridge.RefreshGroup(controller, (uint)WEBuiltinUpdateGroups.VehicleConsist);
 UpdateGroupBridge.RefreshGroup(route, (uint)WEBuiltinUpdateGroups.VehicleAssignedLine);
-// Identity — mods that override plates:
-UpdateGroupBridge.RefreshGroup(vehicle, (uint)WEBuiltinUpdateGroups.VehicleIdentity);
+// Identity — mods that override plates (global — never per-vehicle):
+UpdateGroupBridge.RefreshGroup((uint)WEBuiltinUpdateGroups.VehicleIdentity);
 ```
 
 Family thaw (all vehicle events for one subject — rare):
@@ -228,7 +228,7 @@ Avoid Burst-job Harmony inside `IJobChunk.Execute` — patch managed outer `OnUp
 
 ```csharp
 // After replacing GetVehiclePlate_binding or writing custom plate components:
-UpdateGroupBridge.RefreshGroup(vehicleEntity, (uint)WEBuiltinUpdateGroups.VehicleIdentity);
+UpdateGroupBridge.RefreshGroup((uint)WEBuiltinUpdateGroups.VehicleIdentity);
 ```
 
 ---

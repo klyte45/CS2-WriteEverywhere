@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEVehicleFn.cs
 
 ## Background
 
-Entity observer FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. Settled: VehicleTarget Harmony on transport AI/SetTarget primary (side-cache poll deferred); VehicleIdentity mod Refresh only; VehicleAssignedLine fires with Target when route resolves (Refresh route domain); no extra Harmony layer; consist tags interval 1 if used. Soft: 0x05 SimulationFrame, 0x10 route.
+Entity observer FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. Settled: VehicleTarget Harmony on transport AI/SetTarget primary (side-cache poll deferred); VehicleIdentity is G (never changes individually) — mod global Refresh only, no first-party observer; VehicleAssignedLine on CurrentRoute; consist tags interval 1 if used. Soft: 0x05 SimulationFrame, 0x10 route.
 
 ---
 
@@ -43,6 +43,8 @@ Entity observer FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. Settled: VehicleT
 1. Prefer entity subject = vehicle owning Target
 2. Soft related FNMAP-obs-0x05 and 0x10
 3. Defer poll until playtest proves Harmony misses
+4. VehicleIdentity is catalog G — global RefreshGroup only; not entity-scoped.
+5. Docs: VehicleIdentity G sketches use global RefreshGroup (no entity subject).
 
 ---
 
