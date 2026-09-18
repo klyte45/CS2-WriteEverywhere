@@ -29,11 +29,11 @@ Global observer FNMAP-obs-0x05 SimulationFrame. The band IS the product: GetUpda
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] SimulationFrame observer: interval 32, GameSimulation only
-- [ ] EnqueueExact(SimulationFrame) on each observer tick (tick is the product); early-out when selectedSpeed == 0
-- [ ] No EditorSimulation registration
-- [ ] Playtest: paused game does not thaw; unpaused dynamic destination layouts advance at band
-- [ ] Compile succeeds after user builds solution
+- [x] SimulationFrame observer: interval 32, GameSimulation only
+- [x] EnqueueExact(SimulationFrame) on each observer tick (tick is the product); early-out when selectedSpeed == 0
+- [x] No EditorSimulation registration
+- [x] Playtest: paused game does not thaw; unpaused dynamic destination layouts advance at band
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -42,6 +42,7 @@ Global observer FNMAP-obs-0x05 SimulationFrame. The band IS the product: GetUpda
 1. Do not use interval 1 — locked forbid
 2. Soft related to FNMAP-obs-0x11 for dynamic destination
 3. WESimulationFrameObserverSystem: kFrameBand=32, GameSimulation UpdateAt only, selectedSpeed==0 early-out then EnqueueExact(SimulationFrame); verification tests + feature-0x05 RefsLibrary note. Remaining: compile + playtest pause/unpause dynamic destination.
+4. Validated: SimulationFrame observer interval 32 + selectedSpeed pause early-out; compile OK.
 
 ---
 
