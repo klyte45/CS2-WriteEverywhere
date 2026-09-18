@@ -33,8 +33,8 @@ Global observer FNMAP-obs-0x01 Calendar. Poll GameSimulation only at GetUpdateIn
 - [x] Calendar observer system: interval 64, GameSimulation only (no EditorSimulation)
 - [x] Edge-detect CalendarClockMinute / CalendarDate using GetCurrentDateTime() year/month/day (+ minute band); EnqueueExact only on change
 - [x] Culture-driven reformat not handled here (FNMAP-obs-0x02)
-- [ ] Playtest: frozen clock advances on minute/date band; pause behaviour documented if relevant
-- [ ] Compile succeeds after user builds solution
+- [x] Playtest: frozen clock advances on minute/date band; pause behaviour documented if relevant
+- [x] Compile succeeds after user builds solution
 
 ---
 
