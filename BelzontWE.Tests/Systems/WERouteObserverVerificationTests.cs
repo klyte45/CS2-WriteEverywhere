@@ -62,18 +62,14 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
-        public void RouteDestinationVehicleObserver_EntityEnqueue_OnTargetUpdated()
+        public void RouteDestination_EnqueuedFromVehicleTargetObserver_WithPreviousFilter()
         {
-            var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WERouteDestinationVehicleObserverSystem.cs"));
+            var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
-            Assert.That(src, Does.Contain("Target"));
-            Assert.That(src, Does.Contain("Updated"));
-            Assert.That(src, Does.Contain("CurrentRoute"));
-            Assert.That(src, Does.Contain("Controller"));
-            Assert.That(src, Does.Contain("LayoutElement"));
-            Assert.That(src, Does.Contain("car == lead"));
-            Assert.That(src, Does.Contain("EnqueueExact(subject"));
+            Assert.That(src, Does.Contain("FilterTargetChanged"));
             Assert.That(src, Does.Contain("RouteDestination"));
+            Assert.That(src, Does.Contain("VehicleTarget"));
+            Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Systems", "WERouteDestinationVehicleObserverSystem.cs")), Is.False);
         }
 
         [Test]
@@ -87,7 +83,7 @@ namespace BelzontWE.Tests.Systems
             Assert.That(src, Does.Contain(
                 "UpdateAt<WERouteColorObserverSystem>(SystemUpdatePhase.PreCulling)"));
             Assert.That(src, Does.Contain(
-                "UpdateAt<WERouteDestinationVehicleObserverSystem>(SystemUpdatePhase.GameSimulation)"));
+                "UpdateAt<WEVehicleTargetObserverSystem>(SystemUpdatePhase.GameSimulation)"));
         }
 
         [Test]

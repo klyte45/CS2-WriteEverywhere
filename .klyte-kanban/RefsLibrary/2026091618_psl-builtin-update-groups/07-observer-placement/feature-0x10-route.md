@@ -5,7 +5,7 @@
 **Implemented (2026-09-17, revised):** Scope mixed per [02](../02-global-vs-entity-bounded.md) —
 `RouteNumber` / `RouteWaypoints` / `RouteColor` **global**;
 `RouteDestination` **E** on transport **vehicle** (`Target` Updated) + global thaw when topology fires.
-Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERouteTopologyObserverSystem`, `WERouteDestinationVehicleObserverSystem`.
+Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERouteTopologyObserverSystem`; destination vehicle path is `WEVehicleTargetObserverSystem` (`WEPreviousTarget` → also `VehicleTarget`).
 
 | Field | Value |
 |-------|--------|

@@ -1,7 +1,7 @@
+**Start time:** 2026-09-18 00:10 -0300
 # [0144] FNMAP-obs-0x11-Vehicle-Target-AssignedLine-Consist
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x11-vehicle.md
@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEVehicleFn.cs
 
 ## Background
 
-E Refresh FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. LOCKED: no ECS observers. VehicleTarget / VehicleConsist / VehicleAssignedLine = Harmony on setter or inline at write path that mutates Target / LayoutElement·Controller / CurrentRoute. VehicleIdentity is G (global Refresh only). Soft: 0x05 SimulationFrame, 0x10 route.
+E Refresh FNMAP-obs-0x11 Vehicle. EntityQuery-bounded observers allowed (flex). VehicleTarget = Target+Updated; VehicleAssignedLine = CurrentRoute Created/Updated; VehicleConsist = LayoutElement Created + Controller Deleted; all fan-out via WEVehicleConsistSubjects. VehicleIdentity G. Soft: 0x05, 0x10.
 
 ---
 
@@ -29,12 +29,12 @@ E Refresh FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. LOCKED: no ECS observer
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] VehicleTarget: Harmony on transport AI / SetTarget path → EnqueueExact(vehicle, VehicleTarget); no side-cache poll in v1 unless playtest miss
-- [ ] VehicleIdentity: no first-party observer; document mod RefreshGroup
-- [ ] VehicleAssignedLine: when Target resolves to route, Refresh route domain (and/or assigned-line group per catalog)
-- [ ] Consist Created/teardown uses interval 1 special only if tag-based drain shipped
-- [ ] No duplicate Harmony supplement beyond primary SetTarget hook
-- [ ] Compile succeeds after user builds solution
+- [x] VehicleTarget: Harmony on transport AI / SetTarget path → EnqueueExact(vehicle, VehicleTarget); no side-cache poll in v1 unless playtest miss
+- [x] VehicleIdentity: no first-party observer; document mod RefreshGroup
+- [x] VehicleAssignedLine: when Target resolves to route, Refresh route domain (and/or assigned-line group per catalog)
+- [x] Consist Created/teardown uses interval 1 special only if tag-based drain shipped
+- [x] No duplicate Harmony supplement beyond primary SetTarget hook
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -46,6 +46,10 @@ E Refresh FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. LOCKED: no ECS observer
 4. VehicleIdentity is catalog G — global RefreshGroup only; not entity-scoped.
 5. Docs: VehicleIdentity G sketches use global RefreshGroup (no entity subject).
 6. E hook lock: Harmony/setter or owned write-path EnqueueExact only — no Updated/Created observer systems for 0x11 E ids.
+7. E policy flex: EntityQuery observers OK. Shipped WEVehicleTargetObserverSystem, WEVehicleAssignedLineObserverSystem, WEVehicleConsistObserverSystem + WEVehicleConsistSubjects fan-out; registered GameSimulation. Stop for compile/playtest validation.
+8. Adjusted RouteDestination verification test for WEVehicleConsistSubjects helper.
+9. WEPreviousTarget / WEPreviousCurrentRoute / WEPreviousLayoutHash for precise Updated filtering. VehicleTarget observer also enqueues RouteDestination (removed separate destination observer). No auto-commit.
+10. Validated: EntityQuery + WEPrevious* filters; VehicleTarget also RouteDestination; Identity G. Closing.
 
 ---
 

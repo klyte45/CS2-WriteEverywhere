@@ -2,7 +2,7 @@
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only.*
 
-**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03**). **E hook lock:** Harmony / write-path only — **no ECS observer** for `VehicleTarget` / `VehicleConsist` / `VehicleAssignedLine` ([02](../02-global-vs-entity-bounded.md)).
+**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03**). **E hook lock (flex):** EntityQuery-bounded observers OK when writes are Burst; else Harmony / inline ([02](../02-global-vs-entity-bounded.md)).
 
 ---
 
@@ -17,7 +17,9 @@
 
 Dynamic destination also unions global **`SimulationFrame` (`0x00000501`)** — observer lives in [feature-0x05-simulation.md](feature-0x05-simulation.md), not here.
 
-**Update interval:** All E vehicle hooks → **N/A** (Harmony / write-path). Identity → mod global Refresh. See [interval policy](00-README.md).
+**Update interval:** EntityQuery E hooks → **`1`** (one-frame tags). Identity → mod global Refresh. See [interval policy](00-README.md).
+
+**Shipped observers:** `WEVehicleTargetObserverSystem`, `WEVehicleAssignedLineObserverSystem`, `WEVehicleConsistObserverSystem` (+ shared `WEVehicleConsistSubjects` fan-out).
 
 ---
 
@@ -104,7 +106,7 @@ Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assi
 2. ~~WE observer system~~ (**forbidden** for remaining E — [02](../02-global-vs-entity-bounded.md)).
 3. Transpiler injecting vehicle entity into a WE helper at `SetTarget` call sites — heavy; avoid for v1.
 
-**Locked preference for FNMAP-obs-0x11:** **option 1** — Harmony on transport AI / managed retarget methods that own `vehicleEntity`. Do **not** ship a Target Updated / side-cache observer.
+**Locked preference for FNMAP-obs-0x11:** **EntityQuery-bounded observers** (`Target`+`Updated`, `CurrentRoute` Created/Updated, `LayoutElement` Created / `Controller`+`Deleted`) with consist fan-out. Harmony on Burst AI/`SetTarget` is not viable.
 
 When Target changes, also consider enqueuing `VehicleAssignedLine` if resolved route domain changed (see below).
 

@@ -68,7 +68,9 @@ namespace BelzontWE
             // │  Phase: GameSimulation (ordered)                                         │
             // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
             // │    WESimulationFrameObserverSystem → band 32; pause early-out           │
-            // │    WERouteDestinationVehicleObserverSystem → Target Updated → Dest (1) │
+            // │    WEVehicleTargetObserverSystem → WEPreviousTarget → Target+Dest (1)  │
+            // │    WEVehicleAssignedLineObserverSystem → WEPreviousCurrentRoute (1)    │
+            // │    WEVehicleConsistObserverSystem → WEPreviousLayoutHash / Ctrl Del    │
             // │                                                                          │
             // │  Phase: Modification1 (ordered)                                          │
             // │    WECityLiveStatsObserverSystem → after CitySystem; pop/money/XP (64)  │
@@ -119,8 +121,11 @@ namespace BelzontWE
             // FNMAP-obs-0x05: SimulationFrame — GameSimulation only; interval 32; pause early-out.
             updateSystem.UpdateAt<WESimulationFrameObserverSystem>(SystemUpdatePhase.GameSimulation);
 
-            // FNMAP-obs-0x10: RouteDestination — vehicle Target Updated (entity subject = consist lead).
-            updateSystem.UpdateAt<WERouteDestinationVehicleObserverSystem>(SystemUpdatePhase.GameSimulation);
+            // FNMAP-obs-0x10+0x11: Target value change (WEPreviousTarget) → VehicleTarget + RouteDestination.
+            updateSystem.UpdateAt<WEVehicleTargetObserverSystem>(SystemUpdatePhase.GameSimulation);
+            // FNMAP-obs-0x11: CurrentRoute value / abandon (WEPreviousCurrentRoute); Consist layout hash.
+            updateSystem.UpdateAt<WEVehicleAssignedLineObserverSystem>(SystemUpdatePhase.GameSimulation);
+            updateSystem.UpdateAt<WEVehicleConsistObserverSystem>(SystemUpdatePhase.GameSimulation);
 
             // FNMAP-obs-0x03: live city stats (pop/money/XP); config via Harmony ApplyOptions / SetCityName.
             updateSystem.UpdateAfter<WECityLiveStatsObserverSystem, CitySystem>(SystemUpdatePhase.Modification1);

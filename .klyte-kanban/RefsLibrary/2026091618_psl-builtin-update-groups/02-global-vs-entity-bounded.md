@@ -13,30 +13,31 @@
 
 **Not E (use G or another global band)** = the displayed value only moves because of a **derivative** signal (another entity, city-wide policy, hard-to-attribute graph, or city-scale buffer cost where per-entity observe is worse than a sim band).
 
-### E implementation policy (locked 2026-09-18)
+### E implementation policy (locked 2026-09-18; flex 2026-09-18)
 
-**Remaining E groups must not ship as ECS observer systems** (no `EntityQuery` of `Updated`/`Created`/`Event`, no ChangeFilter polls, no `GetUpdateInterval` drainers).
+Remaining E groups must **not** use city-wide ChangeFilter / fingerprint polls as the primary path.
 
 Implement each remaining E Refresh as **one** of:
 
 1. **Harmony** postfix/prefix on a **setter / mutate method** that already has the subject entity (or can recover it), then `EnqueueExact(subject, …)`; or
-2. **Inline** `EnqueueExact` in **WE’s own code** (or a known single write path we own) at the moment the subjected component/buffer is written.
+2. **Inline** `EnqueueExact` in **WE’s own code** at the moment the subjected component/buffer is written; or
+3. **EntityQuery-bounded observer** — a `GameSystemBase` whose query is scoped to the signal (`Updated`/`Created`/`Deleted`/`Event` on the subject component/buffer). Empty-query early-out. Interval **1** only for one-frame tags. Prefer this when the write path is Burst (Harmony cannot see `VehicleUtils.SetTarget` / ECB from jobs).
 
 | Id | Name | Preferred hook shape |
 |----|------|----------------------|
-| `0x1101` | `VehicleTarget` | Harmony on transport AI / `SetTarget` call sites that have `vehicleEntity` |
-| `0x1103` | `VehicleConsist` | Harmony / WE hook where `LayoutElement` / `Controller` is written or torn down |
-| `0x1104` | `VehicleAssignedLine` | Harmony / write-path where `CurrentRoute` is added/set/removed |
-| `0x1202` | `BuildingMainRenter` | Harmony / write-path on building `Renter` buffer mutate |
+| `0x1101` | `VehicleTarget` | EntityQuery `Target`+`Updated` + **`WEPreviousTarget`** (value filter) |
+| `0x1103` | `VehicleConsist` | EntityQuery layout Created/Updated + **`WEPreviousLayoutHash`**; `Controller`+`Deleted` |
+| `0x1104` | `VehicleAssignedLine` | EntityQuery `CurrentRoute` Created/Updated + **`WEPreviousCurrentRoute`** (incl. abandon) |
+| `0x1202` | `BuildingMainRenter` | Harmony / `Renter` write-path, or EntityQuery + previous renter entity if Updated is noisy |
 | `0x1401` | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
-| `0x1402` | `RoadAggregation` | Harmony / write-path on `Aggregated` membership change (not Updated-query observer) |
-| `0x1403` | `AttachedParentNet` | Harmony / write-path on `Attached` / parent curve·composition mutate |
+| `0x1402` | `RoadAggregation` | EntityQuery / Harmony on `Aggregated` — consider previous aggregate entity if Updated-noisy |
+| `0x1403` | `AttachedParentNet` | EntityQuery / Harmony — consider previous `Attached.m_Parent` if Updated-noisy |
 | `0x1501` | `EntityDisplayName` | Harmony on `NameSystem.SetCustomName` |
-| `0x1502` | `MeshColorChannels` | Harmony or postfix adjacent to mesh-color **writer** (not MeshColor Updated drain observer) |
+| `0x1502` | `MeshColorChannels` | Harmony / writer postfix, or EntityQuery + channel hash if Updated-noisy |
 
-**Exception already shipped:** `RouteDestination` (`0x1003`) under FNMAP-obs-0x10 uses a one-frame `Target`+`Updated` vehicle query + `LayoutElement` fan-out. Do **not** copy that pattern for remaining E ids.
+**Shipped:** `VehicleTarget` + `RouteDestination` share `WEVehicleTargetObserverSystem` (`WEPreviousTarget`). `VehicleAssignedLine` / `VehicleConsist` use `WEPreviousCurrentRoute` / `WEPreviousLayoutHash`.
 
-**G groups** may still use observer systems / bands (`SimulationFrame`, `CompanyTradeCost` @ 1024, calendar, city stats, …).
+**Not needed (signal already precise):** `Created`-only drains, `ColorUpdated` events, Deleted entity teardown, inline WE write paths.
 
 Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **property of the group id / catalog**, not a bit in the id. Feature bands `0x00`–`0x0F` are global by convention; `0x10`–`0x15` are **mixed** (see matrix below) — do **not** assume whole-feature E.
 

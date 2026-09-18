@@ -27,7 +27,7 @@ For each **feature family** in [04-group-catalog.md](../04-group-catalog.md), re
 
 Research complete — feature docs filled. **Scope lock (2026-09-17):** E = signal on subject entity; derivative → G — canonical table in [02-global-vs-entity-bounded.md](../02-global-vs-entity-bounded.md).
 
-**E hook lock (2026-09-18):** Remaining E ids → **Harmony on setter / mutate method** or **inline EnqueueExact** in WE (or owned) write paths. **No new ECS observer systems** for E. See [02 § E implementation policy](../02-global-vs-entity-bounded.md#e-implementation-policy-locked-2026-09-18). Exception: shipped `RouteDestination` Updated query under FNMAP-obs-0x10.
+**E hook lock (2026-09-18; flex):** Harmony / inline write-path **or EntityQuery-bounded observer** (no city-wide ChangeFilter). See [02 § E implementation policy](../02-global-vs-entity-bounded.md#e-implementation-policy-locked-2026-09-18-flex-2026-09-18).
 
 ## Update interval policy (locked for implement)
 
@@ -36,8 +36,8 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 | Rule | Detail |
 |------|--------|
 | **Default (G observers)** | Every WE **global observer `GameSystemBase`** must override `GetUpdateInterval` to a **power of 2 ≥ 2**. Never ship the default `1` for poll / edge-detect / ChangeFilter / dirty-flag drains. |
-| **Special case `1` (G only)** | Allowed **only** when a **global** system must drain **one-frame** tags (`Created`, `Updated`, `Event`, …). Document why. Always **early-out** when the query is empty. |
-| **E — no observer** | Remaining E → Harmony / inline only — **no** `GetUpdateInterval`. |
+| **Special case `1`** | Allowed when draining **one-frame** tags (`Created`, `Updated`, `Event`, …) — **G or EntityQuery-bounded E**. Document why. Always **early-out** when the query is empty. |
+| **E — preferred** | Harmony / inline when easy; **EntityQuery observer** when writes are Burst. |
 | **Enqueue vs poll** | Interval is how often we *check*; still enqueue **only on change** (except `SimulationFrame`, which is the tick itself). |
 
 ### Locked defaults by feature
@@ -53,16 +53,16 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 | `0x04` | LoadedMods | **N/A** (Paradox event) | |
 | `0x05` | SimulationFrame | **32** | The band *is* the product; **forbid `1`** |
 | `0x10` | Route Created / ColorUpdated / topology | **1** (special, **G**) | One-frame tags |
-| `0x10` | RouteDestination | **1** (shipped E Updated query — do not copy) | Consist fan-out via `LayoutElement` |
-| `0x11` | VehicleTarget / Consist / AssignedLine | **N/A** — Harmony / write-path | **No E observer** |
+| `0x10` | RouteDestination | **1** (E EntityQuery + LayoutElement fan-out) | Target Updated |
+| `0x11` | VehicleTarget / Consist / AssignedLine | **1** (EntityQuery) or **N/A** (Harmony) | Burst writes → prefer EntityQuery |
 | `0x11` | VehicleIdentity | **N/A** — mod global Refresh | G |
 | `0x12` | BuildingAddress | global hooks / rare Refresh | G |
-| `0x12` | BuildingMainRenter | **N/A** — Harmony / `Renter` write-path | **No E observer** |
+| `0x12` | BuildingMainRenter | EntityQuery / Harmony on `Renter` | E |
 | `0x13` | CompanyTradeCost | **1024** | Dedicated **G** band |
 | `0x14` | RoadNodeExtraData | **N/A** — inline ModEnd rebuild + 2B erase | Owned write path |
-| `0x14` | RoadAggregation / AttachedParentNet | **N/A** — Harmony / write-path | **No E observer** |
-| `0x15` | EntityDisplayName | **N/A** — Harmony `SetCustomName` | **No E observer** |
-| `0x15` | MeshColorChannels | **N/A** — Harmony / writer postfix | **No E observer** |
+| `0x14` | RoadAggregation / AttachedParentNet | EntityQuery / Harmony | E |
+| `0x15` | EntityDisplayName | **N/A** — Harmony `SetCustomName` | Prefer Harmony |
+| `0x15` | MeshColorChannels | EntityQuery / Harmony at writer | E |
 
 Per-doc sections must match this table.
 
