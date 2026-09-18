@@ -10,10 +10,10 @@ Ship FNMAP-01…03 foundations plus obs-0x00…0x15 so every catalog update grou
 
 - **Sprint number**: 017
 - **Start date**: 2026-09-16 22:57 -0300
-- **End date**:
+- **End date**: 2026-09-18 01:09 -0300
 - **Original tasks**: 15
 - **Original task IDs**: [0134], [0135], [0136], [0137], [0138], [0139], [0140], [0141], [0142], [0143], [0144], [0145], [0146], [0147], [0148]
-- **Delivered tasks (from original)**:
+- **Delivered tasks (from original)**: 15
 - **Added tasks**: 1
-- **Delivered tasks (from added)**:
-- **Total delivered tasks**:
+- **Delivered tasks (from added)**: 1
+- **Total delivered tasks**: 16
