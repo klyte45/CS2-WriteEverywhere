@@ -84,18 +84,18 @@ namespace BelzontWE
         /// <summary>Global thaw driven by simulation frame index.</summary>
         SimulationFrame = 0x00000501u,
 
-        // --- Feature 0x10 — Route (entity-bounded) ---
+        // --- Feature 0x10 — Route (mixed scope) ---
 
-        /// <summary>Route number.</summary>
+        /// <summary>Route number. Global — rare Created / mod renumber.</summary>
         RouteNumber = 0x00001001u,
 
-        /// <summary>Connected waypoints / stop list topology.</summary>
+        /// <summary>Connected waypoints / stop list topology. Global — rare line edits.</summary>
         RouteWaypoints = 0x00001002u,
 
-        /// <summary>Next-stop destination entity/name (incl. dynamic blinds).</summary>
+        /// <summary>Next-stop destination. Entity-scoped to transport <b>vehicle</b> (Target changes); also global thaw on topology.</summary>
         RouteDestination = 0x00001003u,
 
-        /// <summary>Line color.</summary>
+        /// <summary>Line color. Global — ColorUpdated / mod recolor.</summary>
         RouteColor = 0x00001004u,
 
         // --- Feature 0x11 — Vehicle (entity-bounded) ---
@@ -109,7 +109,7 @@ namespace BelzontWE
         /// <summary>LayoutElement / car number (domain = Controller when present).</summary>
         VehicleConsist = 0x00001103u,
 
-        /// <summary>Vehicle’s transport line; domain = route via vehicle Target.</summary>
+        /// <summary>Vehicle’s transport line; domain = vehicle (consist lead). Signal: <c>CurrentRoute</c> mutation.</summary>
         VehicleAssignedLine = 0x00001104u,
 
         // --- Feature 0x12 — Building (entity-bounded) ---
@@ -168,6 +168,9 @@ namespace BelzontWE
         /// City live stats by <see cref="WECityLiveStatsObserverSystem"/>; city config apply paths by <see cref="WECityConfigRefreshPatches"/> (FNMAP-obs-0x03);
         /// <see cref="WEBuiltinUpdateGroups.LoadedMods"/> via Paradox playset hook + <c>WEModuleFn.ClearModuleStates</c> (FNMAP-obs-0x04);
         /// <see cref="WEBuiltinUpdateGroups.SimulationFrame"/> by <see cref="WESimulationFrameObserverSystem"/> (FNMAP-obs-0x05);
+        /// Route <see cref="WEBuiltinUpdateGroups.RouteNumber"/> / <see cref="WEBuiltinUpdateGroups.RouteWaypoints"/> /
+        /// <see cref="WEBuiltinUpdateGroups.RouteColor"/> globally;
+        /// <see cref="WEBuiltinUpdateGroups.RouteDestination"/> by vehicle Target + topology (FNMAP-obs-0x10);
         /// other ids rely on callers invoking <c>RefreshGroup</c> / future observers.
         /// </summary>
         public static void RegisterBuiltins(Assembly weAssembly)

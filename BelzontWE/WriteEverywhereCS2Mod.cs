@@ -12,6 +12,7 @@ using Colossal.PSI.PdxSdk;
 using Game;
 using Game.Modding;
 using Game.Rendering;
+using Game.Routes;
 using Game.SceneFlow;
 using Game.Simulation;
 using Game.UI.InGame;
@@ -60,15 +61,23 @@ namespace BelzontWE
             // │    WEDayNightEffectObserverSystem → after LightingSystem writes night     │
             // │      light intensity; samples PlanetarySystem.NightLight (interval 128) │
             // │      ↓ [UpdateAfter LightingSystem]                                    │
+            // │    WERouteColorObserverSystem → ColorUpdated → RouteColor global (1)   │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
             // │  Phase: GameSimulation (ordered)                                         │
             // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
             // │    WESimulationFrameObserverSystem → band 32; pause early-out           │
+            // │    WERouteDestinationVehicleObserverSystem → Target Updated → Dest (1) │
             // │                                                                          │
             // │  Phase: Modification1 (ordered)                                          │
             // │    WECityLiveStatsObserverSystem → after CitySystem; pop/money/XP (64)  │
+            // │                                                                          │
+            // │  Phase: Modification4 (ordered)                                          │
+            // │    WERouteNumberObserverSystem → after Routes.InitializeSystem (Created)│
+            // │                                                                          │
+            // │  Phase: Modification5 (ordered)                                          │
+            // │    WERouteTopologyObserverSystem → after WaypointConnectionSystem       │
             // │                                                                          │
             // │  Phase: Cleanup                                                          │
             // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
@@ -100,6 +109,8 @@ namespace BelzontWE
 
             // FNMAP-obs-0x00: DayNight only — never EnqueueExact(NeverUpdating); no Effects ByMask(0,…).
             updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);
+            // FNMAP-obs-0x10: RouteColor — ColorUpdated → global RouteColor (interval 1).
+            updateSystem.UpdateAt<WERouteColorObserverSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
             // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
@@ -108,8 +119,16 @@ namespace BelzontWE
             // FNMAP-obs-0x05: SimulationFrame — GameSimulation only; interval 32; pause early-out.
             updateSystem.UpdateAt<WESimulationFrameObserverSystem>(SystemUpdatePhase.GameSimulation);
 
+            // FNMAP-obs-0x10: RouteDestination — vehicle Target Updated (entity subject = consist lead).
+            updateSystem.UpdateAt<WERouteDestinationVehicleObserverSystem>(SystemUpdatePhase.GameSimulation);
+
             // FNMAP-obs-0x03: live city stats (pop/money/XP); config via Harmony ApplyOptions / SetCityName.
             updateSystem.UpdateAfter<WECityLiveStatsObserverSystem, CitySystem>(SystemUpdatePhase.Modification1);
+
+            // FNMAP-obs-0x10: RouteNumber — global on Created; VehicleAssignedLine is CurrentRoute (0x11).
+            updateSystem.UpdateAfter<WERouteNumberObserverSystem, Game.Routes.InitializeSystem>(SystemUpdatePhase.Modification4);
+            // FNMAP-obs-0x10: RouteWaypoints + RouteDestination global on topology change.
+            updateSystem.UpdateAfter<WERouteTopologyObserverSystem, WaypointConnectionSystem>(SystemUpdatePhase.Modification5);
 
             SubscribeParadoxPlaysetReload();
             ReloadAssetsWeStuff();

@@ -88,7 +88,8 @@ namespace BelzontWE.Tests.Systems
         {
             Assert.IsFalse(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.DayNightEffect));
             Assert.IsTrue(WEUpdateGroupDomainBinder.IsGlobalScoped((uint)WEBuiltinUpdateGroups.SimulationFrame));
-            Assert.IsTrue(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.RouteNumber));
+            Assert.IsTrue(WEUpdateGroupDomainBinder.IsGlobalScoped((uint)WEBuiltinUpdateGroups.RouteNumber));
+            Assert.IsTrue(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.RouteDestination));
             Assert.IsTrue(WEUpdateGroupDomainBinder.IsEntityScoped((uint)WEBuiltinUpdateGroups.MeshColorChannels));
         }
 
