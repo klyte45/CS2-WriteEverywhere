@@ -1,3 +1,4 @@
+**End time:** 2026-09-18 00:51 -0300
 **Start time:** 2026-09-18 00:24 -0300
 # [0145] FNMAP-obs-0x12-Building-address-renter-events
 
@@ -29,11 +30,11 @@ Building Refresh FNMAP-obs-0x12. BuildingAddress is G (global on road/agg). Buil
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Observers UpdateAfter RoadConnectionSystem; drain RoadConnectionUpdated + RentersUpdated (interval 1, empty early-out)
-- [ ] Aggregate → ConnectedBuilding fan-out Refresh BuildingAddress — implemented in this task (duplicate OK vs 0x14)
-- [ ] No curve-only fingerprint poll in v1; document mod Refresh for non-vanilla writers
-- [ ] TouristFindTargetSystem empty→renter[0] gap accepted (no Harmony)
-- [ ] Compile succeeds after user builds solution
+- [x] BuildingAddress: UpdateAfter RoadConnectionSystem (Modification4B); RoadConnectionUpdated → global EnqueueExact; interval 1 + RequireAnyForUpdate
+- [x] Aggregate → ConnectedBuilding fan-out → global BuildingAddress (duplicate OK vs 0x14)
+- [x] BuildingMainRenter: PreCulling EntityQuery Event+RentersUpdated → EnqueueExact(m_Property); RequireForUpdate
+- [x] No curve-only fingerprint poll; mod Refresh for non-vanilla writers; tourist lodging gap accepted
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -43,6 +44,7 @@ Building Refresh FNMAP-obs-0x12. BuildingAddress is G (global on road/agg). Buil
 2. Soft related company renter binding 0x13
 3. E hook lock: BuildingMainRenter = Harmony/setter or Renter write-path only; no event-drain observer.
 4. E flex: BuildingMainRenter = EntityQuery Event+RentersUpdated (PreCulling); BuildingAddress G = RoadConnectionUpdated + Aggregate→ConnectedBuilding fan-out after RoadConnectionSystem (Modification4B), one global EnqueueExact. No curve poll; tourist lodging gap accepted. Stop for compile/playtest validation.
+5. Validated: BuildingAddress G + MainRenter E; Require*ForUpdate on query drains (incl. route/vehicle observers). Closing.
 
 ---
 
