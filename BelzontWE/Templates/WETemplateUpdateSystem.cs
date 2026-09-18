@@ -458,12 +458,6 @@ namespace BelzontWE
                         if (!em.HasComponent<WEFormulaeFrozen>(entities[i]))
                             m_CommandBuffer.AddComponent<WEFormulaeFrozen>(entities[i]);
                         m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(entities[i], true);
-                        // FNMAP-03: bind E-scoped memberships to domain entities at freeze.
-                        WEUpdateGroupDomain.RebuildAtFreeze(em, entities[i], dirtyData.geometry);
-                    }
-                    else
-                    {
-                        WEUpdateGroupDomain.Clear(em, entities[i]);
                     }
                 }
             }

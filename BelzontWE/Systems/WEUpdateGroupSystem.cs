@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Game.Vehicles;
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
@@ -37,6 +38,7 @@ namespace BelzontWE
                 {
                     ComponentType.ReadWrite<WEFormulaeFrozen>(),
                     ComponentType.ReadOnly<WEUpdateGroup>(),
+                    ComponentType.ReadOnly<WETextDataMain>(),
                 }
             });
             m_enabledFrozenQuery = GetEntityQuery(new EntityQueryDesc
@@ -102,9 +104,9 @@ namespace BelzontWE
             m_thawDependency = new WEFormulaeUnfreezeJob
             {
                 m_conditions = conditions,
-                m_entityHandle = GetEntityTypeHandle(),
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
-                m_domainLookup = GetBufferLookup<WEUpdateGroupDomain>(true),
+                m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
+                m_controllerLookup = GetComponentLookup<Controller>(true),
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
             }.ScheduleParallel(m_frozenWithGroupsQuery, default);
 
@@ -117,23 +119,22 @@ namespace BelzontWE
         private struct WEFormulaeUnfreezeJob : IJobChunk
         {
             [ReadOnly] public NativeArray<WEUpdateGroupMaskCondition> m_conditions;
-            [ReadOnly] public EntityTypeHandle m_entityHandle;
             [ReadOnly] public BufferTypeHandle<WEUpdateGroup> m_updateGroupHandle;
-            [ReadOnly] public BufferLookup<WEUpdateGroupDomain> m_domainLookup;
+            [ReadOnly] public ComponentTypeHandle<WETextDataMain> m_mainHandle;
+            [ReadOnly] public ComponentLookup<Controller> m_controllerLookup;
             public ComponentTypeHandle<WEFormulaeFrozen> m_frozenHandle;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
-                var entities = chunk.GetNativeArray(m_entityHandle);
                 var groups = chunk.GetBufferAccessor(ref m_updateGroupHandle);
+                var mains = chunk.GetNativeArray(ref m_mainHandle);
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     if (!chunk.IsComponentEnabled(ref m_frozenHandle, i)) continue;
                     var buff = groups[i];
                     if (buff.Length == 0) continue;
 
-                    var entity = entities[i];
-                    var hasDomain = m_domainLookup.TryGetBuffer(entity, out var domains);
+                    var layoutOwner = PreferController(mains[i].TargetEntity);
 
                     bool match = false;
                     for (int g = 0; g < buff.Length && !match; g++)
@@ -151,39 +152,34 @@ namespace BelzontWE
                                 break;
                             }
 
-                            // Entity condition + global catalog id: ignore subject (doc preference).
+                            // Entity condition + global catalog id: ignore subject.
                             if (WEUpdateGroupDomainBinder.IsGlobalScoped(id))
                             {
                                 match = true;
                                 break;
                             }
 
-                            // Entity-scoped: missing domain binding → global-like thaw for this id.
-                            // When rows exist for the id, require Domain == Subject.
-                            if (!hasDomain)
+                            // Entity-scoped: Subject must match layout owner (Controller-normalized).
+                            if (layoutOwner != Entity.Null
+                                && PreferController(cond.Subject) == layoutOwner)
                             {
                                 match = true;
                                 break;
                             }
-                            bool foundRowForId = false;
-                            for (int d = 0; d < domains.Length; d++)
-                            {
-                                if (domains[d].GroupId != id) continue;
-                                foundRowForId = true;
-                                if (domains[d].Domain == cond.Subject)
-                                {
-                                    match = true;
-                                    break;
-                                }
-                            }
-                            if (!foundRowForId)
-                                match = true;
-                            if (match) break;
                         }
                     }
                     if (match)
                         chunk.SetComponentEnabled(ref m_frozenHandle, i, false);
                 }
+            }
+
+            private Entity PreferController(Entity entity)
+            {
+                if (entity != Entity.Null
+                    && m_controllerLookup.TryGetComponent(entity, out var controller)
+                    && controller.m_Controller != Entity.Null)
+                    return controller.m_Controller;
+                return entity;
             }
         }
     }

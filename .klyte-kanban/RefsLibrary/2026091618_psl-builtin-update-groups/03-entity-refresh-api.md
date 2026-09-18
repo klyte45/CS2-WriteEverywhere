@@ -17,27 +17,35 @@ void RefreshGroupByMask(Entity subject, uint b, uint f);
 void UnfreezeAll();                                   // all enabled Frozen
 ```
 
-Pending conditions carry `Entity Subject` (`Null` = global). Thaw scans Frozen WE nodes with `WEUpdateGroup`; for E ids with `Subject != Null`, require `WEUpdateGroupDomain` row `Domain == Subject` (missing row → global-like match for that id).
+Pending conditions carry `Entity Subject` (`Null` = global). Thaw scans Frozen WE nodes with `WEUpdateGroup` + `WETextDataMain`:
 
-## Domain buffer at freeze
+| Condition | Membership id scope | Match |
+|-----------|---------------------|-------|
+| `Subject == Null` | any | id / mask only |
+| `Subject != Null` | **G** catalog | id / mask only (subject ignored) |
+| `Subject != Null` | **E** catalog | `PreferController(Subject) == PreferController(TargetEntity)` |
 
-On successful formulae eval that enables Frozen, for each membership id whose catalog scope is **E**, resolve domain via binder and store `WEUpdateGroupDomain` `{ GroupId, Domain }`.
+`TargetEntity` is the **layout owner** on the WE node (`WETextDataMain`). There is **no** separate domain buffer — E always validates against that owner (Controller-normalized so consist lead and cars share a subject).
 
-### Per-id binders (summary — align with [02](02-global-vs-entity-bounded.md) / [04](04-group-catalog.md))
+## No freeze-time domain bind
 
-| Group / feature | Scope | Resolve domain from geometry |
-|-----------------|-------|------------------------------|
-| `RouteNumber` / `RouteWaypoints` / `RouteColor` | **G** | No domain row |
+Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject; thaw compares it to layout owner. Observers should PreferController when the signal is on a consist vehicle.
+
+### Typical subjects for E ids (align with [02](02-global-vs-entity-bounded.md) / [04](04-group-catalog.md))
+
+| Group / feature | Scope | Enqueue subject |
+|-----------------|-------|-----------------|
+| `RouteNumber` / `RouteWaypoints` / `RouteColor` | **G** | — (global) |
 | `RouteDestination` | **E** | Transport **vehicle** (`Controller` lead when present) |
-| `VehicleTarget` / `VehicleIdentity` | **E** | Vehicle (geometry / Owner hop to vehicle) |
-| `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present (`CurrentRoute` / `LayoutElement` on lead) |
-| `BuildingAddress` | **G** | No domain row |
+| `VehicleTarget` / `VehicleIdentity` | **E** | Vehicle |
+| `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present |
+| `BuildingAddress` | **G** | — |
 | `BuildingMainRenter` | **E** | Building |
-| `CompanyTradeCost` | **G*** | No E observer; prefer `SimulationFrame` |
-| `RoadNodeExtraData` | **E** | Net node (`Owner` of prop) |
+| `CompanyTradeCost` | **G*** | Prefer `SimulationFrame` |
+| `RoadNodeExtraData` | **E** | Net node |
 | `RoadAggregation` | **E** | Edge / net with `Aggregated` |
-| `AttachedParentNet` | **E** | `Attached.m_Parent` edge |
-| `EntityDisplayName` / `MeshColorChannels` | **E** | Named / meshed entity (Controller remap for names when needed) |
+| `AttachedParentNet` | **E** | Parent edge |
+| `EntityDisplayName` / `MeshColorChannels` | **E** | Named / meshed entity |
 
 ## Interaction with propagate / UnfreezeAll
 
@@ -58,4 +66,4 @@ If a mod calls `RefreshGroup(subject, DayNightEffect)` (catalog-G): thaw **ignor
 
 ## Compatibility
 
-Old saves without `WEUpdateGroupDomain`: entity conditions match E memberships **like global** until next freeze rebuilds rows.
+Old saves may still carry a leftover `WEUpdateGroupDomain` buffer from earlier FNMAP builds; it is unused. Entity thaw always uses layout owner.

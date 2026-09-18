@@ -50,6 +50,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 6. Scope revision: RouteNumber/Waypoints/Color global (rare; avoid per-route entity thaw overhead). RouteDestination E on vehicle (Controller lead) via WERouteDestinationVehicleObserverSystem Target Updated; topology still global-enqueues Destination. IsEntityScoped 0x10 only event 0x03.
 7. Correction: VehicleAssignedLine is E via CurrentRoute on the vehicle (consist lead domain), not route subject. Removed AssignedLine enqueue from RouteNumber Created observer; binder 0x11/0x04 → PreferControllerVehicle.
 8. Docs lock (2026-09-17): updated 02/03/04 + feature-0x10..0x13 + 07 README with E=signal-on-subject table; VehicleAssignedLine E via CurrentRoute; BuildingAddress G; CompanyTradeCost prefer SimulationFrame. Product IsEntityScoped cleanup still pending.
+9. Removed WEUpdateGroupDomain buffer + ResolveDomain binders. E thaw matches PreferController(Subject) to PreferController(WETextDataMain.TargetEntity); binder keeps only IsEntityScoped/IsGlobalScoped. Docs 02/03/06 updated.
 
 ---
 

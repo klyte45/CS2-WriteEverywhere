@@ -10,14 +10,9 @@ Suggested slices: [00-README.md](00-README.md).
 
 ## Open spikes
 
-### 1. Domain-entity buffer vs reverse index
+### 1. Domain-entity buffer vs reverse index — **settled (removed)**
 
-[03](03-entity-refresh-api.md) prefers freeze-time `WEUpdateGroupDomain` pairs. Alternatives:
-
-- Reverse map subject → WE nodes (memory + maintenance)
-- Resolve only from `TargetEntityEffective` (wrong for vehicle→route)
-
-**Need:** prototype cost on a busy save before locking FNMAP-03.
+Freeze-time `WEUpdateGroupDomain` was removed. E thaw always matches `PreferController(Subject)` to `PreferController(WETextDataMain.TargetEntity)` ([03](03-entity-refresh-api.md)). No reverse index.
 
 ### 2. Continuous clock vs minute band
 
@@ -47,11 +42,9 @@ Dynamic destination suggests entity groups **and** global `SimulationFrame` (`0x
 
 Binding overrides should still Refresh `VehicleTarget` / name when they change discretely; `SimulationFrame` covers continuous sim-time drift.
 
-### 6. Multi-domain rows per membership
+### 6. Multi-domain rows per membership — **settled (N/A)**
 
-One formula may need **two** domain entities (e.g. destination name: route topology + named stop). Buffer may store multiple rows per group id or multiple groups.
-
-**Need:** allow duplicate GroupId with different Domain, or split groups only.
+No domain buffer. Multi-signal formulae list **multiple group ids** (G + E) on `WEUpdateGroup`; callers fire the matching Refresh overload.
 
 ### 7. Feature `0x00` family mask hazard
 

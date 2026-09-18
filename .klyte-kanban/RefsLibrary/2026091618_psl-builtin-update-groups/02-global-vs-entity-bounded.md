@@ -5,7 +5,7 @@
 | Kind | Meaning | Refresh API |
 |------|---------|-------------|
 | **Global (G)** | A domain change can affect **any** Frozen WE node that lists the group id, city-wide | `RefreshGroup` / `RefreshGroupByMask` (no Entity) |
-| **Entity-bounded (E)** | The **signal lives on the subject entity itself** (component / buffer / event on that entity). Only WE nodes whose freeze-time `WEUpdateGroupDomain` for that id equals `Subject` thaw | `RefreshGroup(Entity subject, …)` / `RefreshGroupByMask(Entity subject, …)` — [03](03-entity-refresh-api.md) |
+| **Entity-bounded (E)** | The **signal lives on the subject entity itself** (component / buffer / event on that entity). Only WE nodes whose **layout owner** (`WETextDataMain.TargetEntity`, Controller-normalized) equals `Subject` thaw | `RefreshGroup(Entity subject, …)` / `RefreshGroupByMask(Entity subject, …)` — [03](03-entity-refresh-api.md) |
 
 ### What counts as real E (locked review 2026-09-17)
 
@@ -60,20 +60,20 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 | Trade costs live display | Global `SimulationFrame` (avoid E ChangeFilter city-wide) |
 | Author edits layout vars / instance count | **No RefreshGroup** — editor dirty / ForceReload / natural re-eval |
 
-## Subject vs layout node
+## Subject vs layout owner
 
 Formula evaluation typically receives a **geometry / target** entity (`WETextDataMain.TargetEntity` / `GetTargetEntityEffective`).
 
-Entity-bounded Refresh passes the **domain entity where the signal lives**, which may be:
+Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** re-resolve a separate domain — it compares `PreferController(Subject)` to `PreferController(layout.TargetEntity)`.
 
-| Formula class | Typical `Entity` arg | Domain subject for thaw |
-|---------------|----------------------|-------------------------|
+| Formula class | Typical layout owner | Enqueue subject for E |
+|---------------|----------------------|------------------------|
 | `WEVehicleFn` Target / identity / assigned line | Vehicle (or car) | That vehicle; consist / `CurrentRoute` → **Controller** lead when present |
-| `WERouteFn` destination helpers | Waypoint / related | **Vehicle** domain for `RouteDestination` when E; topology → **G** |
-| `WERouteFn.GetTransportLineNumber` | Route | **G** `RouteNumber` (no entity subject) |
+| `WERouteFn` destination helpers | Vehicle (layout on vehicle) | **Vehicle** for `RouteDestination`; topology → **G** |
+| `WERouteFn.GetTransportLineNumber` | (any) | **G** `RouteNumber` (no entity subject) |
 | `WEBuildingFn` address | Building | **G** `BuildingAddress` |
 | `WEBuildingFn` main renter | Building | **Building** |
-| `WERenterFn` trade cost | Company | Prefer **G** `SimulationFrame` |
+| `WERenterFn` trade cost | Company / building | Prefer **G** `SimulationFrame` |
 | `WERoadFn.*` | Prop / net | Node / edge / aggregate — see [04](04-group-catalog.md) |
 | `WEUtitlitiesFn.GetEntityName` | Named entity | That entity |
 | Globals (`WECalendarFn`, `WEEffectsFn`, …) | Often ignored | N/A — use global Refresh |
@@ -88,7 +88,7 @@ Entity-bounded Refresh passes the **domain entity where the signal lives**, whic
 | Entity Refresh with wrong subject | No thaw (miss) |
 | Entity Refresh for a Global-only group id | Subject ignored for G ids (thaw job treats catalog-G like global) — prefer global API |
 
-**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with the **signal-bearing** subject.
+**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with a subject that matches the layout’s **TargetEntity** (Controller-normalized).
 
 ## UnfreezeAll / editor
 

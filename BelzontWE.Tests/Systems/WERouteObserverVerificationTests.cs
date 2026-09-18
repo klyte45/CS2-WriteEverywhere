@@ -99,13 +99,18 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
-        public void DomainBinder_RouteDestination_UsesVehicleNotRouteNumberOnGeometry()
+        public void Thaw_EntityScoped_MatchesLayoutOwner_NotDomainBuffer()
         {
-            var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupDomainBinder.cs"));
-            Assert.That(src, Does.Contain("ResolveRouteDestinationVehicle"));
-            Assert.That(src, Does.Contain("PreferControllerVehicle"));
-            Assert.That(src, Does.Contain("== 0x03u"));
-            Assert.That(src, Does.Not.Match(@"HasComponent<RouteNumber>\(geometry\)"));
+            var thawSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
+            Assert.That(thawSrc, Does.Contain("TargetEntity"));
+            Assert.That(thawSrc, Does.Contain("PreferController"));
+            Assert.That(thawSrc, Does.Not.Contain("BufferLookup"));
+            Assert.That(thawSrc, Does.Not.Contain("RebuildAtFreeze"));
+
+            var binderSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupDomainBinder.cs"));
+            Assert.That(binderSrc, Does.Contain("== 0x03u"));
+            Assert.That(binderSrc, Does.Not.Contain("ResolveDomain"));
+            Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupDomain.cs")), Is.False);
         }
     }
 }
