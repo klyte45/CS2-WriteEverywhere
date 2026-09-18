@@ -1,6 +1,8 @@
 # Feature `0x05` — Simulation (observer / Refresh placement)
 
-*Part of [07-observer-placement](00-README.md). Docs only — no product code. Future board task: **`FNMAP-obs-0x05`**.*
+*Part of [07-observer-placement](00-README.md). Board task: **`FNMAP-obs-0x05`** ([0142]).*
+
+**Implemented (2026-09-17):** `WESimulationFrameObserverSystem` — `GetUpdateInterval` → `kFrameBand = 32`; `UpdateAt(GameSimulation)` only; `OnUpdate` early-out when `selectedSpeed == 0`, else `EnqueueExact(SimulationFrame)`.
 
 ## Groups in scope
 

@@ -41,6 +41,7 @@ Global observer FNMAP-obs-0x05 SimulationFrame. The band IS the product: GetUpda
 
 1. Do not use interval 1 — locked forbid
 2. Soft related to FNMAP-obs-0x11 for dynamic destination
+3. WESimulationFrameObserverSystem: kFrameBand=32, GameSimulation UpdateAt only, selectedSpeed==0 early-out then EnqueueExact(SimulationFrame); verification tests + feature-0x05 RefsLibrary note. Remaining: compile + playtest pause/unpause dynamic destination.
 
 ---
 
