@@ -50,13 +50,11 @@ namespace BelzontWE
                     ComponentType.ReadOnly<Temp>(),
                 },
             });
+            RequireAnyForUpdate(m_routesTopologyChanged, m_waypointsUpdated);
         }
 
         protected override void OnUpdate()
         {
-            if (m_routesTopologyChanged.IsEmptyIgnoreFilter && m_waypointsUpdated.IsEmptyIgnoreFilter)
-                return;
-
             WEUpdateGroupSystem.Instance?.EnqueueExact(
                 (uint)WEBuiltinUpdateGroups.RouteWaypoints,
                 (uint)WEBuiltinUpdateGroups.RouteDestination);

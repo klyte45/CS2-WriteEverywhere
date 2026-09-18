@@ -20,13 +20,11 @@ namespace BelzontWE
             m_colorUpdated = GetEntityQuery(
                 ComponentType.ReadOnly<Game.Common.Event>(),
                 ComponentType.ReadOnly<ColorUpdated>());
+            RequireForUpdate(m_colorUpdated);
         }
 
         protected override void OnUpdate()
         {
-            if (m_colorUpdated.IsEmptyIgnoreFilter)
-                return;
-
             WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.RouteColor);
         }
 

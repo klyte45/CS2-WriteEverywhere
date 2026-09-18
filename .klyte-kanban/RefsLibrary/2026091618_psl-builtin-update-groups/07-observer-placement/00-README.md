@@ -56,8 +56,8 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 | `0x10` | RouteDestination | **1** (E EntityQuery + LayoutElement fan-out) | Target Updated |
 | `0x11` | VehicleTarget / Consist / AssignedLine | **1** (EntityQuery) or **N/A** (Harmony) | Burst writes → prefer EntityQuery |
 | `0x11` | VehicleIdentity | **N/A** — mod global Refresh | G |
-| `0x12` | BuildingAddress | global hooks / rare Refresh | G |
-| `0x12` | BuildingMainRenter | EntityQuery / Harmony on `Renter` | E |
+| `0x12` | BuildingAddress | **1** (special, **G**) — RoadConnectionUpdated + Aggregate→ConnectedBuilding | One-frame tags |
+| `0x12` | BuildingMainRenter | **1** (EntityQuery `RentersUpdated`) | E |
 | `0x13` | CompanyTradeCost | **1024** | Dedicated **G** band |
 | `0x14` | RoadNodeExtraData | **N/A** — inline ModEnd rebuild + 2B erase | Owned write path |
 | `0x14` | RoadAggregation / AttachedParentNet | EntityQuery / Harmony | E |

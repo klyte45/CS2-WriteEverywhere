@@ -1,7 +1,7 @@
+**Start time:** 2026-09-18 00:24 -0300
 # [0145] FNMAP-obs-0x12-Building-address-renter-events
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x12-building.md
@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEBuildingFn.cs
 
 ## Background
 
-Building Refresh FNMAP-obs-0x12. BuildingAddress is G. BuildingMainRenter is E — LOCKED: Harmony or write-path on Renter buffer mutate; no ECS observer. Soft related 0x13.
+Building Refresh FNMAP-obs-0x12. BuildingAddress is G (global on road/agg). BuildingMainRenter is E — EntityQuery RentersUpdated (flex). Soft related 0x13.
 
 ---
 
@@ -42,6 +42,7 @@ Building Refresh FNMAP-obs-0x12. BuildingAddress is G. BuildingMainRenter is E �
 1. Do not share helper with FNMAP-obs-0x14 (settled duplicate)
 2. Soft related company renter binding 0x13
 3. E hook lock: BuildingMainRenter = Harmony/setter or Renter write-path only; no event-drain observer.
+4. E flex: BuildingMainRenter = EntityQuery Event+RentersUpdated (PreCulling); BuildingAddress G = RoadConnectionUpdated + Aggregate→ConnectedBuilding fan-out after RoadConnectionSystem (Modification4B), one global EnqueueExact. No curve poll; tourist lodging gap accepted. Stop for compile/playtest validation.
 
 ---
 

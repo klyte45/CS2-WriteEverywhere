@@ -32,13 +32,11 @@ namespace BelzontWE
                     ComponentType.ReadOnly<Temp>(),
                 },
             });
+            RequireForUpdate(m_createdRoutes);
         }
 
         protected override void OnUpdate()
         {
-            if (m_createdRoutes.IsEmptyIgnoreFilter)
-                return;
-
             // RouteNumber is global — one enqueue covers all layouts (avoids per-route domain overhead).
             WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.RouteNumber);
         }

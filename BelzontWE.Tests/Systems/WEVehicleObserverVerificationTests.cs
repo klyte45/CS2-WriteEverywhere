@@ -32,6 +32,7 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("FilterTargetChanged"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleTargetUpdated)"));
             Assert.That(src, Does.Contain("VehicleTarget"));
             Assert.That(src, Does.Contain("RouteDestination"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WEPreviousTarget.cs")), Is.True);
@@ -44,6 +45,7 @@ namespace BelzontWE.Tests.Systems
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("FilterCurrentRouteChanged"));
             Assert.That(src, Does.Contain("FilterCurrentRouteAbandoned"));
+            Assert.That(src, Does.Contain("RequireAnyForUpdate(m_currentRoutePresent, m_routeAbandoned)"));
             Assert.That(src, Does.Contain("WEPreviousCurrentRoute"));
             Assert.That(src, Does.Contain("VehicleAssignedLine"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WEPreviousCurrentRoute.cs")), Is.True);
@@ -55,6 +57,7 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleConsistObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("FilterLayoutHashChanged"));
+            Assert.That(src, Does.Contain("RequireAnyForUpdate(m_layoutTouched, m_controllerDeleted)"));
             Assert.That(src, Does.Contain("Deleted"));
             Assert.That(src, Does.Contain("VehicleConsist"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WEPreviousLayoutHash.cs")), Is.True);

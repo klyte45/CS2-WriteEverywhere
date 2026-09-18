@@ -13,7 +13,7 @@
 
 **Scope lock (2026-09-17):** `BuildingAddress` is **global** (road / aggregate / numbering — not on the building). `BuildingMainRenter` remains **E** (`Renter` on the building).
 
-**E hook lock (2026-09-18):** `BuildingMainRenter` → Harmony / write-path on `Renter` mutate — **no ECS observer**. `BuildingAddress` stays G (separate global hooks). See [02](../02-global-vs-entity-bounded.md).
+**E hook lock (2026-09-18; flex):** `BuildingMainRenter` → EntityQuery `Event`+`RentersUpdated` (`EnqueueExact(m_Property, …)`). Harmony optional only if playtest proves event gaps. `BuildingAddress` stays **G** (global enqueue on road / agg). See [02](../02-global-vs-entity-bounded.md).
 
 **Update interval:** E MainRenter → **N/A**. See [interval policy](00-README.md).
 
@@ -212,13 +212,13 @@ Document once bridge Entity overloads exist.
 
 ## Implementation checklist (`FNMAP-obs-0x12`)
 
-- [ ] Land **FNMAP-03** (`EnqueueExact(Entity, …)` + domain buffer).
-- [ ] Register builtin ids `0x1201` / `0x1202` (FNMAP-01) if not already.
-- [ ] Ship event observers for `RoadConnectionUpdated` + `RentersUpdated`.
-- [ ] Ship aggregate → `ConnectedBuilding` fan-out for address renumber / agg road change.
+- [x] Land **FNMAP-03** (`EnqueueExact(Entity, …)` + layout-owner thaw).
+- [x] Register builtin ids `0x1201` / `0x1202` (FNMAP-01) if not already.
+- [x] Ship event observers for `RoadConnectionUpdated` + `RentersUpdated`.
+- [x] Ship aggregate → `ConnectedBuilding` fan-out for address renumber / agg road change (**G** global enqueue).
 - [ ] Playtest: reconnect building, merge/split road aggregate, household/company move-in/out; note tourist lodging gap.
-- [ ] Optional: curve-only fingerprint poll or Harmony only if misses show up.
-- [ ] No product code in this RefsLibrary doc; board task created separately when requested.
+- [x] Optional: curve-only fingerprint poll or Harmony only if misses show up — **deferred** (mod Refresh).
+- [x] No product code in this RefsLibrary doc; board task created separately when requested.
 
 ---
 

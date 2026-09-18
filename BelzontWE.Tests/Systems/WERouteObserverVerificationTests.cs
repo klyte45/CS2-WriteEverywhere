@@ -33,6 +33,7 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WERouteNumberObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("Created"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_createdRoutes)"));
             Assert.That(src, Does.Contain("EnqueueExact((uint)WEBuiltinUpdateGroups.RouteNumber)"));
             // Assigned line is CurrentRoute on the vehicle (0x11), not route Created.
             Assert.That(src, Does.Not.Contain("VehicleAssignedLine"));
@@ -44,7 +45,7 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WERouteColorObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("ColorUpdated"));
-            Assert.That(src, Does.Contain("IsEmptyIgnoreFilter"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_colorUpdated)"));
             Assert.That(src, Does.Contain("EnqueueExact((uint)WEBuiltinUpdateGroups.RouteColor)"));
             Assert.That(Regex.Matches(src, @"EnqueueExact\s*\(").Count, Is.EqualTo(1));
         }
@@ -56,6 +57,7 @@ namespace BelzontWE.Tests.Systems
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("RouteWaypoints"));
             Assert.That(src, Does.Contain("RouteDestination"));
+            Assert.That(src, Does.Contain("RequireAnyForUpdate(m_routesTopologyChanged, m_waypointsUpdated)"));
             Assert.That(src, Does.Contain("EnqueueExact("));
             Assert.That(src, Does.Not.Contain("EnqueueExact(route"));
             Assert.That(src, Does.Not.Contain("NativeHashSet"));
@@ -67,8 +69,9 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
             Assert.That(src, Does.Contain("FilterTargetChanged"));
-            Assert.That(src, Does.Contain("RouteDestination"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleTargetUpdated)"));
             Assert.That(src, Does.Contain("VehicleTarget"));
+            Assert.That(src, Does.Contain("RouteDestination"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Systems", "WERouteDestinationVehicleObserverSystem.cs")), Is.False);
         }
 

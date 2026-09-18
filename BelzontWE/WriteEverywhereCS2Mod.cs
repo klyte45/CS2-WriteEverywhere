@@ -10,6 +10,7 @@ using Colossal.IO.AssetDatabase.VirtualTexturing;
 using Colossal.PSI.Common;
 using Colossal.PSI.PdxSdk;
 using Game;
+using Game.Buildings;
 using Game.Modding;
 using Game.Rendering;
 using Game.Routes;
@@ -62,6 +63,7 @@ namespace BelzontWE
             // │      light intensity; samples PlanetarySystem.NightLight (interval 128) │
             // │      ↓ [UpdateAfter LightingSystem]                                    │
             // │    WERouteColorObserverSystem → ColorUpdated → RouteColor global (1)   │
+            // │    WEBuildingMainRenterObserverSystem → RentersUpdated → E renter (1) │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
@@ -77,6 +79,10 @@ namespace BelzontWE
             // │                                                                          │
             // │  Phase: Modification4 (ordered)                                          │
             // │    WERouteNumberObserverSystem → after Routes.InitializeSystem (Created)│
+            // │                                                                          │
+            // │  Phase: Modification4B (ordered)                                         │
+            // │    WEBuildingAddressObserverSystem → after RoadConnectionSystem (1)     │
+            // │      RoadConnectionUpdated + Aggregate→ConnectedBuilding → G address  │
             // │                                                                          │
             // │  Phase: Modification5 (ordered)                                          │
             // │    WERouteTopologyObserverSystem → after WaypointConnectionSystem       │
@@ -113,6 +119,8 @@ namespace BelzontWE
             updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);
             // FNMAP-obs-0x10: RouteColor — ColorUpdated → global RouteColor (interval 1).
             updateSystem.UpdateAt<WERouteColorObserverSystem>(SystemUpdatePhase.PreCulling);
+            // FNMAP-obs-0x12: BuildingMainRenter — RentersUpdated → E subject = property (interval 1).
+            updateSystem.UpdateAt<WEBuildingMainRenterObserverSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
             // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
@@ -132,6 +140,8 @@ namespace BelzontWE
 
             // FNMAP-obs-0x10: RouteNumber — global on Created; VehicleAssignedLine is CurrentRoute (0x11).
             updateSystem.UpdateAfter<WERouteNumberObserverSystem, Game.Routes.InitializeSystem>(SystemUpdatePhase.Modification4);
+            // FNMAP-obs-0x12: BuildingAddress G — RoadConnectionUpdated + Aggregate→ConnectedBuilding (interval 1).
+            updateSystem.UpdateAfter<WEBuildingAddressObserverSystem, RoadConnectionSystem>(SystemUpdatePhase.Modification4B);
             // FNMAP-obs-0x10: RouteWaypoints + RouteDestination global on topology change.
             updateSystem.UpdateAfter<WERouteTopologyObserverSystem, WaypointConnectionSystem>(SystemUpdatePhase.Modification5);
 

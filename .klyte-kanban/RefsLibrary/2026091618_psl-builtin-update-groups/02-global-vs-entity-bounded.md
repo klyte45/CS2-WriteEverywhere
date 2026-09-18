@@ -28,7 +28,7 @@ Implement each remaining E Refresh as **one** of:
 | `0x1101` | `VehicleTarget` | EntityQuery `Target`+`Updated` + **`WEPreviousTarget`** (value filter) |
 | `0x1103` | `VehicleConsist` | EntityQuery layout Created/Updated + **`WEPreviousLayoutHash`**; `Controller`+`Deleted` |
 | `0x1104` | `VehicleAssignedLine` | EntityQuery `CurrentRoute` Created/Updated + **`WEPreviousCurrentRoute`** (incl. abandon) |
-| `0x1202` | `BuildingMainRenter` | Harmony / `Renter` write-path, or EntityQuery + previous renter entity if Updated is noisy |
+| `0x1202` | `BuildingMainRenter` | EntityQuery `Event`+`RentersUpdated` (`m_Property`); previous-renter only if Updated-noisy fallback |
 | `0x1401` | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
 | `0x1402` | `RoadAggregation` | EntityQuery / Harmony on `Aggregated` — consider previous aggregate entity if Updated-noisy |
 | `0x1403` | `AttachedParentNet` | EntityQuery / Harmony — consider previous `Attached.m_Parent` if Updated-noisy |

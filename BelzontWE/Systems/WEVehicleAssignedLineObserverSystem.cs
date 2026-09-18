@@ -50,6 +50,7 @@ namespace BelzontWE
                     ComponentType.ReadOnly<Temp>(),
                 },
             });
+            RequireAnyForUpdate(m_currentRoutePresent, m_routeAbandoned);
         }
 
         protected override void OnUpdate()

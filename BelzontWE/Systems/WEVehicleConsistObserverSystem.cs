@@ -47,6 +47,7 @@ namespace BelzontWE
                     ComponentType.ReadOnly<Temp>(),
                 },
             });
+            RequireAnyForUpdate(m_layoutTouched, m_controllerDeleted);
         }
 
         protected override void OnUpdate()

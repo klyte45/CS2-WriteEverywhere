@@ -38,13 +38,11 @@ namespace BelzontWE
                     ComponentType.ReadOnly<Temp>(),
                 },
             });
+            RequireForUpdate(m_vehicleTargetUpdated);
         }
 
         protected override void OnUpdate()
         {
-            if (m_vehicleTargetUpdated.IsEmptyIgnoreFilter)
-                return;
-
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
