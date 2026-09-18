@@ -33,7 +33,7 @@ Global observer FNMAP-obs-0x02 Locale/culture. No poll system: GameLocale via di
 - [x] WeFormatCulture: enqueue in culture setter only when culture string actually changes; also enqueue on invalid-culture attempt (fallback en-US)
 - [x] FormatCulture remains independent of game locale (no auto-sync)
 - [x] Unsubscribe/dispose paths correct if subscriptions added
-- [ ] Compile succeeds after user builds solution
+- [x] Compile succeeds after user builds solution
 
 ---
 

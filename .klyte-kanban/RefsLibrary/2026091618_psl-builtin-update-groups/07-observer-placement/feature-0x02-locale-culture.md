@@ -1,8 +1,9 @@
 # Feature `0x02` — Locale / culture (observer placement)
 
-**Task (future backlog):** `FNMAP-obs-0x02`  
-**Catalog:** [04-group-catalog.md](../04-group-catalog.md) · **Matrix:** [05-formula-to-groups.md](../05-formula-to-groups.md)  
-**Docs only** — no product code in this pack.
+**Task:** `FNMAP-obs-0x02` ([0139])  
+**Catalog:** [04-group-catalog.md](../04-group-catalog.md) · **Matrix:** [05-formula-to-groups.md](../05-formula-to-groups.md)
+
+**Implemented (2026-09-17):** `GameLocale` via direct `onActiveDictionaryChanged` enqueue in `WriteEverywhereCS2Mod` (subscribe DoOnLoad / unsubscribe OnDispose). `WeFormatCulture` via `WEModData.LocaleFomatting` / `FormatCulture` setters (dedupe on string/name; enqueue on change including invalid→en-US path). No FormatCulture↔game locale auto-sync.
 
 ## Events
 
