@@ -48,6 +48,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 4. Reviewed ResolveRoute: domain is always Route entity; RouteNumber is route payload only. Vehicles/props resolve via CurrentRoute then Target→Owner; IsRouteEntity uses Route not RouteNumber. Topology observer Owner check updated.
 5. ResolveRoute: if vehicle has Controller, probe Controller.m_Controller for CurrentRoute/Target→Owner before Owner hop.
 6. Scope revision: RouteNumber/Waypoints/Color global (rare; avoid per-route entity thaw overhead). RouteDestination E on vehicle (Controller lead) via WERouteDestinationVehicleObserverSystem Target Updated; topology still global-enqueues Destination. IsEntityScoped 0x10 only event 0x03.
+7. Correction: VehicleAssignedLine is E via CurrentRoute on the vehicle (consist lead domain), not route subject. Removed AssignedLine enqueue from RouteNumber Created observer; binder 0x11/0x04 → PreferControllerVehicle.
 
 ---
 

@@ -13,7 +13,7 @@
 | `VehicleTarget` | `0x00001101` | E | **Vehicle** | `GetTargetDestinationStatic`, `GetTargetDestinationDynamic` (+ often `EntityDisplayName` / `GameLocale`) |
 | `VehicleIdentity` | `0x00001102` | E | **Vehicle** (convoy plate uses controller for seed) | `GetVehiclePlate*`, `GetSerialNumber`, `GetConvoyId` |
 | `VehicleConsist` | `0x00001103` | E | **Controller** vehicle | `GetRawCarNumber`, `GetConvoyId` |
-| `VehicleAssignedLine` | `0x00001104` | E | **Route** (via Target→Owner) | `WEVehicleFn.GetTransportLineNumber` (+ `RouteNumber`) |
+| `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | `CurrentRoute` add/remove/change on that vehicle |
 
 Dynamic destination also unions global **`SimulationFrame` (`0x00000501`)** — observer lives in [feature-0x05-simulation.md](feature-0x05-simulation.md), not here.
 
