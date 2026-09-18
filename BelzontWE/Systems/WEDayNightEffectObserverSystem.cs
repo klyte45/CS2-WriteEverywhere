@@ -8,6 +8,8 @@ namespace BelzontWE
     /// <summary>
     /// Refreshes <see cref="WEBuiltinUpdateGroups.DayNightEffect"/> when planetary night-light intensity
     /// crosses the same threshold as <see cref="Builtin.WEEffectsFn.GetNightLight01"/>.
+    /// Registered <c>UpdateAfter&lt;LightingSystem&gt;(PreCulling)</c> so intensity is current; interval 128.
+    /// Never enqueues <see cref="WEBuiltinUpdateGroups.NeverUpdating"/>.
     /// </summary>
     public partial class WEDayNightEffectObserverSystem : GameSystemBase
     {
@@ -28,6 +30,7 @@ namespace BelzontWE
             if (m_hasPreviousSample)
             {
                 if (m_previousNightLightOn == on) return;
+                // Exact DayNight only — never family-mask feature 0x00 (would also match NeverUpdating).
                 WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.DayNightEffect);
             }
 

@@ -56,7 +56,8 @@ namespace BelzontWE
             // │    WEPrefabLayoutSystem  → reads WETemplateManager; loads prefab layouts │
             // │                                                                          │
             // │  Phase: PreCulling (ordered)                                             │
-            // │    WEDayNightEffectObserverSystem → reads LightingSystem / PlanetarySystem│
+            // │    WEDayNightEffectObserverSystem → after LightingSystem writes night     │
+            // │      light intensity; samples PlanetarySystem.NightLight (interval 128) │
             // │      ↓ [UpdateAfter LightingSystem]                                    │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
@@ -89,6 +90,7 @@ namespace BelzontWE
             updateSystem.UpdateAfter<WEPrefabLayoutSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<WETemplateDisposalSystem>(SystemUpdatePhase.Cleanup);
 
+            // FNMAP-obs-0x00: DayNight only — never EnqueueExact(NeverUpdating); no Effects ByMask(0,…).
             updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 

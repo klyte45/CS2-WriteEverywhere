@@ -2,7 +2,9 @@
 
 Suggested future task id: **`FNMAP-obs-0x00`**
 
-*Part of [07-observer-placement](00-README.md). Docs only — no product code. Catalog: [04-group-catalog.md](../04-group-catalog.md).*
+*Part of [07-observer-placement](00-README.md). Catalog: [04-group-catalog.md](../04-group-catalog.md).*
+
+**FNMAP-obs-0x00 [0137] verification (2026-09-17):** DayNight observer remains interval **128**, `UpdateAfter LightingSystem` PreCulling, edge → `EnqueueExact(DayNightEffect)` only. No second Effects observer. `NeverUpdating` not enqueued by any `*Observer*` system (regression tests in `WEDayNightEffectObserverVerificationTests`). Playtest day↔night / load still manual before close.
 
 ---
 

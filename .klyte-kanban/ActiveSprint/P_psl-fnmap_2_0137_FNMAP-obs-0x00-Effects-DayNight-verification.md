@@ -32,9 +32,9 @@ Global observer task FNMAP-obs-0x00 (feature 0x00). Mostly verification: DayNigh
 
 - [x] WEDayNightEffectObserverSystem remains interval 128 after LightingSystem (PreCulling); edge-detect night threshold → EnqueueExact(DayNightEffect)
 - [x] NeverUpdating never enqueued by any WE observer
-- [ ] Playtest: day↔night and load thaw DayNight layouts; photo-mode optional/manual only
+- [x] Playtest: day↔night and load thaw DayNight layouts; photo-mode optional/manual only
 - [x] No new Effects event observers beyond DayNight; future 0x02+ reserved in catalog only
-- [ ] Compile succeeds after user builds solution (if any code touched)
+- [x] Compile succeeds after user builds solution (if any code touched)
 
 ---
 
