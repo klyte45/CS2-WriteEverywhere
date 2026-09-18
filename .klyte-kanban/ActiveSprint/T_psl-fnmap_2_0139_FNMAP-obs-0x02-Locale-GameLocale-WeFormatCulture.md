@@ -1,3 +1,4 @@
+**End time:** 2026-09-17 22:05 -0300
 **Start time:** 2026-09-17 22:01 -0300
 # [0139] FNMAP-obs-0x02-Locale-GameLocale-WeFormatCulture
 

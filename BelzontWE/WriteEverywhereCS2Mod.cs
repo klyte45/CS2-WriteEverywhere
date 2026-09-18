@@ -110,8 +110,11 @@ namespace BelzontWE
             reloadAssetsWeStuff();
         }
 
+        private static bool s_gameLocaleSubscribed;
+
         public override void OnDispose()
         {
+            UnsubscribeGameLocaleRefresh();
         }
 
         public unsafe override void DoOnLoad()
@@ -120,6 +123,8 @@ namespace BelzontWE
             World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<GamePanelUISystem>().SetDefaultArgs(new WEMainPanel());
             LogUtils.DoInfoLog($"Registered panel: {typeof(WEMainPanel).FullName}");
 
+            SubscribeGameLocaleRefresh();
+
             MainThreadDispatcher.RegisterUpdater(() =>
             {
                 var asset = AssetDatabase.global.GetAsset(SearchFilter<UIModuleAsset>.ByCondition(asset => asset.name == "k45-we-vuio"));
@@ -127,6 +132,31 @@ namespace BelzontWE
                 GameManager.instance.modManager.AddUIModule(asset);
             });
         }
+
+        /// <summary>
+        /// FNMAP-obs-0x02: always EnqueueExact(GameLocale) on dictionary rebuild (even if locale id unchanged).
+        /// Does not touch FormatCulture / WeFormatCulture.
+        /// </summary>
+        private static void SubscribeGameLocaleRefresh()
+        {
+            if (s_gameLocaleSubscribed) return;
+            var lm = GameManager.instance?.localizationManager;
+            if (lm == null) return;
+            lm.onActiveDictionaryChanged += OnActiveDictionaryChanged;
+            s_gameLocaleSubscribed = true;
+        }
+
+        private static void UnsubscribeGameLocaleRefresh()
+        {
+            if (!s_gameLocaleSubscribed) return;
+            var lm = GameManager.instance?.localizationManager;
+            if (lm != null)
+                lm.onActiveDictionaryChanged -= OnActiveDictionaryChanged;
+            s_gameLocaleSubscribed = false;
+        }
+
+        private static void OnActiveDictionaryChanged()
+            => WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.GameLocale);
 
         internal static bool IsInitializationComplete
         {

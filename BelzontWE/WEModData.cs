@@ -238,11 +238,15 @@ namespace BelzontWE
         [SettingsUITextInput]
         public string LocaleFomatting
         {
-            get => localeFomatting; set
+            get => localeFomatting;
+            set
             {
+                // FNMAP-obs-0x02: enqueue WeFormatCulture when the culture string changes
+                // (including invalid values that later fall back to en-US in FormatCulture).
+                if (localeFomatting == value) return;
                 localeFomatting = value;
                 m_cachedCulture = null;
-                FormatCulture.ClearCachedData();
+                NotifyWeFormatCultureChanged();
             }
         }
         [SettingsUISection(kSourcesTab, kFormattingSection)] public string LocaleName => FormatCulture.DisplayName;
@@ -280,13 +284,19 @@ namespace BelzontWE
             set
             {
                 if (BasicIMod.DebugMode) LogUtils.DoLog($"Setting WE Locale to: {value?.TwoLetterISOLanguageName} ({value?.DisplayName})");
-                if (!value.IsNeutralCulture)
-                {
-                    m_cachedCulture = value;
-                    InstanceWE.localeFomatting = value.ToString();
-                }
+                if (value == null || value.IsNeutralCulture) return;
+                if (m_cachedCulture != null
+                    && string.Equals(m_cachedCulture.Name, value.Name, StringComparison.Ordinal))
+                    return;
+                m_cachedCulture = value;
+                localeFomatting = value.ToString();
+                NotifyWeFormatCultureChanged();
             }
         }
+
+        /// <summary>FNMAP-obs-0x02 — does not sync from game locale; FormatCulture stays independent.</summary>
+        private static void NotifyWeFormatCultureChanged()
+            => WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.WeFormatCulture);
 
         #region Keybinding
         [SettingsUISection(kKeybindingSection, kToolControlsSection)][SettingsUIKeyboardBinding(BindingKeyboard.W, kActionEnablePicker, ctrl: true, shift: true)] public ProxyBinding EnableTool { get; set; }

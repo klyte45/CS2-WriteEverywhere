@@ -164,6 +164,7 @@ namespace BelzontWE
         /// Registers every enum member. Caller must already own ns <see cref="WEUpdateGroupRegistry.NamespaceWe"/>.
         /// <see cref="WEBuiltinUpdateGroups.DayNightEffect"/> is refreshed by <see cref="WEDayNightEffectObserverSystem"/>;
         /// <see cref="WEBuiltinUpdateGroups.CalendarClockMinute"/> / <see cref="WEBuiltinUpdateGroups.CalendarDate"/> by <see cref="WECalendarObserverSystem"/>;
+        /// <see cref="WEBuiltinUpdateGroups.GameLocale"/> / <see cref="WEBuiltinUpdateGroups.WeFormatCulture"/> via dictionary / settings hooks (FNMAP-obs-0x02);
         /// other ids rely on callers invoking <c>RefreshGroup</c> / future observers.
         /// </summary>
         public static void RegisterBuiltins(Assembly weAssembly)
