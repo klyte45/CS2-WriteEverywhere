@@ -70,6 +70,7 @@ namespace BelzontWE
             // │  Phase: GameSimulation (ordered)                                         │
             // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
             // │    WESimulationFrameObserverSystem → band 32; pause early-out           │
+            // │    WECompanyTradeCostObserverSystem → band 1024; pause early-out        │
             // │    WEVehicleTargetObserverSystem → WEPreviousTarget → Target+Dest (1)  │
             // │    WEVehicleAssignedLineObserverSystem → WEPreviousCurrentRoute (1)    │
             // │    WEVehicleConsistObserverSystem → WEPreviousLayoutHash / Ctrl Del    │
@@ -128,6 +129,8 @@ namespace BelzontWE
 
             // FNMAP-obs-0x05: SimulationFrame — GameSimulation only; interval 32; pause early-out.
             updateSystem.UpdateAt<WESimulationFrameObserverSystem>(SystemUpdatePhase.GameSimulation);
+            // FNMAP-obs-0x13: CompanyTradeCost — dedicated G band 1024; pause early-out; not SimulationFrame.
+            updateSystem.UpdateAt<WECompanyTradeCostObserverSystem>(SystemUpdatePhase.GameSimulation);
 
             // FNMAP-obs-0x10+0x11: Target value change (WEPreviousTarget) → VehicleTarget + RouteDestination.
             updateSystem.UpdateAt<WEVehicleTargetObserverSystem>(SystemUpdatePhase.GameSimulation);

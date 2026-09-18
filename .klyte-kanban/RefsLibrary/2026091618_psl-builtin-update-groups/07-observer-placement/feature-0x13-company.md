@@ -113,70 +113,42 @@ Pathfind / AI / UI read-only: `BuyingCompanySystem`, `ResourcePathfindSetup`, `R
 
 ## Recommended observer (design)
 
-### `WECompanyTradeCostObserverSystem`
+### `WECompanyTradeCostObserverSystem` (shipped shape)
 
-Register in `WriteEverywhereCS2Mod` on `SystemUpdatePhase.GameSimulation`, **after** the frequent writers (at least `UpdateAfter` relative to `ResourceBuyerSystem` / `StorageTransferSystem` / `ResourceExporterSystem`; also after `StorageCompanySystem` / `TradeSystem` when practical — or run at EndFrame / late simulation so all Burst jobs of the frame have completed).
+Register in `WriteEverywhereCS2Mod` on `SystemUpdatePhase.GameSimulation` (same phase family as `WESimulationFrameObserverSystem`).
 
 ```csharp
-// Sketch — requires FNMAP-03 Entity overloads
 public partial class WECompanyTradeCostObserverSystem : GameSystemBase
 {
-    EntityQuery m_changedTradeCosts; // TradeCost + SetChangedVersionFilter
-    // Optional: exclude OutsideConnection / city if product decides WE never binds those
-
-    protected override void OnCreate()
-    {
-        m_changedTradeCosts = GetEntityQuery(ComponentType.ReadOnly<TradeCost>());
-        m_changedTradeCosts.SetChangedVersionFilter(ComponentType.ReadOnly<TradeCost>());
-        // Prefer RequireForUpdate only when any Frozen membership exists (impl detail)
-    }
+    public const int kTradeCostBand = 1024;
+    SimulationSystem m_simulation;
 
     protected override void OnUpdate()
     {
-        var ug = WEUpdateGroupSystem.Instance;
-        if (ug == null) return;
-
-        var entities = m_changedTradeCosts.ToEntityArray(Allocator.Temp);
-        for (int i = 0; i < entities.Length; i++)
-        {
-            // Optional gate: only if subject appears in WEUpdateGroupDomain for 0x1301
-            ug.EnqueueExact(entities[i], (uint)WEBuiltinUpdateGroups.CompanyTradeCost);
-            // Bridge: UpdateGroupBridge.RefreshGroup(entities[i], CompanyTradeCost);
-        }
-        entities.Dispose();
+        if (m_simulation.selectedSpeed == 0f)
+            return;
+        WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.CompanyTradeCost);
     }
 
-    public override int GetUpdateInterval(SystemUpdatePhase phase) => 16; // locked — match buyer/export/transfer; never 1
+    public override int GetUpdateInterval(SystemUpdatePhase phase) => kTradeCostBand;
 }
 ```
 
-Thaw drain remains `WEUpdateGroupSystem` — observer only enqueues.
-
-### Cost / noise notes
-
-- OC + city trade costs change often via `TradeSystem` / `StorageTransferSystem`. **Intersect with domain subjects** once FNMAP-03 stores `WEUpdateGroupDomain`, or exclude `OutsideConnection` / city entity from the query if layouts never target them.
-- Buy/sell lerps can rewrite costs frequently (interval 16). Entity Refresh + Frozen membership keeps work proportional to layouts that opted into `CompanyTradeCost`, not all companies.
+Thaw drain remains `WEUpdateGroupSystem` — observer only enqueues. **No** ChangeFilter / entity subject for this G id.
 
 ### Mod Refresh
 
-Other mods that mutate `TradeCost` without going through vanilla writers should call:
+Other mods that need an immediate thaw (outside the 1024 band) should call:
 
 ```csharp
-UpdateGroupBridge.RefreshGroup(companyEntity, WEBuiltinUpdateGroups.CompanyTradeCost);
+UpdateGroupBridge.RefreshGroup(WEBuiltinUpdateGroups.CompanyTradeCost);
 ```
 
 ---
 
 ## Domain binder (FNMAP-03)
 
-| Step | Rule |
-|------|------|
-| Resolve | Entity argument to `WERenterFn.GetTradeCost*` that has (or is expected to have) `TradeCost` |
-| Typical chain | Building layout → `GetBuildingMainRenter` → company entity → store as domain for `0x1301` |
-| Store | `WEUpdateGroupDomain` `{ GroupId = 0x00001301, Domain = company }` |
-| Thaw | Condition `Subject == Domain` for matching group |
-
-If the formula reads TradeCost on a different entity than the geometry target, binder must follow the eval-time entity graph (not assume building == company).
+Not used for catalog-G `CompanyTradeCost`. Formulae still list `RequiredUpdateGroups = CompanyTradeCost`; thaw is city-wide on the band.
 
 ---
 
@@ -184,8 +156,8 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 | Related | Interaction |
 |---------|-------------|
-| `BuildingMainRenter` `0x1202` | Occupancy change → new company domain on next freeze; does **not** replace TradeCost Refresh for price changes on the current company |
-| City economy globals (`CityMoney`, …) | Separate; city `TradeCost` buffer is still entity-bounded under `0x1301` if a formula points at the city entity |
+| `BuildingMainRenter` `0x1202` | Occupancy change → new company on next eval; does **not** replace TradeCost band thaw for prices |
+| `SimulationFrame` `0x05` | Separate faster band — do not fold TradeCost into it |
 
 ---
 
@@ -193,9 +165,8 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 | Task | Why |
 |------|-----|
-| **FNMAP-03** | Entity Refresh API (layout-owner thaw); not required for this G band |
 | FNMAP-01 | Enum / register `CompanyTradeCost = 0x00001301` |
-| (optional) FNMAP-obs-0x12 | Shared building→renter binding patterns; not a hard blocker |
+| (optional) FNMAP-obs-0x12 | Building→renter binding; not a hard blocker |
 
 ---
 
@@ -210,5 +181,3 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 | Fold into `SimulationFrame` | **No** — slower dedicated band |
 | Dedicated ChangeFilter E observer | **Do not ship** as primary |
 | Mod Refresh | Optional `RefreshGroup(CompanyTradeCost)` |
-
----

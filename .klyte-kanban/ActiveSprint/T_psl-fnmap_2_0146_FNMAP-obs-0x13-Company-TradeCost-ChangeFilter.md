@@ -1,7 +1,8 @@
+**End time:** 2026-09-18 00:53 -0300
+**Start time:** 2026-09-18 00:51 -0300
 # [0146] FNMAP-obs-0x13-Company-TradeCost-ChangeFilter
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x13-company.md
@@ -29,16 +30,11 @@ Global observer FNMAP-obs-0x13 CompanyTradeCost. Keep dedicated id (do not fold 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] ChangeFilter observer on TradeCost at interval 16; phase late EndFrame after economy writers
-- [ ] Query includes all TradeCost holders (OC + city included)
-- [ ] Thaw uses domain-intersect when WEUpdateGroupDomain available; if gate too complex, document/ship optional 128 GLOBAL safety pass
-- [ ] Verify buffer Clear bumps ChangeVersion (kcs2m/playtest); no poll unless gap proven
-- [ ] No resource-keyed TradeCost builtins in this task — Refresh-on-Add documented
-- [ ] Compile succeeds after user builds solution
-- [ ] Global CompanyTradeCost observer: GetUpdateInterval 1024, GameSimulation, EnqueueExact(CompanyTradeCost)
-- [ ] Early-out when selectedSpeed == 0 (same pattern as SimulationFrame)
-- [ ] Do not fold into SimulationFrame; keep RequiredUpdateGroups = CompanyTradeCost on GetTradeCost*
-- [ ] Compile succeeds after user builds solution
+- [x] Global CompanyTradeCost observer: GetUpdateInterval 1024, GameSimulation, EnqueueExact(CompanyTradeCost)
+- [x] Early-out when selectedSpeed == 0 (same pattern as SimulationFrame)
+- [x] Do not fold into SimulationFrame; keep RequiredUpdateGroups = CompanyTradeCost on GetTradeCost*
+- [x] No city-wide ChangeFilter / Harmony on SetTradeCost as primary
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -47,6 +43,8 @@ Global observer FNMAP-obs-0x13 CompanyTradeCost. Keep dedicated id (do not fold 
 1. Avoid Harmony on EconomyUtils.SetTradeCost (Burst)
 2. Soft related BuildingMainRenter 0x12
 3. Primary path locked: global CompanyTradeCost observer GetUpdateInterval 1024 (EnqueueExact), not SimulationFrame and not city-wide E ChangeFilter.
+4. Shipped WECompanyTradeCostObserverSystem: GameSimulation, interval 1024, EnqueueExact(CompanyTradeCost), selectedSpeed==0 early-out. No ChangeFilter. Stop for compile/playtest validation.
+5. Validated: global band 1024 + pause early-out. Closing with autoCommit whole-repo + RefsLibrary.
 
 ---
 
