@@ -89,7 +89,7 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 |-----------|-----|-------|---------------|-------------|-----------------|
 | `RouteNumber` | `0x00001001` | **G** | — | `RouteNumber.m_Number` | Created after `Routes.InitializeSystem`; mid-life → mod global Refresh |
 | `RouteWaypoints` | `0x00001002` | **G** | — | Connected waypoints / stop list topology | Topology Created/Updated drain (global enqueue) |
-| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (Controller lead) | Next-stop / blinds text driven by vehicle `Target` | Vehicle `Target` Updated (entity); topology may also global-enqueue |
+| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (lead + cars) | Next-stop / blinds text driven by vehicle `Target` | Vehicle `Target` Updated → enqueue lead + `LayoutElement` cars (skip controller row); topology may also global-enqueue |
 | `RouteColor` | `0x00001004` | **G** | — | Line color | `ColorUpdated` → global Refresh |
 
 **Why mixed:** number / waypoints / color are rare and graph-derivative (ConnectedRoute, stops, tools) — entity binders cost more than they save. Destination that tracks **this vehicle’s Target** is true E.

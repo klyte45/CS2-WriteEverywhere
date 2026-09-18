@@ -21,7 +21,7 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 |----|------|-------|------------------------|----------------|
 | `0x1001` | `RouteNumber` | **G** | — | Rare Created / mod renumber; route graph too messy for E |
 | `0x1002` | `RouteWaypoints` | **G** | — | Rare topology; ConnectedRoute / multi-hop not worth E |
-| `0x1003` | `RouteDestination` | **E** | **Vehicle** (Controller lead) | `Target` on the vehicle; topology also may **global**-enqueue this id |
+| `0x1003` | `RouteDestination` | **E** | **Vehicle** (lead + composition cars) | `Target` on the vehicle; fan-out via `LayoutElement` (skip controller row); topology may also **global**-enqueue |
 | `0x1004` | `RouteColor` | **G** | — | `ColorUpdated` / rare recolor |
 | `0x1101` | `VehicleTarget` | **E** | **Vehicle** | `Target` on the vehicle |
 | `0x1102` | `VehicleIdentity` | **E** | **Vehicle** | Weak automatic; primarily mod Refresh on that vehicle |
@@ -64,12 +64,12 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 
 Formula evaluation typically receives a **geometry / target** entity (`WETextDataMain.TargetEntity` / `GetTargetEntityEffective`).
 
-Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** re-resolve a separate domain — it compares `PreferController(Subject)` to `PreferController(layout.TargetEntity)`.
+Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** re-resolve a separate domain — it compares `Subject` to `layout.TargetEntity` exactly. Consist propagation (e.g. `RouteDestination`) enqueues the lead **and** each other `LayoutElement` car (skip the controller entry).
 
 | Formula class | Typical layout owner | Enqueue subject for E |
 |---------------|----------------------|------------------------|
-| `WEVehicleFn` Target / identity / assigned line | Vehicle (or car) | That vehicle; consist / `CurrentRoute` → **Controller** lead when present |
-| `WERouteFn` destination helpers | Vehicle (layout on vehicle) | **Vehicle** for `RouteDestination`; topology → **G** |
+| `WEVehicleFn` Target / identity / assigned line | Vehicle (or car) | That vehicle; consist / `CurrentRoute` → fan-out lead + cars when required |
+| `WERouteFn` destination helpers | Vehicle (layout on vehicle) | **Vehicle** for `RouteDestination` (lead + `LayoutElement` cars); topology → **G** |
 | `WERouteFn.GetTransportLineNumber` | (any) | **G** `RouteNumber` (no entity subject) |
 | `WEBuildingFn` address | Building | **G** `BuildingAddress` |
 | `WEBuildingFn` main renter | Building | **Building** |
@@ -88,7 +88,7 @@ Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** 
 | Entity Refresh with wrong subject | No thaw (miss) |
 | Entity Refresh for a Global-only group id | Subject ignored for G ids (thaw job treats catalog-G like global) — prefer global API |
 
-**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with a subject that matches the layout’s **TargetEntity** (Controller-normalized).
+**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with a subject that equals the layout’s **TargetEntity** (observers fan out consist members when needed).
 
 ## UnfreezeAll / editor
 

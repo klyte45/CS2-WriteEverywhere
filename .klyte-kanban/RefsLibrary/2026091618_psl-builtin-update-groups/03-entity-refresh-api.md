@@ -23,20 +23,20 @@ Pending conditions carry `Entity Subject` (`Null` = global). Thaw scans Frozen W
 |-----------|---------------------|-------|
 | `Subject == Null` | any | id / mask only |
 | `Subject != Null` | **G** catalog | id / mask only (subject ignored) |
-| `Subject != Null` | **E** catalog | `PreferController(Subject) == PreferController(TargetEntity)` |
+| `Subject != Null` | **E** catalog | `Subject == WETextDataMain.TargetEntity` (exact layout owner) |
 
-`TargetEntity` is the **layout owner** on the WE node (`WETextDataMain`). There is **no** separate domain buffer — E always validates against that owner (Controller-normalized so consist lead and cars share a subject).
+`TargetEntity` is the **layout owner** on the WE node. There is **no** domain buffer and **no** Controller collapse at thaw — consist fan-out is the observer’s job (e.g. `RouteDestination` → lead + `LayoutElement` cars, skipping the controller row).
 
 ## No freeze-time domain bind
 
-Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject; thaw compares it to layout owner. Observers should PreferController when the signal is on a consist vehicle.
+Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject(s); thaw compares each to layout owner.
 
 ### Typical subjects for E ids (align with [02](02-global-vs-entity-bounded.md) / [04](04-group-catalog.md))
 
 | Group / feature | Scope | Enqueue subject |
 |-----------------|-------|-----------------|
 | `RouteNumber` / `RouteWaypoints` / `RouteColor` | **G** | — (global) |
-| `RouteDestination` | **E** | Transport **vehicle** (`Controller` lead when present) |
+| `RouteDestination` | **E** | Consist **lead** + every other `LayoutElement.m_Vehicle` (skip lead in the buffer) |
 | `VehicleTarget` / `VehicleIdentity` | **E** | Vehicle |
 | `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present |
 | `BuildingAddress` | **G** | — |

@@ -11,7 +11,8 @@ namespace BelzontWE
 {
     /// <summary>
     /// FNMAP-obs-0x10: when a transport vehicle’s <see cref="Target"/> updates, entity-Refresh
-    /// <see cref="WEBuiltinUpdateGroups.RouteDestination"/> with subject = consist lead (Controller when present).
+    /// <see cref="WEBuiltinUpdateGroups.RouteDestination"/> for the consist lead and every other
+    /// vehicle in <see cref="LayoutElement"/> (skip the controller row to avoid double enqueue).
     /// Topology-driven destination changes are covered globally by <see cref="WERouteTopologyObserverSystem"/>.
     /// </summary>
     public partial class WERouteDestinationVehicleObserverSystem : GameSystemBase
@@ -50,18 +51,37 @@ namespace BelzontWE
 
             var entities = m_vehicleTargetUpdated.ToEntityArray(Allocator.Temp);
             var controllerLkp = GetComponentLookup<Controller>(true);
+            var layoutLkp = GetBufferLookup<LayoutElement>(true);
+            var subjects = new NativeHashSet<Entity>(entities.Length * 2, Allocator.Temp);
             try
             {
                 for (int i = 0; i < entities.Length; i++)
                 {
                     var vehicle = entities[i];
+                    var lead = vehicle;
                     if (controllerLkp.TryGetComponent(vehicle, out var c) && c.m_Controller != Entity.Null)
-                        vehicle = c.m_Controller;
-                    ug.EnqueueExact(vehicle, (uint)WEBuiltinUpdateGroups.RouteDestination);
+                        lead = c.m_Controller;
+
+                    subjects.Add(lead);
+
+                    // Composition list lives on the controller; skip the lead itself (already enqueued).
+                    if (!layoutLkp.TryGetBuffer(lead, out var layout))
+                        continue;
+                    for (int j = 0; j < layout.Length; j++)
+                    {
+                        var car = layout[j].m_Vehicle;
+                        if (car == Entity.Null || car == lead)
+                            continue;
+                        subjects.Add(car);
+                    }
                 }
+
+                foreach (var subject in subjects)
+                    ug.EnqueueExact(subject, (uint)WEBuiltinUpdateGroups.RouteDestination);
             }
             finally
             {
+                subjects.Dispose();
                 entities.Dispose();
             }
         }

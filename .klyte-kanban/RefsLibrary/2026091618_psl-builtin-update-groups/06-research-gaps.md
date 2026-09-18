@@ -12,7 +12,7 @@ Suggested slices: [00-README.md](00-README.md).
 
 ### 1. Domain-entity buffer vs reverse index — **settled (removed)**
 
-Freeze-time `WEUpdateGroupDomain` was removed. E thaw always matches `PreferController(Subject)` to `PreferController(WETextDataMain.TargetEntity)` ([03](03-entity-refresh-api.md)). No reverse index.
+Freeze-time `WEUpdateGroupDomain` was removed. E thaw always matches `Subject == WETextDataMain.TargetEntity` ([03](03-entity-refresh-api.md)). Consist fan-out is observer-side (`LayoutElement`). No reverse index.
 
 ### 2. Continuous clock vs minute band
 

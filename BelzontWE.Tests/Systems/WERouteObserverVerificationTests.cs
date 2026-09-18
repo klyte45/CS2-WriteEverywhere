@@ -70,7 +70,9 @@ namespace BelzontWE.Tests.Systems
             Assert.That(src, Does.Contain("Updated"));
             Assert.That(src, Does.Contain("CurrentRoute"));
             Assert.That(src, Does.Contain("Controller"));
-            Assert.That(src, Does.Contain("EnqueueExact(vehicle"));
+            Assert.That(src, Does.Contain("LayoutElement"));
+            Assert.That(src, Does.Contain("car == lead"));
+            Assert.That(src, Does.Contain("EnqueueExact(subject"));
             Assert.That(src, Does.Contain("RouteDestination"));
         }
 
@@ -103,7 +105,8 @@ namespace BelzontWE.Tests.Systems
         {
             var thawSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
             Assert.That(thawSrc, Does.Contain("TargetEntity"));
-            Assert.That(thawSrc, Does.Contain("PreferController"));
+            Assert.That(thawSrc, Does.Contain("layoutOwner == cond.Subject"));
+            Assert.That(thawSrc, Does.Not.Contain("PreferController"));
             Assert.That(thawSrc, Does.Not.Contain("BufferLookup"));
             Assert.That(thawSrc, Does.Not.Contain("RebuildAtFreeze"));
 

@@ -1,6 +1,5 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
-using Game.Vehicles;
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
@@ -106,7 +105,6 @@ namespace BelzontWE
                 m_conditions = conditions,
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
                 m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
-                m_controllerLookup = GetComponentLookup<Controller>(true),
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
             }.ScheduleParallel(m_frozenWithGroupsQuery, default);
 
@@ -121,7 +119,6 @@ namespace BelzontWE
             [ReadOnly] public NativeArray<WEUpdateGroupMaskCondition> m_conditions;
             [ReadOnly] public BufferTypeHandle<WEUpdateGroup> m_updateGroupHandle;
             [ReadOnly] public ComponentTypeHandle<WETextDataMain> m_mainHandle;
-            [ReadOnly] public ComponentLookup<Controller> m_controllerLookup;
             public ComponentTypeHandle<WEFormulaeFrozen> m_frozenHandle;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
@@ -134,7 +131,7 @@ namespace BelzontWE
                     var buff = groups[i];
                     if (buff.Length == 0) continue;
 
-                    var layoutOwner = PreferController(mains[i].TargetEntity);
+                    var layoutOwner = mains[i].TargetEntity;
 
                     bool match = false;
                     for (int g = 0; g < buff.Length && !match; g++)
@@ -159,9 +156,9 @@ namespace BelzontWE
                                 break;
                             }
 
-                            // Entity-scoped: Subject must match layout owner (Controller-normalized).
-                            if (layoutOwner != Entity.Null
-                                && PreferController(cond.Subject) == layoutOwner)
+                            // Entity-scoped: Subject must equal layout owner (TargetEntity).
+                            // Consist fan-out (e.g. RouteDestination → LayoutElement cars) is the observer's job.
+                            if (layoutOwner != Entity.Null && layoutOwner == cond.Subject)
                             {
                                 match = true;
                                 break;
@@ -171,15 +168,6 @@ namespace BelzontWE
                     if (match)
                         chunk.SetComponentEnabled(ref m_frozenHandle, i, false);
                 }
-            }
-
-            private Entity PreferController(Entity entity)
-            {
-                if (entity != Entity.Null
-                    && m_controllerLookup.TryGetComponent(entity, out var controller)
-                    && controller.m_Controller != Entity.Null)
-                    return controller.m_Controller;
-                return entity;
             }
         }
     }
