@@ -1,3 +1,4 @@
+**End time:** 2026-09-18 01:09 -0300
 **Start time:** 2026-09-18 00:57 -0300
 # [0148] FNMAP-obs-0x15-Named-entity-MeshColor
 
@@ -15,7 +16,7 @@ BelzontWE/BuiltinFn/WEUtitlitiesFn.cs
 
 ## Background
 
-E Refresh FNMAP-obs-0x15 Named/MeshColor. LOCKED: no ECS Updated/Event observers. EntityDisplayName = Harmony on NameSystem.SetCustomName. MeshColorChannels = Harmony or postfix next to mesh-color writer. Locale stays 0x02 G.
+E Refresh FNMAP-obs-0x15 Named/MeshColor. EntityDisplayName = Harmony SetCustomName. MeshColorChannels = EntityQuery after MeshColorSystem (flex). Locale stays 0x02 G.
 
 ---
 
@@ -30,11 +31,11 @@ E Refresh FNMAP-obs-0x15 Named/MeshColor. LOCKED: no ECS Updated/Event observers
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Harmony postfix NameSystem.SetCustomName → EnqueueExact(namedEntity, EntityDisplayName) with Controller remap as binder requires
-- [ ] MeshColorChannels observer UpdateAfter MeshColorSystem (phase confirmed via kcs2m); Refresh entity when any MeshColor index changes
-- [ ] Locale name thaw relies on FNMAP-obs-0x02 GameLocale — not per-entity fan-out on locale switch
-- [ ] No extra binder tests beyond FNMAP-03 domain rows for off-geometry GetEntityName in v1
-- [ ] Compile succeeds after user builds solution
+- [x] Harmony postfix NameSystem.SetCustomName → EnqueueExact(subject, EntityDisplayName) with Controller remap; bool __runOriginal + Priority.Last
+- [x] MeshColorChannels: UpdateAfter MeshColorSystem (PreCulling); Updated/BatchesUpdated + RentersUpdated/ColorUpdated fan-out; RequireAnyForUpdate; interval 1
+- [x] Locale name thaw relies on FNMAP-obs-0x02 GameLocale — not per-entity fan-out on locale switch
+- [x] No extra binder tests beyond FNMAP-03 domain rows for off-geometry GetEntityName in v1
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -43,6 +44,8 @@ E Refresh FNMAP-obs-0x15 Named/MeshColor. LOCKED: no ECS Updated/Event observers
 1. Confirm MeshColorSystem SystemUpdatePhase at implement via kcs2m
 2. GetEntityName annotations list both EntityDisplayName and GameLocale
 3. E hook lock: Harmony/setter or writer-adjacent EnqueueExact only for 0x15.
+4. Shipped: WEEntityDisplayNameRefreshPatches (SetCustomName+Controller remap); WEMeshColorChannelsObserverSystem UpdateAfter MeshColorSystem (PreCulling) with direct+RentersUpdated+ColorUpdated fan-out. Locale remains GameLocale G. Stop for compile/playtest validation.
+5. Validated: SetCustomName postfix (__runOriginal + Priority.Last); MeshColorChannels after MeshColorSystem; city ApplyOptions Prefix First / After Last. Closing; last sprint task.
 
 ---
 

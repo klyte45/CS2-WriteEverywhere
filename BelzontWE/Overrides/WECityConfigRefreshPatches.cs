@@ -2,6 +2,7 @@ using Belzont.Utils;
 using Game.City;
 using Game.UI.InGame;
 using Game.UI.Menu;
+using HarmonyLib;
 using System.Collections.Generic;
 using Unity.Entities;
 
@@ -11,6 +12,9 @@ namespace BelzontWE
     /// FNMAP-obs-0x03: Harmony apply-path Refresh for city config options (no config safety poll).
     /// <see cref="MenuUISystem.ApplyOptions"/> enqueues only ids whose override/name actually changed.
     /// Theme is not written by ApplyOptions — no CityTheme enqueue here.
+    /// After patches take <c>bool __runOriginal</c> so they still run when another mod skips the original.
+    /// Comparison Prefix (<see cref="BeforeApplyOptions"/>) uses <see cref="Priority.First"/>;
+    /// After patches use <see cref="Priority.Last"/> so they observe other mods' changes.
     /// </summary>
     public class WECityConfigRefreshPatches : Redirector, IRedirectableWorldless
     {
@@ -30,11 +34,17 @@ namespace BelzontWE
             AddRedirect(
                 typeof(MenuUISystem).GetMethod("ApplyOptions", RedirectorUtils.allFlags),
                 GetType().GetMethod(nameof(BeforeApplyOptions), RedirectorUtils.allFlags),
-                GetType().GetMethod(nameof(AfterApplyOptions), RedirectorUtils.allFlags));
+                GetType().GetMethod(nameof(AfterApplyOptions), RedirectorUtils.allFlags),
+                null,
+                Priority.First,
+                Priority.Last);
             AddRedirect(
                 typeof(ToolbarBottomUISystem).GetMethod("SetCityName", RedirectorUtils.allFlags),
                 null,
-                GetType().GetMethod(nameof(AfterSetCityName), RedirectorUtils.allFlags));
+                GetType().GetMethod(nameof(AfterSetCityName), RedirectorUtils.allFlags),
+                null,
+                Priority.Normal,
+                Priority.Last);
         }
 
         private static void BeforeApplyOptions(out ApplyOptionsSnapshot __state)
@@ -54,7 +64,7 @@ namespace BelzontWE
             };
         }
 
-        private static void AfterApplyOptions(string cityName, Dictionary<string, bool> options, ApplyOptionsSnapshot __state)
+        private static void AfterApplyOptions(string cityName, Dictionary<string, bool> options, ApplyOptionsSnapshot __state, bool __runOriginal)
         {
             if (!__state.valid) return;
 
@@ -91,7 +101,7 @@ namespace BelzontWE
             WEUpdateGroupSystem.Instance?.EnqueueExact(trimmed);
         }
 
-        private static void AfterSetCityName(string name)
+        private static void AfterSetCityName(string name, bool __runOriginal)
             => WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.CityName);
 
         private static CityConfigurationSystem ResolveCityConfiguration()

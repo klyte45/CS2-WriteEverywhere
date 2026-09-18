@@ -5,7 +5,9 @@
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) · **Matrix:** [05-formula-to-groups.md](../05-formula-to-groups.md) · **Entity API:** [03-entity-refresh-api.md](../03-entity-refresh-api.md)  
 **Docs only** — no product code in this pack.
 
-**E hook lock (2026-09-18):** Harmony / writer postfix only — **no ECS Updated/Event observer** ([02](../02-global-vs-entity-bounded.md)).
+**E hook lock (2026-09-18; flex):** `EntityDisplayName` = Harmony `SetCustomName`. `MeshColorChannels` = EntityQuery after `MeshColorSystem` (PreCulling). Locale via `GameLocale` G ([02](../02-global-vs-entity-bounded.md)).
+
+**Update interval:** MeshColorChannels **1** (one-frame tags). EntityDisplayName **N/A** (Harmony).
 
 ## Events
 

@@ -32,8 +32,8 @@ Implement each remaining E Refresh as **one** of:
 | `0x1401` | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
 | `0x1402` | `RoadAggregation` | EntityQuery after `AggregateSystem`; expand `AggregateElement` → member edges |
 | `0x1403` | `AttachedParentNet` | EntityQuery Composition/Curve+Updated on parent edge; consider previous `Attached.m_Parent` if retarget-noisy |
-| `0x1501` | `EntityDisplayName` | Harmony on `NameSystem.SetCustomName` |
-| `0x1502` | `MeshColorChannels` | Harmony / writer postfix, or EntityQuery + channel hash if Updated-noisy |
+| `0x1501` | `EntityDisplayName` | Harmony on `NameSystem.SetCustomName` (Controller remap) |
+| `0x1502` | `MeshColorChannels` | EntityQuery after `MeshColorSystem` (Updated/BatchesUpdated + event fan-out) |
 
 **Shipped:** `VehicleTarget` + `RouteDestination` share `WEVehicleTargetObserverSystem` (`WEPreviousTarget`). `VehicleAssignedLine` / `VehicleConsist` use `WEPreviousCurrentRoute` / `WEPreviousLayoutHash`.
 

@@ -54,8 +54,11 @@ namespace BelzontWE.Tests.Systems
             Assert.That(src, Does.Contain("MenuUISystem"));
             Assert.That(src, Does.Contain("ApplyOptions"));
             Assert.That(src, Does.Contain("BeforeApplyOptions"));
+            Assert.That(src, Does.Contain("Priority.First"));
+            Assert.That(src, Does.Contain("Priority.Last"));
             Assert.That(src, Does.Contain("ToolbarBottomUISystem"));
             Assert.That(src, Does.Contain("SetCityName"));
+            Assert.That(src, Does.Contain("bool __runOriginal"));
             Assert.That(src, Does.Contain("leftHandTraffic"));
             Assert.That(src, Does.Contain("naturalDisasters"));
             Assert.That(src, Does.Contain("unlockMapTiles"));

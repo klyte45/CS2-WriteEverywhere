@@ -65,6 +65,7 @@ namespace BelzontWE
             // │      ↓ [UpdateAfter LightingSystem]                                    │
             // │    WERouteColorObserverSystem → ColorUpdated → RouteColor global (1)   │
             // │    WEBuildingMainRenterObserverSystem → RentersUpdated → E renter (1) │
+            // │    WEMeshColorChannelsObserverSystem → after MeshColorSystem (1)       │
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
@@ -134,6 +135,8 @@ namespace BelzontWE
             updateSystem.UpdateAt<WERouteColorObserverSystem>(SystemUpdatePhase.PreCulling);
             // FNMAP-obs-0x12: BuildingMainRenter — RentersUpdated → E subject = property (interval 1).
             updateSystem.UpdateAt<WEBuildingMainRenterObserverSystem>(SystemUpdatePhase.PreCulling);
+            // FNMAP-obs-0x15: MeshColorChannels — after MeshColorSystem applies buffer writes (interval 1).
+            updateSystem.UpdateAfter<WEMeshColorChannelsObserverSystem, MeshColorSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
 
             // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
