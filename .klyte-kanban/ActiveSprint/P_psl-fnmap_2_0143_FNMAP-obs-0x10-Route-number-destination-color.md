@@ -44,6 +44,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 
 1. Interval 1 only for one-frame Created/Event/Updated tags
 2. Soft overlaps FNMAP-obs-0x11 AssignedLine and 0x15 names
+3. WERouteNumberObserverSystem (Mod4 after InitializeSystem Created + VehicleAssignedLine); WERouteTopologyObserverSystem (Mod5 after WaypointConnectionSystem → Waypoints+Destination); WERouteColorObserverSystem (PreCulling ColorUpdated interval 1). All EnqueueExact(route,…). Mod Refresh documented on observers + feature-0x10. Remaining: compile + playtest create/renumber/recolor/topology.
 
 ---
 

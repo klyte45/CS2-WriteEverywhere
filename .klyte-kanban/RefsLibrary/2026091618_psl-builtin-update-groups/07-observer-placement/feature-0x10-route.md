@@ -1,8 +1,8 @@
 # Feature `0x10` — Route (entity-bounded) observer placement
 
-*Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only.*
+*Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Board: **`FNMAP-obs-0x10`** ([0143]).*
 
-**Future board:** `FNMAP-obs-0x10` (depends **FNMAP-03** entity Refresh). Do not implement until entity-scoped enqueue + domain filter exist ([03-entity-refresh-api.md](../03-entity-refresh-api.md)).
+**Implemented (2026-09-17):** `WERouteNumberObserverSystem` (Modification4 after `Routes.InitializeSystem`, Created + optional `VehicleAssignedLine`); `WERouteTopologyObserverSystem` (Modification5 after `WaypointConnectionSystem` → `RouteWaypoints`+`RouteDestination`); `WERouteColorObserverSystem` (PreCulling, `Event`+`ColorUpdated`, interval 1). All use entity `EnqueueExact(route, …)`. Mod renumber/blinds/color-without-event → `UpdateGroupBridge.RefreshGroup(route, …)`.
 
 | Field | Value |
 |-------|--------|
