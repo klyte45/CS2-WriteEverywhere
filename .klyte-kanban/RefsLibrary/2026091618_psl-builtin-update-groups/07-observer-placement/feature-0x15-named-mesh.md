@@ -1,20 +1,22 @@
-# Feature `0x15` — Named entity / mesh cosmetics (observer placement)
+# Feature `0x15` — Named entity / mesh cosmetics (Refresh placement)
 
 **Task (future backlog):** `FNMAP-obs-0x15`  
-**Depends on:** `FNMAP-03` (entity-scoped Refresh + domain buffer) · **also:** `FNMAP-obs-0x02` (`GameLocale`) for translated display names  
+**Depends on:** `FNMAP-03` (entity-scoped Refresh) · **also:** `FNMAP-obs-0x02` (`GameLocale`) for translated display names  
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) · **Matrix:** [05-formula-to-groups.md](../05-formula-to-groups.md) · **Entity API:** [03-entity-refresh-api.md](../03-entity-refresh-api.md)  
 **Docs only** — no product code in this pack.
+
+**E hook lock (2026-09-18):** Harmony / writer postfix only — **no ECS Updated/Event observer** ([02](../02-global-vs-entity-bounded.md)).
 
 ## Events
 
 | Enum (proposed) | Id | Scope | Domain entity | Hook | Placement verdict |
 |-----------------|-----|-------|---------------|------|-------------------|
 | `EntityDisplayName` | `0x00001501` | E | Named entity (arg to `GetEntityName`; apply `Controller` remap) | `NameSystem.SetCustomName` (+ global `GameLocale`) | **Harmony postfix** on `SetCustomName` → entity `EnqueueExact`; locale via `FNMAP-obs-0x02` |
-| `MeshColorChannels` | `0x00001502` | E | Meshed entity (`MeshColor` buffer owner) | After `MeshColorSystem` writes / same update signals | **Observer `UpdateAfter<…, MeshColorSystem>`** mirroring vanilla update query (+ event fan-out) |
+| `MeshColorChannels` | `0x00001502` | E | Meshed entity (`MeshColor` buffer owner) | Mesh-color **writer** (`MeshColorSystem` / SIP customize path) | **Harmony or inline next to writer** — not UpdateAfter Updated-query observer |
 
-Both need **`RefreshGroup(Entity subject, …)`** from [03](../03-entity-refresh-api.md). Do **not** ship these observers before FNMAP-03 (global thaw would over-unfreeze city-wide).
+Both need **`RefreshGroup(Entity subject, …)`** from [03](../03-entity-refresh-api.md).
 
-**Update interval:** `EntityDisplayName` = Harmony (no interval). `MeshColorChannels` Updated/Event drain → **`GetUpdateInterval` = 1** (**special case** — one-frame tags; empty-query early-out). See [interval policy](00-README.md).
+**Update interval:** both **N/A** (Harmony / write-path). See [interval policy](00-README.md).
 
 ---
 

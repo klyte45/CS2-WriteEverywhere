@@ -2,11 +2,19 @@
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only — no product code.*
 
-**Future board:** `FNMAP-obs-0x14` (depends **FNMAP-03** entity Refresh).
+**Future board:** `FNMAP-obs-0x14` (depends **FNMAP-03**).
 
-**Update interval:** Agg / parent systems querying **`Updated`/`Created`** → **`GetUpdateInterval` = 1** (**special case** — one-frame tags; empty-query early-out). `RoadNodeExtraData` Refresh is **inline** at ModEnd rebuild (no interval). See [interval policy](00-README.md).
+**E hook lock (2026-09-18):** **No ECS observer** for any `0x14` id. Prefer Harmony on mutate setters **or** inline `EnqueueExact` in owned write paths ([02](../02-global-vs-entity-bounded.md)).
 
-**Scope:** All three events are **E** — use proposed `EnqueueExact(Entity subject, …)` / bridge `RefreshGroup(Entity subject, …)` from [03-entity-refresh-api.md](../03-entity-refresh-api.md). Do not city-wide Refresh these ids.
+| Id | Hook |
+|----|------|
+| `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
+| `RoadAggregation` | Harmony / write-path when `Aggregated` membership changes |
+| `AttachedParentNet` | Harmony / write-path when `Attached` / parent curve·composition changes |
+
+**Update interval:** all **N/A** (no observer). See [interval policy](00-README.md).
+
+**Scope:** All three events are **E** — `EnqueueExact(Entity subject, …)` / bridge `RefreshGroup(Entity subject, …)` from [03-entity-refresh-api.md](../03-entity-refresh-api.md). Do not city-wide Refresh these ids.
 
 ---
 

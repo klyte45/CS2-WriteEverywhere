@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEVehicleFn.cs
 
 ## Background
 
-Entity observer FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. Settled: VehicleTarget Harmony on transport AI/SetTarget primary (side-cache poll deferred); VehicleIdentity is G (never changes individually) — mod global Refresh only, no first-party observer; VehicleAssignedLine on CurrentRoute; consist tags interval 1 if used. Soft: 0x05 SimulationFrame, 0x10 route.
+E Refresh FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. LOCKED: no ECS observers. VehicleTarget / VehicleConsist / VehicleAssignedLine = Harmony on setter or inline at write path that mutates Target / LayoutElement·Controller / CurrentRoute. VehicleIdentity is G (global Refresh only). Soft: 0x05 SimulationFrame, 0x10 route.
 
 ---
 
@@ -45,6 +45,7 @@ Entity observer FNMAP-obs-0x11 Vehicle. Hard depends FNMAP-03. Settled: VehicleT
 3. Defer poll until playtest proves Harmony misses
 4. VehicleIdentity is catalog G — global RefreshGroup only; not entity-scoped.
 5. Docs: VehicleIdentity G sketches use global RefreshGroup (no entity subject).
+6. E hook lock: Harmony/setter or owned write-path EnqueueExact only — no Updated/Created observer systems for 0x11 E ids.
 
 ---
 

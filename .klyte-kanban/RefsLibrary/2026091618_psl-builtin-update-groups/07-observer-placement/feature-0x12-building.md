@@ -13,7 +13,9 @@
 
 **Scope lock (2026-09-17):** `BuildingAddress` is **global** (road / aggregate / numbering — not on the building). `BuildingMainRenter` remains **E** (`Renter` on the building).
 
-**Update interval:** Event drains → **`GetUpdateInterval` = 1** (special case). See [interval policy](00-README.md).
+**E hook lock (2026-09-18):** `BuildingMainRenter` → Harmony / write-path on `Renter` mutate — **no ECS observer**. `BuildingAddress` stays G (separate global hooks). See [02](../02-global-vs-entity-bounded.md).
+
+**Update interval:** E MainRenter → **N/A**. See [interval policy](00-README.md).
 
 ---
 

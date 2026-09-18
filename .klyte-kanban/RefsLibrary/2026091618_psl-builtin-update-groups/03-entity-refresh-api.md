@@ -31,6 +31,8 @@ Pending conditions carry `Entity Subject` (`Null` = global). Thaw scans Frozen W
 
 Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject(s); thaw compares each to layout owner.
 
+**E hook policy:** remaining E groups use **Harmony on setters** or **inline EnqueueExact** at the write site — not new ECS observer systems ([02](02-global-vs-entity-bounded.md)).
+
 ### Typical subjects for E ids (align with [02](02-global-vs-entity-bounded.md) / [04](04-group-catalog.md))
 
 | Group / feature | Scope | Enqueue subject |

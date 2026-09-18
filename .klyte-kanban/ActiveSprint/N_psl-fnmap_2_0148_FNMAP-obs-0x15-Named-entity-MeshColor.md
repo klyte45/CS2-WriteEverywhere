@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEUtitlitiesFn.cs
 
 ## Background
 
-Entity observer FNMAP-obs-0x15 Named mesh. Hard depends FNMAP-03; soft depends FNMAP-obs-0x02 GameLocale. Settled: EntityDisplayName Harmony SetCustomName; MeshColorChannels after MeshColorSystem (confirm phase via kcs2m at implement); Refresh when any MeshColor buffer index changes; off-geometry GetEntityName uses FNMAP-03 domain rows only.
+E Refresh FNMAP-obs-0x15 Named/MeshColor. LOCKED: no ECS Updated/Event observers. EntityDisplayName = Harmony on NameSystem.SetCustomName. MeshColorChannels = Harmony or postfix next to mesh-color writer. Locale stays 0x02 G.
 
 ---
 
@@ -42,6 +42,7 @@ Entity observer FNMAP-obs-0x15 Named mesh. Hard depends FNMAP-03; soft depends F
 
 1. Confirm MeshColorSystem SystemUpdatePhase at implement via kcs2m
 2. GetEntityName annotations list both EntityDisplayName and GameLocale
+3. E hook lock: Harmony/setter or writer-adjacent EnqueueExact only for 0x15.
 
 ---
 

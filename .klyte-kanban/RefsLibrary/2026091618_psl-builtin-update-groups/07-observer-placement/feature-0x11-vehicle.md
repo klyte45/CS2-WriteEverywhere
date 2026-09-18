@@ -1,8 +1,8 @@
-# Feature `0x11` — Vehicle (entity-bounded) observer placement
+# Feature `0x11` — Vehicle (mixed G/E) Refresh placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only.*
 
-**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03** entity Refresh). Do not implement until entity-scoped enqueue + domain filter exist ([03-entity-refresh-api.md](../03-entity-refresh-api.md)).
+**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03**). **E hook lock:** Harmony / write-path only — **no ECS observer** for `VehicleTarget` / `VehicleConsist` / `VehicleAssignedLine` ([02](../02-global-vs-entity-bounded.md)).
 
 ---
 
@@ -17,7 +17,7 @@
 
 Dynamic destination also unions global **`SimulationFrame` (`0x00000501`)** — observer lives in [feature-0x05-simulation.md](feature-0x05-simulation.md), not here.
 
-**Update interval:** VehicleTarget → **Harmony on transport AI / SetTarget** (no WE poll in v1). Consist/Created tag drains → **`1`** (special case). Identity → mod Refresh only. See [interval policy](00-README.md).
+**Update interval:** All E vehicle hooks → **N/A** (Harmony / write-path). Identity → mod global Refresh. See [interval policy](00-README.md).
 
 ---
 

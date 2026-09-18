@@ -16,7 +16,7 @@ BelzontWE/BuiltinFn/WERoadFn.cs
 
 ## Background
 
-Entity observer FNMAP-obs-0x14 Road/net. Hard depends FNMAP-03. Settled: RoadNodeExtraData enqueue on ModEnd rebuild AND 2B erase; RoadAggregation UpdateAfter AggregateSystem interval 1, expand aggregate-entity Updated via AggregateElement to member edges, ECS only; AttachedParentNet Mod3 CompositionSelectSystem + Mod4 GeometrySystem follow-up; LHT stays on city path; building address fan-out stays in 0x12.
+E Refresh FNMAP-obs-0x14 Road/net. LOCKED: no ECS Updated observers. RoadNodeExtraData = inline EnqueueExact in WENodeExtraDataUpdater rebuild + 2B erase. RoadAggregation / AttachedParentNet = Harmony or write-path on Aggregated / Attached·parent mutate. LHT stays city G.
 
 ---
 
@@ -43,6 +43,7 @@ Entity observer FNMAP-obs-0x14 Road/net. Hard depends FNMAP-03. Settled: RoadNod
 
 1. Subject for aggregation = edge not aggregate entity
 2. Building fan-out remains in FNMAP-obs-0x12 (duplicate)
+3. E hook lock: inline for RoadNodeExtraData; Harmony/write-path for Aggregation and AttachedParentNet — no Updated-query observers.
 
 ---
 

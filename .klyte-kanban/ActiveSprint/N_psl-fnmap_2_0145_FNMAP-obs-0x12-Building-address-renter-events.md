@@ -15,7 +15,7 @@ BelzontWE/BuiltinFn/WEBuildingFn.cs
 
 ## Background
 
-Entity observer FNMAP-obs-0x12 Building. Hard depends FNMAP-03. Settled: UpdateAfter RoadConnectionSystem; RoadConnectionUpdated + RentersUpdated drains interval 1; aggregate→BuildingAddress fan-out duplicated here (not shared with 0x14); no curve-only poll (mods Refresh); accept tourist/hotel renter gap.
+Building Refresh FNMAP-obs-0x12. BuildingAddress is G. BuildingMainRenter is E — LOCKED: Harmony or write-path on Renter buffer mutate; no ECS observer. Soft related 0x13.
 
 ---
 
@@ -41,6 +41,7 @@ Entity observer FNMAP-obs-0x12 Building. Hard depends FNMAP-03. Settled: UpdateA
 
 1. Do not share helper with FNMAP-obs-0x14 (settled duplicate)
 2. Soft related company renter binding 0x13
+3. E hook lock: BuildingMainRenter = Harmony/setter or Renter write-path only; no event-drain observer.
 
 ---
 

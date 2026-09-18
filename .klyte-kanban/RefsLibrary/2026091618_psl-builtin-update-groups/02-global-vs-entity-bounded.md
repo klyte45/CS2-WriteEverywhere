@@ -5,13 +5,38 @@
 | Kind | Meaning | Refresh API |
 |------|---------|-------------|
 | **Global (G)** | A domain change can affect **any** Frozen WE node that lists the group id, city-wide | `RefreshGroup` / `RefreshGroupByMask` (no Entity) |
-| **Entity-bounded (E)** | The **signal lives on the subject entity itself** (component / buffer / event on that entity). Only WE nodes whose **layout owner** (`WETextDataMain.TargetEntity`, Controller-normalized) equals `Subject` thaw | `RefreshGroup(Entity subject, …)` / `RefreshGroupByMask(Entity subject, …)` — [03](03-entity-refresh-api.md) |
+| **Entity-bounded (E)** | The **signal lives on the subject entity itself** (component / buffer mutation on that entity). Only WE nodes whose **layout owner** (`WETextDataMain.TargetEntity`) equals `Subject` thaw | `RefreshGroup(Entity subject, …)` / `RefreshGroupByMask(Entity subject, …)` — [03](03-entity-refresh-api.md) |
 
 ### What counts as real E (locked review 2026-09-17)
 
-**E** = the layout’s domain owner would trigger **on itself** — the mutation/event is discoverable on that subject entity.
+**E** = the layout’s domain owner would trigger **on itself** — the mutation is discoverable on that subject entity.
 
 **Not E (use G or another global band)** = the displayed value only moves because of a **derivative** signal (another entity, city-wide policy, hard-to-attribute graph, or city-scale buffer cost where per-entity observe is worse than a sim band).
+
+### E implementation policy (locked 2026-09-18)
+
+**Remaining E groups must not ship as ECS observer systems** (no `EntityQuery` of `Updated`/`Created`/`Event`, no ChangeFilter polls, no `GetUpdateInterval` drainers).
+
+Implement each remaining E Refresh as **one** of:
+
+1. **Harmony** postfix/prefix on a **setter / mutate method** that already has the subject entity (or can recover it), then `EnqueueExact(subject, …)`; or
+2. **Inline** `EnqueueExact` in **WE’s own code** (or a known single write path we own) at the moment the subjected component/buffer is written.
+
+| Id | Name | Preferred hook shape |
+|----|------|----------------------|
+| `0x1101` | `VehicleTarget` | Harmony on transport AI / `SetTarget` call sites that have `vehicleEntity` |
+| `0x1103` | `VehicleConsist` | Harmony / WE hook where `LayoutElement` / `Controller` is written or torn down |
+| `0x1104` | `VehicleAssignedLine` | Harmony / write-path where `CurrentRoute` is added/set/removed |
+| `0x1202` | `BuildingMainRenter` | Harmony / write-path on building `Renter` buffer mutate |
+| `0x1401` | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
+| `0x1402` | `RoadAggregation` | Harmony / write-path on `Aggregated` membership change (not Updated-query observer) |
+| `0x1403` | `AttachedParentNet` | Harmony / write-path on `Attached` / parent curve·composition mutate |
+| `0x1501` | `EntityDisplayName` | Harmony on `NameSystem.SetCustomName` |
+| `0x1502` | `MeshColorChannels` | Harmony or postfix adjacent to mesh-color **writer** (not MeshColor Updated drain observer) |
+
+**Exception already shipped:** `RouteDestination` (`0x1003`) under FNMAP-obs-0x10 uses a one-frame `Target`+`Updated` vehicle query + `LayoutElement` fan-out. Do **not** copy that pattern for remaining E ids.
+
+**G groups** may still use observer systems / bands (`SimulationFrame`, `CompanyTradeCost` @ 1024, calendar, city stats, …).
 
 Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **property of the group id / catalog**, not a bit in the id. Feature bands `0x00`–`0x0F` are global by convention; `0x10`–`0x15` are **mixed** (see matrix below) — do **not** assume whole-feature E.
 
@@ -88,7 +113,7 @@ Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** 
 | Entity Refresh with wrong subject | No thaw (miss) |
 | Entity Refresh for a Global-only group id | Subject ignored for G ids (thaw job treats catalog-G like global) — prefer global API |
 
-**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with a subject that equals the layout’s **TargetEntity** (observers fan out consist members when needed).
+**Rule:** Global catalog groups → global APIs. Entity-bounded catalog groups → entity APIs with a subject that equals the layout’s **TargetEntity** (write-path / Harmony fan-out consist members when needed — not ECS observers for remaining E).
 
 ## UnfreezeAll / editor
 
