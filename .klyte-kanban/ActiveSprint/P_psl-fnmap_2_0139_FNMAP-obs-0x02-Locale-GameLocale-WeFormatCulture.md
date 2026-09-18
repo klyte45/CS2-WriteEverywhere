@@ -1,7 +1,7 @@
+**Start time:** 2026-09-17 22:01 -0300
 # [0139] FNMAP-obs-0x02-Locale-GameLocale-WeFormatCulture
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x02-locale-culture.md
