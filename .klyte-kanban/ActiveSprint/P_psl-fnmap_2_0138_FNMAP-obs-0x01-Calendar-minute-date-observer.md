@@ -30,9 +30,9 @@ Global observer FNMAP-obs-0x01 Calendar. Poll GameSimulation only at GetUpdateIn
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Calendar observer system: interval 64, GameSimulation only (no EditorSimulation)
-- [ ] Edge-detect CalendarClockMinute / CalendarDate using GetCurrentDateTime() year/month/day (+ minute band); EnqueueExact only on change
-- [ ] Culture-driven reformat not handled here (FNMAP-obs-0x02)
+- [x] Calendar observer system: interval 64, GameSimulation only (no EditorSimulation)
+- [x] Edge-detect CalendarClockMinute / CalendarDate using GetCurrentDateTime() year/month/day (+ minute band); EnqueueExact only on change
+- [x] Culture-driven reformat not handled here (FNMAP-obs-0x02)
 - [ ] Playtest: frozen clock advances on minute/date band; pause behaviour documented if relevant
 - [ ] Compile succeeds after user builds solution
 
@@ -43,6 +43,10 @@ Global observer FNMAP-obs-0x01 Calendar. Poll GameSimulation only at GetUpdateIn
 1. Mirror WEDayNightEffectObserverSystem pattern with different phase/interval
 2. Keep GetCurrentDateTime() on poll path (settled)
 3. Refs: feature-0x01-calendar.md
+4. Added WECalendarObserverSystem: interval 64, UpdateAfter TimeSystem GameSimulation only
+5. Minute band = floor(normalizedTime*1440); date key = GetCurrentDateTime Year/Month/Day; EnqueueExact on change only
+6. WeFormatCulture not handled here; static tests in WECalendarObserverSystemTests
+7. Remaining: compile + playtest frozen clock/date on minute/date band (pause behaviour: poll only when GameSimulation runs)
 
 ---
 
