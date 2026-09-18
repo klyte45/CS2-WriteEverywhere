@@ -2,7 +2,10 @@
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Board: **`FNMAP-obs-0x10`** ([0143]).*
 
-**Implemented (2026-09-17):** `WERouteNumberObserverSystem` (Modification4 after `Routes.InitializeSystem`, Created + optional `VehicleAssignedLine`); `WERouteTopologyObserverSystem` (Modification5 after `WaypointConnectionSystem` → `RouteWaypoints`+`RouteDestination`); `WERouteColorObserverSystem` (PreCulling, `Event`+`ColorUpdated`, interval 1). All use entity `EnqueueExact(route, …)`. Mod renumber/blinds/color-without-event → `UpdateGroupBridge.RefreshGroup(route, …)`.
+**Implemented (2026-09-17, revised):** Scope mixed —
+`RouteNumber` / `RouteWaypoints` / `RouteColor` **global** (rare events; avoid per-route binder overhead);
+`RouteDestination` **entity** on transport **vehicle** (Target Updated via `WERouteDestinationVehicleObserverSystem`) + global thaw when topology fires.
+Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERouteTopologyObserverSystem`, `WERouteDestinationVehicleObserverSystem`.
 
 | Field | Value |
 |-------|--------|
@@ -23,13 +26,12 @@
 
 | Enum | Id | Scope | Domain subject at thaw | Builtins ([05](../05-formula-to-groups.md)) |
 |------|-----|-------|------------------------|-----------------------------------------------|
-| `RouteNumber` | `0x00001001` | E | **Route** | `WERouteFn.GetTransportLineNumber`; `WEVehicleFn.GetTransportLineNumber` |
-| `RouteWaypoints` | `0x00001002` | E | **Route** | `GetNthWaypoint` (reads `ConnectedRoute` on stop entity) |
-| `RouteDestination` | `0x00001003` | E | **Route** (topology); destination name often also `EntityDisplayName` / `GameLocale` | `GetWaypointStaticDestination*` |
-| `RouteColor` | `0x00001004` | E | **Route** | *(no builtin formula yet — reserved)* |
+| `RouteNumber` | `0x00001001` | **G** | — (global) | `WERouteFn.GetTransportLineNumber`; `WEVehicleFn.GetTransportLineNumber` |
+| `RouteWaypoints` | `0x00001002` | **G** | — (global) | `GetNthWaypoint` (reads `ConnectedRoute` on stop entity) |
+| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (Controller lead when present); also global on topology | `GetWaypointStaticDestination*` |
+| `RouteColor` | `0x00001004` | **G** | — (global) | *(no builtin formula yet — reserved)* |
 
-Domain binder ([03](../03-entity-refresh-api.md)): domain is always a **`Route`** entity.
-`RouteNumber` is route data only (never on vehicles). From layout geometry: self if `Route`; else if `Controller` → probe lead; then `CurrentRoute.m_Route` / `Target→Owner`; else one `Owner` hop and repeat (with Controller preference).
+Domain binder: only `RouteDestination` is entity-scoped in feature `0x10` — resolve transport vehicle (`Controller` → lead, else self / Owner hop). `RouteNumber` is route **payload**, never a vehicle component.
 
 ---
 
