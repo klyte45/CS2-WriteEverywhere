@@ -65,6 +65,7 @@ namespace BelzontWE
             // │                                                                          │
             // │  Phase: GameSimulation (ordered)                                         │
             // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
+            // │    WESimulationFrameObserverSystem → band 32; pause early-out           │
             // │                                                                          │
             // │  Phase: Modification1 (ordered)                                          │
             // │    WECityLiveStatsObserverSystem → after CitySystem; pop/money/XP (64)  │
@@ -103,6 +104,9 @@ namespace BelzontWE
 
             // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
             updateSystem.UpdateAfter<WECalendarObserverSystem, TimeSystem>(SystemUpdatePhase.GameSimulation);
+
+            // FNMAP-obs-0x05: SimulationFrame — GameSimulation only; interval 32; pause early-out.
+            updateSystem.UpdateAt<WESimulationFrameObserverSystem>(SystemUpdatePhase.GameSimulation);
 
             // FNMAP-obs-0x03: live city stats (pop/money/XP); config via Harmony ApplyOptions / SetCityName.
             updateSystem.UpdateAfter<WECityLiveStatsObserverSystem, CitySystem>(SystemUpdatePhase.Modification1);

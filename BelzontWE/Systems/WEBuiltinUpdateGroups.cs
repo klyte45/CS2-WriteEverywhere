@@ -167,6 +167,7 @@ namespace BelzontWE
         /// <see cref="WEBuiltinUpdateGroups.GameLocale"/> / <see cref="WEBuiltinUpdateGroups.WeFormatCulture"/> via dictionary / settings hooks (FNMAP-obs-0x02);
         /// City live stats by <see cref="WECityLiveStatsObserverSystem"/>; city config apply paths by <see cref="WECityConfigRefreshPatches"/> (FNMAP-obs-0x03);
         /// <see cref="WEBuiltinUpdateGroups.LoadedMods"/> via Paradox playset hook + <c>WEModuleFn.ClearModuleStates</c> (FNMAP-obs-0x04);
+        /// <see cref="WEBuiltinUpdateGroups.SimulationFrame"/> by <see cref="WESimulationFrameObserverSystem"/> (FNMAP-obs-0x05);
         /// other ids rely on callers invoking <c>RefreshGroup</c> / future observers.
         /// </summary>
         public static void RegisterBuiltins(Assembly weAssembly)
