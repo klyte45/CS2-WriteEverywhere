@@ -1,8 +1,10 @@
 # Feature `0x04` — Module observer / Refresh placement
 
-Suggested future task id: **`FNMAP-obs-0x04`**
+Suggested task id: **`FNMAP-obs-0x04`** ([0141])
 
-*Part of [07-observer-placement](00-README.md). Docs only — no product code. Catalog: [04-group-catalog.md](../04-group-catalog.md). Matrix: [05-formula-to-groups.md](../05-formula-to-groups.md). Gap: [06 §8](../06-research-gaps.md).*
+*Part of [07-observer-placement](00-README.md). Catalog: [04-group-catalog.md](../04-group-catalog.md). Matrix: [05-formula-to-groups.md](../05-formula-to-groups.md). Gap: [06 §8](../06-research-gaps.md).*
+
+**Implemented (2026-09-17):** `WEModuleFn.ClearModuleStates()`; `WriteEverywhereCS2Mod.ReloadAssetsWeStuff` clears + `EnqueueExact(LoadedMods)` then asset reload; Paradox `onAfterActivePlaysetOrModStatusChanged` subscribe/unsubscribe (`OnDispose`).
 
 ---
 

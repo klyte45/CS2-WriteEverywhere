@@ -31,11 +31,11 @@ Global observer FNMAP-obs-0x04 Module/LoadedMods. Extend Paradox playset hook: C
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] API ClearModuleStates() clears WEModuleFn static cache
-- [ ] reloadAssetsWeStuff / playset bootstrap: clear + EnqueueExact(LoadedMods) with ?. safety
-- [ ] ParadoxModsDataSource.onAfterActivePlaysetOrModStatusChanged wired; OnDispose unsubscribes
-- [ ] No second non-Paradox hook required in v1
-- [ ] Compile succeeds after user builds solution
+- [x] API ClearModuleStates() clears WEModuleFn static cache
+- [x] reloadAssetsWeStuff / playset bootstrap: clear + EnqueueExact(LoadedMods) with ?. safety
+- [x] ParadoxModsDataSource.onAfterActivePlaysetOrModStatusChanged wired; OnDispose unsubscribes
+- [x] No second non-Paradox hook required in v1
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -43,6 +43,10 @@ Global observer FNMAP-obs-0x04 Module/LoadedMods. Extend Paradox playset hook: C
 
 1. Hook adjacent to existing reloadAssetsWeStuff in WriteEverywhereCS2Mod
 2. Close 06 research gap §8 cache invalidation
+3. WEModuleFn.ClearModuleStates clears static moduleStates
+4. ReloadAssetsWeStuff: ClearModuleStates + EnqueueExact(LoadedMods) then existing asset reload; Paradox subscribe/unsubscribe with OnDispose
+5. Remaining: compile + playtest !module toggle/playset
+6. Validated: ClearModuleStates + ReloadAssetsWeStuff EnqueueExact(LoadedMods) + Paradox subscribe/OnDispose unsubscribe; compile OK.
 
 ---
 
