@@ -58,7 +58,7 @@ namespace BelzontWE
                 {
                     tree = modtemplate;
                 }
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Loaded {tree} @ {idx}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded {tree} @ {idx}");
                 return tree;
             }
         }
@@ -138,7 +138,7 @@ namespace BelzontWE
         {
             if (BasicIMod.DebugMode)
             {
-                LogUtils.DoLog($"Deserializing replacement data: {data}");
+                LogUtils.DoDebugLog($"Deserializing replacement data: {data}");
             }
             return data.Split(WEConstants.REPLACEMENT_ITEM_SEPARATOR)
             .Where(x => x.Contains(WEConstants.REPLACEMENT_KV_SEPARATOR))
@@ -199,10 +199,10 @@ namespace BelzontWE
             writer.Write(meshesReplacements);
             if (BasicIMod.DebugMode)
             {
-                LogUtils.DoLog($"ATLASES:\n{atlasesReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
-                LogUtils.DoLog($"FONTS:\n{fontsReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
-                LogUtils.DoLog($"SUBTEMPLATES:\n{subtemplatesReplacements.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
-                LogUtils.DoLog($"MESHES:\n{atlasesReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
+                LogUtils.DoDebugLog($"ATLASES:\n{atlasesReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
+                LogUtils.DoDebugLog($"FONTS:\n{fontsReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
+                LogUtils.DoDebugLog($"SUBTEMPLATES:\n{subtemplatesReplacements.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
+                LogUtils.DoDebugLog($"MESHES:\n{atlasesReplacementData.Replace(WEConstants.REPLACEMENT_ITEM_SEPARATOR, "\n").Replace(WEConstants.REPLACEMENT_KV_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_SEPARATOR, "\n\t").Replace(WEConstants.REPLACEMENT_SUB_KV_SEPARATOR, "\t=>\t")}");
             }
         }
         protected override void OnCreate()

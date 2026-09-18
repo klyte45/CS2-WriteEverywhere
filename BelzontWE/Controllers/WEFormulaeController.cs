@@ -230,7 +230,7 @@ namespace BelzontWE
                     }
                     else
                     {
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"INVALID IDX for non-array type: {currentType} [{field}]");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"INVALID IDX for non-array type: {currentType} [{field}]");
                         return false;
                     }
                 }
@@ -260,7 +260,7 @@ namespace BelzontWE
                 }
                 else
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"INVALID MEMBER: {currentType}.{field}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"INVALID MEMBER: {currentType}.{field}");
                     return false;
                 }
             }

@@ -293,7 +293,7 @@ namespace BelzontWE.Sprites
                 });
 
             }
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Loaded atlases: {string.Join(", ", LocalAtlases.Select(x => x.Key))}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded atlases: {string.Join(", ", LocalAtlases.Select(x => x.Key))}");
 
             NotificationHelper.NotifyProgress(GEN_IMAGE_ATLAS_CACHE_NOTIFICATION_ID, 100, textI18n: "generatingAtlasesCache.complete");
             WECustomMeshLibrary.Instance.ClearAllCache();
@@ -339,11 +339,11 @@ namespace BelzontWE.Sprites
                 (spritesToAdd, errors) =>
                 {
                     WEAtlasLoadingUtils.LoadAllImagesFromList(imagePaths, spritesToAdd, (img, msg) => errors.Add($"{img}: {msg}"));
-                    LogUtils.DoLog($"Loaded images to atlas '{atlasName}' from paths: {string.Join(", ", imagePaths)}");
+                    LogUtils.DoDebugLog($"Loaded images to atlas '{atlasName}' from paths: {string.Join(", ", imagePaths)}");
                 },
                 () => WEChecksumUtils.ComputeFileListChecksum(imagePaths));
 
-            LogUtils.DoLog($"Enqueued images for atlas: '{atlasName}'");
+            LogUtils.DoDebugLog($"Enqueued images for atlas: '{atlasName}'");
         }
 
         private void EnqueueModAtlasLoader(object mainAssembly, string atlasName, string modIdentifier, string displayName, string notifGroup, Dictionary<string, ILocElement> args, string modId, Action<List<WEImageInfo>, List<string>> loaderEnqueue, Func<uint> checksumFactory)

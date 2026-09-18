@@ -109,7 +109,7 @@ namespace BelzontWE.Utils
                 }
                 else if (texture is Texture2DArray t2dArray)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Material '{mat}' has texture '{name}' of type {texture?.GetType()}. The dimension type is '{t2dArray.dimension}'. Dimensions = {t2dArray.width} x {t2dArray.height} x {t2dArray.depth}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Material '{mat}' has texture '{name}' of type {texture?.GetType()}. The dimension type is '{t2dArray.dimension}'. Dimensions = {t2dArray.width} x {t2dArray.height} x {t2dArray.depth}");
                     var output = new string[t2dArray.depth];
                     t2d = new Texture2D(t2dArray.width, t2dArray.height);
                     try
@@ -128,13 +128,13 @@ namespace BelzontWE.Utils
                 }
                 else
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Material '{mat}' has texture '{name}' of type {texture?.GetType()} which is not supported for reading.");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Material '{mat}' has texture '{name}' of type {texture?.GetType()} which is not supported for reading.");
                     return null;
                 }
             }
             catch (Exception e)
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Error reading image '{name}' from material '{mat}': " + e);
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Error reading image '{name}' from material '{mat}': " + e);
                 return null;
             }
         }

@@ -111,7 +111,7 @@ namespace BelzontWE
                     var weMeshData = weMeshDatas[i];
                     if (!m_entityLookup.Exists(weCustomData.TargetEntity) || weCustomData.TargetEntity == Entity.Null)
                     {
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"Destroy Entity! {entity} - Target doesntExists");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {entity} - Target doesntExists");
                         m_CommandBuffer.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, entity);
                         return;
                     }
@@ -189,7 +189,7 @@ namespace BelzontWE
                       || (weCustomData.TargetEntity == Entity.Null))
                 {
 #if !BURST
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Destroy Entity! {e} - Target doesntExists");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {e} - Target doesntExists");
 #endif
                     cmd.DestroyEntity(unfilteredChunkIndex, e);
                 }
@@ -213,7 +213,7 @@ namespace BelzontWE
                             if (templateUpdated.childEntity != Entity.Null)
                             {
 #if !BURST
-                                if (BasicIMod.DebugMode) LogUtils.DoLog($"Destroy Entity! {templateUpdated.childEntity} - Target outdated child");
+                                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {templateUpdated.childEntity} - Target outdated child");
 #endif 
                                 cmd.DestroyEntity(unfilteredChunkIndex, templateUpdated.childEntity);
                             }
@@ -257,7 +257,7 @@ namespace BelzontWE
                 var font = fontDict.TryGetValue(weCustomData.FontName, out var fsd) ? fsd : FontServer.Instance.DefaultFont;
                 if (font.Font == null)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog("Font not initialized!!!");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog("Font not initialized!!!");
                     return false;
                 }
                 var bri = font.FontSystem.DrawText(text);

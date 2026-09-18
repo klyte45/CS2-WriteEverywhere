@@ -85,7 +85,7 @@ namespace BelzontWE
                         list[templateName] = tree;
                         tree.PreCompileFormulas();
 
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"Loaded subtemplate \"{displayName}\"");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded subtemplate \"{displayName}\"");
                     }
                     catch (Exception e)
                     {

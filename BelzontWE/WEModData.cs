@@ -263,19 +263,19 @@ namespace BelzontWE
             {
                 if (m_cachedCulture is null)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Updating WE Locale to: {localeFomatting}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Updating WE Locale to: {localeFomatting}");
                     try
                     {
                         m_cachedCulture = CultureInfo.GetCultureInfo(localeFomatting);
                         if (m_cachedCulture.IsNeutralCulture)
                         {
-                            if (BasicIMod.DebugMode) LogUtils.DoLog($"Falling back because it's neutral");
+                            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Falling back because it's neutral");
                             m_cachedCulture = CultureInfo.GetCultureInfo("en-US");
                         }
                     }
                     catch (Exception e)
                     {
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"FALLING BACK BY ERROR! {e}");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"FALLING BACK BY ERROR! {e}");
                         m_cachedCulture = CultureInfo.GetCultureInfo("en-US");
                     }
                 }
@@ -283,7 +283,7 @@ namespace BelzontWE
             }
             set
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Setting WE Locale to: {value?.TwoLetterISOLanguageName} ({value?.DisplayName})");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Setting WE Locale to: {value?.TwoLetterISOLanguageName} ({value?.DisplayName})");
                 if (value == null || value.IsNeutralCulture) return;
                 if (m_cachedCulture != null
                     && string.Equals(m_cachedCulture.Name, value.Name, StringComparison.Ordinal))

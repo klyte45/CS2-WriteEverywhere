@@ -48,8 +48,8 @@ namespace BelzontWE.Font
                     StringRenderingQueueItem input = inputArray[idx + i];
 #if JOBS_DEBUG
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Rendering text {input.text} ");
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"glyphs.length = {glyphs.Count}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Rendering text {input.text} ");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"glyphs.length = {glyphs.Count}");
                     if (BasicIMod.DebugMode)
                     {
                         var kv = glyphs.GetKeyValueArrays(Allocator.Temp);
@@ -61,8 +61,8 @@ namespace BelzontWE.Font
                         LogUtils.DoVerboseLog($"All Glyphs:\n{string.Join("\n", output)}");
                         kv.Dispose();
                     }
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"CurrentAtlasSize = {CurrentAtlasSize}");
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Input = {input}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"CurrentAtlasSize = {CurrentAtlasSize}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Input = {input}");
                 }
                 var result =
 #endif
@@ -90,7 +90,7 @@ namespace BelzontWE.Font
                     m_YAxisOverflows = new RangeVector { min = float.MaxValue, max = float.MinValue }
                 };
 #if JOBS_DEBUG
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Result created");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Result created");
 #endif
 
                 NativeList<Vector3> vertices;
@@ -137,7 +137,7 @@ namespace BelzontWE.Font
                 {
                     int codepoint = str[i].value;
 #if JOBS_DEBUG
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"[Main] codepoint #{i}: {codepoint}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"[Main] codepoint #{i}: {codepoint}");
 #endif
                     if (codepoint == '\n')
                     {
@@ -165,7 +165,7 @@ namespace BelzontWE.Font
                     q.Y1 *= scale.y;
                     var destRect = new Rect(q.X0, q.Y0, q.X1 - q.X0, q.Y1 - q.Y0);
 #if JOBS_DEBUG
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"[Main] codepoint #{i}: destRect = {destRect} scale = {scale}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"[Main] codepoint #{i}: destRect = {destRect} scale = {scale}");
 #endif
                     DrawChar(glyph, vertices, triangles, uvs, colors, Color.black, Color.white, destRect);
                     DrawCharCube(glyph, verticesCube, trianglesCube, uvsCube, colorsCube, Color.black, Color.white, destRect);
@@ -174,10 +174,10 @@ namespace BelzontWE.Font
                 }
 #if JOBS_DEBUG
 
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"vertices: {vertices.Length}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"triangles: {triangles.Length}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"uvs: {uvs.Length}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"colors: {colors.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"vertices: {vertices.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"triangles: {triangles.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"uvs: {uvs.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"colors: {colors.Length}");
 #endif
                 result.m_YAxisOverflows.min *= scale.y;
                 result.m_YAxisOverflows.max *= scale.y;
@@ -190,11 +190,11 @@ namespace BelzontWE.Font
                 result.AtlasVersion = AtlasVersion;
 #if JOBS_DEBUG
 
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"result.m_YAxisOverflows.min: {result.m_YAxisOverflows.min}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"result.m_YAxisOverflows.max: {result.m_YAxisOverflows.max}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"result.vertices: {result.vertices.Length}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"uvs: {uvs.Length}");
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"colors: {colors.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"result.m_YAxisOverflows.min: {result.m_YAxisOverflows.min}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"result.m_YAxisOverflows.max: {result.m_YAxisOverflows.max}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"result.vertices: {result.vertices.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"uvs: {uvs.Length}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"colors: {colors.Length}");
 #endif
                 result.Valid = true;
                 output.Enqueue(result);

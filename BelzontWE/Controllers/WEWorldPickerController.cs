@@ -333,9 +333,9 @@ namespace BelzontWE
                 var subEntity = CurrentSubEntity.Value;
                 m_executionQueue.Enqueue(() =>
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"CurrentSubEntity => {subEntity}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"CurrentSubEntity => {subEntity}");
                     var currentItem = EntityManager.GetComponentData<W>(subEntity);
-                    //  if (BasicIMod.DebugMode) LogUtils.DoLog($"x = {x}; CurrentSubEntity = {currentItem.ItemName}");
+                    //  if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"x = {x}; CurrentSubEntity = {currentItem.ItemName}");
                     currentItem = x(newVal, currentItem);
                     EntityManager.SetComponentData(subEntity, currentItem);
                     MarkItemDirtyForRendering(subEntity);
@@ -351,7 +351,7 @@ namespace BelzontWE
 
         private void DoWithBuffer<T>(Entity parent, Action<DynamicBuffer<T>> task) where T : unmanaged, IBufferElementData
         {
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"!!ad  + {m_EndBarrier} | {parent}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"!!ad  + {m_EndBarrier} | {parent}");
             if (!EntityManager.TryGetBuffer<T>(parent, false, out var buff))
             {
                 buff = EntityManager.AddBuffer<T>(parent);
@@ -460,7 +460,7 @@ namespace BelzontWE
                 {
                     if (destroy)
                     {
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"Destroy Entity! {subEntity} - subEntity");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {subEntity} - subEntity");
                         EntityManager.AddComponent<Game.Common.Deleted>(subEntity);
                     }
 

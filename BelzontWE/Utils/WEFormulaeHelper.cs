@@ -295,8 +295,8 @@ namespace BelzontWE
                 iLGenerator.Emit(OpCodes.Ret);
                 resultFormulaeStr = newFormulae;
                 var generatedMethod = dynamicMethodDefinition.Generate();
-                if (BasicIMod.DebugMode) LogUtils.DoLog("FN => (" + string.Join(", ", dynamicMethodDefinition.Definition.Parameters.Select(x => $"{(x.IsIn ? "in " : x.IsOut ? "out " : "")}{x.ParameterType} {x.Name}")) + ")");
-                if (BasicIMod.DebugMode) LogUtils.DoLog("FN => \n" + string.Join("\n", dynamicMethodDefinition.Definition.Body.Instructions.Select(x => x.ToString())));
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog("FN => (" + string.Join(", ", dynamicMethodDefinition.Definition.Parameters.Select(x => $"{(x.IsIn ? "in " : x.IsOut ? "out " : "")}{x.ParameterType} {x.Name}")) + ")");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog("FN => \n" + string.Join("\n", dynamicMethodDefinition.Definition.Body.Instructions.Select(x => x.ToString())));
                 resultFormulaeFn = (x, e, d) => (T)generatedMethod.Invoke(null, new object[] { x, e, d });
                 if (refDic != null)
                 {

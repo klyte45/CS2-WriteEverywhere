@@ -214,7 +214,7 @@ namespace BelzontWE
 
             if (requiresUpdateParameter)
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog("Font params changed — marking all WE text entities for re-render");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog("Font params changed — marking all WE text entities for re-render");
                 EntityManager.AddComponent<WEWaitingRendering>(m_weTextEntities);
                 EntityManager.SetComponentEnabled<WEWaitingRendering>(m_weTextEntities, true);
             }
@@ -235,7 +235,7 @@ namespace BelzontWE
             {
                 if (requiresUpdateParameter)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog("Resetting font system!");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog("Resetting font system!");
                     data.FontSystem.Reset();
                 }
                 Dependency = data.FontSystem.ScheduleJobs(Dependency);
@@ -272,11 +272,11 @@ namespace BelzontWE
         {
             writer.Write(CURRENT_VERSION);
             var fontsSerializable = LoadedFonts.Where(x => !x.Value.IsWeak).ToArray();
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Serializing fonts: {fontsSerializable.Length} able to be serialized");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Serializing fonts: {fontsSerializable.Length} able to be serialized");
             writer.Write(fontsSerializable.Length);
             foreach (var item in fontsSerializable)
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Serializing font {item.Value.Name}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Serializing font {item.Value.Name}");
                 writer.Write(item.Key);
                 var dataToSerialize = new NativeArray<byte>(item.Value.Font._font.data.ArrayData, Allocator.Temp);
                 writer.Write(dataToSerialize.Length);
@@ -308,7 +308,7 @@ namespace BelzontWE
                 reader.Read(out FixedString32Bytes key);
                 reader.Read(out int arrLength);
 
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Loading font: {key} {arrLength}B");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loading font: {key} {arrLength}B");
                 var dataToSerialize = new NativeArray<byte>(arrLength, Allocator.Temp);
                 reader.Read(dataToSerialize);
                 RegisterFont(key.ToString(), dataToSerialize.ToArray(), false);

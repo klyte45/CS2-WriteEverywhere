@@ -262,7 +262,7 @@ namespace BelzontWE.Controllers
                         break;
                     }
                 }
-                LogUtils.DoLog($"Shader _TileOffset idx = {idx} @ {x.name}");
+                LogUtils.DoDebugLog($"Shader _TileOffset idx = {idx} @ {x.name}");
                 return x.name;
             }).ToList();
         }

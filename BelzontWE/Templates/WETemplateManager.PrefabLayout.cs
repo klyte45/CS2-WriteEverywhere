@@ -245,7 +245,7 @@ namespace BelzontWE
                 else
                 {
 
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"No prefab loaded with name: {prefabName}, but it's from a mod. This is harmless. Skipping...");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"No prefab loaded with name: {prefabName}, but it's from a mod. This is harmless. Skipping...");
                 }
                 yield break;
             }
@@ -289,12 +289,12 @@ namespace BelzontWE
                         }
                     }
                 }
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Loaded template for prefab: //{prefabName}// => {tree} from {fileItem[SAVED_PREFABS_FOLDER.Length..]}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded template for prefab: //{prefabName}// => {tree} from {fileItem[SAVED_PREFABS_FOLDER.Length..]}");
                 tree.PreCompileFormulas();
             }
             else if (modId != null)
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"An integration mod have a broken template for prefab '{prefabName}' (File at: '{fileItem}'). Contact the developer of the corrupted file to get assistance ({validationResults})");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"An integration mod have a broken template for prefab '{prefabName}' (File at: '{fileItem}'). Contact the developer of the corrupted file to get assistance ({validationResults})");
             }
             else
             {

@@ -78,7 +78,7 @@ namespace BelzontWE
                 meshSources = MeshSources[modId] = new();
             }
             meshSources[meshName] = mesh;
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Registered mesh '{meshName}' for mod '{modId}' via file");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Registered mesh '{meshName}' for mod '{modId}' via file");
             CleanupMeshCache(modId);
             return true;
         }
@@ -116,7 +116,7 @@ namespace BelzontWE
                 meshSources = MeshSources[modId] = new();
             }
             meshSources[meshName] = new WEMeshDescriptor(vertices, normals, uv, triangles);
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Registered mesh '{meshName}' for mod '{modId}' via arrays");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Registered mesh '{meshName}' for mod '{modId}' via arrays");
             CleanupMeshCache(modId);
             return true;
         }
@@ -248,7 +248,7 @@ namespace BelzontWE
                     LogUtils.DoWarnLog($"Error loading WE meshes: {errors[i]}");
                 }
             }
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Loaded meshes: {string.Join(", ", MeshSources.Select(x => x.Key))}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded meshes: {string.Join(", ", MeshSources.Select(x => x.Key))}");
 
             NotificationHelper.NotifyProgress(LOADING_LOCAL_MESHES, 100, textI18n: $"{LOADING_LOCAL_MESHES}.complete");
             CleanupMeshCache(LOCAL_LIB_KEY);

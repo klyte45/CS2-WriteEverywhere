@@ -104,7 +104,7 @@ namespace BelzontWE
                 {
                     runtimeErrorLogged = true;
                     formulaeCompilationStatus = 255;
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Runtime error in {typeof(T).Name} formulae @{geometryEntity}: {e}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Runtime error in {typeof(T).Name} formulae @{geometryEntity}: {e}");
                 }
             }
             return loadedFnNow || (config.equalityCheck != null

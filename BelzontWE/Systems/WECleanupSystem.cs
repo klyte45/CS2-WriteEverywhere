@@ -73,7 +73,7 @@ namespace BelzontWE
                 var stale = m_staleOrphanQuery.ToEntityArray(Allocator.Temp);
                 for (int i = 0; i < stale.Length; i++)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"[WEGamePropCleanup] Destroying stale orphan (no owner): {stale[i]}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"[WEGamePropCleanup] Destroying stale orphan (no owner): {stale[i]}");
                     cmd.AddComponent<Deleted>(stale[i]);
                     cmd.RemoveComponent<WEChild>(stale[i]);
                 }
@@ -94,7 +94,7 @@ namespace BelzontWE
                     {
                         var subEntity = subBuf[j].m_SubObject;
 
-                        if (BasicIMod.DebugMode) LogUtils.DoLog($"[WEGamePropCleanup] Removing stale WESubObject entry {subEntity} from text node {textNode}");
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"[WEGamePropCleanup] Removing stale WESubObject entry {subEntity} from text node {textNode}");
 
                         if (EntityManager.Exists(subEntity))
                             cmd.AddComponent<Deleted>(subEntity);

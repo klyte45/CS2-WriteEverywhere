@@ -13,13 +13,13 @@ namespace BelzontWE
         {
             var templateEntity = WETextDataXmlTree.FromEntity(e, EntityManager);
             CommonSaveAsTemplate(name, templateEntity);
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Saved {e} as WETextDataTree {templateEntity.Guid} @ {name}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Saved {e} as WETextDataTree {templateEntity.Guid} @ {name}");
             return true;
         }
         public bool SaveCityTemplate(string name, WETextDataXmlTree templateEntity)
         {
             CommonSaveAsTemplate(name, templateEntity);
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Saved {templateEntity.Guid} as WETextDataTree @ {name}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Saved {templateEntity.Guid} as WETextDataTree @ {name}");
             return true;
         }
 

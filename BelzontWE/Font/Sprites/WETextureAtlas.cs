@@ -548,7 +548,7 @@ namespace BelzontWE.Font
 
             imageLoadAction = () =>
             {
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Loading texture atlas '{name}'!");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loading texture atlas '{name}'!");
                 if (isBC7)
                 {
                     // Version 3+: raw BC7 bytes, create GPU textures directly
@@ -599,7 +599,7 @@ namespace BelzontWE.Font
                 }
                 foreach (var sprite in Sprites)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Calculating BRI for sprite {name}.{sprite.Key}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Calculating BRI for sprite {name}.{sprite.Key}");
                     sprite.Value.CachedBRI = WERenderingHelper.GenerateBri(this, sprite.Value);
                 }
             };

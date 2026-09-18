@@ -97,7 +97,7 @@ namespace BelzontWE.Font
             if (!m_textCache.ContainsKey(str))
             {
                 m_textCache[str] = default;
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Enqueued String to ensure: {str} ({Data.Name})");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Enqueued String to ensure: {str} ({Data.Name})");
                 itemsQueue.Enqueue(new StringRenderingQueueItem() { text = str });
             }
         }
@@ -123,9 +123,9 @@ namespace BelzontWE.Font
             else
             {
                 var result = m_textCache[str] = PrimitiveRenderInformation.LOADING_PLACEHOLDER;
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"Enqueued String: {str} ({Data.Name}) {result}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Enqueued String: {str} ({Data.Name}) {result}");
                 itemsQueueWriter.Enqueue(new StringRenderingQueueItem() { text = str });
-                if (BasicIMod.DebugMode) LogUtils.DoLog($"itemsQueue: {itemsQueue.Count}");
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"itemsQueue: {itemsQueue.Count}");
                 return default;
             }
         }
@@ -142,7 +142,7 @@ namespace BelzontWE.Font
 
         public void Reset()
         {
-            if (BasicIMod.DebugMode) LogUtils.DoLog($"Resetting font cache for {Data.Name} => {FontServer.DefaultTextureSizeFont}");
+            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Resetting font cache for {Data.Name} => {FontServer.DefaultTextureSizeFont}");
             var width = FontServer.DefaultTextureSizeFont;
             var height = width;
             Data.Font.RecalculateBasedOnHeight(FontServer.QualitySize);
@@ -413,7 +413,7 @@ namespace BelzontWE.Font
                         if (!result.IsValid)
                         {
                             var normalizedChar = char.ConvertFromUtf32(charact).Normalize(System.Text.NormalizationForm.FormKD);
-                            if (BasicIMod.DebugMode) LogUtils.DoLog($"[FontSystem: {Name}] Normalizing char ID 0x{charact:X} ({char.ConvertFromUtf32(charact)}) got: {string.Join(", ", normalizedChar.ToArray().Select(x => "0x" + ((int)x).ToString("X")))}");
+                            if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"[FontSystem: {Name}] Normalizing char ID 0x{charact:X} ({char.ConvertFromUtf32(charact)}) got: {string.Join(", ", normalizedChar.ToArray().Select(x => "0x" + ((int)x).ToString("X")))}");
                             if (normalizedChar.Length > 1)
                             {
                                 result = GetGlyph(glyphs, char.ConvertToUtf32(normalizedChar, 0), out hasReseted);
@@ -481,12 +481,12 @@ namespace BelzontWE.Font
                 PostJob(result);
                 if (++postJobCounter > WEConstants.STRING_RENDERING_BATCH)
                 {
-                    if (BasicIMod.DebugMode) LogUtils.DoLog($"Skipping next frame; strings yet to process at font {Name}: {results.Count}");
+                    if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Skipping next frame; strings yet to process at font {Name}: {results.Count}");
                     break;
                 }
             }
 
-            if (BasicIMod.DebugMode && results.Count > 0) LogUtils.DoLog($"Ending post-processing; strings yet to process at font {Name}: {results.Count}");
+            if (BasicIMod.DebugMode && results.Count > 0) LogUtils.DoDebugLog($"Ending post-processing; strings yet to process at font {Name}: {results.Count}");
         }
 
         public JobHandle RunJobs(JobHandle dependency)
