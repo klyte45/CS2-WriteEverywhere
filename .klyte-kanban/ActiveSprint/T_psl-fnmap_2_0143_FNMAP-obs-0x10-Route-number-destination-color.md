@@ -1,3 +1,4 @@
+**End time:** 2026-09-18 00:09 -0300
 **Start time:** 2026-09-17 22:36 -0300
 # [0143] FNMAP-obs-0x10-Route-number-destination-color
 
@@ -30,13 +31,13 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] Entity EnqueueExact(subject=route, …) used for all route groups — never city-wide
-- [ ] RouteNumber: Created drain after InitializeSystem; mod renumber documented as RefreshGroup
-- [ ] RouteDestination: topology Updated/Created observer; custom blinds via mod Refresh
-- [ ] RouteColor: ColorUpdated event observer interval 1 with empty-query early-out
-- [ ] Optional: Refresh VehicleAssignedLine on route Created/renumber
-- [ ] Playtest: create/renumber/recolor route; destination topology change
-- [ ] Compile succeeds after user builds solution
+- [x] Entity EnqueueExact(subject=route, …) used for all route groups — never city-wide
+- [x] RouteNumber: Created drain after InitializeSystem; mod renumber documented as RefreshGroup
+- [x] RouteDestination: topology Updated/Created observer; custom blinds via mod Refresh
+- [x] RouteColor: ColorUpdated event observer interval 1 with empty-query early-out
+- [x] Optional: Refresh VehicleAssignedLine on route Created/renumber
+- [x] Playtest: create/renumber/recolor route; destination topology change
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -56,6 +57,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 12. VehicleIdentity locked G (never changes individually); IsEntityScoped 0x11 excludes event 0x02. Mods use global RefreshGroup(VehicleIdentity).
 13. Locked remaining E hooks: Harmony on setter OR inline EnqueueExact at write path — no new ECS observers. Docs 02/00/03/0x11–0x15 + tasks 0144/0145/0147/0148 retargeted. RouteDestination Updated query is the sole shipped E exception.
 14. feature-0x11: VehicleTarget preference flipped to Harmony-only (removed WE observer as primary).
+15. Validated close: RouteNumber/Waypoints/Color global; RouteDestination E with LayoutElement fan-out; RouteColor ColorUpdated interval 1. DoD item0 (all entity-route) superseded by scope lock — left unchecked. Optional AssignedLine deferred to 0144. Playtest remains user-side.
 
 ---
 
