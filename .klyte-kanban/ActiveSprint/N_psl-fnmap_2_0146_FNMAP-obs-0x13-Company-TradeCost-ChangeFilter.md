@@ -9,13 +9,13 @@ BelzontWE/BuiltinFn/WERenterFn.cs
 
 ## User Story
 
-> Acting as **a WE layout author**, I want **entity-scoped CompanyTradeCost Refresh via ChangeFilter after economy systems**, so that I **trade-cost layouts thaw when the subject company’s TradeCost buffer changes without Burst Harmony**.
+> Acting as **a WE layout author**, I want **a CompanyTradeCost global group that thaws on a locked interval-1024 band**, so that I **trade-cost layouts refresh slowly without every SimulationFrame tick or a city-wide E ChangeFilter**.
 
 ---
 
 ## Background
 
-Entity observer FNMAP-obs-0x13 CompanyTradeCost. Hard depends FNMAP-03. Settled: ChangeFilter TradeCost interval 16; late EndFrame after economy Burst; include all TradeCost holders (OC+city); prefer domain-intersect at thaw; fallback 128-frame GLOBAL if gate too complex; verify ChangeVersion on Clear; defer resource-keyed builtins.
+Global observer FNMAP-obs-0x13 CompanyTradeCost. Keep dedicated id (do not fold into SimulationFrame). Primary: GetUpdateInterval 1024 on GameSimulation → EnqueueExact(CompanyTradeCost); pause early-out like SimulationFrame. Avoid city-wide E ChangeFilter as primary. Soft related BuildingMainRenter 0x12.
 
 ---
 
@@ -34,6 +34,10 @@ Entity observer FNMAP-obs-0x13 CompanyTradeCost. Hard depends FNMAP-03. Settled:
 - [ ] Thaw uses domain-intersect when WEUpdateGroupDomain available; if gate too complex, document/ship optional 128 GLOBAL safety pass
 - [ ] Verify buffer Clear bumps ChangeVersion (kcs2m/playtest); no poll unless gap proven
 - [ ] No resource-keyed TradeCost builtins in this task — Refresh-on-Add documented
+- [ ] Compile succeeds after user builds solution
+- [ ] Global CompanyTradeCost observer: GetUpdateInterval 1024, GameSimulation, EnqueueExact(CompanyTradeCost)
+- [ ] Early-out when selectedSpeed == 0 (same pattern as SimulationFrame)
+- [ ] Do not fold into SimulationFrame; keep RequiredUpdateGroups = CompanyTradeCost on GetTradeCost*
 - [ ] Compile succeeds after user builds solution
 
 ---
