@@ -28,7 +28,8 @@
 | `RouteDestination` | `0x00001003` | E | **Route** (topology); destination name often also `EntityDisplayName` / `GameLocale` | `GetWaypointStaticDestination*` |
 | `RouteColor` | `0x00001004` | E | **Route** | *(no builtin formula yet — reserved)* |
 
-Domain binder ([03](../03-entity-refresh-api.md)): if entity has `RouteNumber` → self; else vehicle `Target` → `Owner` route; else waypoint → `Owner` route.
+Domain binder ([03](../03-entity-refresh-api.md)): domain is always a **`Route`** entity.
+`RouteNumber` is route data only (never on vehicles). From layout geometry: self if `Route`; else `CurrentRoute.m_Route`; else `Target→Owner` when owner is `Route`; else one `Owner` hop and repeat.
 
 ---
 
