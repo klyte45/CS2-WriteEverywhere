@@ -30,10 +30,10 @@ Global observer task FNMAP-obs-0x00 (feature 0x00). Mostly verification: DayNigh
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] WEDayNightEffectObserverSystem remains interval 128 after LightingSystem (PreCulling); edge-detect night threshold → EnqueueExact(DayNightEffect)
-- [ ] NeverUpdating never enqueued by any WE observer
+- [x] WEDayNightEffectObserverSystem remains interval 128 after LightingSystem (PreCulling); edge-detect night threshold → EnqueueExact(DayNightEffect)
+- [x] NeverUpdating never enqueued by any WE observer
 - [ ] Playtest: day↔night and load thaw DayNight layouts; photo-mode optional/manual only
-- [ ] No new Effects event observers beyond DayNight; future 0x02+ reserved in catalog only
+- [x] No new Effects event observers beyond DayNight; future 0x02+ reserved in catalog only
 - [ ] Compile succeeds after user builds solution (if any code touched)
 
 ---
@@ -43,6 +43,10 @@ Global observer task FNMAP-obs-0x00 (feature 0x00). Mostly verification: DayNigh
 1. Likely docs/playtest only — reference pattern for other G polls
 2. Interval policy: 07-observer-placement/00-README.md
 3. No FNMAP-03 required
+4. Verified: WEDayNightEffectObserverSystem interval 128, UpdateAfter LightingSystem PreCulling, edge→EnqueueExact(DayNightEffect) only
+5. NeverUpdating: no *Observer* system enqueues it; convention-only guard per Settled table; FamilyMask warning already on WEBuiltinUpdateGroups
+6. Added WEDayNightEffectObserverVerificationTests; clarified mod registration comments
+7. Remaining DoD: manual playtest day↔night + load thaw; compile after user build
 
 ---
 
