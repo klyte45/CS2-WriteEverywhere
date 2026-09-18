@@ -1,7 +1,7 @@
+**Start time:** 2026-09-18 00:54 -0300
 # [0147] FNMAP-obs-0x14-Road-node-agg-attached-parent
 
-**Developed by:** 
-
+**Developed by:** Auto <auto@kwyt.com.br>
 ## Reference
 
 RefsLibrary/2026091618_psl-builtin-update-groups/07-observer-placement/feature-0x14-road-net.md
