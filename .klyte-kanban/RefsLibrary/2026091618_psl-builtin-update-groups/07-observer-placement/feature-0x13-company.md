@@ -1,29 +1,29 @@
-# Feature `0x13` — Company / trade cost (entity-bounded) observer / Refresh placement
+# Feature `0x13` — Company / trade cost (prefer SimulationFrame)
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [00-README](00-README.md). Docs only.*
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x13` Company / renter trade cost |
-| Scope | **E** (entity-bounded) — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject | Entity holding `Game.Companies.TradeCost` buffer (company / renter / storage / OC / rarely city) — [03](../03-entity-refresh-api.md) binder |
+| Scope | **G*** (prefer `SimulationFrame`) — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
+| Domain subject | N/A for primary path |
 | Formulae | `WERenterFn.GetTradeCost*` — [05](../05-formula-to-groups.md) |
-| Future board task | `FNMAP-obs-0x13` (**depends** `FNMAP-03` entity Refresh) |
+| Future board task | `FNMAP-obs-0x13` |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
-**Blocked without FNMAP-03:** observers must call `RefreshGroup(Entity subject, …)` / `EnqueueExact(subject, …)`. Global Refresh would thaw every layout listing `CompanyTradeCost` city-wide.
+**Scope lock (2026-09-17):** Buffer is on the company, but city-scale E ChangeFilter is the wrong cost model. Prefer **`SimulationFrame`** (and/or global `CompanyTradeCost` Refresh). Keep the id for membership / rare mod use.
 
-**Update interval:** ChangeFilter observer → **`GetUpdateInterval` = 16** (locked — matches economy writer cadence; **≥ 2**, not default `1`). See [interval policy](00-README.md).
+**Update interval:** Use feature `0x05` `SimulationFrame` band — not a dedicated TradeCost ChangeFilter.
 
 ---
 
 ## Catalog events
 
-| Enum | Id | Formulae | What changes |
-|------|-----|----------|--------------|
-| `CompanyTradeCost` | `0x00001301` | `GetTradeCost`, `GetTradeCost0`…`GetTradeCost4` | `DynamicBuffer<TradeCost>` slots (`m_Resource`, `m_BuyCost`, `m_SellCost`, `m_LastTransferRequestTime`) on the subject company |
+| Enum | Id | Scope | Formulae | What changes |
+|------|-----|-------|----------|--------------|
+| `CompanyTradeCost` | `0x00001301` | **G*** | `GetTradeCost*` | Trade cost slots — live via `SimulationFrame` |
 
-`0x00001300` reserved (feature base). No other events in this band today.
+`0x00001300` reserved (feature base).
 
 ---
 
@@ -31,12 +31,12 @@
 
 | Approach | Verdict |
 |----------|---------|
-| **WE system + `SetChangedVersionFilter(TradeCost)`** after economy writers | **Preferred.** No vanilla discrete event for trade-cost mutations. |
-| **Banded poll of known `WEUpdateGroupDomain` subjects** | **Optional** if ChangeFilter over-fires or misses Clear paths in playtest. |
-| **Harmony postfix on `EconomyUtils.SetTradeCost`** | **Avoid** — all hot paths call it from **Burst** jobs (`BuyJob`, `HandleExportsJob`, `HandleTransfersJob`, `TradeJob`, `StorageJob`). |
-| **Harmony on each writer `OnUpdate`** | **Avoid** — brittle multi-target; ChangeFilter covers the same writes. |
+| **Pair formulae with `SimulationFrame`** | **Preferred** |
+| **Global `RefreshGroup(CompanyTradeCost)`** | Optional rare path |
+| **ChangeFilter + entity Enqueue over all TradeCost** | **Avoid** |
+| **Harmony on `EconomyUtils.SetTradeCost`** | **Avoid** (Burst) |
 
-Subject for Refresh = the **company entity whose buffer was written** (buyer, seller, source, destination, OC storage, etc.), not the building. Building ↔ company occupancy is `BuildingMainRenter` (`0x12`).
+Building ↔ company occupancy remains `BuildingMainRenter` (`0x12`).
 
 ---
 

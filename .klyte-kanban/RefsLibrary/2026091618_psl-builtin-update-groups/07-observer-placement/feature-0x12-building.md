@@ -1,28 +1,28 @@
-# Feature `0x12` — Building (entity-bounded) observer / Refresh placement
+# Feature `0x12` — Building (mixed G/E) observer / Refresh placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [00-README](00-README.md). Docs only.*
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x12` Building |
-| Scope | **E** (entity-bounded) — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject | **Building** entity (address / renter-buffer owner) — [03](../03-entity-refresh-api.md) binder |
+| Scope | **Mixed** — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
+| Domain subject (E) | **Building** for `BuildingMainRenter` only |
 | Formulae | `WEBuildingFn` — [05](../05-formula-to-groups.md) |
-| Future board task | `FNMAP-obs-0x12` (**depends** `FNMAP-03` entity Refresh) |
+| Future board task | `FNMAP-obs-0x12` (**depends** `FNMAP-03`) |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
-**Blocked without FNMAP-03:** observers must call `RefreshGroup(Entity subject, …)` / `EnqueueExact(subject, …)`. Global Refresh would thaw every layout listing these groups city-wide.
+**Scope lock (2026-09-17):** `BuildingAddress` is **global** (road / aggregate / numbering — not on the building). `BuildingMainRenter` remains **E** (`Renter` on the building).
 
-**Update interval:** Event drains (`RoadConnectionUpdated`, `RentersUpdated`, agg fan-out on `Updated`) → **`GetUpdateInterval` = 1** (**special case** — one-frame tags; empty-query early-out). Optional curve-only poll if added later → **≥ 64**, never default `1` without justification. See [interval policy](00-README.md).
+**Update interval:** Event drains → **`GetUpdateInterval` = 1** (special case). See [interval policy](00-README.md).
 
 ---
 
 ## Catalog events
 
-| Enum | Id | Formulae | What changes |
-|------|-----|----------|--------------|
-| `BuildingAddress` | `0x00001201` | `GetBuildingRoad`, `GetBuildingRoadNumber` | Aggregate road entity + house number from `BuildingUtils.GetAddress` |
-| `BuildingMainRenter` | `0x00001202` | `GetBuildingMainRenter` | `Renter` buffer slot `[0].m_Renter` |
+| Enum | Id | Scope | Formulae | What changes |
+|------|-----|-------|----------|--------------|
+| `BuildingAddress` | `0x00001201` | **G** | `GetBuildingRoad`, `GetBuildingRoadNumber` | Aggregate road + house number (derivative) |
+| `BuildingMainRenter` | `0x00001202` | **E** | `GetBuildingMainRenter` | `Renter` buffer slot `[0]` on **building** |
 
 ---
 
