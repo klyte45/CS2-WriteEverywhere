@@ -5,7 +5,7 @@
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) § Feature `0x03`.  
 **No misc bucket** — one event per field; new city fields → next free event (`0x0B`…).
 
-**Implemented (2026-09-17):** `WECityLiveStatsObserverSystem` (interval **64**, after `CitySystem` Modification1) for Population/Money/XP. `WECityConfigRefreshPatches` Harmony postfix on `MenuUISystem.ApplyOptions` (always enqueue LHT/Name/Theme/disasters/UnlockAll/UnlimitedMoney/UnlockMapTiles) and `ToolbarBottomUISystem.SetCityName`. No config safety poll; no mid-session observers for UnlockAll/UnlimitedMoney/Theme beyond ApplyOptions.
+**Implemented (2026-09-17):** `WECityLiveStatsObserverSystem` (interval **64**, after `CitySystem` Modification1) for Population/Money/XP. `WECityConfigRefreshPatches` Harmony prefix+postfix on `MenuUISystem.ApplyOptions` enqueues **only changed** name/option keys (`leftHandTraffic`, `naturalDisasters`, `unlockAll`, `unlimitedMoney`, `unlockMapTiles`); `SetCityName` → CityName. Theme is not set by ApplyOptions. No config safety poll; no mid-session UnlockAll/UnlimitedMoney/Theme observers beyond changed ApplyOptions keys.
 
 ---
 
@@ -181,7 +181,7 @@ Harmony postfix on `XPSystem` queue drain / money Add paths is possible but **no
 | `CityUnlockAll` / `CityUnlimitedMoney` / `CityTheme` observers | **No gameplay observer** — values don't change mid-session; groups stay for formulae / mod Refresh; Harmony `ApplyOptions` at load/preload only where applicable |
 | `CityLeftHandTraffic`, `CityName`, disasters, unlock tiles | Harmony on apply paths (+ optional mod Refresh) |
 | Live-stats poll | **64** (unchanged) |
-| Preload `ApplyOptions` enqueue | **Always** (even before city loaded) |
+| Preload `ApplyOptions` enqueue | **Only ids whose name/option value actually changed** (prefix snapshot vs args); Theme not written by ApplyOptions |
 
 ---
 

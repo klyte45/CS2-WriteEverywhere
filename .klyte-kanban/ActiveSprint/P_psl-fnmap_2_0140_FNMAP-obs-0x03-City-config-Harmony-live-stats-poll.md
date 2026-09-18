@@ -47,6 +47,7 @@ Global observer FNMAP-obs-0x03 City. Live stats (pop/money/XP) edge-detect poll 
 5. WECityConfigRefreshPatches: Harmony ApplyOptions always enqueues 0x301–0x307; SetCityName → CityName; Redirector IRedirectableWorldless
 6. No config safety poll @256; no mid-session UnlockAll/UnlimitedMoney/Theme observers beyond ApplyOptions
 7. Remaining: compile + playtest live stats / apply options / rename
+8. ApplyOptions: prefix snapshots override* + name; postfix enqueues only effectively changed keys (leftHandTraffic/naturalDisasters/unlockAll/unlimitedMoney/unlockMapTiles + cityName); CityTheme removed (not written by ApplyOptions)
 
 ---
 
