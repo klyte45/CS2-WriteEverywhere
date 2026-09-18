@@ -44,6 +44,7 @@ E Refresh FNMAP-obs-0x14 Road/net. E flex: EntityQuery observers OK. RoadNodeExt
 1. Subject for aggregation = edge not aggregate entity
 2. Building fan-out remains in FNMAP-obs-0x12 (duplicate)
 3. E hook lock: inline for RoadNodeExtraData; Harmony/write-path for Aggregation and AttachedParentNet — no Updated-query observers.
+4. Shipped: RoadNodeExtraData inline rebuild+2B erase; WERoadAggregationObserverSystem after AggregateSystem; WEAttachedParentNetObserverSystem Mod3+Mod4. RequireAnyForUpdate. Stop for compile/playtest validation.
 
 ---
 
