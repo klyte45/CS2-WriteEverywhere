@@ -16,7 +16,7 @@ BelzontWE/BuiltinFn/WERoadFn.cs
 
 ## Background
 
-E Refresh FNMAP-obs-0x14 Road/net. LOCKED: no ECS Updated observers. RoadNodeExtraData = inline EnqueueExact in WENodeExtraDataUpdater rebuild + 2B erase. RoadAggregation / AttachedParentNet = Harmony or write-path on Aggregated / Attached·parent mutate. LHT stays city G.
+E Refresh FNMAP-obs-0x14 Road/net. E flex: EntityQuery observers OK. RoadNodeExtraData = inline EnqueueExact in WENodeExtraDataUpdater rebuild + 2B erase. RoadAggregation = UpdateAfter AggregateSystem (Mod2B). AttachedParentNet = Mod3 CompositionSelect + Mod4 Geometry. LHT stays city G.
 
 ---
 
