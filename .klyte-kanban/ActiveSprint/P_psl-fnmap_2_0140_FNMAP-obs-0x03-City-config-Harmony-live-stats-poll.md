@@ -30,10 +30,10 @@ Global observer FNMAP-obs-0x03 City. Live stats (pop/money/XP) edge-detect poll 
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] WECityLiveStatsObserverSystem (or equiv) edge-detects CityPopulation/CityMoney/CityXP at interval 64; EnqueueExact only on change
-- [ ] Harmony on ApplyOptions / known apply paths for LHT, CityName, disasters, unlock tiles; always enqueue on preload ApplyOptions
-- [ ] No mid-session gameplay observer for UnlockAll, UnlimitedMoney, Theme; no config safety poll @256
-- [ ] Groups remain registered for formulae / mod RefreshGroup
+- [x] WECityLiveStatsObserverSystem (or equiv) edge-detects CityPopulation/CityMoney/CityXP at interval 64; EnqueueExact only on change
+- [x] Harmony on ApplyOptions / known apply paths for LHT, CityName, disasters, unlock tiles; always enqueue on preload ApplyOptions
+- [x] No mid-session gameplay observer for UnlockAll, UnlimitedMoney, Theme; no config safety poll @256
+- [x] Groups remain registered for formulae / mod RefreshGroup
 - [ ] Compile succeeds after user builds solution
 
 ---
@@ -43,6 +43,10 @@ Global observer FNMAP-obs-0x03 City. Live stats (pop/money/XP) edge-detect poll 
 1. Single live-stats poll system preferred
 2. Harmony postfix MenuUISystem.ApplyOptions / ToolbarBottomUISystem.SetCityName / related
 3. Interval policy table in 07 README
+4. WECityLiveStatsObserverSystem: interval 64 after CitySystem Modification1; EnqueueExact pop/money/XP on change
+5. WECityConfigRefreshPatches: Harmony ApplyOptions always enqueues 0x301–0x307; SetCityName → CityName; Redirector IRedirectableWorldless
+6. No config safety poll @256; no mid-session UnlockAll/UnlimitedMoney/Theme observers beyond ApplyOptions
+7. Remaining: compile + playtest live stats / apply options / rename
 
 ---
 

@@ -1,9 +1,11 @@
 # Feature `0x03` — City (config + live stats)
 
-**Task (future board):** `FNMAP-obs-0x03`  
+**Task:** `FNMAP-obs-0x03` ([0140])  
 **Scope:** Global (`G`) only — `EnqueueExact` / `RefreshGroup` (no entity subject).  
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) § Feature `0x03`.  
 **No misc bucket** — one event per field; new city fields → next free event (`0x0B`…).
+
+**Implemented (2026-09-17):** `WECityLiveStatsObserverSystem` (interval **64**, after `CitySystem` Modification1) for Population/Money/XP. `WECityConfigRefreshPatches` Harmony postfix on `MenuUISystem.ApplyOptions` (always enqueue LHT/Name/Theme/disasters/UnlockAll/UnlimitedMoney/UnlockMapTiles) and `ToolbarBottomUISystem.SetCityName`. No config safety poll; no mid-session observers for UnlockAll/UnlimitedMoney/Theme beyond ApplyOptions.
 
 ---
 
