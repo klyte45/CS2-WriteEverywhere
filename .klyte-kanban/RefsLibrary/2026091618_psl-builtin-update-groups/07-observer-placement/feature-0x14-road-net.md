@@ -1,10 +1,10 @@
-# Feature `0x14` — Road / net (entity-bounded)
+# Feature `0x14` — Road / net (overridable, subject Refresh)
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only — no product code.*
 
 **Future board:** `FNMAP-obs-0x14` (depends **FNMAP-03**).
 
-**E hook lock (2026-09-18; flex):** Inline for `RoadNodeExtraData`; EntityQuery observers OK for `RoadAggregation` / `AttachedParentNet` ([02](../02-global-vs-entity-bounded.md)).
+**E hook lock (2026-09-18; flex):** Inline for `RoadNodeExtraData`; EntityQuery observers OK for `RoadAggregation` / `AttachedParentNet` ([02](../02-systemwide-vs-overridable.md)).
 
 | Id | Hook |
 |----|------|
@@ -62,7 +62,7 @@ Reads: `Attached`, object `Transform`, parent `Curve`, parent `Composition` → 
 | `RoadAggregation` | Prefer `g` itself when it has `Aggregated`; else walk to edge/net the formula was given. Store the **edge/net**, not the aggregate entity. |
 | `AttachedParentNet` | `Attached.m_Parent` on `g` (or on target effective). Subject for Refresh = that parent **edge**. |
 
-Thaw: entity condition matches only when stored domain == `Subject` ([03](../03-entity-refresh-api.md) B-lite).
+Unfreeze: entity condition matches only when stored domain == `Subject` ([03](../03-entity-refresh-api.md) B-lite).
 
 ---
 
@@ -74,7 +74,7 @@ Thaw: entity condition matches only when stored domain == `Subject` ([03](../03-
 | `WENetNodeInformation` | buffer on **node** | `m_refEdge`, azimuth, center/ref points, `m_versionIdentifier` |
 | `WENodeExtraDataUpdater2B` | `…/WENodeExtraDataUpdater2B.cs` · **`Modification2B`** | On edge Created/Updated/Deleted (non-Temp): walks `Aggregated` → `AggregateElement` peers and **removes** `WENetNodeInformation` from related nodes so ModEnd rebuild can run. |
 
-**Prefer for `0x1401`:** fire entity Refresh **when the rebuild succeeds** inside `WENodeExtraDataUpdater` (subject = that node), not a separate poll of vanilla edges. Invalidation alone (2B) does not change formula output until ModEnd rebuild + next eval; thawing on rebuild is the correct “data now different” moment (`m_versionIdentifier` always changes on rebuild).
+**Prefer for `0x1401`:** fire entity Refresh **when the rebuild succeeds** inside `WENodeExtraDataUpdater` (subject = that node), not a separate poll of vanilla edges. Invalidation alone (2B) does not change formula output until ModEnd rebuild + next eval; unfreezing on rebuild is the correct “data now different” moment (`m_versionIdentifier` always changes on rebuild).
 
 Older timing docs that say Mod1 for the updater are stale — current code is ModEnd; 2B invalidation still aligns with vanilla `AggregateSystem` at Modification2B.
 
@@ -107,7 +107,7 @@ LHT is **global** city config (`CityLeftHandTraffic`) — not an `0x14` observer
 
 **Subject:** the **node** entity just rebuilt.
 
-**Why rebuild is primary:** Rebuild is authoritative (`m_versionIdentifier` always changes). **Also enqueue on 2B erase** (settled) — accept possible extra thaw vs one stale frame before ModEnd rebuild.
+**Why rebuild is primary:** Rebuild is authoritative (`m_versionIdentifier` always changes). **Also enqueue on 2B erase** (settled) — accept possible extra unfreeze vs one stale frame before ModEnd rebuild.
 
 ```csharp
 // ModEnd rebuild path — after NodeCacheCalculation.Complete()
@@ -169,7 +169,7 @@ Practical split:
 
 1. **Composition / upgrade / orphan changes:** query `Updated` + `Composition` (same spirit as `CompositionSelectSystem.m_UpdatedQuery`) → Refresh `AttachedParentNet` with **subject = edge**.
 2. **Curve / attach-position changes without Composition dirty:** query `Updated` + `Curve` + `Edge`, or rely on GeometrySystem’s updated edges → same Refresh.
-3. **Attach parent retarget:** when `Attached.m_Parent` changes, domain binding at next freeze updates; still Refresh **old and new** parent edges if detectable (AttachSystem RemovedAttached / Updated attached objects) so layouts bound to either parent thaw.
+3. **Attach parent retarget:** when `Attached.m_Parent` changes, domain binding at next freeze updates; still Refresh **old and new** parent edges if detectable (AttachSystem RemovedAttached / Updated attached objects) so layouts bound to either parent unfreeze.
 
 ```csharp
 // Sketch — WEAttachedParentNetObserverSystem
@@ -209,7 +209,7 @@ Modification3:  AttachSystem → CompositionSelectSystem
 Modification4:  NetCompositionSystem → GeometrySystem → AttachPositionSystem
                 → (WE) optional AttachedParentNet curve/position follow-up
 ModificationEnd: WENodeExtraDataUpdater rebuild → RoadNodeExtraData Refresh
-EndFrame:       WEUpdateGroupSystem thaw drain
+EndFrame:       WEUpdateGroupSystem unfreeze drain
 ```
 
 ---
@@ -218,7 +218,7 @@ EndFrame:       WEUpdateGroupSystem thaw drain
 
 | Pitfall | Guidance |
 |---------|----------|
-| Global Refresh of `0x14*` | Too broad — always pass domain subject after FNMAP-03 |
+| City-wide Refresh of `0x14*` | Too broad — always pass domain subject after FNMAP-03 |
 | Subject = aggregate entity for `RoadAggregation` | Formula domain is the **edge**; mismatch → silent miss |
 | Subject = prop for `RoadNodeExtraData` | Domain is **node** (`Owner.m_Owner`) |
 | Relying only on LHT for sidewalk | Missing composition/curve changes; keep both groups |

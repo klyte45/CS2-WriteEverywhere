@@ -5,7 +5,7 @@
 ## Settled separately: namespaces + `RefreshGroupByMask`
 
 - High 16 bits = **registration namespace** — [06](06-refresh-group-command-and-bridge.md) / [07](07-default-groups-and-formula-hooks.md).
-- Family-style thaw via **`RefreshGroupByMask(uint b, uint f)`** with `(g & f) == b` is **settled** in [06](06-refresh-group-command-and-bridge.md). Exact ids share the same **`NativeHashSet`** as `(id, 0xffffffff)` — **single job pass**, deduped conditions. Distinct API name from `RefreshGroup(params uint[])`.
+- Family-style unfreeze via **`RefreshGroupByMask(uint b, uint f)`** with `(g & f) == b` is **settled** in [06](06-refresh-group-command-and-bridge.md). Exact ids share the same **`NativeHashSet`** as `(id, 0xffffffff)` — **single job pass**, deduped conditions. Distinct API name from `RefreshGroup(params uint[])`.
 
 This file is only about extra **behaviour modes** (flags / opaque prefixes beyond ownership and that mask API).
 
@@ -15,7 +15,7 @@ Early brainstorming suggested encoding special modes in high bits / first charac
 
 - Skip local formulae but **do not** early-return the tree
 - Skip local formulae but allow children to keep their own groups
-- Family thaw by prefix match
+- Family unfreeze by prefix match
 
 ## Settled default makes the first example redundant
 
@@ -38,7 +38,7 @@ So “skip local but continue tree” is **not** a special prefix mode — it **
 |------|----------------|
 | Extra high-bit flags inside a namespace’s local space | Collision with free-form local ids; registration clarity |
 | Explicit flags enum beside id | Cleaner than modes-in-bits; extra field / XML |
-| Prefix / namespace family thaw | Largely covered by settled `RefreshGroupByMask`; further mode schemes still open |
+| Prefix / namespace family unfreeze | Largely covered by settled `RefreshGroupByMask`; further mode schemes still open |
 | Child override under parent | Use **`propagateFormulaeFrozen = false`**; child buffers ignored only under **propagating** ancestors |
 
 If revisited, prefer an **explicit flags enum** over opaque mode-prefixes so UI/bridge can show modes without bit-twiddling docs.
@@ -46,7 +46,7 @@ If revisited, prefer an **explicit flags enum** over opaque mode-prefixes so UI/
 ## Collision note
 
 - Ownership / reserved namespaces: [06](06-refresh-group-command-and-bridge.md).
-- Accidental same full `uint` across layouts still thaw together — coordinate via namespaces.
+- Accidental same full `uint` across layouts still unfreeze together — coordinate via namespaces.
 - Mode schemes on top would further shrink local space — another reason to defer.
 
 ## Follow-up

@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace BelzontWE
 {
     /// <summary>
-    /// FNMAP-obs-0x13: global thaw for <see cref="WEBuiltinUpdateGroups.CompanyTradeCost"/> on a locked
+    /// FNMAP-obs-0x13: global unfreeze for <see cref="WEBuiltinUpdateGroups.CompanyTradeCost"/> on a locked
     /// GameSimulation band (1024). Dedicated id — do not fold into <see cref="WEBuiltinUpdateGroups.SimulationFrame"/>.
     /// Pause early-out mirrors <see cref="WESimulationFrameObserverSystem"/>.
     /// </summary>

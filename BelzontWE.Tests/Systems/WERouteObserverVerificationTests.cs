@@ -100,14 +100,14 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
-        public void Thaw_EntityScoped_MatchesLayoutOwner_NotDomainBuffer()
+        public void Unfreeze_EntityScoped_MatchesLayoutOwner_NotDomainBuffer()
         {
-            var thawSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
-            Assert.That(thawSrc, Does.Contain("TargetEntity"));
-            Assert.That(thawSrc, Does.Contain("layoutOwner == cond.Subject"));
-            Assert.That(thawSrc, Does.Not.Contain("PreferController"));
-            Assert.That(thawSrc, Does.Not.Contain("BufferLookup"));
-            Assert.That(thawSrc, Does.Not.Contain("RebuildAtFreeze"));
+            var unfreezeSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
+            Assert.That(unfreezeSrc, Does.Contain("TargetEntity"));
+            Assert.That(unfreezeSrc, Does.Contain("layoutOwner == cond.Subject"));
+            Assert.That(unfreezeSrc, Does.Not.Contain("PreferController"));
+            Assert.That(unfreezeSrc, Does.Not.Contain("BufferLookup"));
+            Assert.That(unfreezeSrc, Does.Not.Contain("RebuildAtFreeze"));
 
             var binderSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupDomainBinder.cs"));
             Assert.That(binderSrc, Does.Contain("== 0x03u"));

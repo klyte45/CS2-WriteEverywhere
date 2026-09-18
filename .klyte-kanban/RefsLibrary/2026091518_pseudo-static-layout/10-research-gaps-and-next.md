@@ -1,6 +1,6 @@
 # Research gaps and next steps
 
-*Follow-up after this pack. No Kanban tasks created here. Multi-group + namespace + mask thaw revision.*
+*Follow-up after this pack. No Kanban tasks created here. Multi-group + namespace + mask unfreeze revision.*
 
 ## Settled by this pack
 
@@ -10,7 +10,7 @@
 | Groups storage | Dedicated **`DynamicBuffer`** of `uint` (query-level); **not** on Transform |
 | Off | Empty/missing buffer; **`0` is a valid id** |
 | Id layout | `(ushort ns << 16) \| local` |
-| Multi-group / thaw match | Single pass: any buffer `g` with `(g & f) == b`; exact = `(id, 0xffffffff)` |
+| Multi-group / unfreeze match | Single pass: any buffer `g` with `(g & f) == b`; exact = `(id, 0xffffffff)` |
 | Pending set | **`NativeHashSet`** of `(b, f)` (dedupe) |
 | Naming | Buffer type (illustrative `WEUpdateGroup`) + `WEFormulaeFrozen` enableable |
 | Inheritance | Walk bit + Transform **`propagateFormulaeFrozen`** (default **true**); do not copy buffer |
@@ -19,7 +19,7 @@
 | Editor | Selection bypass; ModData **unfreeze-all** in `kLayoutDefaultSection`; do **not** disable Frozen on picker ForceReload / MarkItemDirty |
 | Namespaces | `RegisterUpdateGroupNamespace(Assembly, ushort)`; map `ushort → Assembly \| null`; **≤ 4** per Assembly; short name **only** for restricted ns |
 | Reserved ns | `0x0000` WE; `0xF450` AddressesCS2; `0xF451` ExtendedTransportManager; `0xF452`–`0xF45F` forbidden (`null`) |
-| Bridge thaw APIs | `RefreshGroup(params uint[])`; **`RefreshGroupByMask(uint b, uint f)`** |
+| Bridge unfreeze APIs | `RefreshGroup(params uint[])`; **`RefreshGroupByMask(uint b, uint f)`** |
 | Defaults | WE builtins under ns **`0x0000`** + formula annotations |
 | UI shell | Dedicated floating window for groups; Transform toggle for propagate |
 | XML | Repeating **`<updateGroup>0x……</updateGroup>`** (no wrapper / no `<g>`); omit all when empty |
@@ -70,7 +70,7 @@ Only if profiling shows Frozen scans hurt under frequent tiny RefreshGroup / ByM
 | PSL-02 | DrawTree `inheritedFormulaeFrozen` + **propagate gate** + CheckForUpdates / first-visit / GameProp edges | [05](05-skip-and-tree-shortcircuit-design.md), [02](02-psl-concept-and-lifecycle.md); gaps #1, #5, #7 |
 | PSL-03 | Formulae job: enable Frozen after success when buffer non-empty | |
 | PSL-04 | XML/binary: repeating **`<updateGroup>`**; TransformXml propagate; round-trip; child-under-**propagating**-ancestor warn | [09](09-serialization-and-xml.md) |
-| PSL-05 | Bridge: namespace map (≤4, reserved/`null`, Assembly ownership) + `RegisterUpdateGroup` + `RefreshGroup` / **`RefreshGroupByMask`** → HashSet `(b,f)` + single-pass thaw; **ModData unfreeze-all** button (+ settings i18n `*_entries.txt`) | [06](06-refresh-group-command-and-bridge.md), [02](02-psl-concept-and-lifecycle.md) |
+| PSL-05 | Bridge: namespace map (≤4, reserved/`null`, Assembly ownership) + `RegisterUpdateGroup` + `RefreshGroup` / **`RefreshGroupByMask`** → HashSet `(b,f)` + single-pass unfreeze; **ModData unfreeze-all** button (+ settings i18n `*_entries.txt`) | [06](06-refresh-group-command-and-bridge.md), [02](02-psl-concept-and-lifecycle.md) |
 | PSL-06 | VUIO **floating update-groups window** + Transform propagate toggle + inherited disable + annotation union | [09](09-serialization-and-xml.md), [07](07-default-groups-and-formula-hooks.md); VUIO i18n `*_entries.txt`; gap #4 |
 | PSL-07 | WE claim ns `0x0000` + builtin groups + formula annotations (as scoped) | [07](07-default-groups-and-formula-hooks.md); gap #3 |
 | PSL-08 | Playtest: multi-group, mask, exact-as-full-mask, ModData unfreeze-all, propagate on/off, empty buffer, id `0`, ns reject/cap, editor bypass, XML load/omit | |
@@ -79,12 +79,12 @@ Order: **PSL-01 → PSL-02/03 → PSL-04 → PSL-05 → PSL-06 → PSL-07 → PS
 
 | Check | Result |
 |-------|--------|
-| Covers all settled product surfaces? | **Yes** — ECS, walk, job, XML, bridge/thaw, ModData, VUIO, builtins, playtest |
-| Missing slice needed? | **No** — ModData unfreeze fits PSL-05 (same disable path as thaw); propagate UI split Transform (PSL-06) vs field (PSL-01/04) is fine |
+| Covers all settled product surfaces? | **Yes** — ECS, walk, job, XML, bridge/unfreeze, ModData, VUIO, builtins, playtest |
+| Missing slice needed? | **No** — ModData unfreeze fits PSL-05 (same disable path as unfreeze); propagate UI split Transform (PSL-06) vs field (PSL-01/04) is fine |
 | Overlap PSL-01 vs PSL-04? | Intentional: 01 = ECS/bindings; 04 = serialize/round-trip |
 | Deferred still correct? | **Yes** — special **modes** ([08](08-id-prefix-special-cases.md)); reverse-index. Namespaces + `RefreshGroupByMask` are **in** PSL-05 |
 
-**Explicitly deferred:** special **modes** ([08](08-id-prefix-special-cases.md)); reverse-index thaw. Namespace ownership and mask thaw are **not** deferred.
+**Explicitly deferred:** special **modes** ([08](08-id-prefix-special-cases.md)); reverse-index unfreeze. Namespace ownership and mask unfreeze are **not** deferred.
 
 ## MCP / sources used
 

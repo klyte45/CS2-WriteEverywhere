@@ -71,4 +71,4 @@ Custom free-form formulae without annotations → no autosuggest.
 ## Non-goals
 
 - Encoding multiple **modes** in one `uint` via opaque prefixes ([08](08-id-prefix-special-cases.md) deferred) — **namespaces** are settled in [06](06-refresh-group-command-and-bridge.md).
-- Reverse-index thaw as a v1 requirement ([03](03-update-group-id-type-tradeoffs.md)).
+- Reverse-index unfreeze as a v1 requirement ([03](03-update-group-id-type-tradeoffs.md)).

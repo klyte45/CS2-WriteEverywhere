@@ -1,4 +1,4 @@
-﻿using Belzont.Interfaces;
+using Belzont.Interfaces;
 using Belzont.Utils;
 using BelzontWE.Sprites;
 using BelzontWE.UI;
@@ -177,7 +177,7 @@ namespace BelzontWE
         private static bool s_paradoxPlaysetSubscribed;
 
         /// <summary>
-        /// FNMAP-obs-0x04: clear module enable cache + thaw LoadedMods, then schedule WE asset-folder reload.
+        /// FNMAP-obs-0x04: clear module enable cache + unfreeze LoadedMods, then schedule WE asset-folder reload.
         /// </summary>
         private static void ReloadAssetsWeStuff()
         {

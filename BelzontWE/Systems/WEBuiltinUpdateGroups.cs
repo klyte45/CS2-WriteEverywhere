@@ -10,9 +10,9 @@ namespace BelzontWE
     /// <para>
     /// WE local layout (8+8): bits 15..8 = feature family, bits 7..0 = event.
     /// Full id = <c>(ns &lt;&lt; 16) | (feature &lt;&lt; 8) | event</c> (ns = 0 for WE).
-    /// Family thaw mask constant: <see cref="WEBuiltinUpdateGroupsUtil.FamilyMask"/> (<c>0xFFFFFF00</c>) —
+    /// Family unfreeze mask constant: <see cref="WEBuiltinUpdateGroupsUtil.FamilyMask"/> (<c>0xFFFFFF00</c>) —
     /// use <c>RefreshGroupByMask(feature &lt;&lt; 8, FamilyMask)</c> for non-zero features only.
-    /// Never use family-mask thaw for feature <c>0x00</c>: <c>ByMask(0, FamilyMask)</c> also matches
+    /// Never use family-mask unfreeze for feature <c>0x00</c>: <c>ByMask(0, FamilyMask)</c> also matches
     /// <see cref="NeverUpdating"/>; observers must enqueue exact Effects events (e.g. <see cref="DayNightEffect"/>).
     /// </para>
     /// </summary>
@@ -20,7 +20,7 @@ namespace BelzontWE
     {
         // --- Feature 0x00 — Effects (+ NeverUpdating) ---
 
-        /// <summary>Never-updating membership (valid id; empty buffer remains “off”). Not a thaw target.</summary>
+        /// <summary>Never-updating membership (valid id; empty buffer remains “off”). Not an unfreeze target.</summary>
         NeverUpdating = 0x00000000u,
 
         /// <summary>Planetary night-light effect on/off (see <see cref="WENightLightSampling"/>).</summary>
@@ -81,7 +81,7 @@ namespace BelzontWE
 
         // --- Feature 0x05 — Simulation (global tick) ---
 
-        /// <summary>Global thaw driven by simulation frame index.</summary>
+        /// <summary>Global unfreeze driven by simulation frame index.</summary>
         SimulationFrame = 0x00000501u,
 
         // --- Feature 0x10 — Route (mixed scope) ---
@@ -92,7 +92,7 @@ namespace BelzontWE
         /// <summary>Connected waypoints / stop list topology. Global — rare line edits.</summary>
         RouteWaypoints = 0x00001002u,
 
-        /// <summary>Next-stop destination. Entity-scoped to transport <b>vehicle</b> (Target changes); also global thaw on topology.</summary>
+        /// <summary>Next-stop destination. Entity-scoped to transport <b>vehicle</b> (Target changes); also global unfreeze on topology.</summary>
         RouteDestination = 0x00001003u,
 
         /// <summary>Line color. Global — ColorUpdated / mod recolor.</summary>
@@ -122,7 +122,7 @@ namespace BelzontWE
 
         // --- Feature 0x13 — Company / renter (global; slow band) ---
 
-        /// <summary>Company TradeCost buffer slots — global thaw on a slow sim band (~1024).</summary>
+        /// <summary>Company TradeCost buffer slots — global unfreeze on a slow sim band (~1024).</summary>
         CompanyTradeCost = 0x00001301u,
 
         // --- Feature 0x14 — Road / net (entity-bounded) ---
@@ -148,8 +148,11 @@ namespace BelzontWE
     public static class WEBuiltinUpdateGroupsUtil
     {
         /// <summary>
-        /// Family thaw mask: match all events that share ns+feature (top 24 bits).
+        /// Family unfreeze mask: match all events that share ns+feature (top 24 bits).
         /// Do not use with feature <c>0x00</c> base <c>0</c> — that also matches <see cref="WEBuiltinUpdateGroups.NeverUpdating"/>.
+        /// <see cref="WEUpdateGroupSystem.EnqueueMask"/> / bridge reject zero flags, NeverUpdating matches,
+        /// and any mask whose base lies in WE system band <c>0x00000XXX</c> (features <c>0x00</c>–<c>0x0F</c>).
+        /// Bridge exact Refresh also drops system-band ids; WE observers still use <c>EnqueueExact</c> internally.
         /// </summary>
         public const uint FamilyMask = 0xFFFFFF00u;
 

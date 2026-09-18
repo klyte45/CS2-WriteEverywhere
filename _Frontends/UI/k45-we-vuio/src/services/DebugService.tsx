@@ -29,7 +29,7 @@ export class DebugService {
     static async setCurrentMaterialSettings(entity: Entity, propertyIdxStr: string, value: string): Promise<string> { return await engine.call("k45::we.debug.setCurrentMaterialSettings", entity, propertyIdxStr, value); }
     static async createSpecialMeshBRI(entity: Entity): Promise<string> { return await engine.call("k45::we.debug.createSpecialMeshBRI", entity, ""); }
 
-    /** PSL-08 playtest: exact RefreshGroup thaw. */
+    /** PSL-08 playtest: exact RefreshGroup unfreeze. */
     static async refreshUpdateGroups(updateGroupIds: number[]): Promise<void> {
         return await engine.call("k45::we.debug.refreshUpdateGroups", updateGroupIds ?? []);
     }

@@ -68,7 +68,7 @@ Related files:
 
 On load / materialize: **always apply** written `updateGroup` values — do **not** strip child buffers because an ancestor propagates freeze. `propagateFormulaeFrozen` is copied as a Transform field as-is. Never copy parent buffer onto children.
 
-Runtime draw (`DrawTree`): inherited freeze walk still skips formulae dirty on descendants when ancestors propagate; that does **not** delete child buffers. Child groups remain for thaw / UI / when propagate is off.
+Runtime draw (`DrawTree`): inherited freeze walk still skips formulae dirty on descendants when ancestors propagate; that does **not** delete child buffers. Child groups remain for unfreeze / UI / when propagate is off.
 
 UI (later): may disable local group editing when inherited freeze reaches the node; still do not drop persisted ids. Propagate toggle lives on **Transform** (default on).
 
@@ -104,7 +104,7 @@ Main tool options may show a compact summary or toggle only; **all** multi-group
 - `WEFormulaeFrozen : IComponentData, IEnableableComponent`
 - Never in layout XML
 - After load: absent/disabled until job enables
-- Thaw = disable; freeze = enable (add once if missing)
+- Unfreeze = disable; freeze = enable (add once if missing)
 
 ## Editor vs save
 

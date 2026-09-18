@@ -8,7 +8,7 @@ namespace BelzontWE
     /// <c>0x12</c> — only <see cref="WEBuiltinUpdateGroups.BuildingMainRenter"/> is E;
     /// <c>0x13</c> — all G (slow global band for <see cref="WEBuiltinUpdateGroups.CompanyTradeCost"/>).
     /// Features <c>0x14</c>, <c>0x15</c> are entity-bounded.
-    /// Entity thaw matches <see cref="WETextDataMain.TargetEntity"/> (layout owner), not a domain buffer.
+    /// Entity unfreeze matches <see cref="WETextDataMain.TargetEntity"/> (layout owner), not a domain buffer.
     /// </summary>
     public static class WEUpdateGroupDomainBinder
     {

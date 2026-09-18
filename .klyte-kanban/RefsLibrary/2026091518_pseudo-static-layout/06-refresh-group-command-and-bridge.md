@@ -6,7 +6,7 @@
 
 | Actor | Owns |
 |-------|------|
-| **WE** | Update-group **buffer** + Frozen; DrawTree skip; namespace + group register APIs; picker; RefreshGroup thaw; **built-in** groups + formula annotations ([07](07-default-groups-and-formula-hooks.md)); may refresh WE-owned domains |
+| **WE** | Update-group **buffer** + Frozen; DrawTree skip; namespace + group register APIs; picker; RefreshGroup unfreeze; **built-in** groups + formula annotations ([07](07-default-groups-and-formula-hooks.md)); may refresh WE-owned domains |
 | **Other mods** | Claim **namespace(s)**; register ids under those namespaces; domain events; `RefreshGroup` when those domains change |
 
 Pattern matches existing bridges (`TemplatesManagementBridge.RegisterCustomTemplates(Assembly, …)`, etc.).
@@ -99,11 +99,11 @@ public static bool RegisterUpdateGroup(
    - Missing, `null`, or value is not the same **`Assembly` reference** as `mainAssembly` → **reject** (mod must `RegisterUpdateGroupNamespace` first with that assembly object).
 3. Duplicate id policy: **first register wins** for picker label; later same id from another (or same) source → **warn** (include sources).
 
-`RefreshGroup` may still be called with any id (including WE / reserved namespaces) — ownership applies to **registration**, not thaw.
+`RefreshGroup` may still be called with any id (including WE / reserved namespaces) — ownership applies to **registration**, not unfreeze.
 
-## RefreshGroup (thaw)
+## RefreshGroup (unfreeze)
 
-Two bridge entry points — exact ids (`RefreshGroup`) and mask (`RefreshGroupByMask`). Internally both enqueue the **same** pending **`NativeHashSet`** of `(b, f)` conditions; the thaw job is a **single pass** ([05](05-skip-and-tree-shortcircuit-design.md)).
+Two bridge entry points — exact ids (`RefreshGroup`) and mask (`RefreshGroupByMask`). Internally both enqueue the **same** pending **`NativeHashSet`** of `(b, f)` conditions; the unfreeze job is a **single pass** ([05](05-skip-and-tree-shortcircuit-design.md)).
 
 ### Exact ids
 
@@ -128,7 +128,7 @@ public static void RefreshGroup(params uint[] updateGroupIds);
 public static void RefreshGroupByMask(uint b, uint f);
 ```
 
-Named separately from `RefreshGroup` so a two-id exact thaw `RefreshGroup(id1, id2)` is never confused with mask semantics.
+Named separately from `RefreshGroup` so a two-id exact unfreeze `RefreshGroup(id1, id2)` is never confused with mask semantics.
 
 | Parameter | Role |
 |-----------|------|
@@ -147,8 +147,8 @@ Exact ids are the special case `f == 0xffffffff`: `(g & 0xffffffff) == id` ⇔ `
 |------|-----------|
 | Enqueue | Add **`(b, f)`** to the **same** pending **`NativeHashSet`** as exact ids (duplicate pairs ignored) |
 | Condition struct | Burst-friendly pair, e.g. `struct WEUpdateGroupMaskCondition { public uint Base; public uint Flags; }` with equality/hash — store in **`NativeHashSet<>`** |
-| Multiple conditions | Thaw if **any** pending `(b, f)` matches **any** buffer `g` |
-| Empty `f` | `(g & 0) == b` → only when `b == 0` matches every `g` — avoid accidental mass thaw; impl may warn on `f == 0` |
+| Multiple conditions | Unfreeze if **any** pending `(b, f)` matches **any** buffer `g` |
+| Empty `f` | `(g & 0) == b` → only when `b == 0` matches every `g` — avoid accidental mass unfreeze; impl may warn on `f == 0` |
 
 ### Why single-pass + HashSet (settled)
 
@@ -161,7 +161,7 @@ Exact ids are the special case `f == 0xffffffff`: `(g & 0xffffffff) == id` ⇔ `
 | vs NativeList only | List is slightly more cache-friendly to iterate, but without dedupe you pay duplicate `(g & f) == b` tests when callers spam the same Refresh* — HashSet wins on net for messy call patterns |
 | vs dual path (HashSet of ids + list of masks) | Rejected — unified pair set is simpler |
 
-### Shared thaw behaviour
+### Shared unfreeze behaviour
 
 | Rule | Behaviour |
 |------|-----------|
@@ -195,8 +195,8 @@ Strict world PSL: only **RefreshGroup** / **RefreshGroupByMask**, emptying the b
 ## Non-goals for this bridge (v1)
 
 - Unregister namespace / group API ([10](10-research-gaps-and-next.md))
-- Prefix / **mode** thaw beyond the settled **`RefreshGroupByMask(b, f)`** API ([08](08-id-prefix-special-cases.md))
-- Immediate force-dirty thaw (ModData unfreeze-all still only **disables** Frozen — natural dirty path)
+- Prefix / **mode** unfreeze beyond the settled **`RefreshGroupByMask(b, f)`** API ([08](08-id-prefix-special-cases.md))
+- Immediate force-dirty unfreeze (ModData unfreeze-all still only **disables** Frozen — natural dirty path)
 - Reverse-index maintenance
 - String→hash derivation of ids
 

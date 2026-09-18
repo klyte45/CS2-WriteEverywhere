@@ -48,7 +48,7 @@ Does **not** by itself update `WEModData.FormatCulture` (separate id).
 | Vanilla consumer pattern | `Game/Rendering/LocaleMeshStateSystem.cs`: `+=` in `OnCreate`, `-=` in `OnDestroy`, handler sets `m_LocaleChanged`, work in `OnUpdate` |
 | UI apply | `Game/Settings/InterfaceSettings.cs` → `SetActiveLocale`; also `LocalizationBindings`, `SharedSettings` |
 
-Also fires when dictionary **sources** rebuild for the active locale (AddSource/RemoveSource paths that call `NotifyActiveDictionaryChanged`) — useful for WE i18n hot-reload side effects, but still thaw `GameLocale` membership.
+Also fires when dictionary **sources** rebuild for the active locale (AddSource/RemoveSource paths that call `NotifyActiveDictionaryChanged`) — useful for WE i18n hot-reload side effects, but still unfreeze `GameLocale` membership.
 
 ### Recommendation: subscribe via thin system (not poll)
 
@@ -73,7 +73,7 @@ using Unity.Entities;
 namespace BelzontWE
 {
     /// <summary>
-    /// Thaws GameLocale (0x00000201) when the active localization dictionary changes.
+    /// Unfreezes GameLocale (0x00000201) when the active localization dictionary changes.
     /// </summary>
     public partial class WEGameLocaleObserverSystem : GameSystemBase
     {
@@ -136,7 +136,7 @@ WEUpdateGroupSystem.Instance?.EnqueueExact(0x00000201u);
 
 - FNMAP-01: enum member `GameLocale = 0x00000201` + registry / i18n key
 - FNMAP-02: annotations on `Translate*`, name/destination formulae that list `GameLocale`
-- Existing global thaw: `WEUpdateGroupSystem.EnqueueExact` (PSL-05) — **no** entity Refresh API
+- Existing city-wide unfreeze: `WEUpdateGroupSystem.EnqueueExact` (PSL-05) — **no** entity Refresh API
 
 ---
 
@@ -157,7 +157,7 @@ Settings surface: `WEModData.LocaleFomatting` (`SettingsUITextInput`, section `k
 | Option | Verdict |
 |--------|---------|
 | ECS system polling `localeFomatting` / `FormatCulture.Name` | **Reject** — only changes on settings write |
-| Subscribe game locale and also enqueue `WeFormatCulture` | **Reject by default** — would falsely thaw formatters when only dictionary text changed; open question if product wants auto-sync |
+| Subscribe game locale and also enqueue `WeFormatCulture` | **Reject by default** — would falsely unfreeze formatters when only dictionary text changed; open question if product wants auto-sync |
 | **Call `EnqueueExact` from `LocaleFomatting` / `FormatCulture` setters** | **Preferred** |
 
 No new system; optional tiny helper `WEFormatCultureRefresh.Notify()` if both setters should share one call site.
@@ -218,7 +218,7 @@ UpdateGroupBridge.RefreshGroup(0x00000202u);
 ## Shared notes
 
 - **Enqueue API today:** `WEUpdateGroupSystem.EnqueueExact(params uint[])` → exact mask conditions; drained EndFrame. Bridge: `UpdateGroupBridge.RefreshGroup`.
-- **Do not** use `EnqueueMask` with feature base `0x00000200` unless intentionally thawing the whole family — catalog events are exact ids.
+- **Do not** use `EnqueueMask` with feature base `0x00000200` unless intentionally unfreezing the whole family — catalog events are exact ids.
 - **DayNight contrast:** `WEDayNightEffectObserverSystem` is a **poll** system because there is no discrete vanilla event for night-light threshold; locale/culture **do** have discrete hooks — prefer those.
 
 ---

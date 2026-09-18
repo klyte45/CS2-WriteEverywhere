@@ -5,7 +5,7 @@
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) · **Matrix:** [05-formula-to-groups.md](../05-formula-to-groups.md) · **Entity API:** [03-entity-refresh-api.md](../03-entity-refresh-api.md)  
 **Docs only** — no product code in this pack.
 
-**E hook lock (2026-09-18; flex):** `EntityDisplayName` = Harmony `SetCustomName`. `MeshColorChannels` = EntityQuery after `MeshColorSystem` (PreCulling). Locale via `GameLocale` G ([02](../02-global-vs-entity-bounded.md)).
+**E hook lock (2026-09-18; flex):** `EntityDisplayName` = Harmony `SetCustomName`. `MeshColorChannels` = EntityQuery after `MeshColorSystem` (PreCulling). Locale via `GameLocale` G ([02](../02-systemwide-vs-overridable.md)).
 
 **Update interval:** MeshColorChannels **1** (one-frame tags). EntityDisplayName **N/A** (Harmony).
 
@@ -74,7 +74,7 @@ Displayed name string for an entity after `GetName` + `Translate`:
 | **Harmony postfix `NameSystem.SetCustomName`** | **Preferred** — single choke point for all vanilla (and most mod) renames |
 | Subscribe to a vanilla C# event | **Impossible** — none exists |
 
-**Also required:** `FNMAP-obs-0x02` global `GameLocale` thaw so Localized/Formatted names update without per-entity rename. Do not try to entity-Refresh every named entity on locale change.
+**Also required:** `FNMAP-obs-0x02` global `GameLocale` unfreeze so Localized/Formatted names update without per-entity rename. Do not try to entity-Refresh every named entity on locale change.
 
 ### Domain subject
 
@@ -88,7 +88,7 @@ Entity ResolveNamedSubject(Entity e, EntityManager em)
 }
 ```
 
-Freeze binder for `0x1501`: resolve formula arg the same way so thaw subject matches rename subject.
+Freeze binder for `0x1501`: resolve formula arg the same way so unfreeze subject matches rename subject.
 
 ### Code sketch
 
@@ -113,7 +113,7 @@ static class NameSystem_SetCustomName_Patch
 }
 ```
 
-Registration: standard WE Harmony bootstrap (same as other patches). No special `UpdateAfter` phase for the patch itself; thaw still drains in `WEUpdateGroupSystem` EndFrame.
+Registration: standard WE Harmony bootstrap (same as other patches). No special `UpdateAfter` phase for the patch itself; unfreeze still drains in `WEUpdateGroupSystem` EndFrame.
 
 Optional thin system (only if Harmony is deferred):
 
@@ -138,14 +138,14 @@ public partial class WEEntityDisplayNameObserverSystem : GameSystemBase
 
 | Alternative | Why |
 |-------------|-----|
-| Global `RefreshGroup(EntityDisplayName)` on rename | Over-thaws every layout listing the group |
+| Global `RefreshGroup(EntityDisplayName)` on rename | Over-unfreezes every layout listing the group |
 | Only hook `TitleSection.OnRename` | Misses transport overview + editor + mods calling `SetCustomName` |
 | Locale-only | Misses custom renames; Locale is a **separate** global id |
 
 ### Risks
 
 - Mods that rewrite names **without** `SetCustomName` must call entity Refresh themselves (document in bridge / modding notes).
-- Postfix runs before EndFrameBarrier applies `CustomName` ECB — acceptable: formulae re-read on thaw after barrier; subject Entity is already correct.
+- Postfix runs before EndFrameBarrier applies `CustomName` ECB — acceptable: formulae re-read on unfreeze after barrier; subject Entity is already correct.
 - Consist cars: always Refresh **controller** subject so layouts bound to controller match `GetName` remap.
 
 ---
@@ -177,9 +177,9 @@ WE does **not** read `CustomMeshColor` directly — only the post-`MeshColorSyst
 | Harmony only on `VisualCustomizeSection.ApplyCustomMeshColorChanges` | Incomplete — misses route color, renters, season/plant, tool overrides |
 | Poll all `MeshColor` entities | Too expensive |
 | **`WEMeshColorChannelsObserverSystem` after `MeshColorSystem`** | **Preferred** — reuse the same update query / fan-out subjects vanilla just rewrote |
-| Family-mask global thaw | Wrong scope (E) |
+| Family-mask city-wide unfreeze | Wrong scope (E) |
 
-Phase: register `UpdateAfter<WEMeshColorChannelsObserverSystem, MeshColorSystem>(…)` on the phase where `MeshColorSystem` runs (confirm at implement time via kcs2m / runtime; commonly rendering-adjacent). Enqueue is phase-agnostic; thaw remains EndFrame.
+Phase: register `UpdateAfter<WEMeshColorChannelsObserverSystem, MeshColorSystem>(…)` on the phase where `MeshColorSystem` runs (confirm at implement time via kcs2m / runtime; commonly rendering-adjacent). Enqueue is phase-agnostic; unfreeze remains EndFrame.
 
 **v1 scope:** handle (1) `MeshColor` + `BatchesUpdated`/`Updated` entities as subjects, and (2) `ColorUpdated` / `RentersUpdated` event fan-out to the **meshed** entities (vehicles / property / subobjects), matching `FindUpdatedMeshColorsJob`. Plant season smooth passes are optional / band later if WE layouts ever bind plant mesh colors.
 
@@ -203,7 +203,7 @@ using Unity.Entities;
 namespace BelzontWE
 {
     /// <summary>
-    /// After MeshColorSystem rewrites MeshColor, thaw MeshColorChannels (0x00001502) per subject.
+    /// After MeshColorSystem rewrites MeshColor, unfreeze MeshColorChannels (0x00001502) per subject.
     /// </summary>
     public partial class WEMeshColorChannelsObserverSystem : GameSystemBase
     {
@@ -273,12 +273,12 @@ UpdateGroupBridge.RefreshGroup(meshedEntity, 0x00001502u);
 |-------------|-----|
 | Observe `CustomMeshColor` enable only | Misses procedural / route / renter recolors that never touch custom buffer |
 | Hook before `MeshColorSystem` | WE would re-read stale `MeshColor` |
-| Global Refresh on any mesh change | City-wide over-thaw |
+| City-wide Refresh on any mesh change | City-wide over-unfreeze |
 
 ### Risks
 
 - Duplicating `FindUpdatedMeshColorsJob` fan-out can drift if vanilla adds new event types — keep a comment + kcs2m re-check at implement.
-- `Deleted` in vanilla query: prefer **not** enqueueing deleted subjects (thaw miss is fine).
+- `Deleted` in vanilla query: prefer **not** enqueueing deleted subjects (unfreeze miss is fine).
 - Season/plant `UpdateFrame` smooth path can rewrite many `MeshColor`s — do **not** subscribe to full `m_AllQuery` / plant band in v1 unless a concrete WE formula needs it.
 - Overlap with `RouteColor` (`0x1004`): route UI fires `ColorUpdated` which updates **vehicle** mesh colors; layouts reading line color via a future route formula use `0x10`, layouts reading `GetMainMeshColor*` use `0x1502` with **vehicle** subject.
 
@@ -290,9 +290,9 @@ UpdateGroupBridge.RefreshGroup(meshedEntity, 0x00001502u);
 |--------|---------|
 | Custom rename (`SetCustomName`) | Entity `EntityDisplayName` only |
 | Locale / dictionary rebuild | Global `GameLocale` only (covers all Localized/Formatted `GetEntityName` outputs) |
-| Both in one session | Both fire independently — over-thaw OK |
+| Both in one session | Both fire independently — over-unfreeze OK |
 
-`GetEntityName` annotations must list **both** ids ([05](../05-formula-to-groups.md)). Observer task `FNMAP-obs-0x15` does **not** implement locale; it **depends** on `FNMAP-obs-0x02` being present for correct name thaw under locale switches.
+`GetEntityName` annotations must list **both** ids ([05](../05-formula-to-groups.md)). Observer task `FNMAP-obs-0x15` does **not** implement locale; it **depends** on `FNMAP-obs-0x02` being present for correct name unfreeze under locale switches.
 
 ---
 

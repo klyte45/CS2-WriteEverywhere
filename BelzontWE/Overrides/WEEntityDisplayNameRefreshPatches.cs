@@ -10,7 +10,7 @@ namespace BelzontWE
     /// <summary>
     /// FNMAP-obs-0x15: Harmony postfix on <see cref="NameSystem.SetCustomName"/> →
     /// entity <see cref="WEBuiltinUpdateGroups.EntityDisplayName"/> (Controller remap).
-    /// Locale/translated names thaw via global <see cref="WEBuiltinUpdateGroups.GameLocale"/> (FNMAP-obs-0x02).
+    /// Locale/translated names unfreeze via global <see cref="WEBuiltinUpdateGroups.GameLocale"/> (FNMAP-obs-0x02).
     /// After patch takes <c>bool __runOriginal</c> and <see cref="Priority.Last"/> so it runs after other mods.
     /// </summary>
     public class WEEntityDisplayNameRefreshPatches : Redirector, IRedirectableWorldless

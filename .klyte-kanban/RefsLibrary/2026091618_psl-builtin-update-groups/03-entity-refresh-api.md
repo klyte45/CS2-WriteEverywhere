@@ -1,10 +1,13 @@
-# Entity-scoped Refresh API
+# Subject Refresh API
 
 *Shipped (FNMAP-03). Bridge stays Obsolete + reverse-patch as today.*
 
-## Rule for E vs G
+## Rule for overloads
 
-See [02-global-vs-entity-bounded.md](02-global-vs-entity-bounded.md): **E** only when the **signal lives on the subject entity**. Derivative graphs (road→address, ConnectedRoute→line) are **G**. Trade costs use dedicated global **`CompanyTradeCost`** at interval **1024** (not `SimulationFrame`).
+See [02-systemwide-vs-overridable.md](02-systemwide-vs-overridable.md):
+
+- **Bands:** `0x0X` = **systemwide** (modules blocked); `0x1X`+ = **externally overridable**.
+- **Subject overload** only when the **signal lives on the subject entity**. Derivative graphs (road→address, ConnectedRoute→line) use **city-wide** Refresh. Trade costs use dedicated city-wide **`CompanyTradeCost`** at interval **1024** (not `SimulationFrame`).
 
 ## APIs
 
@@ -17,50 +20,52 @@ void RefreshGroupByMask(Entity subject, uint b, uint f);
 void UnfreezeAll();                                   // all enabled Frozen
 ```
 
-Pending conditions carry `Entity Subject` (`Null` = global). Thaw scans Frozen WE nodes with `WEUpdateGroup` + `WETextDataMain`:
+Pending conditions carry `Entity Subject` (`Null` = city-wide). Unfreeze scans Frozen WE nodes with `WEUpdateGroup` + `WETextDataMain`:
 
-| Condition | Membership id scope | Match |
-|-----------|---------------------|-------|
+| Condition | Membership id | Match |
+|-----------|---------------|-------|
 | `Subject == Null` | any | id / mask only |
-| `Subject != Null` | **G** catalog | id / mask only (subject ignored) |
-| `Subject != Null` | **E** catalog | `Subject == WETextDataMain.TargetEntity` (exact layout owner) |
+| `Subject != Null` | city-wide catalog id | id / mask only (subject ignored) |
+| `Subject != Null` | subject catalog id | `Subject == WETextDataMain.TargetEntity` (exact layout owner) |
 
-`TargetEntity` is the **layout owner** on the WE node. There is **no** domain buffer and **no** Controller collapse at thaw — consist fan-out is the observer’s job (e.g. `RouteDestination` → lead + `LayoutElement` cars, skipping the controller row).
+`TargetEntity` is the **layout owner** on the WE node. There is **no** domain buffer and **no** Controller collapse at unfreeze — consist fan-out is the observer’s job (e.g. `RouteDestination` → lead + `LayoutElement` cars, skipping the controller row).
+
+Bridge also **drops systemwide** (`0x00000XXX`) exact ids and **rejects** masks whose base is in that band.
 
 ## No freeze-time domain bind
 
-Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject(s); thaw compares each to layout owner.
+Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observers enqueue the **signal-bearing** subject(s); unfreeze compares each to layout owner.
 
-**E hook policy:** remaining E groups use **Harmony on setters** or **inline EnqueueExact** at the write site — not new ECS observer systems ([02](02-global-vs-entity-bounded.md)).
+**Subject-hook policy:** remaining subject-overload groups use **Harmony on setters**, **inline EnqueueExact**, or **EntityQuery-bounded observers** — not city-wide ChangeFilter ([02](02-systemwide-vs-overridable.md)).
 
-### Typical subjects for E ids (align with [02](02-global-vs-entity-bounded.md) / [04](04-group-catalog.md))
+### Typical subjects for subject-overload ids (align with [02](02-systemwide-vs-overridable.md) / [04](04-group-catalog.md))
 
-| Group / feature | Scope | Enqueue subject |
-|-----------------|-------|-----------------|
-| `RouteNumber` / `RouteWaypoints` / `RouteColor` | **G** | — (global) |
-| `RouteDestination` | **E** | Consist **lead** + every other `LayoutElement.m_Vehicle` (skip lead in the buffer) |
-| `VehicleTarget` | **E** | Vehicle |
-| `VehicleIdentity` | **G** | — (global Refresh; never per-vehicle) |
-| `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present |
-| `BuildingAddress` | **G** | — |
-| `BuildingMainRenter` | **E** | Building |
-| `CompanyTradeCost` | **G** | Global band **1024** (`EnqueueExact(CompanyTradeCost)`) — not `SimulationFrame` |
-| `RoadNodeExtraData` | **E** | Net node |
-| `RoadAggregation` | **E** | Edge / net with `Aggregated` |
-| `AttachedParentNet` | **E** | Parent edge |
-| `EntityDisplayName` / `MeshColorChannels` | **E** | Named / meshed entity |
+| Group / feature | Refresh | Enqueue subject |
+|-----------------|---------|-----------------|
+| `RouteNumber` / `RouteWaypoints` / `RouteColor` | City-wide | — |
+| `RouteDestination` | Subject | Consist **lead** + every other `LayoutElement.m_Vehicle` (skip lead in the buffer) |
+| `VehicleTarget` | Subject | Vehicle |
+| `VehicleIdentity` | City-wide | — (never per-vehicle) |
+| `VehicleConsist` / `VehicleAssignedLine` | Subject | **Controller** lead when present |
+| `BuildingAddress` | City-wide | — |
+| `BuildingMainRenter` | Subject | Building |
+| `CompanyTradeCost` | City-wide | Band **1024** (`EnqueueExact(CompanyTradeCost)`) — not `SimulationFrame` |
+| `RoadNodeExtraData` | Subject | Net node |
+| `RoadAggregation` | Subject | Edge / net with `Aggregated` |
+| `AttachedParentNet` | Subject | Parent edge |
+| `EntityDisplayName` / `MeshColorChannels` | Subject | Named / meshed entity |
 
 ## Interaction with propagate / UnfreezeAll
 
-| Mechanism | Entity Refresh |
-|-----------|----------------|
-| `propagateFormulaeFrozen` | Unchanged. Thaw disables Frozen on the **matching node only** |
-| `UnfreezeAll` | Still global; ignores subject |
+| Mechanism | Subject Refresh |
+|-----------|-----------------|
+| `propagateFormulaeFrozen` | Unchanged. Unfreeze disables Frozen on the **matching node only** |
+| `UnfreezeAll` | Still city-wide; ignores subject |
 | Editor bypass | Unchanged |
 
-## Global groups and Entity overloads
+## Systemwide ids and subject overloads
 
-If a mod calls `RefreshGroup(subject, DayNightEffect)` (catalog-G): thaw **ignores subject** for that id (global match). Prefer the global overload for G ids.
+If a mod calls `RefreshGroup(subject, DayNightEffect)`: the **bridge drops** systemwide ids. Prefer never calling them from modules. Internally, WE observers use city-wide `EnqueueExact`.
 
 ## Debug harness
 
@@ -69,4 +74,4 @@ If a mod calls `RefreshGroup(subject, DayNightEffect)` (catalog-G): thaw **ignor
 
 ## Compatibility
 
-Old saves may still carry a leftover `WEUpdateGroupDomain` buffer from earlier FNMAP builds; it is unused. Entity thaw always uses layout owner.
+Existing global (no-subject) APIs remain. Subject overloads are additive.

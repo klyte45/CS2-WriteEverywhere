@@ -1,7 +1,7 @@
 # Feature `0x03` — City (config + live stats)
 
 **Task:** `FNMAP-obs-0x03` ([0140])  
-**Scope:** Global (`G`) only — `EnqueueExact` / `RefreshGroup` (no entity subject).  
+**Band:** Systemwide — `EnqueueExact` / `RefreshGroup` (modules blocked at bridge).  
 **Catalog:** [04-group-catalog.md](../04-group-catalog.md) § Feature `0x03`.  
 **No misc bucket** — one event per field; new city fields → next free event (`0x0B`…).
 
@@ -30,7 +30,7 @@
 
 ## Summary
 
-Vanilla city **options** (LHT, disasters, unlock-all, unlimited money, unlock tiles, initial name/theme) are applied mainly at **new/load** via `MenuUISystem.ApplyOptions` → `override*` → `CityConfigurationSystem.OnGamePreload` copies overrides into live fields; deserialize / `PostDeserialize` finalize theme and LHT side-effects (`FlipTrafficHandednessSystem`). Mid-session, the only first-party **rename** path found is `ToolbarBottomUISystem.SetCityName`; mid-session **LHT / theme / unlock-all** appear on **Debug UI** (and editor theme on `MapPanelSystem`). There is **no** vanilla event bus for these properties — prefer **Harmony postfix on apply methods**, plus an optional low-rate **poll** so mods that write properties directly still thaw.
+Vanilla city **options** (LHT, disasters, unlock-all, unlimited money, unlock tiles, initial name/theme) are applied mainly at **new/load** via `MenuUISystem.ApplyOptions` → `override*` → `CityConfigurationSystem.OnGamePreload` copies overrides into live fields; deserialize / `PostDeserialize` finalize theme and LHT side-effects (`FlipTrafficHandednessSystem`). Mid-session, the only first-party **rename** path found is `ToolbarBottomUISystem.SetCityName`; mid-session **LHT / theme / unlock-all** appear on **Debug UI** (and editor theme on `MapPanelSystem`). There is **no** vanilla event bus for these properties — prefer **Harmony postfix on apply methods**, plus an optional low-rate **poll** so mods that write properties directly still unfreeze.
 
 Live stats have no discrete “changed” event either: `CountHouseholdDataSystem` (GameSimulation, interval **16**) writes `Population` on the city entity; `CitySystem` (Modification1) caches `moneyAmount` / `XP` from `PlayerMoney` / `XP` each update; `XPSystem` (ModificationEnd) drains the XP queue into `XP.m_XP`. Prefer a single **WECityLiveStatsObserverSystem** that edge-detects the three live values at **`GetUpdateInterval` = 64** (locked) and `EnqueueExact` only on change. Optional config safety poll: **256**. Harmony apply paths: no interval. See [interval policy](00-README.md).
 
@@ -165,7 +165,7 @@ Harmony postfix on `XPSystem` queue drain / money Add paths is possible but **no
 |-----|-----|
 | FNMAP-01 | Enum members `0x301`–`0x30A` + i18n keys |
 | FNMAP-obs-0x03 | Wire this feature’s observer / Harmony patches |
-| Existing `WEUpdateGroupSystem.EnqueueExact` | Global thaw only — no FNMAP-03 entity API |
+| Existing `WEUpdateGroupSystem.EnqueueExact` | City-wide unfreeze only — no FNMAP-03 entity API |
 | Pattern ref | `WEDayNightEffectObserverSystem` + `WriteEverywhereCS2Mod` `UpdateAfter` registration |
 | Formulae | `WECityFn` getters stay **unannotated**; field readers / future helpers take the matching City* id; `WEAttachedFn` LHT → `CityLeftHandTraffic` |
 

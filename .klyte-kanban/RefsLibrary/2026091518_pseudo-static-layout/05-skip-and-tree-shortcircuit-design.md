@@ -65,27 +65,27 @@ Empty/missing update-group buffer: **ignore** stray `WEFormulaeFrozen`.
 |--------|-------|-----------|
 | First freeze | `WEUpdateFormulaesJob` after success when buffer **non-empty** | `AddComponent` if missing, then **enable** |
 | Later freeze | Same job | **Enable** only |
-| Thaw | `RefreshGroup` / `RefreshGroupByMask`: pending `(b, f)` with `(g & f) == b` (exact = `(id, 0xffffffff)`) | **Disable** — do not remove |
+| Unfreeze | `RefreshGroup` / `RefreshGroupByMask`: pending `(b, f)` with `(g & f) == b` (exact = `(id, 0xffffffff)`) | **Disable** — do not remove |
 | Buffer cleared | Leaving PSL | Disable; optional remove Frozen + buffer |
 | DrawTree check | Visit start | `HasEnabledComponent` && buffer Length > 0 |
 
 #### Why enableable
 
-| Approach | Freeze / thaw cost |
+| Approach | Freeze / unfreeze cost |
 |----------|-------------------|
-| Add / Remove Frozen | Structural — slower under batch thaw |
+| Add / Remove Frozen | Structural — slower under batch unfreeze |
 | **Enable / disable** | Bit flip — cheap; query enabled-only |
 
 **Direct job writes (no ECB)** when Frozen already exists: `ComponentLookup` / `EnabledRefRW`. First `AddComponent` still needs ECB/EM.
 
-**Protocol:** freeze enables (phase-locked formulae job); thaw disables (async chunked job); DrawTree RO on the bit; overlapping writes are idempotent (`true→true` / `false→false`).
+**Protocol:** freeze enables (phase-locked formulae job); unfreeze disables (async chunked job); DrawTree RO on the bit; overlapping writes are idempotent (`true→true` / `false→false`).
 
-### Thaw scheduling (settled): chunked, **not** phase-locked
+### Unfreeze scheduling (settled): chunked, **not** phase-locked
 
 | Concern | Choice |
 |---------|--------|
 | Trigger | `RefreshGroup` / **`RefreshGroupByMask`** enqueue `(b, f)` pairs ([06](06-refresh-group-command-and-bridge.md)) |
-| Worker | Thaw system drains whenever it updates — **not** tied to formulae/PreCulling |
+| Worker | Unfreeze system drains whenever it updates — **not** tied to formulae/PreCulling |
 | Parallelism | **`IJobChunk` / `ScheduleParallel`** over **enabled Frozen + update-group buffer** |
 | Match | **Single pass:** any buffer `g` with `(g & f) == b` for any pending condition |
 | Exact encoding | `RefreshGroup(id)` → enqueue **`(id, 0xffffffff)`** |
@@ -96,13 +96,13 @@ Empty/missing update-group buffer: **ignore** stray `WEFormulaeFrozen`.
 
 ```csharp
 // conceptual — single predicate; unique (b, f) via HashSet
-m_thawDependency.Complete();
+m_unfreezeDependency.Complete();
 var job = new WEFormulaeUnfreezeJob
 {
     pendingConditions = m_pendingConditions, // NativeHashSet<(b, f)>; exact = (id, ~0u)
     // buffer handle + EnabledRefRW<WEFormulaeFrozen>
 };
-m_thawDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
+m_unfreezeDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
 // intentionally NOT combined into state.Dependency
 ```
 
@@ -111,7 +111,7 @@ m_thawDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
 ### Job side
 
 - Freeze: enable after successful eval when buffer non-empty.
-- Thaw: parallel chunk disable when any buffer `g` matches any pending `(g & f) == b`; async vs phase completion.
+- Unfreeze: parallel chunk disable when any buffer `g` matches any pending `(g & f) == b`; async vs phase completion.
 - Descendants: never get Frozen tag; inherit walk bit **only if** each ancestor’s Transform `propagateFormulaeFrozen` is true (default).
 
 
@@ -138,6 +138,6 @@ m_thawDependency = job.ScheduleParallel(m_frozenWithGroupsQuery, default);
 | `DrawTree` | Continue draw + recurse; pass `formulaeFrozen && propagateFormulaeFrozen`; buffer Length + `HasEnabledComponent` |
 | `CheckForUpdates` | Skip when `formulaeFrozen` (no editor bypass) |
 | `WEUpdateFormulaesJob` | Enable Frozen on branch after success if buffer non-empty |
-| RefreshGroup thaw | Single pass `(g & f) == b`; exact via `(id, 0xffffffff)`; chunked parallel; not phase-locked |
+| RefreshGroup unfreeze | Single pass `(g & f) == b`; exact via `(id, 0xffffffff)`; chunked parallel; not phase-locked |
 
 “Skip local formulae but continue tree/draw” is the **default** Frozen mode ([08](08-id-prefix-special-cases.md) deferred).

@@ -42,11 +42,11 @@ Architecture legibility audit and remediation specs. Full project map with measu
 
 *2026-09-15 · 11 files · Index: `00-README.md`*
 
-Pseudo Static Layout (PSL): layouts that stop recalculating formulae after one successful evaluation, then re-enter evaluation when a mod or tool thaws matching update groups — while continuing to draw every frame.
+Pseudo Static Layout (PSL): layouts that stop recalculating formulae after one successful evaluation, then re-enter evaluation when a mod or tool unfreezes matching update groups — while continuing to draw every frame.
 
 **Being built now.** The `psl-layout` epic is the current active sprint in [../ActiveSprint/](../ActiveSprint/) — tasks `0126`-`0128` complete, `0129` in progress, `0130`-`0133` pending. Read the pack as the design of record and cross-check against shipped code before relying on any specific detail.
 
-Covers the current formulae pipeline, the multi-group buffer component, `uint` group ids with namespace ownership, freeze/thaw lifecycle and inheritance, the `RefreshGroup` / `RefreshGroupByMask` bridge API, and serialization.
+Covers the current formulae pipeline, the multi-group buffer component, `uint` group ids with namespace ownership, freeze/unfreeze lifecycle and inheritance, the `RefreshGroup` / `RefreshGroupByMask` bridge API, and serialization.
 
 ---
 

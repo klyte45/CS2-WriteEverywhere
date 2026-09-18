@@ -14,7 +14,7 @@ Suggested task id: **`FNMAP-obs-0x04`** ([0141])
 |-----------------|-----|-------|------------------------|
 | `LoadedMods` | `0x00000401` | G | **Extend** existing `WriteEverywhereCS2Mod` handler on `ParadoxModsDataSource.onAfterActivePlaysetOrModStatusChanged`: clear `WEModuleFn.moduleStates`, then `EnqueueExact(LoadedMods)` |
 
-Global only — no entity subject ([02](../02-global-vs-entity-bounded.md)).
+Systemwide — no module Refresh; city-wide enqueue only ([02](../02-systemwide-vs-overridable.md)).
 
 ---
 
@@ -24,7 +24,7 @@ Global only — no entity subject ([02](../02-global-vs-entity-bounded.md)).
 - `WEModuleFn` caches bare mod names **and** full `!module` expressions in private static `moduleStates` with **no** invalidation — stale until process restart ([06 §8](../06-research-gaps.md)).
 - **Preferred:** same handler — clear cache, then `WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.LoadedMods)` **before** the existing asset-reload schedule. Do **not** wait on the 50-frame cooldown or fold into `ReloadAssetsSettings` (wrong trigger surface).
 - No new ECS observer system and no Harmony: vanilla event already fires after active-mod maps update.
-- Depends on FNMAP-01 for enum `LoadedMods`; global thaw API already exists (no FNMAP-03).
+- Depends on FNMAP-01 for enum `LoadedMods`; city-wide unfreeze API already exists (no FNMAP-03).
 
 ---
 
@@ -40,7 +40,7 @@ Global only — no entity subject ([02](../02-global-vs-entity-bounded.md)).
 2. WE handler clears `WEModuleFn` `moduleStates`.
 3. Handler calls `WEUpdateGroupSystem.Instance?.EnqueueExact(LoadedMods)`.
 4. `WEUpdateGroupSystem` drains at **EndFrame** and disables matching enabled `WEFormulaeFrozen`.
-5. Thawed formulae re-run `IsModuleEnabled` → cold cache → re-query `ExecutableAsset` (`isMod && isLoaded && name == …`).
+5. Unfrozen formulae re-run `IsModuleEnabled` → cold cache → re-query `ExecutableAsset` (`isMod && isLoaded && name == …`).
 
 #### UpdateAfter / phase
 
@@ -88,7 +88,7 @@ WE WriteEverywhereCS2Mod.reloadAssetsWeStuff (extend):
        → (existing) ResetCooldown + RegisterUpdater(ReloadAssetsSettings)
 
 EndFrame:
-  WEUpdateGroupSystem drains → thaw Frozen layouts with LoadedMods membership
+  WEUpdateGroupSystem drains → unfreeze Frozen layouts with LoadedMods membership
 ```
 
 #### Code sketch
@@ -132,13 +132,13 @@ UpdateGroupBridge.RefreshGroup(0x00000401u);
 | Clear/enqueue only inside `ReloadAssetsSettings` | 50-frame cooldown; runs only for new `K45_WE` asset folders — misses pure code-mod toggles |
 | New `WELoadedModsObserverSystem` poll | Event already exists and is subscribed; poll would lag and duplicate work |
 | Harmony postfix on `GameManager` playset handlers | Heavier; WE already has the Paradox data-source event |
-| Defer clear until after asset-reload updater | Formulae thaw must not wait on cooldown; AssetDatabase is already updated when the event fires |
+| Defer clear until after asset-reload updater | Formulae unfreeze must not wait on cooldown; AssetDatabase is already updated when the event fires |
 | Per-key cache invalidate (single mod name) | Expressions share the same dict; full `Clear()` is correct and cheap |
-| Entity-scoped Refresh | Global loaded-mod set; no domain entity |
+| Subject Refresh | Global loaded-mod set; no domain entity |
 
 #### Risks
 
-- **Bootstrap enqueue** at world create: `Instance` may be null — null-conditional is required; no mass thaw until system exists (layouts evaluate normally first).
+- **Bootstrap enqueue** at world create: `Instance` may be null — null-conditional is required; no mass unfreeze until system exists (layouts evaluate normally first).
 - **Code mods vs asset packs:** `IsModSingleEnabled` keys on `ExecutableAsset` name + `isLoaded`; playset event covers Paradox active-mod changes. Local/non-Paradox load paths that never raise this event would still leave cache stale — rare for CS2 Paradox Mods flow; note if a second hook is ever needed.
 - **`OnDispose` empty:** subscription never unsubscribed today (pre-existing); optional cleanup when touching dispose.
 - **Enum not shipped yet:** product code must wait for FNMAP-01 `LoadedMods = 0x00000401u` (or temporary literal only in spikes).
@@ -155,7 +155,7 @@ UpdateGroupBridge.RefreshGroup(0x00000401u);
 | **FNMAP-obs-0x0*** (other globals) | Sibling; this feature is event-extend, not DayNight-style poll |
 | **FNMAP-obs-0x04** | `ClearModuleStates` + extend `reloadAssetsWeStuff` + playtest |
 
-**Playtest:** layout with `!module` for a toggleable mod → enable/disable or switch playset → frozen text thaws and flips 0/1 without restart.
+**Playtest:** layout with `!module` for a toggleable mod → enable/disable or switch playset → frozen text unfreezes and flips 0/1 without restart.
 
 ---
 

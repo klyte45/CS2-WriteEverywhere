@@ -1,23 +1,23 @@
-# Feature `0x11` — Vehicle (mixed G/E) Refresh placement
+# Feature `0x11` — Vehicle (overridable, mixed overloads) Refresh placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Docs only.*
 
-**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03**). **E hook lock (flex):** EntityQuery-bounded observers OK when writes are Burst; else Harmony / inline ([02](../02-global-vs-entity-bounded.md)).
+**Future board:** `FNMAP-obs-0x11` (depends **FNMAP-03**). **E hook lock (flex):** EntityQuery-bounded observers OK when writes are Burst; else Harmony / inline ([02](../02-systemwide-vs-overridable.md)).
 
 ---
 
 ## Catalog reminder
 
-| Enum | Id | Scope | Domain subject at thaw | Builtins ([05](../05-formula-to-groups.md)) |
+| Enum | Id | Scope | Domain subject at unfreeze | Builtins ([05](../05-formula-to-groups.md)) |
 |------|-----|-------|------------------------|-----------------------------------------------|
 | `VehicleTarget` | `0x00001101` | E | **Vehicle** | `GetTargetDestinationStatic`, `GetTargetDestinationDynamic` (+ often `EntityDisplayName` / `GameLocale`) |
-| `VehicleIdentity` | `0x00001102` | **G** | — | `GetVehiclePlate*`, `GetSerialNumber`, `GetConvoyId` |
+| `VehicleIdentity` | `0x00001102` | City-wide |  — | `GetVehiclePlate*`, `GetSerialNumber`, `GetConvoyId` |
 | `VehicleConsist` | `0x00001103` | E | **Controller** vehicle | `GetRawCarNumber`, `GetConvoyId` |
 | `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | `CurrentRoute` add/remove/change on that vehicle |
 
 Dynamic destination also unions global **`SimulationFrame` (`0x00000501`)** — observer lives in [feature-0x05-simulation.md](feature-0x05-simulation.md), not here.
 
-**Update interval:** EntityQuery E hooks → **`1`** (one-frame tags). Identity → mod global Refresh. See [interval policy](00-README.md).
+**Update interval:** EntityQuery E hooks → **`1`** (one-frame tags). Identity → mod city-wide Refresh. See [interval policy](00-README.md).
 
 **Shipped observers:** `WEVehicleTargetObserverSystem`, `WEVehicleAssignedLineObserverSystem`, `WEVehicleConsistObserverSystem` (+ shared `WEVehicleConsistSubjects` fan-out).
 
@@ -57,7 +57,7 @@ Align with [03](../03-entity-refresh-api.md) hybrid B-lite:
 | Group | Resolve `Domain` from geometry / eval entity `e` |
 |-------|--------------------------------------------------|
 | `VehicleTarget` | `e` (vehicle / car); optional Owner hop to vehicle |
-| `VehicleIdentity` | **G** — no entity subject |
+| `VehicleIdentity` | City-wide — no entity subject |
 | `VehicleConsist`, `VehicleAssignedLine` | `Controller.m_Controller` if present, else `e` (**CurrentRoute** / `LayoutElement` on lead) |
 
 ---
@@ -84,7 +84,7 @@ Consist composition is mostly **spawn/despawn**, not every sim tick — cheaper 
 - **Add:** transport AI / depot when vehicle takes a route (`AddComponent(…, new CurrentRoute(route))`).
 - **Remove:** return-to-depot / abandon (`RemoveComponent<CurrentRoute>`).
 
-Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assignment signal for E thaw** is **`CurrentRoute` on the vehicle** (consist lead) — subject = **vehicle**, not Route.
+Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assignment signal for E unfreeze** is **`CurrentRoute` on the vehicle** (consist lead) — subject = **vehicle**, not Route.
 
 ---
 
@@ -98,12 +98,12 @@ Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assi
 | **B (supplement)** | WE system: entities with `Target` + change filter / last-seen hash of `m_Target` (band interval) | Catches direct writes | Poll cost; needs entity Refresh API |
 | **C** | Harmony on each `Transport*AISystem` SetTarget path | Transport-focused | Fragile; duplicates A for transit only |
 
-**Recommend A + light B:** postfix `SetTarget` for the common path; optional low-rate poll (or `Created`/`Deleted` adjacent) only if playtest shows missed destination thaws. Subject = **vehicle entity** that owns the `Target` component (the AI job’s `vehicleEntity` — postfix must receive it).
+**Recommend A + light B:** postfix `SetTarget` for the common path; optional low-rate poll (or `Created`/`Deleted` adjacent) only if playtest shows missed destination unfreezes. Subject = **vehicle entity** that owns the `Target` component (the AI job’s `vehicleEntity` — postfix must receive it).
 
 `SetTarget` today only takes `ref Target` — **no entity arg**. Practical options:
 
 1. Harmony postfix on **transport AI methods** that call `SetTarget` / assign Target (have `vehicleEntity`) — narrower but has subject.
-2. ~~WE observer system~~ (**forbidden** for remaining E — [02](../02-global-vs-entity-bounded.md)).
+2. ~~WE observer system~~ (**forbidden** for remaining E — [02](../02-systemwide-vs-overridable.md)).
 3. Transpiler injecting vehicle entity into a WE helper at `SetTarget` call sites — heavy; avoid for v1.
 
 **Locked preference for FNMAP-obs-0x11:** **EntityQuery-bounded observers** (`Target`+`Updated`, `CurrentRoute` Created/Updated, `LayoutElement` Created / `Controller`+`Deleted`) with consist fan-out. Harmony on Burst AI/`SetTarget` is not viable.
@@ -130,7 +130,7 @@ Do **not** omit the group id — see [04](../04-group-catalog.md) policy / [06](
 
 Subject = **controller** entity (`Controller.m_Controller` or self if buffer owner).
 
-When consist changes, Refresh `VehicleConsist` with **controller** subject (and fan-out cars if layouts target cars). Convoy id also lists `VehicleIdentity` (**G**) — optional global Refresh if mods need it.
+When consist changes, Refresh `VehicleConsist` with **controller** subject (and fan-out cars if layouts target cars). Convoy id also lists `VehicleIdentity` (city-wide) — optional city-wide Refresh if mods need it.
 
 ### `VehicleAssignedLine` (`0x1104`) — vehicle domain (`CurrentRoute`)
 
@@ -139,7 +139,7 @@ When consist changes, Refresh `VehicleConsist` with **controller** subject (and 
 | Route taken / abandoned / changed | Harmony / write-path where `CurrentRoute` is added/set/removed | **Vehicle** (Controller lead; fan-out cars if needed) |
 | Displayed number string after line renumber | Global `RouteNumber` ([feature-0x10-route.md](feature-0x10-route.md)) — not this id’s entity subject | — |
 
-**True E:** signal is **`CurrentRoute` on the vehicle**. Domain = consist lead. Do **not** use Route as thaw subject for this id — [02](../02-global-vs-entity-bounded.md).
+**True E:** signal is **`CurrentRoute` on the vehicle**. Domain = consist lead. Do **not** use Route as unfreeze subject for this id — [02](../02-systemwide-vs-overridable.md).
 
 ---
 
@@ -170,11 +170,11 @@ UpdateGroupBridge.RefreshGroup(route, (uint)WEBuiltinUpdateGroups.VehicleAssigne
 UpdateGroupBridge.RefreshGroup((uint)WEBuiltinUpdateGroups.VehicleIdentity);
 ```
 
-Family thaw (all vehicle events for one subject — rare):
+Family unfreeze (all vehicle events for one subject — rare):
 
 ```csharp
 UpdateGroupBridge.RefreshGroupByMask(subject, 0x00001100, 0xFFFFFF00);
-// Note: VehicleAssignedLine domain is Route — do not family-mask with a vehicle subject expecting line thaw.
+// Note: VehicleAssignedLine domain is Route — do not family-mask with a vehicle subject expecting line unfreeze.
 ```
 
 ### Sketch: WE Target observer system
@@ -239,9 +239,9 @@ UpdateGroupBridge.RefreshGroup((uint)WEBuiltinUpdateGroups.VehicleIdentity);
 
 | Piece | Suggested phase |
 |-------|-----------------|
-| Target / CurrentRoute observer | After transport AI simulation updates; before WE mesh/text eval that consumes thawed formulae |
-| Consist Created/Deleted | Structural — anytime before EndFrame thaw drain |
-| `WEUpdateGroupSystem` thaw | Existing EndFrame drain — observers only **enqueue** |
+| Target / CurrentRoute observer | After transport AI simulation updates; before WE mesh/text eval that consumes unfrozen formulae |
+| Consist Created/Deleted | Structural — anytime before EndFrame unfreeze drain |
+| `WEUpdateGroupSystem` unfreeze | Existing EndFrame drain — observers only **enqueue** |
 
 Mirror pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter<…>(phase)` in `WriteEverywhereCS2Mod` — but **Simulation**-phase sibling, not PreCulling.
 
@@ -271,13 +271,13 @@ Mirror pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter<…>(phase)` in 
 
 ## Open questions
 
-**Settled (review — 2026-09-17 scope lock):**
+**Settled (review — 2026-09-17 band/overload lock):**
 
 | Topic | Decision |
 |-------|----------|
-| E rule | Signal on the **vehicle** itself — [02](../02-global-vs-entity-bounded.md) |
+| E rule | Signal on the **vehicle** itself — [02](../02-systemwide-vs-overridable.md) |
 | VehicleTarget | Target change detection with **vehicle** subject |
-| VehicleIdentity | **G** — mod **global** `RefreshGroup(VehicleIdentity)` only; never changes individually |
+| VehicleIdentity | City-wide — mod **city-wide** `RefreshGroup(VehicleIdentity)` only; never changes individually |
 | VehicleConsist | Controller-lead domain; Created/teardown of layout |
 | VehicleAssignedLine | **E** via **`CurrentRoute`** on vehicle (Controller lead) — not Route subject |
 | Line renumber display | Global `RouteNumber` (0x10) |

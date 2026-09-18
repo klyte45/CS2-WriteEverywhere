@@ -1,3 +1,4 @@
+using Belzont.Utils;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -15,16 +16,30 @@ namespace BelzontWE.Bridge
             => WEUpdateGroupRegistry.RegisterGroup(mainAssembly, updateGroupId, localeEntryKey);
 
         public static void RefreshGroup(params uint[] updateGroupIds)
-            => ResolveSystem()?.EnqueueExact(updateGroupIds);
+        {
+            var filtered = FilterModuleExactIds(updateGroupIds);
+            if (filtered == null) return;
+            ResolveSystem()?.EnqueueExact(filtered);
+        }
 
         public static void RefreshGroupByMask(uint b, uint f)
-            => ResolveSystem()?.EnqueueMask(b, f);
+        {
+            if (!TryAcceptModuleMask(b, f)) return;
+            ResolveSystem()?.EnqueueMask(b, f);
+        }
 
         public static void RefreshGroup(Entity subject, params uint[] updateGroupIds)
-            => ResolveSystem()?.EnqueueExact(subject, updateGroupIds);
+        {
+            var filtered = FilterModuleExactIds(updateGroupIds);
+            if (filtered == null) return;
+            ResolveSystem()?.EnqueueExact(subject, filtered);
+        }
 
         public static void RefreshGroupByMask(Entity subject, uint b, uint f)
-            => ResolveSystem()?.EnqueueMask(subject, b, f);
+        {
+            if (!TryAcceptModuleMask(b, f)) return;
+            ResolveSystem()?.EnqueueMask(subject, b, f);
+        }
 
         public static Dictionary<uint, string> GetRegisteredUpdateGroups()
         {
@@ -53,6 +68,38 @@ namespace BelzontWE.Bridge
         /// </summary>
         public static bool RegisterFormulaRequiredUpdateGroups(MethodInfo method, uint[] groups)
             => WEUpdateGroupFormulaBridgeRegistry.RegisterFormulaRequiredUpdateGroups(method, groups);
+
+        /// <summary>
+        /// Drops WE system-band ids (<c>0x00000XXX</c>, features <c>0x00</c>–<c>0x0F</c>). Returns null if nothing left to enqueue.
+        /// </summary>
+        private static uint[] FilterModuleExactIds(uint[] updateGroupIds)
+        {
+            if (updateGroupIds == null || updateGroupIds.Length == 0) return null;
+
+            var kept = new List<uint>(updateGroupIds.Length);
+            for (int i = 0; i < updateGroupIds.Length; i++)
+            {
+                var id = updateGroupIds[i];
+                if (WEUpdateGroupMaskCondition.IsWeSystemProtectedGroup(id))
+                {
+                    LogUtils.DoWarnLog(
+                        "PSL: RefreshGroup ignored system-protected id 0x{0:X8} (WE features 0x00–0x0F are observer-owned; modules must not Refresh them)",
+                        id);
+                    continue;
+                }
+                kept.Add(id);
+            }
+            return kept.Count == 0 ? null : kept.ToArray();
+        }
+
+        private static bool TryAcceptModuleMask(uint b, uint f)
+        {
+            if (!WEUpdateGroupMaskCondition.IsUnsafeMask(b, f)) return true;
+            LogUtils.DoWarnLog(
+                "PSL: RefreshGroupByMask rejected (b=0x{0:X8}, f=0x{1:X8}) — zero flag, NeverUpdating, and/or WE system band 0x00000XXX (features 0x00–0x0F)",
+                b, f);
+            return false;
+        }
 
         private static WEUpdateGroupSystem ResolveSystem()
         {

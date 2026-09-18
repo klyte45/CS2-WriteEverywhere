@@ -29,7 +29,7 @@
 | Phase | `SystemUpdatePhase.GameSimulation` |
 | Ordering | `UpdateAfter<WECalendarObserverSystem, TimeSystem>(GameSimulation)` |
 | Cadence | `GetUpdateInterval` → **64** (locked; power-of-2 ≥ 2 — [interval policy](00-README.md)); **enqueue only on bucket/date change** |
-| Thaw today | `WEUpdateGroupSystem.Instance.EnqueueExact(id)` (global) |
+| Unfreeze today | `WEUpdateGroupSystem.Instance.EnqueueExact(id)` (global) |
 | Harmony | **None** — `normalizedTime` / `GetCurrentDateTime()` are sufficient; `DebugAdvanceTime` is caught on next poll |
 
 Vanilla `TimeSystem` (`Game.Simulation`) updates at `GameSimulation` / `EditorSimulation` (`SystemOrder`), recomputing `m_Time` / `m_Date` / `m_Year` from `SimulationSystem.frameIndex` + `TimeData` / `TimeSettingsData`. WE formulae already call the same surface (`WECalendarFn`).
@@ -58,7 +58,7 @@ Registration: `updateSystem.UpdateAt<TimeSystem>(SystemUpdatePhase.GameSimulatio
 
 ### `CalendarClockMinute` (`0x00000101`)
 
-**Why:** `GetTimeStringWeLocale` formats `normalizedTime * 24` with minute resolution (`math.floor(time * 60 % 60)`). PSL freeze after first eval needs thaw when the **displayed minute** changes — not every render/sim frame.
+**Why:** `GetTimeStringWeLocale` formats `normalizedTime * 24` with minute resolution (`math.floor(time * 60 % 60)`). PSL freeze after first eval needs unfreeze when the **displayed minute** changes — not every render/sim frame.
 
 **Detect:**
 
@@ -185,7 +185,7 @@ updateSystem.UpdateAfter<WECalendarObserverSystem, TimeSystem>(
 |-----|-----|
 | **FNMAP-01** | Enum members `CalendarClockMinute` / `CalendarDate` + registry / i18n keys |
 | **FNMAP-02** | Annotate `WECalendarFn` formulae (`RequiredUpdateGroups`) per [05](../05-formula-to-groups.md) |
-| Existing thaw | `WEUpdateGroupSystem.EnqueueExact` — already global; no FNMAP-03 |
+| Existing unfreeze | `WEUpdateGroupSystem.EnqueueExact` — already global; no FNMAP-03 |
 | Vanilla | `TimeSystem` on `GameSimulation` (kcs2m: `SystemOrder` ~L359) |
 | Pattern ref | `WEDayNightEffectObserverSystem` + `UpdateAfter<…, LightingSystem>(PreCulling)` |
 

@@ -9,7 +9,7 @@ namespace BelzontWE
     /// <summary>
     /// FNMAP-obs-0x10: after <see cref="WaypointConnectionSystem"/>, global Refresh
     /// <see cref="WEBuiltinUpdateGroups.RouteWaypoints"/> + <see cref="WEBuiltinUpdateGroups.RouteDestination"/>.
-    /// Topology is rare enough that per-route entity thaw is not worth the overhead.
+    /// Topology is rare enough that per-route entity unfreeze is not worth the overhead.
     /// Custom blinds without ECS change: <c>UpdateGroupBridge.RefreshGroup(vehicle, RouteDestination)</c>
     /// (vehicle domain) or global <c>RefreshGroup(RouteWaypoints)</c>.
     /// </summary>

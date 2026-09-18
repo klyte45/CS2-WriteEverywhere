@@ -1,18 +1,18 @@
-# Feature `0x10` — Route (mixed G/E) observer placement
+# Feature `0x10` — Route (overridable, mixed overloads) observer placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Board: **`FNMAP-obs-0x10`** ([0143]).*
 
-**Implemented (2026-09-17, revised):** Scope mixed per [02](../02-global-vs-entity-bounded.md) —
-`RouteNumber` / `RouteWaypoints` / `RouteColor` **global**;
-`RouteDestination` **E** on transport **vehicle** (`Target` Updated) + global thaw when topology fires.
+**Implemented (2026-09-17, revised):** Overridable band; Refresh overloads mixed per [02](../02-systemwide-vs-overridable.md) —
+`RouteNumber` / `RouteWaypoints` / `RouteColor` **city-wide**;
+`RouteDestination` **subject** on transport **vehicle** (`Target` Updated) + city-wide unfreeze when topology fires.
 Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERouteTopologyObserverSystem`; destination vehicle path is `WEVehicleTargetObserverSystem` (`WEPreviousTarget` → also `VehicleTarget`).
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x10` Route |
-| Scope | **Mixed** — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject (E only) | **Vehicle** (Controller lead) for `RouteDestination` |
-| Formulae | `WERouteFn` (+ `WEVehicleFn.GetTransportLineNumber` shares global `RouteNumber`) — [05](../05-formula-to-groups.md) |
+| Band | **Overridable** (mixed overloads) — [02](../02-systemwide-vs-overridable.md), [04](../04-group-catalog.md) |
+| Domain subject (subject overload only) | **Vehicle** (Controller lead) for `RouteDestination` |
+| Formulae | `WERouteFn` (+ `WEVehicleFn.GetTransportLineNumber` shares city-wide `RouteNumber`) — [05](../05-formula-to-groups.md) |
 | Board task | `FNMAP-obs-0x10` (**depends** `FNMAP-03`) |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
@@ -22,12 +22,12 @@ Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERoute
 
 ## Catalog reminder
 
-| Enum | Id | Scope | Domain subject at thaw | Builtins ([05](../05-formula-to-groups.md)) |
+| Enum | Id | Scope | Domain subject at unfreeze | Builtins ([05](../05-formula-to-groups.md)) |
 |------|-----|-------|------------------------|-----------------------------------------------|
-| `RouteNumber` | `0x00001001` | **G** | — (global) | `WERouteFn.GetTransportLineNumber`; `WEVehicleFn.GetTransportLineNumber` |
-| `RouteWaypoints` | `0x00001002` | **G** | — (global) | `GetNthWaypoint` (reads `ConnectedRoute` on stop entity) |
-| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (Controller lead when present); also global on topology | `GetWaypointStaticDestination*` |
-| `RouteColor` | `0x00001004` | **G** | — (global) | *(no builtin formula yet — reserved)* |
+| `RouteNumber` | `0x00001001` | City-wide |  — (global) | `WERouteFn.GetTransportLineNumber`; `WEVehicleFn.GetTransportLineNumber` |
+| `RouteWaypoints` | `0x00001002` | City-wide |  — (global) | `GetNthWaypoint` (reads `ConnectedRoute` on stop entity) |
+| `RouteDestination` | `0x00001003` | Subject |  **Vehicle** (Controller lead when present); also global on topology | `GetWaypointStaticDestination*` |
+| `RouteColor` | `0x00001004` | City-wide |  — (global) | *(no builtin formula yet — reserved)* |
 
 Domain binder: only `RouteDestination` is entity-scoped in feature `0x10` — resolve transport vehicle (`Controller` → lead, else self / Owner hop). `RouteNumber` is route **payload**, never a vehicle component.
 
@@ -98,7 +98,7 @@ Also: tool/init paths set `Game.Routes.Color` without necessarily firing `ColorU
 | `ApplyRoutesSystem` | `ApplyTool` | Patches `ConnectedRoute` when temp waypoint’s `Connected` stop changes |
 | `WaypointConnectionSystem` | `Modification5` | Maintains `ConnectedRoute` buffers (add/remove `ConnectedRoute(waypoint)` on stop entities) when waypoints Created/Deleted/Updated |
 
-`GetNthWaypoint` reads **`ConnectedRoute` on the stop/entity arg**, not `RouteWaypoint` on the route — but both sides of the stop↔route graph change together when the line is edited. Subject for thaw remains the **route** (binder walks waypoint → Owner).
+`GetNthWaypoint` reads **`ConnectedRoute` on the stop/entity arg**, not `RouteWaypoint` on the route — but both sides of the stop↔route graph change together when the line is edited. Subject for unfreeze remains the **route** (binder walks waypoint → Owner).
 
 ### `RouteDestination` — topology + name / blinds
 
@@ -135,7 +135,7 @@ Do not rely on SimulationFrame here for static destination helpers; dynamic live
 | **B** | Harmony postfix on `InitializeSystem.OnUpdate` | Easy to find | Burst job already ran; still need entity list from same Created query — duplicate A |
 | **C** | Harmony inside `AssignRouteNumbersJob` | — | **Avoid** (Burst `IJob`) |
 
-**Locked preference:** **A** (WE observer). No Harmony required for vanilla. Mods that `SetComponent` `RouteNumber` **must** `RefreshGroup(route, RouteNumber)` (and layouts using `VehicleAssignedLine` thaw via same route subject — [0x11](feature-0x11-vehicle.md)).
+**Locked preference:** **A** (WE observer). No Harmony required for vanilla. Mods that `SetComponent` `RouteNumber` **must** `RefreshGroup(route, RouteNumber)` (and layouts using `VehicleAssignedLine` unfreeze via same route subject — [0x11](feature-0x11-vehicle.md)).
 
 Optional: also enqueue `VehicleAssignedLine` (`0x1104`) with the same route subject when renumbering (vehicle formulae that show line number).
 
@@ -185,7 +185,7 @@ Primary automatic coverage = waypoint topology. Name fan-out is secondary. Mod R
 | `RouteWaypoints` | WE after generate/references/apply/connection | Patching Burst `IJobChunk` bodies |
 | `RouteDestination` | Couple to waypoints + name fan-out; **mod Refresh** for blinds | Polling every frame |
 
-Mirror existing pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter` in `WriteEverywhereCS2Mod` — Route observers belong in **Modification / ApplyTool / UI-adjacent** phases (not PreCulling). Thaw drain stays EndFrame (`WEUpdateGroupSystem`).
+Mirror existing pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter` in `WriteEverywhereCS2Mod` — Route observers belong in **Modification / ApplyTool / UI-adjacent** phases (not PreCulling). Unfreeze drain stays EndFrame (`WEUpdateGroupSystem`).
 
 ---
 
@@ -207,7 +207,7 @@ UpdateGroupBridge.RefreshGroup(route, (uint)WEBuiltinUpdateGroups.RouteColor);
 UpdateGroupBridge.RefreshGroup(route, (uint)WEBuiltinUpdateGroups.VehicleAssignedLine);
 ```
 
-Family thaw (all route events for one line):
+Family unfreeze (all route events for one line):
 
 ```csharp
 UpdateGroupBridge.RefreshGroupByMask(route, 0x00001000, 0xFFFFFF00);
@@ -305,7 +305,7 @@ UpdateGroupBridge.RefreshGroup(routeEntity, (uint)WEBuiltinUpdateGroups.RouteCol
 | RouteNumber observer | `UpdateAfter` `Game.Routes.InitializeSystem` — `Modification4` |
 | Topology observer | After `WaypointConnectionSystem` (`Modification5`); also consider `ApplyTool` after `ApplyRoutesSystem` |
 | ColorUpdated observer | After UI EndFrameBarrier applies color (same frame as event create); before or alongside mesh color consumers |
-| `WEUpdateGroupSystem` thaw | Existing EndFrame — observers only **enqueue** |
+| `WEUpdateGroupSystem` unfreeze | Existing EndFrame — observers only **enqueue** |
 
 ---
 
@@ -326,7 +326,7 @@ UpdateGroupBridge.RefreshGroup(routeEntity, (uint)WEBuiltinUpdateGroups.RouteCol
 - Shipping a `WERouteFn` color getter (keep `RouteColor` reserved until formula exists — [06](../06-research-gaps.md)).
 - Fixing / revalidating whether `GetWaypointStaticDestination*` buffer type matches vanilla `Connected` targets (playtest / separate bug if broken).
 - Harmony inside Burst route jobs.
-- Global Refresh for Feature `0x10` (wrong scope).
+- City-wide Refresh for Feature `0x10` (wrong scope).
 
 ---
 
@@ -344,14 +344,14 @@ UpdateGroupBridge.RefreshGroup(routeEntity, (uint)WEBuiltinUpdateGroups.RouteCol
 
 ## Open questions
 
-**Settled (review — 2026-09-17 scope lock):**
+**Settled (review — 2026-09-17 band/overload lock):**
 
 | Topic | Decision |
 |-------|----------|
-| E vs G rule | Signal must live **on the subject**; derivative graphs → **G** — [02](../02-global-vs-entity-bounded.md) |
-| RouteNumber / Waypoints / Color | **Global** (rare; avoid per-route entity thaw) |
-| RouteDestination | **E** on **vehicle** (`Target`); topology also global-enqueues Destination |
-| RouteNumber observer | Created-after-InitializeSystem → **global** enqueue; mid-life → mod global Refresh |
+| City-wide vs subject rule | Signal must live **on the subject**; derivative graphs → city-wide — [02](../02-systemwide-vs-overridable.md) |
+| RouteNumber / Waypoints / Color | **Global** (rare; avoid per-route entity unfreeze) |
+| RouteDestination | **Subject** on **vehicle** (`Target`); topology also global-enqueues Destination |
+| RouteNumber observer | Created-after-InitializeSystem → **global** enqueue; mid-life → mod city-wide Refresh |
 | RouteColor | ColorUpdated → **global** enqueue (interval **1**) |
 | VehicleAssignedLine | **Not** this feature — E via `CurrentRoute` on vehicle (0x11) |
 

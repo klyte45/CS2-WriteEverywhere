@@ -1,4 +1,4 @@
-﻿#if DEBUG
+#if DEBUG
 using Belzont.Interfaces;
 using Belzont.Utils;
 using Belzont.Systems;
@@ -41,7 +41,7 @@ namespace BelzontWE.Controllers
             eventCaller($"{PREFIX}isFormulaeFrozen", IsFormulaeFrozen);
         }
 
-        /// <summary>PSL-08 playtest: enqueue exact RefreshGroup thaw for the given ids.</summary>
+        /// <summary>PSL-08 playtest: enqueue exact RefreshGroup unfreeze for the given ids.</summary>
         private void RefreshUpdateGroups(uint[] updateGroupIds)
         {
             WEUpdateGroupSystem.Instance?.EnqueueExact(updateGroupIds ?? Array.Empty<uint>());

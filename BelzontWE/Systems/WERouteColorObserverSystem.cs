@@ -7,7 +7,7 @@ namespace BelzontWE
 {
     /// <summary>
     /// FNMAP-obs-0x10: drains <see cref="ColorUpdated"/> → global Refresh <see cref="WEBuiltinUpdateGroups.RouteColor"/>.
-    /// Rare event; entity-scoped thaw not worth the binder cost. Color writes without the event:
+    /// Rare event; entity-scoped unfreeze not worth the binder cost. Color writes without the event:
     /// <c>UpdateGroupBridge.RefreshGroup(RouteColor)</c>.
     /// </summary>
     public partial class WERouteColorObserverSystem : GameSystemBase

@@ -7,7 +7,7 @@ namespace BelzontWE.Tests.Systems
 {
     /// <summary>
     /// FNMAP-obs-0x00: static verification that DayNight stays the Effects reference pattern
-    /// and NeverUpdating is never treated as a thaw signal by WE observers.
+    /// and NeverUpdating is never treated as an unfreeze signal by WE observers.
     /// </summary>
     [TestFixture]
     public class WEDayNightEffectObserverVerificationTests
@@ -81,7 +81,7 @@ namespace BelzontWE.Tests.Systems
         public void BuiltinUpdateGroups_DocumentsNoFamilyMaskForFeatureZero()
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEBuiltinUpdateGroups.cs"));
-            Assert.That(src, Does.Contain("Never use family-mask thaw for feature"));
+            Assert.That(src, Does.Contain("Never use family-mask unfreeze for feature"));
             Assert.That(src, Does.Contain("DayNightEffect"));
         }
     }

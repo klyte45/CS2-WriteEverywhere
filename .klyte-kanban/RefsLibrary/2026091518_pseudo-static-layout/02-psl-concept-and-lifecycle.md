@@ -10,7 +10,7 @@ A **Pseudo Static Layout (PSL)** branch is a WE text-tree node with a **non-empt
 - **By default**, that skip **propagates** to descendants as inherited walk state — but authors may **opt out** per node via a Transform flag ([Inheritance](#inheritance-state--opt-out-propagation)).
 - **Drawing continues** every frame (last EffectiveValues / mesh / material).
 
-**RefreshGroup** / **RefreshGroupByMask** enqueue `(b, f)` conditions (exact ids as `(id, 0xffffffff)`); a **single-pass** thaw job disables Frozen when any buffer `g` satisfies `(g & f) == b`. Re-eval happens later via the **natural** `CheckForUpdates` path (no immediate DirtyFormulae).
+**RefreshGroup** / **RefreshGroupByMask** enqueue `(b, f)` conditions (exact ids as `(id, 0xffffffff)`); a **single-pass** unfreeze job disables Frozen when any buffer `g` satisfies `(g & f) == b`. Re-eval happens later via the **natural** `CheckForUpdates` path (no immediate DirtyFormulae).
 
 ## Lifecycle
 
@@ -30,13 +30,13 @@ stateDiagram-v2
 | Buffer empty / missing | Not PSL. Never enable `WEFormulaeFrozen`. If enabled somehow, **ignore** (and may disable). |
 | Non-empty, Frozen disabled / absent | Normal dirty/eval when due. After successful eval on **this branch**, add Frozen if missing and **enable**. |
 | Non-empty + Frozen **enabled** | `DrawTree` sets `formulaeFrozen` true; skip `CheckForUpdates` (except editor selection bypass). Draw + recurse continue. Children get inherited freeze **only if** `propagateFormulaeFrozen` (default true). |
-| Thaw | Pending ids ∩ buffer ⇒ **`SetComponentEnabled(false)`**. Next due `CheckForUpdates` re-dirties. |
+| Unfreeze | Pending ids ∩ buffer ⇒ **`SetComponentEnabled(false)`**. Next due `CheckForUpdates` re-dirties. |
 
 Id **`0`** in the buffer is a normal membership — it does **not** mean idle.
 
 ## Multi-group
 
-One branch may list several ids because different formulae depend on different domains (TOD vs vehicle destination, etc.). `RefreshGroup` with exact ids thaws a node if **any** listed id is in its buffer; `RefreshGroupByMask(b, f)` thaws if **any** buffer `g` has `(g & f) == b` ([06](06-refresh-group-command-and-bridge.md)).
+One branch may list several ids because different formulae depend on different domains (TOD vs vehicle destination, etc.). `RefreshGroup` with exact ids unfreezes a node if **any** listed id is in its buffer; `RefreshGroupByMask(b, f)` unfreezes if **any** buffer `g` has `(g & f) == b` ([06](06-refresh-group-command-and-bridge.md)).
 
 WE builtins may annotate formulae so the UI can **auto-union** needed groups ([07](07-default-groups-and-formula-hooks.md)).
 
@@ -53,7 +53,7 @@ Frozen skip is still **state only** on the walk (`formulaeFrozen` bool) — **no
 | Authored groups | Stay on the node that owns them; never copied onto children |
 | Child buffer under **propagating** frozen ancestor | Still useless for override — ignore; UI inherited; XML warn |
 | Child buffer when ancestor **does not** propagate | **Allowed** — child can be its own PSL branch |
-| Thaw key | Only the node that owns the non-empty buffer + enabled Frozen (children never get the tag from inheritance) |
+| Unfreeze key | Only the node that owns the non-empty buffer + enabled Frozen (children never get the tag from inheritance) |
 | UI | Transform: toggle “Propagate freeze to children” (default on). Update-groups window: “inherited from parent” only when an ancestor is frozen **and** propagation chain reaches this node |
 
 ### DrawTree parameter (settled)
@@ -101,7 +101,7 @@ Automatic inheritance is the right default for “freeze this whole sign subtree
 |--------|------------------|
 | Picker selection bypass | Bypass `formulaeFrozen` for live preview |
 | `ForceReload` / `MarkItemDirtyForRendering` / `EnqueueModification` | **Do not** disable Frozen |
-| **Mod settings — force unfreeze all** | **Disable** all enabled `WEFormulaeFrozen` (global thaw); buffers unchanged |
+| **Mod settings — force unfreeze all** | **Disable** all enabled `WEFormulaeFrozen` (global unfreeze); buffers unchanged |
 
 ### ModData button (settled)
 
@@ -129,5 +129,5 @@ Strict world PSL: only **RefreshGroup** / **RefreshGroupByMask**, emptying the b
 
 - Skipping draw for frozen groups
 - Copying the update-group buffer onto children
-- Reverse-index thaw as a v1 requirement
+- Reverse-index unfreeze as a v1 requirement
 - Prefix special modes in v1 ([08](08-id-prefix-special-cases.md))

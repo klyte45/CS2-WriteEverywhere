@@ -1,21 +1,21 @@
-# Feature `0x12` — Building (mixed G/E) observer / Refresh placement
+# Feature `0x12` — Building (overridable, mixed overloads) observer / Refresh placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [00-README](00-README.md). Docs only.*
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x12` Building |
-| Scope | **Mixed** — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject (E) | **Building** for `BuildingMainRenter` only |
+| Band | **Overridable** (mixed overloads) — [02](../02-systemwide-vs-overridable.md), [04](../04-group-catalog.md) |
+| Domain subject (subject overload) | **Building** for `BuildingMainRenter` only |
 | Formulae | `WEBuildingFn` — [05](../05-formula-to-groups.md) |
 | Future board task | `FNMAP-obs-0x12` (**depends** `FNMAP-03`) |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
-**Scope lock (2026-09-17):** `BuildingAddress` is **global** (road / aggregate / numbering — not on the building). `BuildingMainRenter` remains **E** (`Renter` on the building).
+**Band/overload lock (2026-09-17):** `BuildingAddress` is **city-wide** (road / aggregate / numbering — not on the building). `BuildingMainRenter` remains **subject** (`Renter` on the building).
 
-**E hook lock (2026-09-18; flex):** `BuildingMainRenter` → EntityQuery `Event`+`RentersUpdated` (`EnqueueExact(m_Property, …)`). Harmony optional only if playtest proves event gaps. `BuildingAddress` stays **G** (global enqueue on road / agg). See [02](../02-global-vs-entity-bounded.md).
+**Subject-hook lock (2026-09-18; flex):** `BuildingMainRenter` → EntityQuery `Event`+`RentersUpdated` (`EnqueueExact(m_Property, …)`). Harmony optional only if playtest proves event gaps. `BuildingAddress` stays city-wide enqueue on road / agg. See [02](../02-systemwide-vs-overridable.md).
 
-**Update interval:** E MainRenter → **N/A**. See [interval policy](00-README.md).
+**Update interval:** subject MainRenter → **N/A**. See [interval policy](00-README.md).
 
 ---
 
@@ -23,8 +23,8 @@
 
 | Enum | Id | Scope | Formulae | What changes |
 |------|-----|-------|----------|--------------|
-| `BuildingAddress` | `0x00001201` | **G** | `GetBuildingRoad`, `GetBuildingRoadNumber` | Aggregate road + house number (derivative) |
-| `BuildingMainRenter` | `0x00001202` | **E** | `GetBuildingMainRenter` | `Renter` buffer slot `[0]` on **building** |
+| `BuildingAddress` | `0x00001201` | City-wide |  `GetBuildingRoad`, `GetBuildingRoadNumber` | Aggregate road + house number (derivative) |
+| `BuildingMainRenter` | `0x00001202` | Subject |  `GetBuildingMainRenter` | `Renter` buffer slot `[0]` on **building** |
 
 ---
 
@@ -182,7 +182,7 @@ public partial class WEBuildingUpdateObserverSystem : GameSystemBase
 }
 ```
 
-Thaw drain remains `WEUpdateGroupSystem` (EndFrame) — observers only enqueue.
+Unfreeze drain remains `WEUpdateGroupSystem` (EndFrame) — observers only enqueue.
 
 ---
 
@@ -192,7 +192,7 @@ Thaw drain remains `WEUpdateGroupSystem` (EndFrame) — observers only enqueue.
 |------|------|
 | Resolve | Building entity used as `WEBuildingFn` argument |
 | Store | `WEUpdateGroupDomain` row: `{ GroupId = 0x1201 or 0x1202, Domain = building }` |
-| Thaw | Condition `Subject == Domain` for matching group |
+| Unfreeze | Condition `Subject == Domain` for matching group |
 
 Do **not** store the aggregate road or the renter entity as subject for these ids — catalogue domain is the building. Company/trade formulae use feature `0x13` with company subject.
 
@@ -212,7 +212,7 @@ Document once bridge Entity overloads exist.
 
 ## Implementation checklist (`FNMAP-obs-0x12`)
 
-- [x] Land **FNMAP-03** (`EnqueueExact(Entity, …)` + layout-owner thaw).
+- [x] Land **FNMAP-03** (`EnqueueExact(Entity, …)` + layout-owner unfreeze).
 - [x] Register builtin ids `0x1201` / `0x1202` (FNMAP-01) if not already.
 - [x] Ship event observers for `RoadConnectionUpdated` + `RentersUpdated`.
 - [x] Ship aggregate → `ConnectedBuilding` fan-out for address renumber / agg road change (**G** global enqueue).
@@ -224,13 +224,13 @@ Document once bridge Entity overloads exist.
 
 ## Open questions
 
-**Settled (review — 2026-09-17 scope lock):**
+**Settled (review — 2026-09-17 band/overload lock):**
 
 | Topic | Decision |
 |-------|----------|
-| E rule | Signal on subject — [02](../02-global-vs-entity-bounded.md) |
+| E rule | Signal on subject — [02](../02-systemwide-vs-overridable.md) |
 | BuildingAddress | **Global** — road/agg/numbering are derivative, not building self-update |
-| BuildingMainRenter | **E** on building (`RentersUpdated` / buffer) |
+| BuildingMainRenter | **Subject** on building (`RentersUpdated` / buffer) |
 | Curve-only without RoadConnectionUpdated | Mods must Refresh **global** `BuildingAddress` |
 | Aggregate fan-out for address | Prefer **global** enqueue of `BuildingAddress` (not per-building E) |
 

@@ -8,7 +8,7 @@
 
 | Enum (proposed) | Id | Scope | Refresh |
 |-----------------|-----|-------|---------|
-| `SimulationFrame` | `0x00000501` | **G** | Global `EnqueueExact` / `RefreshGroup` |
+| `SimulationFrame` | `0x00000501` | City-wide |  Global `EnqueueExact` / `RefreshGroup` |
 
 Catalog: [04-group-catalog.md](../04-group-catalog.md) § Feature `0x05`.  
 Primary consumer: `WEVehicleFn.GetTargetDestinationDynamic` ([05-formula-to-groups.md](../05-formula-to-groups.md)) — union with entity groups `VehicleTarget` / `EntityDisplayName` / `GameLocale` for discrete Target/Name/locale changes; **this** group covers continuous sim-time drift when no discrete event fired.
@@ -70,9 +70,9 @@ Examples: `AircraftMoveSystem` → `16`; WE `WEDayNightEffectObserverSystem` →
 | Action | `WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.SimulationFrame)` (id `0x00000501`) |
 | Not | Every render frame; PreCulling/Rendering-only registration; `interval = 1` on GameSimulation |
 
-**Why GameSimulation:** Destination-dynamic text tracks **sim** progression. Registering on PreCulling/MainLoop would either miss pause semantics or thaw on display FPS (defeats PSL). Vanilla already gates GameSimulation systems with the frameIndex mask.
+**Why GameSimulation:** Destination-dynamic text tracks **sim** progression. Registering on PreCulling/MainLoop would either miss pause semantics or unfreeze on display FPS (defeats PSL). Vanilla already gates GameSimulation systems with the frameIndex mask.
 
-**Why band, not every sim frame:** Global thaw scans all Frozen nodes with matching membership ([03](../03-entity-refresh-api.md) / `WEUpdateGroupSystem`). Interval `1` ≈ continuous unfreeze while any layout uses `GetTargetDestinationDynamic` — PSL becomes a no-op for those nodes.
+**Why band, not every sim frame:** City-wide unfreeze scans all Frozen nodes with matching membership ([03](../03-entity-refresh-api.md) / `WEUpdateGroupSystem`). Interval `1` ≈ continuous unfreeze while any layout uses `GetTargetDestinationDynamic` — PSL becomes a no-op for those nodes.
 
 **Discrete vs continuous:** Binding overrides / Target / Name / locale changes should still Refresh their **entity / locale** groups ([04](../04-group-catalog.md) vehicle/name/locale). `SimulationFrame` only covers values that keep changing while the sim runs without those events.
 
@@ -91,7 +91,7 @@ using Unity.Entities;
 namespace BelzontWE
 {
     /// <summary>
-    /// Global thaw for SimulationFrame (0x00000501) on an N-frame GameSimulation band.
+    /// City-wide unfreeze for SimulationFrame (0x00000501) on an N-frame GameSimulation band.
     /// Driven by SimulationSystem.frameIndex via UpdateSystem interval mask — not render FPS.
     /// </summary>
     public partial class WESimulationFrameObserverSystem : GameSystemBase
@@ -144,7 +144,7 @@ SimulationFrame = 0x00000501,
 
 | Interval | Approx rate @ 1× (~60 sim Hz) | Risk |
 |----------|-------------------------------|------|
-| `1` | Every sim frame | **Avoid** — global thaw spam; defeats Frozen for all `SimulationFrame` members |
+| `1` | Every sim frame | **Avoid** — city-wide unfreeze spam; defeats Frozen for all `SimulationFrame` members |
 | `16` | ~4 Hz | Aggressive; OK only if few layouts use the group |
 | **`32` (recommended start)** | ~2 Hz | Balanced for destination blinds |
 | `64` / `128` | ~1 Hz / ~0.5 Hz | Safer under heavy city + many WE nodes; slightly laggy blinds |
@@ -163,7 +163,7 @@ City live stats ([06](../06-research-gaps.md) §11) should use **their own** pol
 4. `GetUpdateInterval` → power-of-2 constant (`32` default); document tuning.
 5. `OnUpdate` → `EnqueueExact(SimulationFrame)` only.
 6. Verify pause: **explicit `selectedSpeed == 0` early-out**; resume resumes band.
-7. Perf smoke: many Frozen nodes with `SimulationFrame` — raise band if EndFrame thaw dominates.
+7. Perf smoke: many Frozen nodes with `SimulationFrame` — raise band if EndFrame unfreeze dominates.
 
 ---
 
@@ -185,6 +185,6 @@ City live stats ([06](../06-research-gaps.md) §11) should use **their own** pol
 | kcs2m `UpdateSystem.cs` | `(frameIndex & (interval-1)) != offset`; pow2 requirement |
 | kcs2m `GameSystemBase.cs` | `GetUpdateInterval` / `GetUpdateOffset` |
 | In-repo `WEDayNightEffectObserverSystem` | Observer + `EnqueueExact` pattern (different phase) |
-| In-repo `WEUpdateGroupSystem` | Global thaw drain |
+| In-repo `WEUpdateGroupSystem` | City-wide unfreeze drain |
 | In-repo `WriteEverywhereCS2Mod` | Where to register update phases |
 | Pack [04](../04-group-catalog.md), [05](../05-formula-to-groups.md), [06](../06-research-gaps.md) §5 | Id + consumers + cadence gap |

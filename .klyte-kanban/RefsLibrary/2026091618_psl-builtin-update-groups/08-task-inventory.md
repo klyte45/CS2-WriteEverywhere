@@ -32,7 +32,7 @@ Derived from [00-README](00-README.md), [01](01-id-layout-feature-event.md)–[0
 |--------|---------|
 | **Id** | Inventory / board title prefix under epic **`psl-fnmap`** |
 | **Depends** | Hard prerequisites before meaningful DoD |
-| **Scope** | G = global thaw only; E = needs entity Refresh (FNMAP-03) |
+| **Scope** | Band: systemwide (`0x0X`) vs overridable (`0x1X+`); Refresh: city-wide vs subject ([02](02-systemwide-vs-overridable.md)) |
 | **Refs** | Authoritative research docs |
 
 Interval policy for all observer systems: [07-observer-placement/00-README.md](07-observer-placement/00-README.md) (pow2 ≥ 2; special-case `1` only for one-frame tags).
@@ -74,7 +74,7 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 - Keep `NeverUpdating` (`0`), `DayNightEffect` (`1`); add remaining catalog members with **exact** hex from [04](04-group-catalog.md).
 - Confirm `RegisterBuiltins` enumerates all enum values.
 - One row per id in `updateGroups_builtin_entries.txt` (7-col pending i18n — agents never edit CSV).
-- Document family mask `0xFFFFFF00`; avoid family thaw of feature `0x00` matching NeverUpdating ([06](06-research-gaps.md) §7).
+- Document family mask `0xFFFFFF00`; avoid family unfreeze of feature `0x00` matching NeverUpdating ([06](06-research-gaps.md) §7).
 
 ---
 
@@ -94,20 +94,20 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-### FNMAP-03 — Entity-scoped Refresh + domain binding — board **[0136]**
+### FNMAP-03 — Subject Refresh + domain binding — board **[0136]**
 
 | | |
 |--|--|
 | **Depends** | FNMAP-01 [0134] recommended; PSL-05 [0130]; design locked in [03](03-entity-refresh-api.md) |
 | **Scope** | Product: `WEUpdateGroupSystem` + `UpdateGroupBridge` + freeze-time domain buffer |
-| **Refs** | [02](02-global-vs-entity-bounded.md), [03](03-entity-refresh-api.md), [06](06-research-gaps.md) §1 / §6 |
+| **Refs** | [02](02-systemwide-vs-overridable.md), [03](03-entity-refresh-api.md), [06](06-research-gaps.md) §1 / §6 |
 
 **Deliverables**
 
 - Internal: `EnqueueExact(Entity subject, …)` / `EnqueueMask(Entity, …)` with `Subject = Null` = global.
 - Bridge: matching `RefreshGroup(Entity, …)` overloads (Obsolete + reverse-patch pattern unchanged for existing APIs).
 - Freeze-time `WEUpdateGroupDomain` (or equivalent) **B-lite** binders per feature (route, vehicle, building, company, road, named mesh).
-- Thaw: entity condition matches only when domain row `Domain == Subject`.
+- Unfreeze: entity condition matches only when domain row `Domain == Subject`.
 - Allow multiple domain rows per layout / same GroupId different Domain ([06](06-research-gaps.md) §6).
 - Optional spike before lock: buffer cost vs reverse index on a busy save ([06](06-research-gaps.md) §1).
 
@@ -115,7 +115,7 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ---
 
-## Global observer tasks (`FNMAP-obs-0x0*`)
+## Systemwide observer tasks (`FNMAP-obs-0x0*`)
 
 ### FNMAP-obs-0x00 — Effects (DayNight / NeverUpdating) — board **[0137]**
 
@@ -162,7 +162,7 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 - `GameLocale`: direct `EnqueueExact` in `onActiveDictionaryChanged` (**always**, even if locale id unchanged).
 - `WeFormatCulture`: dedupe enqueue in culture setter; enqueue on invalid-culture attempt (fallback en-US).
 - **No** auto-sync FormatCulture ↔ game locale.
-- Soft prerequisite for correct name thaw under locale switches (`FNMAP-obs-0x15` [0148]).
+- Soft prerequisite for correct name unfreeze under locale switches (`FNMAP-obs-0x15` [0148]).
 
 ---
 
@@ -286,7 +286,7 @@ All hard-depend on **FNMAP-03 [0136]**. Prefer FNMAP-01/02 landed first so ids a
 
 - ChangeFilter on `TradeCost` at interval **16**; phase **late EndFrame** after economy Burst.
 - Include **all** TradeCost holders (OC + city) in query.
-- Prefer domain-intersect at thaw; **fallback:** 128-frame GLOBAL thaw if gate too complex.
+- Prefer domain-intersect at unfreeze; **fallback:** 128-frame GLOBAL unfreeze if gate too complex.
 - Verify ChangeVersion on buffer Clear; no poll unless gap.
 - Defer resource-keyed builtins (Refresh-on-Add documented only).
 
@@ -334,7 +334,7 @@ All hard-depend on **FNMAP-03 [0136]**. Prefer FNMAP-01/02 landed first so ids a
 | RouteColor formula | [06](06-research-gaps.md) §4 | Observer ships in `0x10`; formula later |
 | Resource-keyed TradeCost getters | `0x13` settled | Backlog after v1 |
 | VehicleTarget side-cache poll | `0x11` settled | Only if Harmony misses |
-| Company 128 GLOBAL safety thaw | `0x13` settled | Only if domain gate too hard |
+| Company 128 GLOBAL safety unfreeze | `0x13` settled | Only if domain gate too hard |
 | Refresh stale `02_BuiltinFunctionsReference.md` | [06](06-research-gaps.md) §12 | Docs chore, not FNMAP |
 | Future Effects events `0x00` / `0x02+` | `0x00` settled | Catalog reserve only |
 

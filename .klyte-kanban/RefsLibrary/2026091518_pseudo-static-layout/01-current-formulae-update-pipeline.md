@@ -129,7 +129,7 @@ Per dirty entity in `WEUpdateFormulaesJob`:
 | `nextUpdateFrame` | Periodic re-eval throttle |
 | LOD gate | Skip dirty when too far |
 
-**None** of these are a freeze-until-external-thaw group.
+**None** of these are a freeze-until-external-unfreeze group.
 
 ## UI / bridge refresh today (not PSL)
 

@@ -12,7 +12,7 @@ Suggested slices: [00-README.md](00-README.md).
 
 ### 1. Domain-entity buffer vs reverse index — **settled (removed)**
 
-Freeze-time `WEUpdateGroupDomain` was removed. E thaw always matches `Subject == WETextDataMain.TargetEntity` ([03](03-entity-refresh-api.md)). Consist fan-out is observer-side (`LayoutElement`). No reverse index.
+Freeze-time `WEUpdateGroupDomain` was removed. E unfreeze always matches `Subject == WETextDataMain.TargetEntity` ([03](03-entity-refresh-api.md)). Consist fan-out is observer-side (`LayoutElement`). No reverse index.
 
 ### 2. Continuous clock vs minute band
 
@@ -26,7 +26,7 @@ Options:
 
 **Need:** product call — is a frozen clock layout a real author goal?
 
-### 3. VehicleIdentity / usually-static domains — **settled (G)**
+### 3. VehicleIdentity / usually-static domains — **settled (city-wide overridable)**
 
 `VehicleIdentity` is **catalog G**: never changes individually. Formulae still annotate the id; mods that rewrite plates call **global** Refresh. LHT stays global `CityLeftHandTraffic`. Pure transforms use `NeverUpdating` — [04](04-group-catalog.md).
 
@@ -48,7 +48,7 @@ No domain buffer. Multi-signal formulae list **multiple group ids** (G + E) on `
 
 ### 7. Feature `0x00` family mask hazard
 
-`ByMask(0, 0xFFFFFF00)` matches NeverUpdating. Documented avoidance; consider registering Effects events starting at feature `0x00` only for `0x01+` and never documenting family thaw for feature 0.
+`ByMask(0, 0xFFFFFF00)` matches NeverUpdating. Documented avoidance; consider registering Effects events starting at feature `0x00` only for `0x01+` and never documenting family unfreeze for feature 0.
 
 ### 8. WEModuleFn static cache
 
@@ -94,6 +94,6 @@ Many E-domain changes lack a clean event. Options: Harmony postfix on vanilla sy
 Reviewers should confirm:
 
 1. 8+8 layout + feature table ([01](01-id-layout-feature-event.md))
-2. Global vs entity rules + API sketch ([02](02-global-vs-entity-bounded.md), [03](03-entity-refresh-api.md))
+2. Systemwide vs overridable + Refresh overload sketch ([02](02-systemwide-vs-overridable.md), [03](03-entity-refresh-api.md))
 3. Catalog ids + formula matrix ([04](04-group-catalog.md), [05](05-formula-to-groups.md))
 4. Spike list priority for backlog ([this file](06-research-gaps.md))

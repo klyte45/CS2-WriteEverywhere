@@ -2,7 +2,7 @@
 
 Source: `BelzontWE/BuiltinFn/*.cs` (`[WEFormula]` only).  
 Group ids: [04-group-catalog.md](04-group-catalog.md).  
-**Domain entity:** entity stored for entity-bounded thaw at freeze (see [03](03-entity-refresh-api.md)).
+**Domain entity:** entity stored for subject-overload unfreeze at freeze (see [03](03-entity-refresh-api.md)).
 
 Legend for **Suggested groups:** empty = none / do not autosuggest Refresh membership. Pure / constant-output helpers suggest **`NeverUpdating`** ([04](04-group-catalog.md) policy). Domain groups stay even when vanilla looks usually-static (mods may Refresh).
 

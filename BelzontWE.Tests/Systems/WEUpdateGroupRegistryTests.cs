@@ -74,6 +74,28 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
+        public void MaskCondition_UnsafeMask_RejectsZeroFlagNeverUpdatingAndSystemBand()
+        {
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsUnsafeMask(0, 0));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsUnsafeMask(0xA1B20000, 0));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsUnsafeMask(0, WEBuiltinUpdateGroupsUtil.FamilyMask));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.MatchesNeverUpdating(0, WEBuiltinUpdateGroupsUtil.FamilyMask));
+
+            // Calendar / Simulation family bases sit in 0x00000XXX — blocked for modules / ByMask.
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsWeSystemProtectedGroup(0x00000100));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsUnsafeMask(0x00000100, WEBuiltinUpdateGroupsUtil.FamilyMask));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.MaskAffectsWeSystemProtectedGroups(0x00000100, WEBuiltinUpdateGroupsUtil.FamilyMask));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsWeSystemProtectedGroup((uint)WEBuiltinUpdateGroups.SimulationFrame));
+            Assert.IsTrue(WEUpdateGroupMaskCondition.IsWeSystemProtectedGroup(0x00000FFF));
+
+            // Route+ feature bases are allowed.
+            Assert.IsFalse(WEUpdateGroupMaskCondition.IsWeSystemProtectedGroup((uint)WEBuiltinUpdateGroups.RouteNumber));
+            Assert.IsFalse(WEUpdateGroupMaskCondition.IsUnsafeMask(0x00001000, WEBuiltinUpdateGroupsUtil.FamilyMask));
+            Assert.IsFalse(WEUpdateGroupMaskCondition.MaskAffectsWeSystemProtectedGroups(0x00001000, WEBuiltinUpdateGroupsUtil.FamilyMask));
+            Assert.IsFalse(WEUpdateGroupMaskCondition.IsUnsafeMask(0xA1B20000, 0xFFFF0000));
+        }
+
+        [Test]
         public void MaskCondition_ExactWithSubject_PreservesEntity()
         {
             var subject = new Entity { Index = 42, Version = 7 };

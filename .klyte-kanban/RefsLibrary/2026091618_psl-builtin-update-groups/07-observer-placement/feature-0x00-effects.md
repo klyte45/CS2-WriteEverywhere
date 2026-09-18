@@ -15,7 +15,7 @@ Suggested future task id: **`FNMAP-obs-0x00`**
 | `NeverUpdating` | `0x00000000` | G* | **None** — never register an observer; never `EnqueueExact` / `RefreshGroup` for this id |
 | `DayNightEffect` | `0x00000001` | G | **Keep** existing `WEDayNightEffectObserverSystem`: `UpdateAfter<…, LightingSystem>(PreCulling)`, poll `GetUpdateInterval` **128**, edge-detect night-light on/off → `EnqueueExact(DayNightEffect)` |
 
-\*Special membership only; not a thaw target ([04](../04-group-catalog.md) policy).
+\*Special membership only; not an unfreeze target ([04](../04-group-catalog.md) policy).
 
 ---
 
@@ -23,7 +23,7 @@ Suggested future task id: **`FNMAP-obs-0x00`**
 
 - **Feature `0x00` needs no new observer work** for the two events that exist today.
 - `NeverUpdating` is a deliberate no-op for domain observers: annotate constant / pure-transform formulae so membership is explicit, but **do not** enqueue `0`.
-- `DayNightEffect` is already wired end-to-end (formula annotation → observer → global thaw). Treat FNMAP-obs-0x00 as **documentation / playtest confirmation**, not a greenfield hook.
+- `DayNightEffect` is already wired end-to-end (formula annotation → observer → city-wide unfreeze). Treat FNMAP-obs-0x00 as **documentation / playtest confirmation**, not a greenfield hook.
 - Placement is correct because vanilla **`LightingSystem`** (not `PlanetarySystem` alone) writes `NightLight.additionalData.intensity` that WE’s threshold samples. Ordering after `LightingSystem` in `PreCulling` matches that write.
 
 ---
@@ -36,7 +36,7 @@ Suggested future task id: **`FNMAP-obs-0x00`**
 
 **None.** No system, poll, Harmony patch, or C# event.
 
-Policy ([04](../04-group-catalog.md)): use on pure transforms / constant-output helpers. Union with other groups still applies when the formula also calls domain methods; observers must never treat `0` as a thaw signal.
+Policy ([04](../04-group-catalog.md)): use on pure transforms / constant-output helpers. Union with other groups still applies when the formula also calls domain methods; observers must never treat `0` as an unfreeze signal.
 
 #### UpdateAfter / phase
 
@@ -47,7 +47,7 @@ N/A.
 | Location | Role |
 |----------|------|
 | `BelzontWE/Systems/WEBuiltinUpdateGroups.cs` | Enum member `NeverUpdating = 0x00000000u`; registered with other builtins |
-| `WEUpdateGroupSystem.EnqueueExact` | Would thaw layouts that list `0` if called — **callers must not** enqueue this id |
+| `WEUpdateGroupSystem.EnqueueExact` | Would unfreeze layouts that list `0` if called — **callers must not** enqueue this id |
 | Catalog policy | Constant-output → annotate `NeverUpdating`; domain “usually static” values keep their **domain** ids instead |
 
 #### Code sketch
@@ -73,12 +73,12 @@ Observers for other features should enqueue **exact domain ids** only. Prefer no
 | Alternative | Why rejected |
 |-------------|--------------|
 | Empty buffer instead of annotating `0` | Empty = “off”; `NeverUpdating` is intentional membership for tooling / suggest-groups |
-| Periodic poll that “refreshes NeverUpdating” | Contradicts id semantics; would mass-thaw frozen constants |
-| Family mask thaw for feature `0x00` | Collides with id `0`; use exact `DayNightEffect` only |
+| Periodic poll that “refreshes NeverUpdating” | Contradicts id semantics; would mass-unfreeze frozen constants |
+| Family mask unfreeze for feature `0x00` | Collides with id `0`; use exact `DayNightEffect` only |
 
 #### Risks
 
-- Accidental `EnqueueExact(0)` or mask with base `0` thaws every layout that listed `NeverUpdating`.
+- Accidental `EnqueueExact(0)` or mask with base `0` unfreezes every layout that listed `NeverUpdating`.
 - Authors confusing “usually static in vanilla” domains with `NeverUpdating` — keep domain ids for mod Refresh ([04](../04-group-catalog.md)).
 
 ---
@@ -99,7 +99,7 @@ Observers for other features should enqueue **exact domain ids** only. Prefer no
 |------|--------|
 | Registration | `WriteEverywhereCS2Mod`: `updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);` |
 | Interval | `GetUpdateInterval` → **128** (power-of-2; **≥ 2 required** — see [00-README interval policy](00-README.md)) |
-| Drain | `WEUpdateGroupSystem` — `AllowedPhase.EndFrame` (enqueue is phase-agnostic; thaw runs EndFrame) |
+| Drain | `WEUpdateGroupSystem` — `AllowedPhase.EndFrame` (enqueue is phase-agnostic; unfreeze runs EndFrame) |
 
 #### Vanilla / WE touchpoints (evidence)
 
@@ -134,7 +134,7 @@ WE registration:
        → sample intensity → maybe EnqueueExact(0x00000001)
 
 EndFrame:
-  WEUpdateGroupSystem drains → thaw Frozen layouts with DayNightEffect membership
+  WEUpdateGroupSystem drains → unfreeze Frozen layouts with DayNightEffect membership
 ```
 
 #### Code sketch (existing — keep; illustrative)
@@ -188,17 +188,17 @@ public static bool IsNightLightOn(PlanetarySystem planetarySystem)
 
 | Alternative | Why rejected |
 |-------------|--------------|
-| Observe `LightingSystem.state` (Dawn/Day/Night/…) | Formula is **binary** night-light intensity threshold, not full TOD state; would over-thaw |
+| Observe `LightingSystem.state` (Dawn/Day/Night/…) | Formula is **binary** night-light intensity threshold, not full TOD state; would over-unfreeze |
 | Poll `TimeSystem` / calendar minute | Wrong domain for `GetNightLight01`; calendar is feature `0x01` |
 | Harmony postfix on `LightingSystem.OnUpdate` | Heavier than UpdateAfter; edge poll at 128 already cheap |
 | `UpdateAfter` `PlanetarySystem` only | Intensity written later by Lighting; risk of one-band lag / wrong edge |
 | Every-frame PreCulling poll | Unnecessary; night/day edge is rare; 128 matches other WE banding habits |
-| Entity-scoped Refresh | Global effect; no domain entity ([02](../02-global-vs-entity-bounded.md)) |
+| Subject Refresh | Global effect; no domain entity ([02](../02-systemwide-vs-overridable.md)) |
 
 #### Risks
 
-- **Latency:** up to ~128 frames between intensity cross and observer sample; plus thaw only at EndFrame — acceptable for night-light UI, not for per-frame emissive sync.
-- **First sample:** no enqueue on first OnUpdate (establishes baseline only) — correct to avoid load-time mass thaw; layouts evaluate once then freeze until a real edge.
+- **Latency:** up to ~128 frames between intensity cross and observer sample; plus unfreeze only at EndFrame — acceptable for night-light UI, not for per-frame emissive sync.
+- **First sample:** no enqueue on first OnUpdate (establishes baseline only) — correct to avoid load-time mass unfreeze; layouts evaluate once then freeze until a real edge.
 - **Invalid lights:** `isValid == false` → treated as off; when lights become valid mid-session, a false→true edge can fire (desired).
 - **Comment drift:** mod comment says “reads LightingSystem / PlanetarySystem”; code only holds `PlanetarySystem` but **depends on Lighting’s prior write** via UpdateAfter ordering.
 - **Photo-mode / `overrideTime`:** Lighting forces state handling when `PlanetarySystem.overrideTime` — intensity still updated; edges should still fire; worth a playtest row if photo mode toggles night lighting abruptly.

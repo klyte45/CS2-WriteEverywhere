@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace BelzontWE
 {
     /// <summary>
-    /// Global thaw for <see cref="WEBuiltinUpdateGroups.SimulationFrame"/> on a locked GameSimulation band.
+    /// Global unfreeze for <see cref="WEBuiltinUpdateGroups.SimulationFrame"/> on a locked GameSimulation band.
     /// Driven by <see cref="SimulationSystem.frameIndex"/> via UpdateSystem interval mask — not render FPS.
     /// Explicit pause guard: early-out when <see cref="SimulationSystem.selectedSpeed"/> is 0.
     /// </summary>

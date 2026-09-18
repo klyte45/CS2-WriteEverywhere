@@ -10,7 +10,7 @@
 | **PSL** | Short form in docs and commit messages |
 | **Update group(s)** | UI for the set of refresh ids |
 
-Avoid “static layout” alone — implies never updating; PSL is **pseudo**-static (thawable).
+Avoid “static layout” alone — implies never updating; PSL is **pseudo**-static (unfreezeable).
 
 ## Code identifiers
 
@@ -18,11 +18,11 @@ Avoid “static layout” alone — implies never updating; PSL is **pseudo**-st
 |------------|------|-------|
 | `WEUpdateGroup` | `IBufferElementData` | One `uint` id per element; dedicated buffer — **not** on Transform. **Locked PSL-01.** |
 | Buffer on entity | `DynamicBuffer<WEUpdateGroup>` | Empty/missing = not PSL; may contain `0`; WE builtins use ns `0x0000` → `0x0000XXXX` |
-| `WEFormulaeFrozen` | Empty **enableable** tag | Non-serializable; branch only; thaw = disable |
+| `WEFormulaeFrozen` | Empty **enableable** tag | Non-serializable; branch only; unfreeze = disable |
 | `inheritedFormulaeFrozen` / `formulaeFrozen` | DrawTree locals/params | Walk state — not ECS fields |
 | `FormulaeUnfreezeAll` (illustrative) | `WEModData` SettingsUIButton | `kSourcesTab` / `kLayoutDefaultSection` — force-disable all `WEFormulaeFrozen` |
-| `RefreshGroup` | Bridge API | Thaw by exact ids (`params uint[]`) |
-| `RefreshGroupByMask` | Bridge API | Thaw where `(g & f) == b` for buffer ids `g` |
+| `RefreshGroup` | Bridge API | Unfreeze by exact ids (`params uint[]`) |
+| `RefreshGroupByMask` | Bridge API | Unfreeze where `(g & f) == b` for buffer ids `g` |
 | `RegisterUpdateGroupNamespace` | Bridge API | Claim `ushort` ns for an **`Assembly` object**; **max 4** per Assembly |
 | `RegisterUpdateGroup` | Bridge API | Register id + locale for picker; ns must be owned by that **Assembly** reference |
 

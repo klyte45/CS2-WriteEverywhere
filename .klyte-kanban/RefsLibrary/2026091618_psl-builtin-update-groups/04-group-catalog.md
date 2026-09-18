@@ -2,8 +2,11 @@
 
 Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key = same hex string.
 
-**Scope:** G = global Refresh; E = entity-bounded Refresh ([02](02-global-vs-entity-bounded.md)).  
+**Band:** Systemwide (`0x0X`) vs externally overridable (`0x1X+`) — [02](02-systemwide-vs-overridable.md).  
+**Refresh:** City-wide vs subject overload (per id; not the band name).  
 **Observer:** where an automatic check / hook may live (design only).
+
+> Column legacy: older drafts used “Scope G/E” for both axes. Prefer **Band** + **Refresh** going forward.
 
 ---
 
@@ -11,10 +14,10 @@ Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key
 
 | Enum name (proposed) | Id | Scope | Domain entity | Description | Automatic check |
 |----------------------|-----|-------|---------------|-------------|-----------------|
-| `NeverUpdating` | `0x00000000` | G* | — | Membership that should not be thawed by domain observers; **suggested** for **constant-output** / pure-transform formulae ([policy](#policy-neverupdating-for-constant-output)) | **None** — never enqueue |
+| `NeverUpdating` | `0x00000000` | G* | — | Membership that should not be unfrozen by domain observers; **suggested** for **constant-output** / pure-transform formulae ([policy](#policy-neverupdating-for-constant-output)) | **None** — never enqueue |
 | `DayNightEffect` | `0x00000001` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling; interval **128** |
 
-\*Special: not a thaw target.
+\*Special: not an unfreeze target.
 
 ---
 
@@ -75,11 +78,11 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 
 | Enum name | Id | Scope | Domain | Description | Automatic check |
 |-----------|-----|-------|--------|-------------|-----------------|
-| `SimulationFrame` | `0x00000501` | G | — | Global thaw driven by `SimulationSystem.frameIndex` (for values that evolve with sim, e.g. **dynamic destination** text) | Observer: `GetUpdateInterval` **32** (power-of-2; **forbid 1**). See [07 interval policy](07-observer-placement/00-README.md). |
+| `SimulationFrame` | `0x00000501` | G | — | City-wide unfreeze driven by `SimulationSystem.frameIndex` (for values that evolve with sim, e.g. **dynamic destination** text) | Observer: `GetUpdateInterval` **32** (power-of-2; **forbid 1**). See [07 interval policy](07-observer-placement/00-README.md). |
 
 `0x00000500` reserved (feature base; do not register as membership).
 
-**Consumers:** `GetTargetDestinationDynamic` (and any future “live while simulating” destination / blinds helpers). Pair with entity-bounded `VehicleTarget` / name groups — this flag covers sim-time progression when no discrete Target/Name event fired.
+**Consumers:** `GetTargetDestinationDynamic` (and any future “live while simulating” destination / blinds helpers). Pair with subject-overload `VehicleTarget` / name groups — this flag covers sim-time progression when no discrete Target/Name event fired.
 
 ---
 
@@ -87,10 +90,10 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `RouteNumber` | `0x00001001` | **G** | — | `RouteNumber.m_Number` | Created after `Routes.InitializeSystem`; mid-life → mod global Refresh |
-| `RouteWaypoints` | `0x00001002` | **G** | — | Connected waypoints / stop list topology | Topology Created/Updated drain (global enqueue) |
-| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (lead + cars) | Next-stop / blinds text driven by vehicle `Target` | Vehicle `Target` Updated → enqueue lead + `LayoutElement` cars (skip controller row); topology may also global-enqueue |
-| `RouteColor` | `0x00001004` | **G** | — | Line color | `ColorUpdated` → global Refresh |
+| `RouteNumber` | `0x00001001` | City-wide |  — | `RouteNumber.m_Number` | Created after `Routes.InitializeSystem`; mid-life → mod city-wide Refresh |
+| `RouteWaypoints` | `0x00001002` | City-wide |  — | Connected waypoints / stop list topology | Topology Created/Updated drain (global enqueue) |
+| `RouteDestination` | `0x00001003` | Subject |  **Vehicle** (lead + cars) | Next-stop / blinds text driven by vehicle `Target` | Vehicle `Target` Updated → enqueue lead + `LayoutElement` cars (skip controller row); topology may also global-enqueue |
+| `RouteColor` | `0x00001004` | City-wide |  — | Line color | `ColorUpdated` → city-wide Refresh |
 
 **Why mixed:** number / waypoints / color are rare and graph-derivative (ConnectedRoute, stops, tools) — entity binders cost more than they save. Destination that tracks **this vehicle’s Target** is true E.
 
@@ -98,12 +101,12 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 
 ---
 
-## Feature `0x11` — Vehicle (entity-bounded)
+## Feature `0x11` — Vehicle (overridable)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
 | `VehicleTarget` | `0x00001101` | E | Vehicle | `Target` / owner-based destination strings | `Target` component changes on vehicle |
-| `VehicleIdentity` | `0x00001102` | **G** | — | Plate / serial / convoy id (vanilla never changes per vehicle) | **No first-party observer** — mod / rare Refresh via **global** `RefreshGroup(VehicleIdentity)` |
+| `VehicleIdentity` | `0x00001102` | City-wide |  — | Plate / serial / convoy id (vanilla never changes per vehicle) | **No first-party observer** — mod / rare Refresh via **global** `RefreshGroup(VehicleIdentity)` |
 | `VehicleConsist` | `0x00001103` | E | Controller vehicle | `LayoutElement` / car number | Consist composition; domain = `Controller` lead when present |
 | `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | Vehicle’s transport line | **`CurrentRoute` mutation** on the vehicle (add/remove/change) |
 
@@ -115,7 +118,7 @@ Displayed line **number** string also depends on global `RouteNumber` when the r
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `BuildingAddress` | `0x00001201` | **G** | — | Road link + house number (`BuildingUtils.GetAddress`) | Road / aggregate / numbering changes (derivative — not on building) |
+| `BuildingAddress` | `0x00001201` | City-wide |  — | Road link + house number (`BuildingUtils.GetAddress`) | Road / aggregate / numbering changes (derivative — not on building) |
 | `BuildingMainRenter` | `0x00001202` | E | Building | `Renter` buffer `[0]` | Renter occupancy on **that** building |
 
 ---
@@ -124,11 +127,11 @@ Displayed line **number** string also depends on global `RouteNumber` when the r
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `CompanyTradeCost` | `0x00001301` | **G** | — | Trade cost buffer slots | Global observer: `GetUpdateInterval` **1024** → `EnqueueExact(CompanyTradeCost)`. Keep the id (do not fold into `SimulationFrame`). Avoid city-wide E ChangeFilter. |
+| `CompanyTradeCost` | `0x00001301` | City-wide |  — | Trade cost buffer slots | Global observer: `GetUpdateInterval` **1024** → `EnqueueExact(CompanyTradeCost)`. Keep the id (do not fold into `SimulationFrame`). Avoid city-wide E ChangeFilter. |
 
 ---
 
-## Feature `0x14` — Road / net (entity-bounded)
+## Feature `0x14` — Road / net (overridable)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
@@ -138,7 +141,7 @@ Displayed line **number** string also depends on global `RouteNumber` when the r
 
 ---
 
-## Feature `0x15` — Named entity / mesh cosmetics (entity-bounded)
+## Feature `0x15` — Named entity / mesh cosmetics (overridable)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|

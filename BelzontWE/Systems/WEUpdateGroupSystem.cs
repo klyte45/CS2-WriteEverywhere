@@ -21,7 +21,7 @@ namespace BelzontWE
         private EntityQuery m_frozenWithGroupsQuery;
         private EntityQuery m_enabledFrozenQuery;
         private NativeHashSet<WEUpdateGroupMaskCondition> m_pendingConditions;
-        private JobHandle m_thawDependency;
+        private JobHandle m_unfreezeDependency;
 
         protected override void OnCreateWithBarrier()
         {
@@ -51,7 +51,7 @@ namespace BelzontWE
 
         protected override void OnDestroy()
         {
-            m_thawDependency.Complete();
+            m_unfreezeDependency.Complete();
             if (m_pendingConditions.IsCreated)
                 m_pendingConditions.Dispose();
             if (Instance == this)
@@ -65,7 +65,7 @@ namespace BelzontWE
         public void EnqueueExact(Entity subject, params uint[] updateGroupIds)
         {
             if (updateGroupIds == null || updateGroupIds.Length == 0) return;
-            m_thawDependency.Complete();
+            m_unfreezeDependency.Complete();
             for (int i = 0; i < updateGroupIds.Length; i++)
             {
                 if(updateGroupIds[i] == 0) continue;
@@ -78,29 +78,35 @@ namespace BelzontWE
 
         public void EnqueueMask(Entity subject, uint b, uint f)
         {
-            if (f == 0)
-                LogUtils.DoWarnLog("PSL: RefreshGroupByMask with f==0 (b=0x{0:X8}) can mass-match; enqueueing anyway", b);
-            m_thawDependency.Complete();
+            // Never enqueue masks that match NeverUpdating (0), use a zero flag, or hit WE system band 0x00000XXX.
+            if (WEUpdateGroupMaskCondition.IsUnsafeMask(b, f))
+            {
+                LogUtils.DoWarnLog(
+                    "PSL: RefreshGroupByMask rejected (b=0x{0:X8}, f=0x{1:X8}) — zero flag, NeverUpdating, and/or WE system band 0x00000XXX (features 0x00–0x0F)",
+                    b, f);
+                return;
+            }
+            m_unfreezeDependency.Complete();
             m_pendingConditions.Add(new WEUpdateGroupMaskCondition { Base = b, Flags = f, Subject = subject });
         }
 
         /// <summary>Disable all enabled <see cref="WEFormulaeFrozen"/>; buffers unchanged.</summary>
         public void UnfreezeAll()
         {
-            m_thawDependency.Complete();
+            m_unfreezeDependency.Complete();
             EntityManager.SetComponentEnabled<WEFormulaeFrozen>(m_enabledFrozenQuery, false);
         }
 
         protected override void OnUpdate()
         {
-            m_thawDependency.Complete();
+            m_unfreezeDependency.Complete();
             if (m_pendingConditions.IsEmpty || m_frozenWithGroupsQuery.IsEmptyIgnoreFilter)
                 return;
 
             var conditions = m_pendingConditions.ToNativeArray(Allocator.TempJob);
             m_pendingConditions.Clear();
 
-            m_thawDependency = new WEFormulaeUnfreezeJob
+            m_unfreezeDependency = new WEFormulaeUnfreezeJob
             {
                 m_conditions = conditions,
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
@@ -108,7 +114,7 @@ namespace BelzontWE
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
             }.ScheduleParallel(m_frozenWithGroupsQuery, default);
 
-            conditions.Dispose(m_thawDependency);
+            conditions.Dispose(m_unfreezeDependency);
         }
 
 #if BURST
