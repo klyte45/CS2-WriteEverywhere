@@ -165,6 +165,7 @@ namespace BelzontWE
         /// <see cref="WEBuiltinUpdateGroups.DayNightEffect"/> is refreshed by <see cref="WEDayNightEffectObserverSystem"/>;
         /// <see cref="WEBuiltinUpdateGroups.CalendarClockMinute"/> / <see cref="WEBuiltinUpdateGroups.CalendarDate"/> by <see cref="WECalendarObserverSystem"/>;
         /// <see cref="WEBuiltinUpdateGroups.GameLocale"/> / <see cref="WEBuiltinUpdateGroups.WeFormatCulture"/> via dictionary / settings hooks (FNMAP-obs-0x02);
+        /// City live stats by <see cref="WECityLiveStatsObserverSystem"/>; city config apply paths by <see cref="WECityConfigRefreshPatches"/> (FNMAP-obs-0x03);
         /// other ids rely on callers invoking <c>RefreshGroup</c> / future observers.
         /// </summary>
         public static void RegisterBuiltins(Assembly weAssembly)

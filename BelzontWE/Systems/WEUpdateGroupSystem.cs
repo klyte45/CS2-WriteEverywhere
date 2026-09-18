@@ -66,7 +66,10 @@ namespace BelzontWE
             if (updateGroupIds == null || updateGroupIds.Length == 0) return;
             m_thawDependency.Complete();
             for (int i = 0; i < updateGroupIds.Length; i++)
+            {
+                if(updateGroupIds[i] == 0) continue;
                 m_pendingConditions.Add(WEUpdateGroupMaskCondition.Exact(subject, updateGroupIds[i]));
+            }
         }
 
         public void EnqueueMask(uint b, uint f)
