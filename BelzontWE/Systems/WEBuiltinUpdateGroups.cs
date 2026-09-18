@@ -103,7 +103,7 @@ namespace BelzontWE
         /// <summary>Vehicle Target / owner-based destination strings.</summary>
         VehicleTarget = 0x00001101u,
 
-        /// <summary>Plate / serial / convoy id.</summary>
+        /// <summary>Plate / serial / convoy id — global (never changes per-vehicle in vanilla; mod Refresh uses global API).</summary>
         VehicleIdentity = 0x00001102u,
 
         /// <summary>LayoutElement / car number (domain = Controller when present).</summary>

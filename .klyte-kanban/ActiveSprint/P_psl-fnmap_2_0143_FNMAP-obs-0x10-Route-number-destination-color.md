@@ -53,6 +53,7 @@ Entity observer FNMAP-obs-0x10 Route. Hard depends FNMAP-03. Settled: RouteNumbe
 9. Removed WEUpdateGroupDomain buffer + ResolveDomain binders. E thaw matches PreferController(Subject) to PreferController(WETextDataMain.TargetEntity); binder keeps only IsEntityScoped/IsGlobalScoped. Docs 02/03/06 updated.
 10. Scope lock: CompanyTradeCost stays as its own G id with GetUpdateInterval 1024 (not folded into SimulationFrame). IsEntityScoped: 0x13 all G; 0x12 only BuildingMainRenter E.
 11. RouteDestination fan-out: enqueue consist lead + LayoutElement.m_Vehicle cars, skip controller row to avoid double enqueue. Thaw matches Subject == TargetEntity exactly (no PreferController collapse).
+12. VehicleIdentity locked G (never changes individually); IsEntityScoped 0x11 excludes event 0x02. Mods use global RefreshGroup(VehicleIdentity).
 
 ---
 

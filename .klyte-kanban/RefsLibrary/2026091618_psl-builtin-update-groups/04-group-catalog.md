@@ -103,7 +103,7 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
 | `VehicleTarget` | `0x00001101` | E | Vehicle | `Target` / owner-based destination strings | `Target` component changes on vehicle |
-| `VehicleIdentity` | `0x00001102` | E | Vehicle | Plate / serial / convoy id (vanilla often index-derived; **still annotate**) | Optional on spawn; primarily **mod Refresh** on that vehicle |
+| `VehicleIdentity` | `0x00001102` | **G** | — | Plate / serial / convoy id (vanilla never changes per vehicle) | **No first-party observer** — mod / rare Refresh via **global** `RefreshGroup(VehicleIdentity)` |
 | `VehicleConsist` | `0x00001103` | E | Controller vehicle | `LayoutElement` / car number | Consist composition; domain = `Controller` lead when present |
 | `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | Vehicle’s transport line | **`CurrentRoute` mutation** on the vehicle (add/remove/change) |
 

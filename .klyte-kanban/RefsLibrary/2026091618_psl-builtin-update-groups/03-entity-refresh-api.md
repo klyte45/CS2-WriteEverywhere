@@ -37,7 +37,8 @@ Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observ
 |-----------------|-------|-----------------|
 | `RouteNumber` / `RouteWaypoints` / `RouteColor` | **G** | — (global) |
 | `RouteDestination` | **E** | Consist **lead** + every other `LayoutElement.m_Vehicle` (skip lead in the buffer) |
-| `VehicleTarget` / `VehicleIdentity` | **E** | Vehicle |
+| `VehicleTarget` | **E** | Vehicle |
+| `VehicleIdentity` | **G** | — (global Refresh; never per-vehicle) |
 | `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present |
 | `BuildingAddress` | **G** | — |
 | `BuildingMainRenter` | **E** | Building |

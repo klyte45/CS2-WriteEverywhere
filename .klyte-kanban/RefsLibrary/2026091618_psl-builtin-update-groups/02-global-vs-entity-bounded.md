@@ -24,7 +24,7 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 | `0x1003` | `RouteDestination` | **E** | **Vehicle** (lead + composition cars) | `Target` on the vehicle; fan-out via `LayoutElement` (skip controller row); topology may also **global**-enqueue |
 | `0x1004` | `RouteColor` | **G** | — | `ColorUpdated` / rare recolor |
 | `0x1101` | `VehicleTarget` | **E** | **Vehicle** | `Target` on the vehicle |
-| `0x1102` | `VehicleIdentity` | **E** | **Vehicle** | Weak automatic; primarily mod Refresh on that vehicle |
+| `0x1102` | `VehicleIdentity` | **G** | — | Never changes individually; mod Refresh → global `RefreshGroup(VehicleIdentity)` |
 | `0x1103` | `VehicleConsist` | **E** | **Controller** lead | `LayoutElement` / consist on lead |
 | `0x1104` | `VehicleAssignedLine` | **E** | **Vehicle** (Controller lead) | **`CurrentRoute` mutation** on the vehicle (not Route entity) |
 | `0x1201` | `BuildingAddress` | **G** | — | Road / aggregate / numbering — **not** discoverable on the building itself |
@@ -40,11 +40,11 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 
 ### Real-E shortlist
 
-`RouteDestination` (vehicle), `VehicleTarget`, `VehicleIdentity`, `VehicleConsist`, `VehicleAssignedLine`, `BuildingMainRenter`, `RoadNodeExtraData`, `RoadAggregation`, `AttachedParentNet`, `EntityDisplayName`, `MeshColorChannels`.
+`RouteDestination` (vehicle), `VehicleTarget`, `VehicleConsist`, `VehicleAssignedLine`, `BuildingMainRenter`, `RoadNodeExtraData`, `RoadAggregation`, `AttachedParentNet`, `EntityDisplayName`, `MeshColorChannels`.
 
 ### Mis-scoped under old “whole feature E” (fix to G)
 
-`RouteNumber`, `RouteWaypoints`, `RouteColor`, `BuildingAddress`, `CompanyTradeCost` (global slow band).
+`RouteNumber`, `RouteWaypoints`, `RouteColor`, `BuildingAddress`, `CompanyTradeCost` (global slow band), `VehicleIdentity`.
 
 ## When to use which
 
@@ -107,7 +107,7 @@ Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** 
 | `0x04` Module | G | Global |
 | `0x05` Simulation | G | Global (`SimulationFrame`) |
 | `0x10` Route | **Mixed** | G for number / waypoints / color; E vehicle for `RouteDestination` |
-| `0x11` Vehicle | **E** | Entity (vehicle / controller lead); signal on vehicle |
+| `0x11` Vehicle | **Mixed** | E for Target / Consist / AssignedLine; **G** `VehicleIdentity` |
 | `0x12` Building | **Mixed** | G `BuildingAddress`; E `BuildingMainRenter` |
 | `0x13` Company | **G** | Global `CompanyTradeCost` (**interval 1024**) |
 | `0x14` RoadNet | **E** | Entity (node / edge / parent net) |

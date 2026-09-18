@@ -11,7 +11,7 @@
 | Enum | Id | Scope | Domain subject at thaw | Builtins ([05](../05-formula-to-groups.md)) |
 |------|-----|-------|------------------------|-----------------------------------------------|
 | `VehicleTarget` | `0x00001101` | E | **Vehicle** | `GetTargetDestinationStatic`, `GetTargetDestinationDynamic` (+ often `EntityDisplayName` / `GameLocale`) |
-| `VehicleIdentity` | `0x00001102` | E | **Vehicle** (convoy plate uses controller for seed) | `GetVehiclePlate*`, `GetSerialNumber`, `GetConvoyId` |
+| `VehicleIdentity` | `0x00001102` | **G** | — | `GetVehiclePlate*`, `GetSerialNumber`, `GetConvoyId` |
 | `VehicleConsist` | `0x00001103` | E | **Controller** vehicle | `GetRawCarNumber`, `GetConvoyId` |
 | `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | `CurrentRoute` add/remove/change on that vehicle |
 
@@ -275,7 +275,7 @@ Mirror pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter<…>(phase)` in 
 |-------|----------|
 | E rule | Signal on the **vehicle** itself — [02](../02-global-vs-entity-bounded.md) |
 | VehicleTarget | Target change detection with **vehicle** subject |
-| VehicleIdentity | **Mod RefreshGroup** on vehicle — no first-party observer required |
+| VehicleIdentity | **G** — mod **global** `RefreshGroup(VehicleIdentity)` only; never changes individually |
 | VehicleConsist | Controller-lead domain; Created/teardown of layout |
 | VehicleAssignedLine | **E** via **`CurrentRoute`** on vehicle (Controller lead) — not Route subject |
 | Line renumber display | Global `RouteNumber` (0x10) |

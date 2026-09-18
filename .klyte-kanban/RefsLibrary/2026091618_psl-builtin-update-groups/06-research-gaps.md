@@ -26,9 +26,9 @@ Options:
 
 **Need:** product call — is a frozen clock layout a real author goal?
 
-### 3. VehicleIdentity / usually-static domains — **settled**
+### 3. VehicleIdentity / usually-static domains — **settled (G)**
 
-Vanilla plate/serial (and LHT) may rarely change, but formulae **still** use domain groups (`VehicleIdentity`, `CityLeftHandTraffic`, route destination, …). Other mods can make them dynamic and call Refresh. First-party observers may be optional/cheap. Pure transforms use `NeverUpdating` instead — [04](04-group-catalog.md).
+`VehicleIdentity` is **catalog G**: never changes individually. Formulae still annotate the id; mods that rewrite plates call **global** Refresh. LHT stays global `CityLeftHandTraffic`. Pure transforms use `NeverUpdating` — [04](04-group-catalog.md).
 
 ### 4. RouteColor without a builtin formula
 
