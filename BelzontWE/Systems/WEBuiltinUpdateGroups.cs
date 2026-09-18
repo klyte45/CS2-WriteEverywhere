@@ -120,9 +120,9 @@ namespace BelzontWE
         /// <summary>Main renter (Renter buffer [0]).</summary>
         BuildingMainRenter = 0x00001202u,
 
-        // --- Feature 0x13 — Company / renter (entity-bounded) ---
+        // --- Feature 0x13 — Company / renter (global; slow band) ---
 
-        /// <summary>Company TradeCost buffer slots.</summary>
+        /// <summary>Company TradeCost buffer slots — global thaw on a slow sim band (~1024).</summary>
         CompanyTradeCost = 0x00001301u,
 
         // --- Feature 0x14 — Road / net (entity-bounded) ---

@@ -1,19 +1,19 @@
-# Feature `0x13` — Company / trade cost (prefer SimulationFrame)
+# Feature `0x13` — Company / trade cost (global band 1024)
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [00-README](00-README.md). Docs only.*
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x13` Company / renter trade cost |
-| Scope | **G*** (prefer `SimulationFrame`) — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject | N/A for primary path |
+| Scope | **G** — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
+| Domain subject | N/A (layout-owner thaw unused for G) |
 | Formulae | `WERenterFn.GetTradeCost*` — [05](../05-formula-to-groups.md) |
 | Future board task | `FNMAP-obs-0x13` |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
-**Scope lock (2026-09-17):** Buffer is on the company, but city-scale E ChangeFilter is the wrong cost model. Prefer **`SimulationFrame`** (and/or global `CompanyTradeCost` Refresh). Keep the id for membership / rare mod use.
+**Scope lock (2026-09-17):** Keep **`CompanyTradeCost`** as its own global group. Primary observer: `GetUpdateInterval` **1024** → `EnqueueExact(CompanyTradeCost)` on `GameSimulation` (pause early-out like SimulationFrame). Do **not** fold into `SimulationFrame`. Avoid city-wide E ChangeFilter as the primary path.
 
-**Update interval:** Use feature `0x05` `SimulationFrame` band — not a dedicated TradeCost ChangeFilter.
+**Update interval:** **1024** (power-of-2; display-tolerant prices).
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Enum | Id | Scope | Formulae | What changes |
 |------|-----|-------|----------|--------------|
-| `CompanyTradeCost` | `0x00001301` | **G*** | `GetTradeCost*` | Trade cost slots — live via `SimulationFrame` |
+| `CompanyTradeCost` | `0x00001301` | **G** | `GetTradeCost*` | Trade cost slots — global thaw every **1024** sim ticks |
 
 `0x00001300` reserved (feature base).
 
@@ -31,9 +31,10 @@
 
 | Approach | Verdict |
 |----------|---------|
-| **Pair formulae with `SimulationFrame`** | **Preferred** |
-| **Global `RefreshGroup(CompanyTradeCost)`** | Optional rare path |
-| **ChangeFilter + entity Enqueue over all TradeCost** | **Avoid** |
+| **Global band observer `CompanyTradeCost` @ 1024** | **Preferred** |
+| **Fold into `SimulationFrame`** | **Do not** — keep a dedicated id / slower cadence |
+| **Global `RefreshGroup(CompanyTradeCost)`** | Optional rare / mod path |
+| **ChangeFilter + entity Enqueue over all TradeCost** | **Avoid** as primary |
 | **Harmony on `EconomyUtils.SetTradeCost`** | **Avoid** (Burst) |
 
 Building ↔ company occupancy remains `BuildingMainRenter` (`0x12`).
@@ -52,7 +53,7 @@ Building ↔ company occupancy remains `BuildingMainRenter` (`0x12`).
 - Reads `DynamicBuffer<TradeCost>` on `reference` (typically the company from `WEBuildingFn.GetBuildingMainRenter`).
 - Index helpers use **buffer slot**, while vanilla `EconomyUtils.GetTradeCost` / `SetTradeCost` key by **`Resource`**. New `costs.Add` can shift slot indices → Refresh on any buffer mutate (including Add) is required for `GetTradeCost0`…`4`.
 
-Domain at freeze: the **entity holding `TradeCost`** passed into `WERenterFn` (catalog / [03](../03-entity-refresh-api.md): company / renter).
+Domain at freeze: **none** for this G id. Formulae keep `RequiredUpdateGroups = CompanyTradeCost`; observer thaws globally on the 1024 band.
 
 ---
 
@@ -192,7 +193,7 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 | Task | Why |
 |------|-----|
-| **FNMAP-03** | Entity-scoped `EnqueueExact` / bridge overloads + domain buffer |
+| **FNMAP-03** | Entity Refresh API (layout-owner thaw); not required for this G band |
 | FNMAP-01 | Enum / register `CompanyTradeCost = 0x00001301` |
 | (optional) FNMAP-obs-0x12 | Shared building→renter binding patterns; not a hard blocker |
 
@@ -204,9 +205,10 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 | Topic | Decision |
 |-------|----------|
-| E vs G | Buffer-on-company is **not** enough to justify city-wide E observe — [02](../02-global-vs-entity-bounded.md) |
-| Primary path | Annotate / thaw via **`SimulationFrame`** (global) |
+| E vs G | **G** — keep dedicated id; not city-wide E observe |
+| Primary path | Global observer **`CompanyTradeCost` @ interval 1024** |
+| Fold into `SimulationFrame` | **No** — slower dedicated band |
 | Dedicated ChangeFilter E observer | **Do not ship** as primary |
-| Mod Refresh | Optional `RefreshGroup(CompanyTradeCost)` global or rare targeted use |
+| Mod Refresh | Optional `RefreshGroup(CompanyTradeCost)` |
 
 ---

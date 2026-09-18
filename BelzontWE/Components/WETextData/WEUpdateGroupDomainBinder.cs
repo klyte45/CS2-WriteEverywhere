@@ -2,9 +2,10 @@ namespace BelzontWE
 {
     /// <summary>
     /// Catalog scope helpers for WE builtin update groups.
-    /// Features <c>0x11</c>…<c>0x15</c> are entity-bounded. Feature <c>0x10</c> is mixed:
-    /// only <see cref="WEBuiltinUpdateGroups.RouteDestination"/> is E;
-    /// <c>RouteNumber</c> / <c>RouteWaypoints</c> / <c>RouteColor</c> are global.
+    /// Mixed bands: <c>0x10</c> (only <see cref="WEBuiltinUpdateGroups.RouteDestination"/> is E),
+    /// <c>0x12</c> (only <see cref="WEBuiltinUpdateGroups.BuildingMainRenter"/> is E),
+    /// <c>0x13</c> (all G — slow global band for <see cref="WEBuiltinUpdateGroups.CompanyTradeCost"/>).
+    /// Features <c>0x11</c>, <c>0x14</c>, <c>0x15</c> are entity-bounded.
     /// Entity thaw matches <see cref="WETextDataMain.TargetEntity"/> (layout owner), not a domain buffer.
     /// </summary>
     public static class WEUpdateGroupDomainBinder
@@ -12,11 +13,18 @@ namespace BelzontWE
         public static bool IsEntityScoped(uint groupId)
         {
             var feature = (groupId >> 8) & 0xFFu;
-            if (feature is < 0x10u or > 0x15u) return false;
-            // 0x10: only RouteDestination (event 0x03) is entity-scoped.
-            if (feature == 0x10u)
-                return (groupId & 0xFFu) == 0x03u;
-            return true;
+            var eventId = groupId & 0xFFu;
+            return feature switch
+            {
+                // 0x10: only RouteDestination (event 0x03).
+                0x10u => eventId == 0x03u,
+                // 0x12: only BuildingMainRenter (event 0x02); BuildingAddress is G.
+                0x12u => eventId == 0x02u,
+                // 0x13: CompanyTradeCost is global (slow band observer).
+                0x13u => false,
+                0x11u or 0x14u or 0x15u => true,
+                _ => false,
+            };
         }
 
         public static bool IsGlobalScoped(uint groupId) => !IsEntityScoped(groupId);

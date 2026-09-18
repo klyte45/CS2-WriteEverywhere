@@ -42,6 +42,7 @@ Entity observer FNMAP-obs-0x13 CompanyTradeCost. Hard depends FNMAP-03. Settled:
 
 1. Avoid Harmony on EconomyUtils.SetTradeCost (Burst)
 2. Soft related BuildingMainRenter 0x12
+3. Primary path locked: global CompanyTradeCost observer GetUpdateInterval 1024 (EnqueueExact), not SimulationFrame and not city-wide E ChangeFilter.
 
 ---
 

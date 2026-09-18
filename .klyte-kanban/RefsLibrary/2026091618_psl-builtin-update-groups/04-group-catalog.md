@@ -120,13 +120,11 @@ Displayed line **number** string also depends on global `RouteNumber` when the r
 
 ---
 
-## Feature `0x13` — Company / renter (prefer global sim band)
+## Feature `0x13` — Company / renter (global slow band)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `CompanyTradeCost` | `0x00001301` | **G*** | — | Trade cost buffer slots | Prefer **`SimulationFrame`** (or global Refresh). Per-company ChangeFilter over thousands of buffers is the wrong cost model even though the buffer lives on the company. |
-
-\*Keep the id for membership / mod Refresh; do not ship a city-wide E observer as the primary path.
+| `CompanyTradeCost` | `0x00001301` | **G** | — | Trade cost buffer slots | Global observer: `GetUpdateInterval` **1024** → `EnqueueExact(CompanyTradeCost)`. Keep the id (do not fold into `SimulationFrame`). Avoid city-wide E ChangeFilter. |
 
 ---
 

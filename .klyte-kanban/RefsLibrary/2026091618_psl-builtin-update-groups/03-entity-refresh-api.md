@@ -4,7 +4,7 @@
 
 ## Rule for E vs G
 
-See [02-global-vs-entity-bounded.md](02-global-vs-entity-bounded.md): **E** only when the **signal lives on the subject entity**. Derivative graphs (road→address, ConnectedRoute→line, city-scale trade costs) are **G** (or `SimulationFrame`).
+See [02-global-vs-entity-bounded.md](02-global-vs-entity-bounded.md): **E** only when the **signal lives on the subject entity**. Derivative graphs (road→address, ConnectedRoute→line) are **G**. Trade costs use dedicated global **`CompanyTradeCost`** at interval **1024** (not `SimulationFrame`).
 
 ## APIs
 
@@ -41,7 +41,7 @@ Freeze only enables `WEFormulaeFrozen` when `WEUpdateGroup` is non-empty. Observ
 | `VehicleConsist` / `VehicleAssignedLine` | **E** | **Controller** lead when present |
 | `BuildingAddress` | **G** | — |
 | `BuildingMainRenter` | **E** | Building |
-| `CompanyTradeCost` | **G*** | Prefer `SimulationFrame` |
+| `CompanyTradeCost` | **G** | Global band **1024** (`EnqueueExact(CompanyTradeCost)`) — not `SimulationFrame` |
 | `RoadNodeExtraData` | **E** | Net node |
 | `RoadAggregation` | **E** | Edge / net with `Aggregated` |
 | `AttachedParentNet` | **E** | Parent edge |

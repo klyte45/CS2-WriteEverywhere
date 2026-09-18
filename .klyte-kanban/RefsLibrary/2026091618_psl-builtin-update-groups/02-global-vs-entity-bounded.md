@@ -29,22 +29,22 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 | `0x1104` | `VehicleAssignedLine` | **E** | **Vehicle** (Controller lead) | **`CurrentRoute` mutation** on the vehicle (not Route entity) |
 | `0x1201` | `BuildingAddress` | **G** | — | Road / aggregate / numbering — **not** discoverable on the building itself |
 | `0x1202` | `BuildingMainRenter` | **E** | **Building** | `Renter` buffer on the building |
-| `0x1301` | `CompanyTradeCost` | **G*** | — | Buffer is on company, but city-scale observe is wrong tool → prefer **`SimulationFrame`** (or global Refresh); not a long-lived E observer |
+| `0x1301` | `CompanyTradeCost` | **G** | — | Own slow global band (**`GetUpdateInterval` 1024**); keep the id — do **not** fold into `SimulationFrame` |
 | `0x1401` | `RoadNodeExtraData` | **E** | **Net node** | WE node cache rebuild for that node |
 | `0x1402` | `RoadAggregation` | **E** | **Edge / net** | `Aggregated` on that entity |
 | `0x1403` | `AttachedParentNet` | **E** | **Parent edge** | Curve / composition / attach on that net; LHT stays global `CityLeftHandTraffic` |
 | `0x1501` | `EntityDisplayName` | **E** | **Named entity** | `SetCustomName` on that entity; locale → global `GameLocale` |
 | `0x1502` | `MeshColorChannels` | **E** | **Meshed entity** | `MeshColor` / custom color on that entity |
 
-\*Prefer pairing formulae with `SimulationFrame` rather than a dedicated heavy ChangeFilter over all `TradeCost` buffers.
+\*Trade costs use dedicated global `CompanyTradeCost` at interval **1024**, not `SimulationFrame`.
 
 ### Real-E shortlist
 
 `RouteDestination` (vehicle), `VehicleTarget`, `VehicleIdentity`, `VehicleConsist`, `VehicleAssignedLine`, `BuildingMainRenter`, `RoadNodeExtraData`, `RoadAggregation`, `AttachedParentNet`, `EntityDisplayName`, `MeshColorChannels`.
 
-### Mis-scoped under old “whole feature E” (fix to G / SimulationFrame)
+### Mis-scoped under old “whole feature E” (fix to G)
 
-`RouteNumber`, `RouteWaypoints`, `RouteColor`, `BuildingAddress`, `CompanyTradeCost` (practically).
+`RouteNumber`, `RouteWaypoints`, `RouteColor`, `BuildingAddress`, `CompanyTradeCost` (global slow band).
 
 ## When to use which
 
@@ -57,7 +57,7 @@ Membership stays on the WE text node’s `WEUpdateGroup` buffer. Kind is a **pro
 | Dynamic destination while simulating | Entity `VehicleTarget` / `RouteDestination` **plus** global `SimulationFrame` |
 | Building house number / road name from agg | Global `BuildingAddress` (derivative) |
 | Building main renter slot | Entity `BuildingMainRenter` + **subject = building** |
-| Trade costs live display | Global `SimulationFrame` (avoid E ChangeFilter city-wide) |
+| Trade costs live display | Global `CompanyTradeCost` observer (**interval 1024**) |
 | Author edits layout vars / instance count | **No RefreshGroup** — editor dirty / ForceReload / natural re-eval |
 
 ## Subject vs layout owner
@@ -73,7 +73,7 @@ Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** 
 | `WERouteFn.GetTransportLineNumber` | (any) | **G** `RouteNumber` (no entity subject) |
 | `WEBuildingFn` address | Building | **G** `BuildingAddress` |
 | `WEBuildingFn` main renter | Building | **Building** |
-| `WERenterFn` trade cost | Company / building | Prefer **G** `SimulationFrame` |
+| `WERenterFn` trade cost | Company / building | **G** `CompanyTradeCost` (band 1024) |
 | `WERoadFn.*` | Prop / net | Node / edge / aggregate — see [04](04-group-catalog.md) |
 | `WEUtitlitiesFn.GetEntityName` | Named entity | That entity |
 | Globals (`WECalendarFn`, `WEEffectsFn`, …) | Often ignored | N/A — use global Refresh |
@@ -109,6 +109,6 @@ Entity-bounded Refresh passes the **signal-bearing** subject. Thaw does **not** 
 | `0x10` Route | **Mixed** | G for number / waypoints / color; E vehicle for `RouteDestination` |
 | `0x11` Vehicle | **E** | Entity (vehicle / controller lead); signal on vehicle |
 | `0x12` Building | **Mixed** | G `BuildingAddress`; E `BuildingMainRenter` |
-| `0x13` Company | **G*** | Prefer `SimulationFrame` / global — not E observer |
+| `0x13` Company | **G** | Global `CompanyTradeCost` (**interval 1024**) |
 | `0x14` RoadNet | **E** | Entity (node / edge / parent net) |
 | `0x15` NamedMesh | **E** | Entity (named / meshed object) |

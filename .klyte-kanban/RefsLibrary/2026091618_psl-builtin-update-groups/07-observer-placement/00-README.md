@@ -19,7 +19,7 @@ For each **feature family** in [04-group-catalog.md](../04-group-catalog.md), re
 | [feature-0x10-route.md](feature-0x10-route.md) | Route (**mixed** G/E) |
 | [feature-0x11-vehicle.md](feature-0x11-vehicle.md) | Vehicle (E — signal on vehicle) |
 | [feature-0x12-building.md](feature-0x12-building.md) | Building (**mixed** — Address G, MainRenter E) |
-| [feature-0x13-company.md](feature-0x13-company.md) | Company / trade cost (prefer **SimulationFrame**) |
+| [feature-0x13-company.md](feature-0x13-company.md) | Company / trade cost (**G** band **1024**) |
 | [feature-0x14-road-net.md](feature-0x14-road-net.md) | Road / net (E) |
 | [feature-0x15-named-mesh.md](feature-0x15-named-mesh.md) | Named entity / mesh color (E) |
 
@@ -55,8 +55,7 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 | `0x11` | VehicleIdentity | **N/A** — mod Refresh only | |
 | `0x11` | Consist Created/teardown | **1** (special) if tag-based | One-frame tags |
 | `0x12` | Building event drain | **1** (special) | `Event` lifetime |
-| `0x13` | CompanyTradeCost ChangeFilter | **16** | Matches economy writer cadence; **EndFrame** phase |
-| `0x13` | Company domain gate fallback | **128** (optional GLOBAL) | Only if domain-intersect at thaw is too complex |
+| `0x13` | CompanyTradeCost | **1024** | Dedicated global band; display-tolerant prices; **not** SimulationFrame |
 | `0x14` | Agg / parent Updated queries | **1** (special) | One-frame `Updated`/`Created` |
 | `0x14` | RoadNodeExtraData | **N/A** (inline ModEnd rebuild + 2B erase) | |
 | `0x15` | MeshColor Updated/Event | **1** (special) | One-frame tags |
