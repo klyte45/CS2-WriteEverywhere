@@ -4,15 +4,15 @@
 
 **Future board:** `FNMAP-obs-0x14` (depends **FNMAP-03**).
 
-**E hook lock (2026-09-18):** **No ECS observer** for any `0x14` id. Prefer Harmony on mutate setters **or** inline `EnqueueExact` in owned write paths ([02](../02-global-vs-entity-bounded.md)).
+**E hook lock (2026-09-18; flex):** Inline for `RoadNodeExtraData`; EntityQuery observers OK for `RoadAggregation` / `AttachedParentNet` ([02](../02-global-vs-entity-bounded.md)).
 
 | Id | Hook |
 |----|------|
 | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
-| `RoadAggregation` | Harmony / write-path when `Aggregated` membership changes |
-| `AttachedParentNet` | Harmony / write-path when `Attached` / parent curve·composition changes |
+| `RoadAggregation` | EntityQuery after `AggregateSystem` (Mod2B); expand aggregate → member edges |
+| `AttachedParentNet` | EntityQuery after `CompositionSelectSystem` (Mod3) + `GeometrySystem` (Mod4) |
 
-**Update interval:** all **N/A** (no observer). See [interval policy](00-README.md).
+**Update interval:** **1** for EntityQuery observers (one-frame tags). Inline N/A. See [interval policy](00-README.md).
 
 **Scope:** All three events are **E** — `EnqueueExact(Entity subject, …)` / bridge `RefreshGroup(Entity subject, …)` from [03-entity-refresh-api.md](../03-entity-refresh-api.md). Do not city-wide Refresh these ids.
 

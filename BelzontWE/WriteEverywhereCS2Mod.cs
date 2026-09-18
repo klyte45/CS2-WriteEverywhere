@@ -12,6 +12,7 @@ using Colossal.PSI.PdxSdk;
 using Game;
 using Game.Buildings;
 using Game.Modding;
+using Game.Net;
 using Game.Rendering;
 using Game.Routes;
 using Game.SceneFlow;
@@ -78,8 +79,15 @@ namespace BelzontWE
             // │  Phase: Modification1 (ordered)                                          │
             // │    WECityLiveStatsObserverSystem → after CitySystem; pop/money/XP (64)  │
             // │                                                                          │
+            // │  Phase: Modification2B (ordered)                                         │
+            // │    WERoadAggregationObserverSystem → after AggregateSystem (1)          │
+            // │                                                                          │
+            // │  Phase: Modification3 (ordered)                                          │
+            // │    WEAttachedParentNetObserverSystem → after CompositionSelectSystem   │
+            // │                                                                          │
             // │  Phase: Modification4 (ordered)                                          │
             // │    WERouteNumberObserverSystem → after Routes.InitializeSystem (Created)│
+            // │    WEAttachedParentNetObserverSystem → after GeometrySystem (curve)    │
             // │                                                                          │
             // │  Phase: Modification4B (ordered)                                         │
             // │    WEBuildingAddressObserverSystem → after RoadConnectionSystem (1)     │
@@ -92,7 +100,11 @@ namespace BelzontWE
             // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
             // │                                                                          │
             // │  Self-registered (Modification2B via BelzontBasicSystem):                │
+            // │    WENodeExtraDataUpdater2B → erase + EnqueueExact RoadNodeExtraData    │
             // │    WEGamePropSpawnSystem  → reads WETemplateManager; spawns game props   │
+            // │                                                                          │
+            // │  Self-registered (ModificationEnd via BelzontBasicSystem):               │
+            // │    WENodeExtraDataUpdater → rebuild + EnqueueExact RoadNodeExtraData    │
             // │                                                                          │
             // │  Self-registered (EndFrame via BelzontBasicSystem):                      │
             // │    WERendererSystem       → reads WEPreCullingSystem, WEWorldPicker*     │
@@ -141,8 +153,14 @@ namespace BelzontWE
             // FNMAP-obs-0x03: live city stats (pop/money/XP); config via Harmony ApplyOptions / SetCityName.
             updateSystem.UpdateAfter<WECityLiveStatsObserverSystem, CitySystem>(SystemUpdatePhase.Modification1);
 
+            // FNMAP-obs-0x14: RoadAggregation — edges after AggregateSystem (interval 1).
+            updateSystem.UpdateAfter<WERoadAggregationObserverSystem, AggregateSystem>(SystemUpdatePhase.Modification2B);
+            // FNMAP-obs-0x14: AttachedParentNet — composition path (Mod3) + curve path (Mod4).
+            updateSystem.UpdateAfter<WEAttachedParentNetObserverSystem, CompositionSelectSystem>(SystemUpdatePhase.Modification3);
+
             // FNMAP-obs-0x10: RouteNumber — global on Created; VehicleAssignedLine is CurrentRoute (0x11).
             updateSystem.UpdateAfter<WERouteNumberObserverSystem, Game.Routes.InitializeSystem>(SystemUpdatePhase.Modification4);
+            updateSystem.UpdateAfter<WEAttachedParentNetObserverSystem, Game.Net.GeometrySystem>(SystemUpdatePhase.Modification4);
             // FNMAP-obs-0x12: BuildingAddress G — RoadConnectionUpdated + Aggregate→ConnectedBuilding (interval 1).
             updateSystem.UpdateAfter<WEBuildingAddressObserverSystem, RoadConnectionSystem>(SystemUpdatePhase.Modification4B);
             // FNMAP-obs-0x10: RouteWaypoints + RouteDestination global on topology change.

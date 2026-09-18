@@ -81,6 +81,7 @@ namespace BelzontWE
             }
             if (!m_toBeCalculatedQuery.IsEmpty)
             {
+                var rebuiltNodes = m_toBeCalculatedQuery.ToEntityArray(Allocator.Temp);
                 new NodeCacheCalculation
                 {
                     m_CommandBuffer = Barrier.CreateCommandBuffer().AsParallelWriter(),
@@ -89,6 +90,14 @@ namespace BelzontWE
                     m_curveLookup = GetComponentLookup<Curve>(true),
                     m_edgeLookup = GetComponentLookup<Edge>(true)
                 }.ScheduleParallel(m_toBeCalculatedQuery, Dependency).Complete();
+
+                var ug = WEUpdateGroupSystem.Instance;
+                if (ug != null)
+                {
+                    for (int i = 0; i < rebuiltNodes.Length; i++)
+                        ug.EnqueueExact(rebuiltNodes[i], (uint)WEBuiltinUpdateGroups.RoadNodeExtraData);
+                }
+                rebuiltNodes.Dispose();
             }
         }
 #if BURST

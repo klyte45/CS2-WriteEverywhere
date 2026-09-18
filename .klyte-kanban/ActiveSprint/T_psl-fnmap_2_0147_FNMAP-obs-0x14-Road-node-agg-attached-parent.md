@@ -1,3 +1,4 @@
+**End time:** 2026-09-18 00:56 -0300
 **Start time:** 2026-09-18 00:54 -0300
 # [0147] FNMAP-obs-0x14-Road-node-agg-attached-parent
 
@@ -31,11 +32,11 @@ E Refresh FNMAP-obs-0x14 Road/net. E flex: EntityQuery observers OK. RoadNodeExt
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] RoadNodeExtraData: EnqueueExact(node) on WENodeExtraDataUpdater rebuild and on 2B erase
-- [ ] RoadAggregation: Modification2B observer after AggregateSystem; expand aggregate Updated → member edges; Harmony only if playtest misses
-- [ ] AttachedParentNet: Mod3 after CompositionSelectSystem + Mod4 after GeometrySystem; subject = parent edge; LHT not folded in
-- [ ] Interval 1 special for Updated/Created queries with empty early-out
-- [ ] Compile succeeds after user builds solution
+- [x] RoadNodeExtraData: EnqueueExact(node) on WENodeExtraDataUpdater rebuild and on 2B erase
+- [x] RoadAggregation: Modification2B observer after AggregateSystem; expand aggregate Updated → member edges; Harmony only if playtest misses
+- [x] AttachedParentNet: Mod3 after CompositionSelectSystem + Mod4 after GeometrySystem; subject = parent edge; LHT not folded in
+- [x] Interval 1 special for Updated/Created queries with empty early-out
+- [x] Compile succeeds after user builds solution
 
 ---
 
@@ -45,6 +46,7 @@ E Refresh FNMAP-obs-0x14 Road/net. E flex: EntityQuery observers OK. RoadNodeExt
 2. Building fan-out remains in FNMAP-obs-0x12 (duplicate)
 3. E hook lock: inline for RoadNodeExtraData; Harmony/write-path for Aggregation and AttachedParentNet — no Updated-query observers.
 4. Shipped: RoadNodeExtraData inline rebuild+2B erase; WERoadAggregationObserverSystem after AggregateSystem; WEAttachedParentNetObserverSystem Mod3+Mod4. RequireAnyForUpdate. Stop for compile/playtest validation.
+5. Validated. Closing with autoCommit whole-repo + RefsLibrary.
 
 ---
 

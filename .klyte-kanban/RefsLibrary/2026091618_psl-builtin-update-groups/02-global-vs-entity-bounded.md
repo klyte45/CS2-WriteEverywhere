@@ -30,8 +30,8 @@ Implement each remaining E Refresh as **one** of:
 | `0x1104` | `VehicleAssignedLine` | EntityQuery `CurrentRoute` Created/Updated + **`WEPreviousCurrentRoute`** (incl. abandon) |
 | `0x1202` | `BuildingMainRenter` | EntityQuery `Event`+`RentersUpdated` (`m_Property`); previous-renter only if Updated-noisy fallback |
 | `0x1401` | `RoadNodeExtraData` | **Inline** in `WENodeExtraDataUpdater` rebuild + `WENodeExtraDataUpdater2B` erase |
-| `0x1402` | `RoadAggregation` | EntityQuery / Harmony on `Aggregated` — consider previous aggregate entity if Updated-noisy |
-| `0x1403` | `AttachedParentNet` | EntityQuery / Harmony — consider previous `Attached.m_Parent` if Updated-noisy |
+| `0x1402` | `RoadAggregation` | EntityQuery after `AggregateSystem`; expand `AggregateElement` → member edges |
+| `0x1403` | `AttachedParentNet` | EntityQuery Composition/Curve+Updated on parent edge; consider previous `Attached.m_Parent` if retarget-noisy |
 | `0x1501` | `EntityDisplayName` | Harmony on `NameSystem.SetCustomName` |
 | `0x1502` | `MeshColorChannels` | Harmony / writer postfix, or EntityQuery + channel hash if Updated-noisy |
 

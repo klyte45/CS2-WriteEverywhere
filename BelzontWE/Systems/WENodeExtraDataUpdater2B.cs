@@ -1,11 +1,12 @@
 using Belzont.Interfaces;
+using Game;
 using Game.Common;
 using Game.Net;
+using Game.Tools;
 using Unity.Burst.Intrinsics;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
-using Game;
-using Game.Tools;
 using static BelzontWE.WENodeExtraDataUpdater;
 
 #if BURST
@@ -48,15 +49,39 @@ namespace BelzontWE
         {
             if (!m_ModifiedQuery.IsEmpty)
             {
-                new NodeCacheEraserFromDeletedAggregated
+                var erasedNodes = new NativeParallelHashSet<Entity>(128, Allocator.TempJob);
+                try
                 {
-                    m_CommandBuffer = Barrier.CreateCommandBuffer().AsParallelWriter(),
-                    m_EntityTypeHandle = GetEntityTypeHandle(),
-                    m_aggregateElementLkp = GetBufferLookup<AggregateElement>(true),
-                    m_EdgeLookup = GetComponentLookup<Edge>(true),
-                    m_DeletedLookup = GetComponentLookup<Deleted>(true),
-                    m_aggregatedLkp = GetComponentLookup<Aggregated>(true)
-                }.ScheduleParallel(m_ModifiedQuery, Dependency).Complete();
+                    new NodeCacheEraserFromDeletedAggregated
+                    {
+                        m_CommandBuffer = Barrier.CreateCommandBuffer().AsParallelWriter(),
+                        m_EntityTypeHandle = GetEntityTypeHandle(),
+                        m_aggregateElementLkp = GetBufferLookup<AggregateElement>(true),
+                        m_EdgeLookup = GetComponentLookup<Edge>(true),
+                        m_DeletedLookup = GetComponentLookup<Deleted>(true),
+                        m_aggregatedLkp = GetComponentLookup<Aggregated>(true),
+                        m_erasedNodes = erasedNodes.AsParallelWriter(),
+                    }.ScheduleParallel(m_ModifiedQuery, Dependency).Complete();
+
+                    var ug = WEUpdateGroupSystem.Instance;
+                    if (ug != null && !erasedNodes.IsEmpty)
+                    {
+                        var nodes = erasedNodes.ToNativeArray(Allocator.Temp);
+                        try
+                        {
+                            for (int i = 0; i < nodes.Length; i++)
+                                ug.EnqueueExact(nodes[i], (uint)WEBuiltinUpdateGroups.RoadNodeExtraData);
+                        }
+                        finally
+                        {
+                            nodes.Dispose();
+                        }
+                    }
+                }
+                finally
+                {
+                    erasedNodes.Dispose();
+                }
             }
         }
 
@@ -71,6 +96,7 @@ namespace BelzontWE
             public ComponentLookup<Aggregated> m_aggregatedLkp;
             public ComponentLookup<Edge> m_EdgeLookup;
             public ComponentLookup<Deleted> m_DeletedLookup;
+            public NativeParallelHashSet<Entity>.ParallelWriter m_erasedNodes;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
@@ -90,11 +116,12 @@ namespace BelzontWE
                             if (edge.m_End != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_End))
                             {
                                 m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_End);
-
+                                m_erasedNodes.Add(edge.m_End);
                             }
                             if (edge.m_Start != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_Start))
                             {
-                                m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_End);
+                                m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_Start);
+                                m_erasedNodes.Add(edge.m_Start);
                             }
                         }
 
