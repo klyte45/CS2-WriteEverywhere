@@ -13,6 +13,7 @@ using Game;
 using Game.Modding;
 using Game.Rendering;
 using Game.SceneFlow;
+using Game.Simulation;
 using Game.UI.InGame;
 using HarmonyLib;
 using Unity.Entities;
@@ -62,6 +63,9 @@ namespace BelzontWE
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
+            // │  Phase: GameSimulation (ordered)                                         │
+            // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
+            // │                                                                          │
             // │  Phase: Cleanup                                                          │
             // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
             // │                                                                          │
@@ -93,6 +97,9 @@ namespace BelzontWE
             // FNMAP-obs-0x00: DayNight only — never EnqueueExact(NeverUpdating); no Effects ByMask(0,…).
             updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
+
+            // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
+            updateSystem.UpdateAfter<WECalendarObserverSystem, TimeSystem>(SystemUpdatePhase.GameSimulation);
 
             static void reloadAssetsWeStuff()
             {

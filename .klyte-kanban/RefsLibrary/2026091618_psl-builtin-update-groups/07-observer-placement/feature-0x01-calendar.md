@@ -1,8 +1,9 @@
 # Feature `0x01` — Calendar observer / Refresh placement
 
-**Suggested task:** `FNMAP-obs-0x01`  
-**Epic (future):** `psl-fnmap`  
-**Scope:** Docs only — no product code / Kanban in this pack.
+**Suggested task:** `FNMAP-obs-0x01` ([0138])  
+**Epic:** `psl-fnmap`
+
+**Implemented (2026-09-17):** `WECalendarObserverSystem` — interval **64**, `UpdateAfter TimeSystem` on **GameSimulation only**, minute bucket via `normalizedTime * 1440`, date key via `GetCurrentDateTime()` Y/M/D, exact enqueue on change. Culture reformat deferred to FNMAP-obs-0x02.
 
 ---
 
