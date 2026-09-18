@@ -200,14 +200,13 @@ If the formula reads TradeCost on a different entity than the geometry target, b
 
 ## Open questions
 
-**Settled (review):**
+**Settled (review — 2026-09-17 scope lock):**
 
 | Topic | Decision |
 |-------|----------|
-| OC / city in ChangeFilter query | **Include all** TradeCost holders — simpler query; accept over-enqueue |
-| Domain gate vs over-enqueue | **Prefer domain-intersect** at thaw once FNMAP-03 lands; **fallback:** if gate is too complex to hold, ship a **128-frame global** thaw pass (acts as GLOBAL safety net) |
-| Phase registration | **Single late GameSimulation / EndFrame** pass after economy Burst completes |
-| Resource-keyed builtins | **Defer v1** — document Refresh-on-Add; no new resource-keyed getters yet |
-| `StorageCompanySystem` Clear | **Verify ChangeVersion** on Clear at implement; no poll unless kcs2m/playtest shows gap |
+| E vs G | Buffer-on-company is **not** enough to justify city-wide E observe — [02](../02-global-vs-entity-bounded.md) |
+| Primary path | Annotate / thaw via **`SimulationFrame`** (global) |
+| Dedicated ChangeFilter E observer | **Do not ship** as primary |
+| Mod Refresh | Optional `RefreshGroup(CompanyTradeCost)` global or rare targeted use |
 
 ---

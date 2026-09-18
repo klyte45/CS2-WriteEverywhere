@@ -54,9 +54,8 @@ Align with [03](../03-entity-refresh-api.md) hybrid B-lite:
 
 | Group | Resolve `Domain` from geometry / eval entity `e` |
 |-------|--------------------------------------------------|
-| `VehicleTarget`, `VehicleIdentity` | `e` (vehicle / car entity passed to formula) |
-| `VehicleConsist` | `Controller.m_Controller` if present, else `e` |
-| `VehicleAssignedLine` | If `Target` on `e`: `Owner(Target.m_Target).m_Owner` when that entity has `RouteNumber`; else miss / no row |
+| `VehicleTarget`, `VehicleIdentity` | `e` (vehicle / car); optional Owner hop to vehicle |
+| `VehicleConsist`, `VehicleAssignedLine` | `Controller.m_Controller` if present, else `e` (**CurrentRoute** / `LayoutElement` on lead) |
 
 ---
 
@@ -82,7 +81,7 @@ Consist composition is mostly **spawn/despawn**, not every sim tick — cheaper 
 - **Add:** transport AI / depot when vehicle takes a route (`AddComponent(…, new CurrentRoute(route))`).
 - **Remove:** return-to-depot / abandon (`RemoveComponent<CurrentRoute>`).
 
-Builtin line number does **not** read `CurrentRoute`; it reads Target→Owner. Still: CurrentRoute add/remove often coincides with Target retarget and is a cleaner “assigned line changed” event for Refresh of **route** domain.
+Builtin line number **reads** Target→Owner → `RouteNumber` (display). **Assignment signal for E thaw** is **`CurrentRoute` on the vehicle** (consist lead) — subject = **vehicle**, not Route.
 
 ---
 
@@ -131,15 +130,14 @@ Subject = **controller** entity (`Controller.m_Controller` or self if buffer own
 
 When consist changes, Refresh `VehicleConsist` (and optionally `VehicleIdentity` for convoy id) with **controller** subject so all cars’ WE nodes bound to that controller thaw.
 
-### `VehicleAssignedLine` (`0x1104`) — route domain
+### `VehicleAssignedLine` (`0x1104`) — vehicle domain (`CurrentRoute`)
 
 | Driver | Hook | Subject |
 |--------|------|---------|
-| Vehicle retarget to different route’s waypoint | Same Target observer as `0x1101`; if `Owner(newTarget)` route ≠ previous, also enqueue `VehicleAssignedLine` | **Route** entity |
-| Line renumber | Shared with Route feature `RouteNumber` observer ([feature-0x10-route.md](feature-0x10-route.md)) | **Route** |
-| Route taken / abandoned | Optional: Harmony / system on `CurrentRoute` add/remove → resolve `m_Route`, Refresh `VehicleAssignedLine` | **Route** |
+| Route taken / abandoned / changed | WE observer: `CurrentRoute` Created / Deleted / Updated on transport vehicles | **Vehicle** (Controller lead) |
+| Displayed number string after line renumber | Global `RouteNumber` ([feature-0x10-route.md](feature-0x10-route.md)) — not this id’s entity subject | — |
 
-Do **not** use vehicle as thaw subject for this id — catalog domain is **Route** ([02](../02-global-vs-entity-bounded.md)).
+**True E:** signal is **`CurrentRoute` on the vehicle**. Domain = consist lead. Do **not** use Route as thaw subject for this id — [02](../02-global-vs-entity-bounded.md).
 
 ---
 
@@ -271,14 +269,16 @@ Mirror pattern: `WEDayNightEffectObserverSystem` + `UpdateAfter<…>(phase)` in 
 
 ## Open questions
 
-**Settled (review):**
+**Settled (review — 2026-09-17 scope lock):**
 
 | Topic | Decision |
 |-------|----------|
-| VehicleTarget | **Harmony on transport AI / SetTarget path** as primary (side-cache poll deferred unless playtest misses) |
-| VehicleIdentity | **Mod RefreshGroup only** — no first-party observer |
-| VehicleAssignedLine | **With Target observer** — Refresh **route** domain when Target→route resolves |
-| Extra Harmony supplement | **Defer** — no duplicate Harmony layer beyond primary SetTarget hook |
+| E rule | Signal on the **vehicle** itself — [02](../02-global-vs-entity-bounded.md) |
+| VehicleTarget | Target change detection with **vehicle** subject |
+| VehicleIdentity | **Mod RefreshGroup** on vehicle — no first-party observer required |
+| VehicleConsist | Controller-lead domain; Created/teardown of layout |
+| VehicleAssignedLine | **E** via **`CurrentRoute`** on vehicle (Controller lead) — not Route subject |
+| Line renumber display | Global `RouteNumber` (0x10) |
 
 ---
 

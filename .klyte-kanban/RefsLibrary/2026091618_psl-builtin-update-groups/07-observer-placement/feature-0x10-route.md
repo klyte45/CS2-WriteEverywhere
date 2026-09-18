@@ -1,24 +1,22 @@
-# Feature `0x10` — Route (entity-bounded) observer placement
+# Feature `0x10` — Route (mixed G/E) observer placement
 
 *Part of pack `2026091618_psl-builtin-update-groups` → [07-observer-placement](00-README.md). Board: **`FNMAP-obs-0x10`** ([0143]).*
 
-**Implemented (2026-09-17, revised):** Scope mixed —
-`RouteNumber` / `RouteWaypoints` / `RouteColor` **global** (rare events; avoid per-route binder overhead);
-`RouteDestination` **entity** on transport **vehicle** (Target Updated via `WERouteDestinationVehicleObserverSystem`) + global thaw when topology fires.
+**Implemented (2026-09-17, revised):** Scope mixed per [02](../02-global-vs-entity-bounded.md) —
+`RouteNumber` / `RouteWaypoints` / `RouteColor` **global**;
+`RouteDestination` **E** on transport **vehicle** (`Target` Updated) + global thaw when topology fires.
 Observers: `WERouteNumberObserverSystem`, `WERouteColorObserverSystem`, `WERouteTopologyObserverSystem`, `WERouteDestinationVehicleObserverSystem`.
 
 | Field | Value |
 |-------|--------|
 | Feature | `0x10` Route |
-| Scope | **E** (entity-bounded) — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
-| Domain subject | **Route** entity (always) — binder may walk vehicle/waypoint → route |
-| Formulae | `WERouteFn` (+ `WEVehicleFn.GetTransportLineNumber` shares `RouteNumber`) — [05](../05-formula-to-groups.md) |
-| Future board task | `FNMAP-obs-0x10` (**depends** `FNMAP-03`) |
+| Scope | **Mixed** — [02](../02-global-vs-entity-bounded.md), [04](../04-group-catalog.md) |
+| Domain subject (E only) | **Vehicle** (Controller lead) for `RouteDestination` |
+| Formulae | `WERouteFn` (+ `WEVehicleFn.GetTransportLineNumber` shares global `RouteNumber`) — [05](../05-formula-to-groups.md) |
+| Board task | `FNMAP-obs-0x10` (**depends** `FNMAP-03`) |
 | Vanilla research | kcs2m `Game.dll` (buildGuid `d124bec16c0748da9ebf48366d9c1d68`) |
 
-**Blocked without FNMAP-03:** observers must call `RefreshGroup(Entity subject, …)` / `EnqueueExact(subject, …)`. Global Refresh would thaw every layout listing these groups city-wide.
-
-**Update interval:** Route ECS observers that drain **`Created` / `Updated` / `Event`** use **`GetUpdateInterval` = 1** (**special case** — one-frame tags; empty-query early-out). Do **not** poll route topology on a multi-frame band or tags are missed. Prefer Harmony/mod Refresh where applicable. See [interval policy](00-README.md).
+**Update interval:** Created / Updated / Event drains → **`GetUpdateInterval` = 1** (special case). See [interval policy](00-README.md).
 
 ---
 
@@ -339,21 +337,23 @@ UpdateGroupBridge.RefreshGroup(routeEntity, (uint)WEBuiltinUpdateGroups.RouteCol
 | **FNMAP-03** | Entity `EnqueueExact` / domain buffer — **hard dependency** |
 | FNMAP-01 | Enum members `RouteNumber` … `RouteColor` |
 | FNMAP-02 | Annotations on `WERouteFn` |
-| FNMAP-obs-0x11 | Shares route subject for `VehicleAssignedLine` |
+| FNMAP-obs-0x11 | `VehicleAssignedLine` via **`CurrentRoute` on vehicle** (not route Created) |
 | FNMAP-obs-0x15 | Name changes feeding destination strings |
 
 ---
 
 ## Open questions
 
-**Settled (review):**
+**Settled (review — 2026-09-17 scope lock):**
 
 | Topic | Decision |
 |-------|----------|
-| RouteNumber observer | **Created-after-InitializeSystem only**; mod renumber → `RefreshGroup` |
-| RouteDestination / blinds | **Topology observer + mod Refresh** for custom blinds text |
-| RouteColor | **ColorUpdated event** observer (interval **1** special case) |
-| VehicleAssignedLine on route change | **Optional** — also Refresh on route Created/renumber |
+| E vs G rule | Signal must live **on the subject**; derivative graphs → **G** — [02](../02-global-vs-entity-bounded.md) |
+| RouteNumber / Waypoints / Color | **Global** (rare; avoid per-route entity thaw) |
+| RouteDestination | **E** on **vehicle** (`Target`); topology also global-enqueues Destination |
+| RouteNumber observer | Created-after-InitializeSystem → **global** enqueue; mid-life → mod global Refresh |
+| RouteColor | ColorUpdated → **global** enqueue (interval **1**) |
+| VehicleAssignedLine | **Not** this feature — E via `CurrentRoute` on vehicle (0x11) |
 
 ---
 

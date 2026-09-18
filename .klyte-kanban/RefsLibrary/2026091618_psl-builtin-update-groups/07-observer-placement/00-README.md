@@ -16,16 +16,16 @@ For each **feature family** in [04-group-catalog.md](../04-group-catalog.md), re
 | [feature-0x03-city.md](feature-0x03-city.md) | City config + live stats |
 | [feature-0x04-module.md](feature-0x04-module.md) | Loaded mods |
 | [feature-0x05-simulation.md](feature-0x05-simulation.md) | Simulation frame tick |
-| [feature-0x10-route.md](feature-0x10-route.md) | Route (entity-bounded) |
-| [feature-0x11-vehicle.md](feature-0x11-vehicle.md) | Vehicle (entity-bounded) |
-| [feature-0x12-building.md](feature-0x12-building.md) | Building (entity-bounded) |
-| [feature-0x13-company.md](feature-0x13-company.md) | Company / trade cost |
-| [feature-0x14-road-net.md](feature-0x14-road-net.md) | Road / net |
-| [feature-0x15-named-mesh.md](feature-0x15-named-mesh.md) | Named entity / mesh color |
+| [feature-0x10-route.md](feature-0x10-route.md) | Route (**mixed** G/E) |
+| [feature-0x11-vehicle.md](feature-0x11-vehicle.md) | Vehicle (E — signal on vehicle) |
+| [feature-0x12-building.md](feature-0x12-building.md) | Building (**mixed** — Address G, MainRenter E) |
+| [feature-0x13-company.md](feature-0x13-company.md) | Company / trade cost (prefer **SimulationFrame**) |
+| [feature-0x14-road-net.md](feature-0x14-road-net.md) | Road / net (E) |
+| [feature-0x15-named-mesh.md](feature-0x15-named-mesh.md) | Named entity / mesh color (E) |
 
 ## Status
 
-Research complete — all twelve feature docs above are filled (code sketches + placement verdicts). **Open questions cleared via AskQuestion (2026-09-16)** — each doc has a **Settled (review)** table. Review before creating Kanban `FNMAP-obs-*` tasks.
+Research complete — feature docs filled. **Scope lock (2026-09-17):** E = signal on subject entity; derivative → G — canonical table in [02-global-vs-entity-bounded.md](../02-global-vs-entity-bounded.md). Product `IsEntityScoped` / annotations may still lag docs until cleanup.
 
 ## Update interval policy (locked for implement)
 

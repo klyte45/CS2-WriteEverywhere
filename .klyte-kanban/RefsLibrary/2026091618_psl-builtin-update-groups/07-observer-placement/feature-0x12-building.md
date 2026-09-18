@@ -222,13 +222,14 @@ Document once bridge Entity overloads exist.
 
 ## Open questions
 
-**Settled (review):**
+**Settled (review — 2026-09-17 scope lock):**
 
 | Topic | Decision |
 |-------|----------|
-| Observer phase | **`UpdateAfter` RoadConnectionSystem** — same phase as event producers |
-| Curve-only without `RoadConnectionUpdated` | **No v1 poll** — does not happen in vanilla; **mods must call Refresh** |
-| Tourist / hotel renter gap | **Accept gap** — rare empty→renter[0] without `RentersUpdated` |
-| Aggregate → BuildingAddress fan-out | **Duplicate** in building observer (not shared with FNMAP-obs-0x14) |
+| E rule | Signal on subject — [02](../02-global-vs-entity-bounded.md) |
+| BuildingAddress | **Global** — road/agg/numbering are derivative, not building self-update |
+| BuildingMainRenter | **E** on building (`RentersUpdated` / buffer) |
+| Curve-only without RoadConnectionUpdated | Mods must Refresh **global** `BuildingAddress` |
+| Aggregate fan-out for address | Prefer **global** enqueue of `BuildingAddress` (not per-building E) |
 
 ---

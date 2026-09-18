@@ -83,18 +83,18 @@ One id per setting / stat. **Do not** add catch-all “misc” events — add a 
 
 ---
 
-## Feature `0x10` — Route (entity-bounded)
+## Feature `0x10` — Route (mixed scope)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `RouteNumber` | `0x00001001` | E | Route | `RouteNumber.m_Number` | Harmony / system after route number UI apply; or poll modified routes |
-| `RouteWaypoints` | `0x00001002` | E | Route | Connected waypoints / stop list topology | Route waypoint buffer changes |
-| `RouteDestination` | `0x00001003` | E | Route or waypoint chain | Next-stop destination entity/name (incl. **dynamic blinds** / mod-overridden destination text) | Waypoint/Connected/Name changes; mods that rewrite destination strings call entity Refresh; often fire with `NamedEntity` too |
-| `RouteColor` | `0x00001004` | E | Route | Line color (for future formulae / masks; few builtins today) | Line color UI / `Game.Routes` color components — confirm component via kcs2m at implement time |
+| `RouteNumber` | `0x00001001` | **G** | — | `RouteNumber.m_Number` | Created after `Routes.InitializeSystem`; mid-life → mod global Refresh |
+| `RouteWaypoints` | `0x00001002` | **G** | — | Connected waypoints / stop list topology | Topology Created/Updated drain (global enqueue) |
+| `RouteDestination` | `0x00001003` | **E** | **Vehicle** (Controller lead) | Next-stop / blinds text driven by vehicle `Target` | Vehicle `Target` Updated (entity); topology may also global-enqueue |
+| `RouteColor` | `0x00001004` | **G** | — | Line color | `ColorUpdated` → global Refresh |
 
-Domain binder: prefer route Entity; vehicle-line helpers resolve vehicle → route then store **route** as domain for these ids.
+**Why mixed:** number / waypoints / color are rare and graph-derivative (ConnectedRoute, stops, tools) — entity binders cost more than they save. Destination that tracks **this vehicle’s Target** is true E.
 
-**Extensibility:** Route (and vehicle destination) groups remain first-class even when vanilla looks “static” — other mods can change blinds text, line numbers, etc., and must Refresh the matching group + domain entity.
+**Extensibility:** Mods that rewrite blinds without Target/topology still call `RefreshGroup(vehicle, RouteDestination)` or global `RouteWaypoints` as appropriate.
 
 ---
 
@@ -102,27 +102,31 @@ Domain binder: prefer route Entity; vehicle-line helpers resolve vehicle → rou
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `VehicleTarget` | `0x00001101` | E | Vehicle | `Target` / owner-based destination strings | Target component changes |
-| `VehicleIdentity` | `0x00001102` | E | Vehicle | Plate / serial / convoy id (vanilla often index-derived; **still annotate** — mods may override and call Refresh) | Optional on spawn; primarily **mod Refresh** |
-| `VehicleConsist` | `0x00001103` | E | Controller vehicle | `LayoutElement` / car number | Consist composition changes; domain = `Controller` when present |
-| `VehicleAssignedLine` | `0x00001104` | E | **Route** (via vehicle Target) | Vehicle’s transport line number | Same as route number path but triggered from vehicle; store **route** domain |
+| `VehicleTarget` | `0x00001101` | E | Vehicle | `Target` / owner-based destination strings | `Target` component changes on vehicle |
+| `VehicleIdentity` | `0x00001102` | E | Vehicle | Plate / serial / convoy id (vanilla often index-derived; **still annotate**) | Optional on spawn; primarily **mod Refresh** on that vehicle |
+| `VehicleConsist` | `0x00001103` | E | Controller vehicle | `LayoutElement` / car number | Consist composition; domain = `Controller` lead when present |
+| `VehicleAssignedLine` | `0x00001104` | E | **Vehicle** (Controller lead) | Vehicle’s transport line | **`CurrentRoute` mutation** on the vehicle (add/remove/change) |
+
+Displayed line **number** string also depends on global `RouteNumber` when the route is renumbered.
 
 ---
 
-## Feature `0x12` — Building (entity-bounded)
+## Feature `0x12` — Building (mixed scope)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `BuildingAddress` | `0x00001201` | E | Building | Road link + house number (`BuildingUtils.GetAddress`) | Address / agg road changes |
-| `BuildingMainRenter` | `0x00001202` | E | Building | `Renter` buffer `[0]` | Renter occupancy changes |
+| `BuildingAddress` | `0x00001201` | **G** | — | Road link + house number (`BuildingUtils.GetAddress`) | Road / aggregate / numbering changes (derivative — not on building) |
+| `BuildingMainRenter` | `0x00001202` | E | Building | `Renter` buffer `[0]` | Renter occupancy on **that** building |
 
 ---
 
-## Feature `0x13` — Company / renter (entity-bounded)
+## Feature `0x13` — Company / renter (prefer global sim band)
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `CompanyTradeCost` | `0x00001301` | E | Company (entity with `TradeCost`) | Trade cost buffer slots | Economy / company updates |
+| `CompanyTradeCost` | `0x00001301` | **G*** | — | Trade cost buffer slots | Prefer **`SimulationFrame`** (or global Refresh). Per-company ChangeFilter over thousands of buffers is the wrong cost model even though the buffer lives on the company. |
+
+\*Keep the id for membership / mod Refresh; do not ship a city-wide E observer as the primary path.
 
 ---
 
@@ -130,9 +134,9 @@ Domain binder: prefer route Entity; vehicle-line helpers resolve vehicle → rou
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `RoadNodeExtraData` | `0x00001401` | E | Net node (Owner of prop) | `WENetNodeInformation` / prop side cache | `WENodeExtraDataUpdater` rebuild |
-| `RoadAggregation` | `0x00001402` | E | Edge / net entity | `Aggregated.m_Aggregate` | Aggregation membership |
-| `AttachedParentNet` | `0x00001403` | E | Attached parent edge | Parent curve/composition for sidewalk offset | Net composition / attach curve; also LHT via **global** `CityLeftHandTraffic` |
+| `RoadNodeExtraData` | `0x00001401` | E | Net node (Owner of prop) | `WENetNodeInformation` / prop side cache | `WENodeExtraDataUpdater` rebuild for that node |
+| `RoadAggregation` | `0x00001402` | E | Edge / net entity | `Aggregated.m_Aggregate` | Aggregation membership on that entity |
+| `AttachedParentNet` | `0x00001403` | E | Attached parent edge | Parent curve/composition for sidewalk offset | Net composition / attach curve on parent; also LHT via **global** `CityLeftHandTraffic` |
 
 ---
 
@@ -140,8 +144,8 @@ Domain binder: prefer route Entity; vehicle-line helpers resolve vehicle → rou
 
 | Enum name | Id | Scope | Domain entity | Description | Automatic check |
 |-----------|-----|-------|---------------|-------------|-----------------|
-| `EntityDisplayName` | `0x00001501` | E | Named entity | `NameSystem` + translate | Name change events / locale (also suggest `GameLocale`) |
-| `MeshColorChannels` | `0x00001502` | E | Meshed entity | `MeshColor` channels 0–2 | Mesh color updates |
+| `EntityDisplayName` | `0x00001501` | E | Named entity | `NameSystem` + translate | Name change on **that** entity / locale (also suggest `GameLocale`) |
+| `MeshColorChannels` | `0x00001502` | E | Meshed entity | `MeshColor` channels 0–2 | Mesh color updates on **that** entity |
 
 ---
 
