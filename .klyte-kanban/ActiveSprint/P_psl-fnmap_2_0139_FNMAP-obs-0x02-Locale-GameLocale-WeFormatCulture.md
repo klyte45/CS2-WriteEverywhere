@@ -29,10 +29,10 @@ Global observer FNMAP-obs-0x02 Locale/culture. No poll system: GameLocale via di
 
 ## Acceptance Criteria / Definition of Done (DoD)
 
-- [ ] GameLocale: handler on LocalizationManager.onActiveDictionaryChanged always EnqueueExact(GameLocale) even if locale id unchanged
-- [ ] WeFormatCulture: enqueue in culture setter only when culture string actually changes; also enqueue on invalid-culture attempt (fallback en-US)
-- [ ] FormatCulture remains independent of game locale (no auto-sync)
-- [ ] Unsubscribe/dispose paths correct if subscriptions added
+- [x] GameLocale: handler on LocalizationManager.onActiveDictionaryChanged always EnqueueExact(GameLocale) even if locale id unchanged
+- [x] WeFormatCulture: enqueue in culture setter only when culture string actually changes; also enqueue on invalid-culture attempt (fallback en-US)
+- [x] FormatCulture remains independent of game locale (no auto-sync)
+- [x] Unsubscribe/dispose paths correct if subscriptions added
 - [ ] Compile succeeds after user builds solution
 
 ---
@@ -42,6 +42,10 @@ Global observer FNMAP-obs-0x02 Locale/culture. No poll system: GameLocale via di
 1. Direct event enqueue — no GetUpdateInterval
 2. Wire near existing WE locale/format culture settings
 3. Soft dependency for FNMAP-obs-0x15 name thaw under locale switch
+4. GameLocale: WriteEverywhereCS2Mod subscribes onActiveDictionaryChanged in DoOnLoad, unsubscribes OnDispose; always EnqueueExact(GameLocale)
+5. WeFormatCulture: LocaleFomatting/FormatCulture setters dedupe then NotifyWeFormatCultureChanged; invalid culture attempt still enqueues via LocaleFomatting string change
+6. No FormatCulture auto-sync from game locale
+7. Remaining DoD: compile after user build
 
 ---
 
