@@ -30,7 +30,7 @@ namespace BelzontWE
             if (m_hasPreviousSample)
             {
                 if (m_previousNightLightOn == on) return;
-                // Exact DayNight only — never family-mask feature 0x00 (would also match NeverUpdating).
+                // Exact DayNight only — Effects are feature 0x06; never ByMask(0,…) (matches NeverUpdating).
                 WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.DayNightEffect);
             }
 

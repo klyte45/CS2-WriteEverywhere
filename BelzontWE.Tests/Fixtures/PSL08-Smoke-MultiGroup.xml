@@ -8,14 +8,14 @@
   Child B subtree under parent with propagateFormulaeFrozen=false on an intermediate: local groups editable.
 
   After freeze: call DEBUG binders
-    DebugService.refreshUpdateGroups([0x00000001])  → unfreezes parent (multi-group exact)
+    DebugService.refreshUpdateGroups([0x00000601])  → unfreezes parent (multi-group exact)
     DebugService.refreshUpdateGroupByMask(0x00000000, 0xffffffff) → exact-as-full-mask for id 0
     ModData / DebugService.formulaeUnfreezeAll() → all Frozen disabled
 -->
 <root>
   <itemName>PSL08-Smoke-Parent</itemName>
   <updateGroup>0x00000000</updateGroup>
-  <updateGroup>0x00000001</updateGroup>
+  <updateGroup>0x00000601</updateGroup>
   <transform propagateFormulaeFrozen="true" />
   <children>
     <item>
@@ -25,7 +25,7 @@
     </item>
     <item>
       <itemName>PSL08-Smoke-Branch-NoPropagate</itemName>
-      <updateGroup>0x00000001</updateGroup>
+      <updateGroup>0x00000601</updateGroup>
       <transform propagateFormulaeFrozen="false" />
       <children>
         <item>

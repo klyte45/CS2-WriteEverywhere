@@ -618,3 +618,4 @@ K45::WE.vuio[updateGroups.0x00001501]	Nombre visible de la entidad
 K45::WE.vuio[updateGroups.0x00001502]	Canales de color de la malla
 K45::WE.vuio[updateGroups.unsetGroup]	<grupo no definido>
 K45::WE.formulaCategory[BelzontWE.Colors]	Colores
+K45::WE.vuio[updateGroups.0x00000601]	Efecto de luz nocturna

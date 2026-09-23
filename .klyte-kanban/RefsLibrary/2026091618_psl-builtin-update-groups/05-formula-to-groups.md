@@ -165,7 +165,7 @@ Legend for **Suggested groups:** empty = none / do not autosuggest Refresh membe
 | Group id | Name | Methods |
 |----------|------|---------|
 | `0x00000000` | NeverUpdating | `WEColorsFn.*`, `WEVectorsFn.*`; alone-in-formula → constant output |
-| `0x00000001` | DayNightEffect | `WEEffectsFn.GetNightLight01` |
+| `0x00000601` | DayNightEffect | `WEEffectsFn.GetNightLight01` |
 | `0x00000101` | CalendarClockMinute | `WECalendarFn.GetTimeStringWeLocale` |
 | `0x00000102` | CalendarDate | `WECalendarFn.GetFormattedDateWeLocale` |
 | `0x00000201` | GameLocale | `Translate*`, `GetEntityName`, destination name formulae, … |

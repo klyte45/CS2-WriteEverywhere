@@ -36,7 +36,7 @@ Always-on empty buffer vs add-on-first-id / remove-when-empty — pick for arche
 
 ### 3. Builtin group id assignment + annotation shape — **locked (PSL-07)**
 
-Concrete WE ids under ns **`0x0000`** as enum `WEBuiltinUpdateGroups` (`NeverUpdating=0`, `DayNightTod=1`); locale key = `0xXXXXXXXX`. Formula metadata: `WEFormulaAttribute.RequiredUpdateGroups`. Autosuggest via `suggestUpdateGroupsFromFormulae` / `WEUpdateGroupFormulaAnnotations`.
+Concrete WE ids under ns **`0x0000`** as enum `WEBuiltinUpdateGroups` (`NeverUpdating=0` on feature `0x00`; `DayNightEffect=0x00000601` on feature `0x06`); locale key = `0xXXXXXXXX`. Formula metadata: `WEFormulaAttribute.RequiredUpdateGroups`. Autosuggest via `suggestUpdateGroupsFromFormulae` / `WEUpdateGroupFormulaAnnotations`.
 
 ### 4. Autosuggest UX when formula removed — **locked (PSL-06)**
 

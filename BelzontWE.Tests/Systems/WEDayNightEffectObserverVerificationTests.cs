@@ -6,8 +6,8 @@ using System.Text.RegularExpressions;
 namespace BelzontWE.Tests.Systems
 {
     /// <summary>
-    /// FNMAP-obs-0x00: static verification that DayNight stays the Effects reference pattern
-    /// and NeverUpdating is never treated as an unfreeze signal by WE observers.
+    /// FNMAP Effects (feature 0x06): static verification that DayNight stays the Effects reference pattern
+    /// and NeverUpdating (feature 0x00) is never treated as an unfreeze signal by WE observers.
     /// </summary>
     [TestFixture]
     public class WEDayNightEffectObserverVerificationTests
@@ -72,17 +72,20 @@ namespace BelzontWE.Tests.Systems
                 .Select(Path.GetFileName)
                 .ToList();
             Assert.That(observers, Does.Contain("WEDayNightEffectObserverSystem.cs"));
-            // No second Effects-family observer beyond DayNight (catalog may reserve 0x02+ later).
+            // No second Effects-family observer beyond DayNight (catalog may reserve 0x06 event 0x02+ later).
             Assert.That(observers.Where(n => n.Contains("Effect") || n.Contains("Night")).ToList(),
                 Is.EqualTo(new[] { "WEDayNightEffectObserverSystem.cs" }));
         }
 
         [Test]
-        public void BuiltinUpdateGroups_DocumentsNoFamilyMaskForFeatureZero()
+        public void BuiltinUpdateGroups_DayNightEffectIsFeature06_NeverUpdatingOwnsFeature00()
         {
+            Assert.That((uint)WEBuiltinUpdateGroups.NeverUpdating, Is.EqualTo(0x00000000u));
+            Assert.That((uint)WEBuiltinUpdateGroups.DayNightEffect, Is.EqualTo(0x00000601u));
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEBuiltinUpdateGroups.cs"));
-            Assert.That(src, Does.Contain("Never use family-mask unfreeze for feature"));
-            Assert.That(src, Does.Contain("DayNightEffect"));
+            Assert.That(src, Does.Contain("Feature 0x00 — NeverUpdating"));
+            Assert.That(src, Does.Contain("Feature 0x06 — Effects"));
+            Assert.That(src, Does.Contain("DayNightEffect = 0x00000601u"));
         }
     }
 }

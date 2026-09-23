@@ -23,7 +23,7 @@ namespace BelzontWE
 
         /// <summary>
         /// WE system feature band <c>0x00</c>–<c>0x0F</c> under ns <c>0x0000</c> — ids <c>0x00000XXX</c>.
-        /// Observer-owned (Effects / Calendar / Locale / City / Module / Simulation + reserved gap); modules must not Refresh.
+        /// Observer-owned (NeverUpdating / Calendar / Locale / City / Module / Simulation / Effects + reserved); modules must not Refresh.
         /// </summary>
         public const uint WeSystemProtectedIdMask = 0xFFFFF000u;
 

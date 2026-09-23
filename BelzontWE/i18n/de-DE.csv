@@ -618,3 +618,4 @@ K45::WE.vuio[updateGroups.0x00001501]	Entity-Anzeigename
 K45::WE.vuio[updateGroups.0x00001502]	Mesh-Farbkanäle
 K45::WE.vuio[updateGroups.unsetGroup]	<nicht gesetzte Gruppe>
 K45::WE.formulaCategory[BelzontWE.Colors]	Farben
+K45::WE.vuio[updateGroups.0x00000601]	Nachtlicht-Effekt

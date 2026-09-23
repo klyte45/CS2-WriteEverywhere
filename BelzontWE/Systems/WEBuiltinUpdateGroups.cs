@@ -10,21 +10,20 @@ namespace BelzontWE
     /// <para>
     /// WE local layout (8+8): bits 15..8 = feature family, bits 7..0 = event.
     /// Full id = <c>(ns &lt;&lt; 16) | (feature &lt;&lt; 8) | event</c> (ns = 0 for WE).
+    /// Feature <c>0x00</c> is reserved for <see cref="NeverUpdating"/> only (id <c>0</c>).
+    /// Effects live under feature <c>0x06</c> (e.g. <see cref="DayNightEffect"/>).
     /// Family unfreeze mask constant: <see cref="WEBuiltinUpdateGroupsUtil.FamilyMask"/> (<c>0xFFFFFF00</c>) —
-    /// use <c>RefreshGroupByMask(feature &lt;&lt; 8, FamilyMask)</c> for non-zero features only.
-    /// Never use family-mask unfreeze for feature <c>0x00</c>: <c>ByMask(0, FamilyMask)</c> also matches
-    /// <see cref="NeverUpdating"/>; observers must enqueue exact Effects events (e.g. <see cref="DayNightEffect"/>).
+    /// use <c>RefreshGroupByMask(feature &lt;&lt; 8, FamilyMask)</c> for non-zero features.
+    /// Never use family-mask unfreeze with base <c>0</c>: <c>ByMask(0, FamilyMask)</c> matches
+    /// <see cref="NeverUpdating"/>; Effects observers must enqueue exact ids (e.g. <see cref="DayNightEffect"/>).
     /// </para>
     /// </summary>
     public enum WEBuiltinUpdateGroups : uint
     {
-        // --- Feature 0x00 — Effects (+ NeverUpdating) ---
+        // --- Feature 0x00 — NeverUpdating only (reserved; no Effects events here) ---
 
-        /// <summary>Never-updating membership (valid id; empty buffer remains “off”). Not an unfreeze target.</summary>
+        /// <summary>Never-updating membership (valid id; empty buffer remains “off”). Not an unfreeze target. Feature <c>0x00</c> is reserved for this id alone.</summary>
         NeverUpdating = 0x00000000u,
-
-        /// <summary>Planetary night-light effect on/off (see <see cref="WENightLightSampling"/>).</summary>
-        DayNightEffect = 0x00000001u,
 
         // --- Feature 0x01 — Calendar ---
 
@@ -81,8 +80,13 @@ namespace BelzontWE
 
         // --- Feature 0x05 — Simulation (global tick) ---
 
-        /// <summary>Global unfreeze driven by simulation frame index.</summary>
+        /// <summary>City-wide unfreeze driven by simulation frame index.</summary>
         SimulationFrame = 0x00000501u,
+
+        // --- Feature 0x06 — Effects / lighting ---
+
+        /// <summary>Planetary night-light effect on/off (see <see cref="WENightLightSampling"/>).</summary>
+        DayNightEffect = 0x00000601u,
 
         // --- Feature 0x10 — Route (mixed scope) ---
 
@@ -149,7 +153,8 @@ namespace BelzontWE
     {
         /// <summary>
         /// Family unfreeze mask: match all events that share ns+feature (top 24 bits).
-        /// Do not use with feature <c>0x00</c> base <c>0</c> — that also matches <see cref="WEBuiltinUpdateGroups.NeverUpdating"/>.
+        /// Do not use with base <c>0</c> — that matches <see cref="WEBuiltinUpdateGroups.NeverUpdating"/> (feature <c>0x00</c>).
+        /// Effects use feature <c>0x06</c> (e.g. <c>ByMask(0x00000600, FamilyMask)</c>).
         /// <see cref="WEUpdateGroupSystem.EnqueueMask"/> / bridge reject zero flags, NeverUpdating matches,
         /// and any mask whose base lies in WE system band <c>0x00000XXX</c> (features <c>0x00</c>–<c>0x0F</c>).
         /// Bridge exact Refresh also drops system-band ids; WE observers still use <c>EnqueueExact</c> internally.

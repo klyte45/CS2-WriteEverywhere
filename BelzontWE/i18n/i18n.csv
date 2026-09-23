@@ -621,3 +621,4 @@ K45::WE.vuio[updateGroups.0x00001501]	Entity display name	Nome de exibição da 
 K45::WE.vuio[updateGroups.0x00001502]	Mesh color channels	Canais de cor da malha
 K45::WE.vuio[updateGroups.unsetGroup]	<unset group>	<grupo não definido>
 K45::WE.formulaCategory[BelzontWE.Colors]	Colors	Cores
+K45::WE.vuio[updateGroups.0x00000601]	Night light effect	Luz noturna

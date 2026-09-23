@@ -23,7 +23,7 @@ These bands describe **who owns the Refresh**, not “global vs entity”:
 
 | Band | Features | Meaning |
 |------|----------|---------|
-| **Systemwide** | `0x00`–`0x0F` → ids `0x00000XXX` | Effects, calendar, locale, city, loaded-mods, simulation, … — driven only by WE observers / internal systems |
+| **Systemwide** | `0x00`–`0x0F` → ids `0x00000XXX` | NeverUpdating (`0x00`), calendar, locale, city, mods, simulation, Effects (`0x06`), … — WE observers / internal only |
 | **Externally overridable** | `0x10`+ | Route, vehicle, building, company, road, name/mesh, … — WE still observes vanilla; **modules may Refresh** when they write outside those paths |
 
 The bridge **blocks** module Refresh (exact + mask) for the systemwide band. See [07](07-when-to-refresh-builtins.md).

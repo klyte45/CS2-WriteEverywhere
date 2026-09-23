@@ -1,6 +1,6 @@
-# Feature `0x00` — Effects observer / Refresh placement
+# Feature `0x06` — Effects observer / Refresh placement
 
-Suggested future task id: **`FNMAP-obs-0x00`**
+Board task: **`FNMAP-obs-0x00`** (historical id; feature band is now `0x06`)
 
 *Part of [07-observer-placement](00-README.md). Catalog: [04-group-catalog.md](../04-group-catalog.md).*
 
@@ -12,16 +12,15 @@ Suggested future task id: **`FNMAP-obs-0x00`**
 
 | Enum | Id | Scope | Recommended placement |
 |------|-----|-------|------------------------|
-| `NeverUpdating` | `0x00000000` | G* | **None** — never register an observer; never `EnqueueExact` / `RefreshGroup` for this id |
-| `DayNightEffect` | `0x00000001` | G | **Keep** existing `WEDayNightEffectObserverSystem`: `UpdateAfter<…, LightingSystem>(PreCulling)`, poll `GetUpdateInterval` **128**, edge-detect night-light on/off → `EnqueueExact(DayNightEffect)` |
+| `DayNightEffect` | `0x00000601` | G | **Keep** existing `WEDayNightEffectObserverSystem`: `UpdateAfter<…, LightingSystem>(PreCulling)`, poll `GetUpdateInterval` **128**, edge-detect night-light on/off → `EnqueueExact(DayNightEffect)` |
 
-\*Special membership only; not an unfreeze target ([04](../04-group-catalog.md) policy).
+`NeverUpdating` (`0x00000000`) is **not** an Effects event — it lives on feature `0x00` alone (see [04](../04-group-catalog.md)). Never register an observer or `EnqueueExact` / `RefreshGroup` for that id.
 
 ---
 
 ## Recommendation summary
 
-- **Feature `0x00` needs no new observer work** for the two events that exist today.
+- **Feature `0x06` (Effects)** needs no new observer work beyond DayNight; **feature `0x00`** is NeverUpdating-only.
 - `NeverUpdating` is a deliberate no-op for domain observers: annotate constant / pure-transform formulae so membership is explicit, but **do not** enqueue `0`.
 - `DayNightEffect` is already wired end-to-end (formula annotation → observer → city-wide unfreeze). Treat FNMAP-obs-0x00 as **documentation / playtest confirmation**, not a greenfield hook.
 - Placement is correct because vanilla **`LightingSystem`** (not `PlanetarySystem` alone) writes `NightLight.additionalData.intensity` that WE’s threshold samples. Ordering after `LightingSystem` in `PreCulling` matches that write.
@@ -30,7 +29,7 @@ Suggested future task id: **`FNMAP-obs-0x00`**
 
 ## Per-event
 
-### `NeverUpdating` (`0x00000000`)
+### `NeverUpdating` (`0x00000000`) — feature `0x00` (not Effects)
 
 #### Mechanism
 
@@ -74,7 +73,7 @@ Observers for other features should enqueue **exact domain ids** only. Prefer no
 |-------------|--------------|
 | Empty buffer instead of annotating `0` | Empty = “off”; `NeverUpdating` is intentional membership for tooling / suggest-groups |
 | Periodic poll that “refreshes NeverUpdating” | Contradicts id semantics; would mass-unfreeze frozen constants |
-| Family mask unfreeze for feature `0x00` | Collides with id `0`; use exact `DayNightEffect` only |
+| Family mask unfreeze with base `0` | Collides with NeverUpdating; Effects use `ByMask(0x00000600, FamilyMask)` or exact `DayNightEffect` |
 
 #### Risks
 
@@ -83,7 +82,7 @@ Observers for other features should enqueue **exact domain ids** only. Prefer no
 
 ---
 
-### `DayNightEffect` (`0x00000001`) — **existing placement (authoritative)**
+### `DayNightEffect` (`0x00000601`) — **existing placement (authoritative)**
 
 #### Mechanism
 
@@ -131,7 +130,7 @@ PreCulling (vanilla SystemOrder excerpt):
 
 WE registration:
   UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(PreCulling)
-       → sample intensity → maybe EnqueueExact(0x00000001)
+       → sample intensity → maybe EnqueueExact(0x00000601)
 
 EndFrame:
   WEUpdateGroupSystem drains → unfreeze Frozen layouts with DayNightEffect membership

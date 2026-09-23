@@ -6,7 +6,7 @@ Epic `psl-layout` final smoke. Fill Result after in-game / unit evidence. Record
 
 | Binder | UI / call |
 |--------|-----------|
-| Exact unfreeze | `DebugService.refreshUpdateGroups([0x00000001])` → `debug.refreshUpdateGroups` |
+| Exact unfreeze | `DebugService.refreshUpdateGroups([0x00000601])` → `debug.refreshUpdateGroups` |
 | Mask unfreeze | `DebugService.refreshUpdateGroupByMask(b, f)` |
 | Unfreeze-all | Settings **FormulaeUnfreezeAll** or `DebugService.formulaeUnfreezeAll()` |
 | Probe | `DebugService.isFormulaeFrozen(entity)` |
@@ -35,5 +35,5 @@ Offline unit rows (no game): registry fifth-ns / non-WE `0x0000`; XML omit/round
 
 ## Notes
 
-- DayNightEffect auto-unfreeze (`WEDayNightEffectObserverSystem`) is a live check for row 1 with id `0x00000001` when night light toggles.
+- DayNightEffect auto-unfreeze (`WEDayNightEffectObserverSystem`) is a live check for row 1 with id `0x00000601` when night light toggles.
 - Do not treat RELEASE builds as having debug binders — use ModData + night light + UI for those rows.

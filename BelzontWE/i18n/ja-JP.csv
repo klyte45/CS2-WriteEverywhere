@@ -618,3 +618,4 @@ K45::WE.vuio[updateGroups.0x00001501]	エンティティ表示名
 K45::WE.vuio[updateGroups.0x00001502]	メッシュのカラーチャンネル
 K45::WE.vuio[updateGroups.unsetGroup]	<未設定グループ>
 K45::WE.formulaCategory[BelzontWE.Colors]	色
+K45::WE.vuio[updateGroups.0x00000601]	夜間ライト効果

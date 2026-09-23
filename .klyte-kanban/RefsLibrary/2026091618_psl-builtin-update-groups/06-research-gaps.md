@@ -46,9 +46,9 @@ Binding overrides should still Refresh `VehicleTarget` / name when they change d
 
 No domain buffer. Multi-signal formulae list **multiple group ids** (G + E) on `WEUpdateGroup`; callers fire the matching Refresh overload.
 
-### 7. Feature `0x00` family mask hazard
+### 7. Feature `0x00` / NeverUpdating family mask hazard
 
-`ByMask(0, 0xFFFFFF00)` matches NeverUpdating. Documented avoidance; consider registering Effects events starting at feature `0x00` only for `0x01+` and never documenting family unfreeze for feature 0.
+`ByMask(0, 0xFFFFFF00)` matches NeverUpdating. Effects moved to feature `0x06` (`DayNightEffect` = `0x00000601`). Never family-mask with base `0`; Effects family mask uses base `0x00000600`.
 
 ### 8. WEModuleFn static cache
 

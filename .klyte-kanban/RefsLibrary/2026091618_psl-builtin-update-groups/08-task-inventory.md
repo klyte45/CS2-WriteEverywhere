@@ -117,19 +117,20 @@ Cross-links (not hard blockers): `0x11` ↔ `0x10` / `0x05`; `0x12` ↔ `0x14` (
 
 ## Systemwide observer tasks (`FNMAP-obs-0x0*`)
 
-### FNMAP-obs-0x00 — Effects (DayNight / NeverUpdating) — board **[0137]**
+### FNMAP-obs-0x00 — Effects (feature `0x06`) + NeverUpdating (`0x00`) — board **[0137]**
 
 | | |
 |--|--|
 | **Depends** | FNMAP-01 [0134]; FNMAP-03 **not** required |
 | **Scope** | G — mostly verification |
-| **Refs** | [feature-0x00-effects.md](07-observer-placement/feature-0x00-effects.md) |
+| **Refs** | [feature-0x06-effects.md](07-observer-placement/feature-0x06-effects.md) |
 
 **Deliverables**
 
-- Confirm existing `WEDayNightEffectObserverSystem` (interval **128**, after `LightingSystem` PreCulling).
+- Confirm existing `WEDayNightEffectObserverSystem` (interval **128**, after `LightingSystem` PreCulling; id `DayNightEffect` = `0x00000601`).
+- Feature `0x00` reserved for `NeverUpdating` only (no Effects events).
 - Playtest day↔night / load; **no** photo-mode case required.
-- No `EnqueueExact(0)` guard beyond convention; reserve future `0x02+` Effects events only in catalog.
+- No `EnqueueExact(0)` / `ByMask(0,…)`; reserve future Effects events under `0x06` as `0x02+` in catalog only.
 
 ---
 
@@ -336,7 +337,7 @@ All hard-depend on **FNMAP-03 [0136]**. Prefer FNMAP-01/02 landed first so ids a
 | VehicleTarget side-cache poll | `0x11` settled | Only if Harmony misses |
 | Company 128 GLOBAL safety unfreeze | `0x13` settled | Only if domain gate too hard |
 | Refresh stale `02_BuiltinFunctionsReference.md` | [06](06-research-gaps.md) §12 | Docs chore, not FNMAP |
-| Future Effects events `0x00` / `0x02+` | `0x00` settled | Catalog reserve only |
+| Future Effects events `0x06` / `0x02+` | `0x06` settled (DayNight); `0x00` = NeverUpdating only | Catalog reserve only |
 
 ---
 

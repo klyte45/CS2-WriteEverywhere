@@ -42,7 +42,7 @@ Match rule stays `(g & f) == b`:
 
 - Exact event: `RefreshGroup(id)` → condition `(id, 0xffffffff)`
 - Whole feature: `RefreshGroupByMask(feature << 8, 0xFFFFFF00)`
-- Example: unfreeze all Effects events → `ByMask(0x00000000, 0xFFFFFF00)` — **careful**: also matches `NeverUpdating` (`0`); prefer listing exact ids or use `base = 0x00000000` only when intentional. Prefer **`ByMask(0x00000100, 0xFFFFFF00)`** style for non-zero features; for feature `0x00` use exact ids or a reserved sub-range (see below).
+- Effects (feature `0x06`): `ByMask(0x00000600, 0xFFFFFF00)` — **never** `ByMask(0, …)` (that matches `NeverUpdating`)
 
 ### Locale key convention
 
@@ -50,34 +50,40 @@ Unchanged: `0xXXXXXXXX` via `WEUpdateGroupIdFormatting.ToXmlHex` (already used b
 
 ## Migration of shipped ids
 
-| Id | Enum today | Under 8+8 |
-|----|------------|-----------|
-| `0x00000000` | `NeverUpdating` | feature=`0x00`, event=`0x00` |
-| `0x00000001` | `DayNightEffect` | feature=`0x00`, event=`0x01` |
+| Id | Enum | Under 8+8 |
+|----|------|-----------|
+| `0x00000000` | `NeverUpdating` | feature=`0x00`, event=`0x00` (only member of feature `0x00`) |
+| `0x00000601` | `DayNightEffect` | feature=`0x06`, event=`0x01` |
 
-**Compatible** — no renumber required for existing layouts using `0` / `1`.
+**Breaking vs early stubs:** layouts that stored DayNight as `0x00000001` must re-pick `0x00000601` (Effects moved off feature `0x00`).
 
-### Feature `0x00` = Effects / lighting
+### Feature `0x00` = NeverUpdating only
 
 | Event | Id | Name | Notes |
 |-------|-----|------|--------|
-| `0x00` | `0x00000000` | **NeverUpdating** | Not a refreshable lighting event. Membership means “never unfreeze via domain observers.” Do **not** enqueue Refresh for this id from effects hooks. |
-| `0x01` | `0x00000001` | **DayNightEffect** | Planetary night-light band (existing `WEDayNightEffectObserverSystem`) |
+| `0x00` | `0x00000000` | **NeverUpdating** | Membership means “never unfreeze via domain observers.” Do **not** enqueue Refresh for this id. Feature `0x00` is reserved for this alone. |
+
+### Feature `0x06` = Effects / lighting
+
+| Event | Id | Name | Notes |
+|-------|-----|------|--------|
+| `0x01` | `0x00000601` | **DayNightEffect** | Planetary night-light band (`WEDayNightEffectObserverSystem`) |
 | `0x02`+ | … | reserved for other effects | |
 
-Family mask `ByMask(0, 0xFFFFFF00)` would match **every** id with feature 0 including NeverUpdating. Observers must **never** use that mask for effects; use exact `DayNightEffect` (or future exact events).
+Family mask for Effects: `ByMask(0x00000600, 0xFFFFFF00)`. Observers may use exact `DayNightEffect` (preferred today).
 
 ## Reserved feature bands (WE)
 
 | Feature | Hex | Band | Name |
 |---------|-----|------|------|
-| Effects | `0x00` | **Systemwide** | Lighting / planetary effects (+ NeverUpdating at event 0) |
+| NeverUpdating | `0x00` | **Systemwide** (reserved) | Membership-only id `0`; no Effects events |
 | Calendar | `0x01` | **Systemwide** | Time-of-day / calendar day |
 | LocaleCulture | `0x02` | **Systemwide** | Game locale + WE FormatCulture |
 | City | `0x03` | **Systemwide** | City config + live city stats (one event per field; no misc bucket) |
 | Module | `0x04` | **Systemwide** | Loaded-mod enable expressions |
 | Simulation | `0x05` | **Systemwide** | Simulation-frame tick (`SimulationSystem.frameIndex`) |
-| *(gap `0x06`–`0x0F`)* | | **Systemwide** (reserved) | Future systemwide families |
+| Effects | `0x06` | **Systemwide** | Lighting / planetary effects (`DayNightEffect` = `0x00000601`) |
+| *(gap `0x07`–`0x0F`)* | | **Systemwide** (reserved) | Future systemwide families |
 | Route | `0x10` | **Overridable** | Transport line / route topology |
 | Vehicle | `0x11` | **Overridable** | Vehicle target, plate, consist |
 | Building | `0x12` | **Overridable** | Building address / main renter |

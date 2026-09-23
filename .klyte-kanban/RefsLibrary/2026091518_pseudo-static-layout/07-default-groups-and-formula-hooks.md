@@ -36,7 +36,7 @@ WE may document and register builtins under `0x0000`, and refresh them when appl
 | Member | Id | Locale key (= `0xXXXXXXXX`) | Typical refresh |
 |--------|----|-----------------------------|-----------------|
 | `NeverUpdating` | `0x00000000` | `0x00000000` | Never (no routine RefreshGroup) |
-| `DayNightTod` | `0x00000001` | `0x00000001` | When lighting/TOD band changes |
+| `DayNightTod` | `0x00000601` | `0x00000601` | When lighting/TOD band changes |
 
 Annotated WE formulae (v1):
 

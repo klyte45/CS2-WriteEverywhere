@@ -10,14 +10,23 @@ Ids under ns `0x0000`. Format: `0x00FFEE` = feature `FF`, event `EE`. Locale key
 
 ---
 
-## Feature `0x00` — Effects (+ NeverUpdating)
+## Feature `0x00` — NeverUpdating only
 
 | Enum name (proposed) | Id | Scope | Domain entity | Description | Automatic check |
 |----------------------|-----|-------|---------------|-------------|-----------------|
 | `NeverUpdating` | `0x00000000` | G* | — | Membership that should not be unfrozen by domain observers; **suggested** for **constant-output** / pure-transform formulae ([policy](#policy-neverupdating-for-constant-output)) | **None** — never enqueue |
-| `DayNightEffect` | `0x00000001` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling; interval **128** |
 
-\*Special: not an unfreeze target.
+\*Special: not an unfreeze target. Feature `0x00` is reserved for this id alone.
+
+---
+
+## Feature `0x06` — Effects / lighting
+
+| Enum name (proposed) | Id | Scope | Domain entity | Description | Automatic check |
+|----------------------|-----|-------|---------------|-------------|-----------------|
+| `DayNightEffect` | `0x00000601` | G | — | Planetary night-light on/off (`intensity > 0.5`) | **Exists:** `WEDayNightEffectObserverSystem` after `LightingSystem` / PreCulling; interval **128** |
+
+`0x00000600` reserved (feature base). Further Effects events → `0x02`+.
 
 ---
 

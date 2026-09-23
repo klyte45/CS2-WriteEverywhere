@@ -10,7 +10,7 @@ For each **feature family** in [04-group-catalog.md](../04-group-catalog.md), re
 
 | Doc | Feature |
 |-----|---------|
-| [feature-0x00-effects.md](feature-0x00-effects.md) | Effects — **systemwide** (+ note NeverUpdating: no observer) |
+| [feature-0x06-effects.md](feature-0x06-effects.md) | Effects — **systemwide** (feature `0x06`; NeverUpdating on `0x00`) |
 | [feature-0x01-calendar.md](feature-0x01-calendar.md) | Calendar — **systemwide** |
 | [feature-0x02-locale-culture.md](feature-0x02-locale-culture.md) | Locale / culture — **systemwide** |
 | [feature-0x03-city.md](feature-0x03-city.md) | City config + live stats — **systemwide** |
@@ -44,7 +44,8 @@ Vanilla `GameSystemBase.GetUpdateInterval` defaults to **`1`** (every sim/phase 
 
 | Feature | Hook | Interval | Why |
 |---------|------|----------|-----|
-| `0x00` | DayNightEffect | **128** | Night threshold flips slowly — **systemwide** |
+| x00 | NeverUpdating | **N/A** | Membership only — no observer |
+| x06 | DayNightEffect | **128** | Night threshold flips slowly — **systemwide** |
 | `0x01` | Calendar | **64** | Minute/date buckets — **systemwide** |
 | `0x02` | GameLocale | **N/A** — direct event enqueue | Locale changes are rare — **systemwide** |
 | `0x02` | WeFormatCulture | **N/A** (setter hook) | **systemwide** |

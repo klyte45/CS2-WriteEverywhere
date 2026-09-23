@@ -17,13 +17,14 @@ Ids in **`0x00000XXX`**. The bridge **ignores** exact `RefreshGroup` for those i
 
 | Feature | Examples | Module Refresh |
 |---------|----------|----------------|
-| `0x00` Effects | DayNightEffect | **Blocked** — WE observers only |
+| `0x00` NeverUpdating | `0x00000000` only | **Blocked** — membership only |
 | `0x01` Calendar | CalendarClockMinute / Date | **Blocked** |
 | `0x02` Locale | GameLocale / WeFormatCulture | **Blocked** |
 | `0x03` City | CityName, LHT, money, … | **Blocked** |
 | `0x04` Module | LoadedMods | **Blocked** |
 | `0x05` Simulation | SimulationFrame | **Blocked** |
-| `0x06`–`0x0F` | reserved | **Blocked** |
+| `0x06` Effects | DayNightEffect (`0x00000601`) | **Blocked** — WE observers only |
+| `0x07`–`0x0F` | reserved | **Blocked** |
 
 `NeverUpdating` (`0x00000000`) stays membership-only and is never an unfreeze target (also covered by the systemwide filter).
 

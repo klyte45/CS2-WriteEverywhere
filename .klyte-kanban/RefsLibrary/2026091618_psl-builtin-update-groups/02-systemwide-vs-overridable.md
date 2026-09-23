@@ -8,7 +8,7 @@ Distributed module reference: `_ReferenceDocs/PseudoStaticLayouts/` (same taxono
 
 | Band | Features | Meaning | Module bridge Refresh |
 |------|----------|---------|------------------------|
-| **Systemwide** | `0x00`–`0x0F` → ids `0x00000XXX` | Effects, calendar, locale, city, loaded-mods, simulation (+ reserved gap). Driven only by WE observers / internal systems | **Blocked** (exact dropped; masks whose base is in-band rejected) |
+| **Systemwide** | `0x00`–`0x0F` → ids `0x00000XXX` | NeverUpdating (`0x00` only), calendar, locale, city, loaded-mods, simulation, Effects (`0x06`), (+ reserved). Driven only by WE observers / internal systems | **Blocked** (exact dropped; masks whose base is in-band rejected) |
 | **Externally overridable** | `0x10`+ | Route, vehicle, building, company, road, name/mesh, … WE still observes vanilla; **modules may Refresh** when they write outside those paths | **Allowed** |
 
 Kind is a **property of the catalog / feature band**, not a bit in the id. Do **not** assume whole-feature subject Refresh for `0x10`–`0x15` — see matrix below.
@@ -138,12 +138,13 @@ Subject Refresh passes the **signal-bearing** entity. Unfreeze does **not** re-r
 
 | Feature | Band | Primary Refresh |
 |---------|------|-----------------|
-| `0x00` Effects (+ NeverUpdating) | **Systemwide** | Exact (never family-mask feature 0); modules blocked |
+| `0x00` NeverUpdating | **Systemwide** | Membership only; never enqueue; modules blocked |
 | `0x01` Calendar | **Systemwide** | WE observers; modules blocked |
 | `0x02` LocaleCulture | **Systemwide** | WE observers; modules blocked |
 | `0x03` City | **Systemwide** | WE observers; modules blocked |
 | `0x04` Module | **Systemwide** | WE observers; modules blocked |
 | `0x05` Simulation | **Systemwide** | `SimulationFrame`; modules blocked |
+| `0x06` Effects | **Systemwide** | Exact DayNight (`0x00000601`); modules blocked |
 | `0x10` Route | **Overridable** | City-wide number / waypoints / color; subject vehicle for `RouteDestination` |
 | `0x11` Vehicle | **Overridable** | Subject Target / Consist / AssignedLine; city-wide `VehicleIdentity` |
 | `0x12` Building | **Overridable** | City-wide `BuildingAddress`; subject `BuildingMainRenter` |

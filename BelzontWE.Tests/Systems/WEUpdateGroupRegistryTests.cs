@@ -48,7 +48,7 @@ namespace BelzontWE.Tests.Systems
             Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey((uint)WEBuiltinUpdateGroups.NeverUpdating, out var never));
             Assert.AreEqual(WEBuiltinUpdateGroupsUtil.ToLocaleKey(WEBuiltinUpdateGroups.NeverUpdating), never);
             Assert.IsTrue(WEUpdateGroupRegistry.TryGetLocaleKey((uint)WEBuiltinUpdateGroups.DayNightEffect, out var tod));
-            Assert.AreEqual("0x00000001", tod);
+            Assert.AreEqual("0x00000601", tod);
 
             foreach (WEBuiltinUpdateGroups group in System.Enum.GetValues(typeof(WEBuiltinUpdateGroups)))
             {
