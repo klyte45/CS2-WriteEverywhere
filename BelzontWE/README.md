@@ -91,6 +91,12 @@ Variables are string key-value pairs setup at a WE component. Useful for recycli
 - Both key and value are limited to 30 characters length.
 - At moment, there's no use without custom functions (vanilla WE). The `WEParameterFn` class contains just debug methods for now.
 
+### Pseudo-Static Layouts / Update Groups
+
+Use **Update Groups** to freeze formulae after evaluation and refresh them only when the underlying data changes (lower refresh cost for mostly-static layouts). Builtin formulae may suggest an adequate update group for your expression. Modules can reserve a namespace group prefix and drive refreshes through the soft-dependency bridge.
+
+Full instructions (claiming a namespace, registering groups, Refresh / bridge setup): [Pseudo-Static Layouts reference](https://github.com/klyte45/CS2-WriteEverywhere/_ReferenceDocs/PseudoStaticLayouts/README.md).
+
 ## Sublayout instancing arrays
 
 Since 0.3, it's possible to setup layouts instances to be generated as a layout array, expanding in all three axis.

@@ -16,6 +16,8 @@ const register: ModRegistrar = (moduleRegistry) => {
     moduleRegistry.extend("game-ui/game/data-binding/game-bindings.ts", 'GamePanelType', RegisterWePanelType);
     moduleRegistry.extend("game-ui/game/components/game-panel-renderer.tsx", 'gamePanelComponents', RegisterWePanel);
     moduleRegistry.extend("game-ui/editor/components/toolbar/toolbar.tsx", 'Toolbar', WePanelEditor);
+    moduleRegistry.extend("game-ui/editor/components/editor-ui.tsx", "EditorUI", WeWhatsNewShell);
+    moduleRegistry.extend("game-ui/menu/components/menu-ui.tsx", "MenuUI", WeWhatsNewShell);
     moduleRegistry.extend("game-ui/game/components/game-main-screen.tsx", "GameMainScreen", WeWhatsNewShell);
     moduleRegistry.append('GameTopLeft', WEButton);
 }
