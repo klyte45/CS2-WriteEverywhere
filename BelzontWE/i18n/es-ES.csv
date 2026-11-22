@@ -619,3 +619,7 @@ K45::WE.vuio[updateGroups.0x00001502]	Canales de color de la malla
 K45::WE.vuio[updateGroups.unsetGroup]	<grupo no definido>
 K45::WE.formulaCategory[BelzontWE.Colors]	Colores
 K45::WE.vuio[updateGroups.0x00000601]	Efecto de luz nocturna
+::NTK45::WE.registeringAtlasesVT	WE: Texturizado virtual
+::NDK45::WE.registeringAtlasesVT	Volviendo a registrar los atlas de imágenes en texturizado virtual
+::NDK45::WE.registeringAtlasesVT.progress	Registrando atlas ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Registro en texturizado virtual completado

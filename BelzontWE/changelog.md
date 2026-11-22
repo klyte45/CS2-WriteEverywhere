@@ -4,3 +4,4 @@
  **NOTICE:** Full instructions about how to "claim" an update namespace: [Pseudo-Static Layouts reference](https://github.com/klyte45/CS2-WriteEverywhere/_ReferenceDocs/PseudoStaticLayouts/README.md).
 - Now it allows importing multiple layouts and fonts into the city at once (hold shift on the file picker window).
 - Fixed issues when importing prefab templates settings previously exported
+- Fixed issue when changing game texture quality with WE VT setting enabled.

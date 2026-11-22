@@ -113,8 +113,18 @@ namespace BelzontWE
         [SettingsUISection(kSourcesTab, null)]
         public bool TempDisableRendering { get; set; } = false;
 
+        private bool useVT;
         [SettingsUISection(kSourcesTab, null)]
-        public bool UseVT { get; set; } = false;
+        public bool UseVT
+        {
+            get => useVT;
+            set
+            {
+                if (useVT == value) return;
+                useVT = value;
+                WEAtlasesLibrary.Instance?.OnUseVTChanged(value);
+            }
+        }
 
         [SettingsUISlider(min = 110, max = 160, step = 2.5f, scalarMultiplier = 1)]
         [SettingsUISection(kSourcesTab, null)]

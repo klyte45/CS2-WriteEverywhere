@@ -619,3 +619,7 @@ K45::WE.vuio[updateGroups.0x00001502]	Mesh-Farbkanäle
 K45::WE.vuio[updateGroups.unsetGroup]	<nicht gesetzte Gruppe>
 K45::WE.formulaCategory[BelzontWE.Colors]	Farben
 K45::WE.vuio[updateGroups.0x00000601]	Nachtlicht-Effekt
+::NTK45::WE.registeringAtlasesVT	WE: Virtual Texturing
+::NDK45::WE.registeringAtlasesVT	Bildatlanten werden erneut in Virtual Texturing registriert
+::NDK45::WE.registeringAtlasesVT.progress	Atlanten werden registriert ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Virtual-Texturing-Registrierung abgeschlossen

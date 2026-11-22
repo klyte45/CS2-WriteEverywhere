@@ -622,3 +622,7 @@ K45::WE.vuio[updateGroups.0x00001502]	Mesh color channels	Canais de cor da malha
 K45::WE.vuio[updateGroups.unsetGroup]	<unset group>	<grupo não definido>
 K45::WE.formulaCategory[BelzontWE.Colors]	Colors	Cores
 K45::WE.vuio[updateGroups.0x00000601]	Night light effect	Luz noturna
+::NTK45::WE.registeringAtlasesVT	WE: Virtual Texturing	WE: Texturização Virtual
+::NDK45::WE.registeringAtlasesVT	Re-registering image atlases into Virtual Texturing	Re-registrando atlas de imagens na Texturização Virtual
+::NDK45::WE.registeringAtlasesVT.progress	Registering atlases ({progress})	Registrando atlas ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Virtual Texturing registration complete	Registro na Texturização Virtual concluído

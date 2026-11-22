@@ -619,3 +619,7 @@ K45::WE.vuio[updateGroups.0x00001502]	Canali colore mesh
 K45::WE.vuio[updateGroups.unsetGroup]	<gruppo non impostato>
 K45::WE.formulaCategory[BelzontWE.Colors]	Colori
 K45::WE.vuio[updateGroups.0x00000601]	Effetto luce notturna
+::NTK45::WE.registeringAtlasesVT	WE: Virtual Texturing
+::NDK45::WE.registeringAtlasesVT	Nuova registrazione degli atlas immagini in Virtual Texturing
+::NDK45::WE.registeringAtlasesVT.progress	Registrazione atlas ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Registrazione Virtual Texturing completata

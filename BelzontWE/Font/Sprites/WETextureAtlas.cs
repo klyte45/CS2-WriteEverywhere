@@ -842,6 +842,72 @@ namespace BelzontWE.Font
         }
 
         /// <summary>
+        /// Whether this atlas has BC7 layer bytes required for <see cref="UploadTilesToVT"/>.
+        /// </summary>
+        internal bool CanRegisterForVT =>
+            m_serializationOrder != null
+            && m_serializationOrder.Length >= 5
+            && !System.Array.Exists(m_serializationOrder, layer => layer == null || layer.Length == 0);
+
+        /// <summary>
+        /// Clears WE VT registration state without talking to <see cref="TextureStreamingSystem"/>.
+        /// Used when the game has already destroyed the VT database (Texture Quality / ReloadVT).
+        /// Keeps <c>m_vtLayerGuids</c> and <c>m_serializationOrder</c> so tiles can be re-uploaded.
+        /// </summary>
+        internal void SoftInvalidateVTRegistration()
+        {
+            if (!IsVTRegistered && m_textureStreamingSystem == null) return;
+            IsVTRegistered = false;
+            VTAtlasInfoStack0 = default;
+            VTAtlasInfoStack1 = default;
+            VTParamBlock0 = default;
+            VTParamBlock1 = default;
+            m_textureStreamingSystem = null;
+            m_shallNotifyVt = false;
+        }
+
+        /// <summary>
+        /// Restores BC7 <see cref="Texture2D"/> layers from <c>m_serializationOrder</c> and rebuilds sprite BRIs
+        /// for non-VT rendering (e.g. after mid-session <c>UseVT</c> disable when textures were released).
+        /// </summary>
+        internal bool RestoreTexturesFromSerialization()
+        {
+            if (!CanRegisterForVT) return false;
+            try
+            {
+                if (m_main) GameObject.Destroy(m_main);
+                if (m_normal) GameObject.Destroy(m_normal);
+                if (m_mask) GameObject.Destroy(m_mask);
+                if (m_control) GameObject.Destroy(m_control);
+                if (m_emissive) GameObject.Destroy(m_emissive);
+
+                m_main = WEAtlasBC7Utils.CreateFromBC7(Width, Height, m_serializationOrder[0], false);
+                m_main.name = "Main";
+                m_normal = WEAtlasBC7Utils.CreateFromBC7(Width, Height, m_serializationOrder[1], true);
+                m_normal.name = "Normal";
+                m_mask = WEAtlasBC7Utils.CreateFromBC7(Width, Height, m_serializationOrder[2], true);
+                m_mask.name = "Mask";
+                m_control = WEAtlasBC7Utils.CreateFromBC7(Width, Height, m_serializationOrder[3], true);
+                m_control.name = "Control";
+                m_emissive = WEAtlasBC7Utils.CreateFromBC7(Width, Height, m_serializationOrder[4], false);
+                m_emissive.name = "Emissive";
+                IsWritable = false;
+
+                for (var i = 0; i < Sprites.Count; i++)
+                {
+                    var sprite = Sprites.Values.ElementAt(i);
+                    if (sprite.CachedBRI != null && sprite.CachedBRI.IsValid()) sprite.CachedBRI.Dispose();
+                    sprite.CachedBRI = WERenderingHelper.GenerateBri(this, sprite);
+                }
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                Belzont.Utils.LogUtils.DoWarnLog($"[WETextureAtlas] RestoreTexturesFromSerialization failed ({Width}x{Height}): {ex.GetType().Name}: {ex.Message}");
+                return false;
+            }
+        }
+
         /// <summary>
         /// Notifies the VT streaming system that this atlas is visible this frame,
         /// requesting mip-0 tiles for both stacks to ensure maximum rendering quality.
@@ -852,14 +918,23 @@ namespace BelzontWE.Font
         internal void NotifyRendering()
         {
             if (!m_shallNotifyVt || !IsVTRegistered || m_textureStreamingSystem == null) return;
-            // full UV bounds — request tiles for the entire atlas slot
-            var fullBounds = new Bounds2(new float2(0f, 0f), new float2(1f, 1f));
-            // float.MaxValue → log2(size/MaxValue) → -∞ → clamped 0 → mip 0 (highest quality)
-            m_textureStreamingSystem.RequestRegion(VTAtlasInfoStack0.stackGlobalIndex, VTAtlasInfoStack0.indexInStack, float.MaxValue, fullBounds);
-            m_textureStreamingSystem.RequestRegion(VTAtlasInfoStack1.stackGlobalIndex, VTAtlasInfoStack1.indexInStack, float.MaxValue, fullBounds);
-            m_shallNotifyVt = false;
+            try
+            {
+                // full UV bounds — request tiles for the entire atlas slot
+                var fullBounds = new Bounds2(new float2(0f, 0f), new float2(1f, 1f));
+                // float.MaxValue → log2(size/MaxValue) → -∞ → clamped 0 → mip 0 (highest quality)
+                m_textureStreamingSystem.RequestRegion(VTAtlasInfoStack0.stackGlobalIndex, VTAtlasInfoStack0.indexInStack, float.MaxValue, fullBounds);
+                m_textureStreamingSystem.RequestRegion(VTAtlasInfoStack1.stackGlobalIndex, VTAtlasInfoStack1.indexInStack, float.MaxValue, fullBounds);
+                m_shallNotifyVt = false;
+            }
+            catch (System.Exception ex)
+            {
+                Belzont.Utils.LogUtils.DoWarnLog($"[WETextureAtlas] NotifyRendering failed ({Width}x{Height}) — soft-invalidating: {ex.GetType().Name}: {ex.Message}");
+                SoftInvalidateVTRegistration();
+            }
         }
 
+        /// <summary>
         /// Deregisters this atlas from the VT streaming system.
         /// Invalidates VT regions for both stacks, resets all VT state, and clears stored GUIDs.
         /// <para>
@@ -907,6 +982,7 @@ namespace BelzontWE.Font
             VTParamBlock1 = default;
             m_vtLayerGuids = null;
             m_textureStreamingSystem = null;
+            m_shallNotifyVt = false;
         }
     }
 }

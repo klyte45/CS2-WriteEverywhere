@@ -619,3 +619,7 @@ K45::WE.vuio[updateGroups.0x00001502]	網格色彩通道
 K45::WE.vuio[updateGroups.unsetGroup]	<未設定群組>
 K45::WE.formulaCategory[BelzontWE.Colors]	顏色
 K45::WE.vuio[updateGroups.0x00000601]	夜間燈光效果
+::NTK45::WE.registeringAtlasesVT	WE：虛擬紋理
+::NDK45::WE.registeringAtlasesVT	正在將影像圖集重新登錄至虛擬紋理
+::NDK45::WE.registeringAtlasesVT.progress	正在登錄圖集（{progress}）
+::NDK45::WE.registeringAtlasesVT.complete	虛擬紋理登錄完成

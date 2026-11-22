@@ -619,3 +619,7 @@ K45::WE.vuio[updateGroups.0x00001502]	메시 색상 채널
 K45::WE.vuio[updateGroups.unsetGroup]	<미설정 그룹>
 K45::WE.formulaCategory[BelzontWE.Colors]	색상
 K45::WE.vuio[updateGroups.0x00000601]	야간 조명 효과
+::NTK45::WE.registeringAtlasesVT	WE: 가상 텍스처링
+::NDK45::WE.registeringAtlasesVT	이미지 아틀라스를 가상 텍스처링에 다시 등록하는 중
+::NDK45::WE.registeringAtlasesVT.progress	아틀라스 등록 중 ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	가상 텍스처링 등록 완료

@@ -40,11 +40,15 @@ namespace BelzontWE.Sprites
         private const string GEN_IMAGE_ATLAS_CACHE_NOTIFICATION_ID = "generatingAtlasesCache";
         private const string ERRORS_IMAGE_ATLAS_NOTIFICATION_ID = "errorLoadingAtlasesCache";
         private const string ERRORS_IMAGE_ATLAS_NOTIFICATION_MODULE_ID = "errorLoadingModuleAtlasesCache";
+        private const string REGISTERING_ATLASES_VT_NOTIFICATION_ID = "registeringAtlasesVT";
 
         public static WEAtlasesLibrary Instance { get; private set; }
         private readonly Queue<Action> actionQueue = new();
         private readonly Queue<WETextureAtlas> m_pendingVTRegistrations = new();
         private bool m_vtSystemReady;
+        private bool m_vtReregisterProgressActive;
+        private int m_vtReregisterTotal;
+        private int m_vtReregisterCompleted;
         private readonly Dictionary<string, uint> m_localAtlasChecksums = new();
         private readonly Dictionary<string, uint> m_modAtlasChecksums = new();
         private EntityQuery m_atlasUsageQuery;
@@ -678,6 +682,135 @@ namespace BelzontWE.Sprites
             atlas.ReleaseTextures();
         }
 
+        /// <summary>
+        /// Called after the game destroys/rebuilds the VT database
+        /// (<c>ManagedBatchSystem.ResetVT</c> / <c>ReloadVT</c>). Soft-clears WE registrations
+        /// and re-queues atlases when UseVT is enabled.
+        /// </summary>
+        internal void NotifyGameVTReset()
+        {
+            SoftInvalidateAllRegisteredAtlases();
+            m_pendingVTRegistrations.Clear();
+            m_vtSystemReady = false;
+            EndVTReregisterProgress(removeOnly: true);
+
+            if (!WriteEverywhereCS2Mod.WeData.UseVT)
+            {
+                LogUtils.DoInfoLog("[WEAtlasesLibrary] Game VT reset observed (UseVT off) — cleared WE VT registrations.");
+                return;
+            }
+
+            LogUtils.DoInfoLog("[WEAtlasesLibrary] Game VT reset observed — re-queuing atlas registrations.");
+            BeginVTReregistration();
+        }
+
+        /// <summary>
+        /// Mid-session <see cref="WEModData.UseVT"/> change: soft-clear + restore textures when
+        /// disabled; re-queue VT registration when enabled.
+        /// </summary>
+        internal void OnUseVTChanged(bool enabled)
+        {
+            SoftInvalidateAllRegisteredAtlases();
+            m_pendingVTRegistrations.Clear();
+            EndVTReregisterProgress(removeOnly: true);
+
+            if (!enabled)
+            {
+                // VT materials released Texture2Ds — restore BC7 textures for non-VT rendering.
+                foreach (var atlas in EnumerateAllAtlases())
+                {
+                    if (atlas == null) continue;
+                    if (!atlas.Main_preview && atlas.CanRegisterForVT)
+                        atlas.RestoreTexturesFromSerialization();
+                }
+                LogUtils.DoInfoLog("[WEAtlasesLibrary] UseVT disabled — restored non-VT atlas textures where needed.");
+                return;
+            }
+
+            m_vtSystemReady = m_textureStreamingSystem != null
+                && m_textureStreamingSystem.VTDatabase != null
+                && m_textureStreamingSystem.VTMaterialsLeftToLoadCount == 0
+                && m_textureStreamingSystem.VTMaterialsDuplicatesToProcessCount == 0;
+            LogUtils.DoInfoLog($"[WEAtlasesLibrary] UseVT enabled — queuing atlas registrations (vtReady={m_vtSystemReady}).");
+            BeginVTReregistration();
+        }
+
+        private void SoftInvalidateAllRegisteredAtlases()
+        {
+            foreach (var atlas in EnumerateAllAtlases())
+                atlas?.SoftInvalidateVTRegistration();
+        }
+
+        private IEnumerable<WETextureAtlas> EnumerateAllAtlases()
+        {
+            foreach (var atlas in LocalAtlases.Values) yield return atlas;
+            foreach (var atlas in CityAtlases.Values) yield return atlas;
+            foreach (var atlas in ModAtlases.Values) yield return atlas;
+        }
+
+        /// <summary>
+        /// Enqueues every atlas with BC7 data for deferred VT registration and starts progress UI.
+        /// </summary>
+        private void BeginVTReregistration()
+        {
+            m_pendingVTRegistrations.Clear();
+            foreach (var atlas in EnumerateAllAtlases())
+            {
+                if (atlas == null || atlas.IsVTRegistered || !atlas.CanRegisterForVT) continue;
+                m_pendingVTRegistrations.Enqueue(atlas);
+            }
+
+            m_vtReregisterTotal = m_pendingVTRegistrations.Count;
+            m_vtReregisterCompleted = 0;
+            if (m_vtReregisterTotal == 0)
+            {
+                m_vtReregisterProgressActive = false;
+                return;
+            }
+
+            m_vtReregisterProgressActive = true;
+            NotificationHelper.NotifyProgress(REGISTERING_ATLASES_VT_NOTIFICATION_ID, 0);
+            UpdateVTReregisterProgress();
+        }
+
+        private void UpdateVTReregisterProgress()
+        {
+            if (!m_vtReregisterProgressActive || m_vtReregisterTotal <= 0) return;
+
+            int done = m_vtReregisterCompleted;
+            int total = m_vtReregisterTotal;
+            int pct = Mathf.Clamp(Mathf.RoundToInt(100f * done / total), 0, 99);
+            var args = new Dictionary<string, ILocElement>
+            {
+                ["progress"] = LocalizedString.Value($"{done}/{total}"),
+            };
+
+            if (m_pendingVTRegistrations.Count == 0)
+            {
+                NotificationHelper.NotifyProgress(
+                    REGISTERING_ATLASES_VT_NOTIFICATION_ID,
+                    100,
+                    textI18n: $"{REGISTERING_ATLASES_VT_NOTIFICATION_ID}.complete");
+                m_vtReregisterProgressActive = false;
+                return;
+            }
+
+            NotificationHelper.NotifyProgress(
+                REGISTERING_ATLASES_VT_NOTIFICATION_ID,
+                pct,
+                textI18n: $"{REGISTERING_ATLASES_VT_NOTIFICATION_ID}.progress",
+                argsText: args);
+        }
+
+        private void EndVTReregisterProgress(bool removeOnly)
+        {
+            if (!m_vtReregisterProgressActive && !removeOnly) return;
+            m_vtReregisterProgressActive = false;
+            m_vtReregisterTotal = 0;
+            m_vtReregisterCompleted = 0;
+            NotificationHelper.RemoveNotification(REGISTERING_ATLASES_VT_NOTIFICATION_ID);
+        }
+
         #endregion
 
 
@@ -714,21 +847,34 @@ namespace BelzontWE.Sprites
                 WEAtlasVTUtils.VTCrashLog($"[WEAtlasesLibrary] OnUpdate VT batch start: pending={m_pendingVTRegistrations.Count}");
                 while (processed < VT_REGISTRATIONS_PER_FRAME && m_pendingVTRegistrations.TryDequeue(out var atlas))
                 {
-                    if (atlas == null || atlas.IsVTRegistered) continue;
+                    if (atlas == null || atlas.IsVTRegistered)
+                    {
+                        if (m_vtReregisterProgressActive) m_vtReregisterCompleted++;
+                        continue;
+                    }
                     WEAtlasVTUtils.VTCrashLog($"[WEAtlasesLibrary] Processing atlas {atlas.Width}x{atlas.Height} remaining={m_pendingVTRegistrations.Count}");
                     if (BasicIMod.VerboseMode) LogUtils.DoVerboseLog(
                         "[WEAtlasesLibrary] VT registering atlas {0}x{1} (remaining={2})",
                         atlas.Width, atlas.Height, m_pendingVTRegistrations.Count);
-                    if (!atlas.ReserveVTSpace(m_textureStreamingSystem)) continue;
-                    if (!atlas.UploadTilesToVT(m_textureStreamingSystem))
+                    bool ok = atlas.ReserveVTSpace(m_textureStreamingSystem);
+                    if (ok && !atlas.UploadTilesToVT(m_textureStreamingSystem))
                     {
                         atlas.DeregisterFromVT(m_textureStreamingSystem);
-                        continue;
+                        ok = false;
                     }
-                    atlas.ReleaseTextures();
-                    processed++;
+                    if (ok)
+                    {
+                        atlas.ReleaseTextures();
+                        processed++;
+                    }
+                    if (m_vtReregisterProgressActive) m_vtReregisterCompleted++;
                 }
                 WEAtlasVTUtils.VTCrashLog($"[WEAtlasesLibrary] OnUpdate VT batch end: processed={processed} remaining={m_pendingVTRegistrations.Count}");
+                if (m_vtReregisterProgressActive) UpdateVTReregisterProgress();
+            }
+            else if (m_vtReregisterProgressActive && m_pendingVTRegistrations.Count == 0)
+            {
+                UpdateVTReregisterProgress();
             }
         }
 
