@@ -102,7 +102,11 @@ namespace BelzontWE
         }
 
         private static void AfterSetCityName(string name, bool __runOriginal)
-            => WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.CityName);
+        {
+            if (!__runOriginal) return;
+            // Enqueue only — drain is after MainLoop (must not Complete jobs from UI).
+            WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.CityName);
+        }
 
         private static CityConfigurationSystem ResolveCityConfiguration()
         {

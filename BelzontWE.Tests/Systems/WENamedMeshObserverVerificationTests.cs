@@ -27,15 +27,17 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
-        public void EntityDisplayName_HarmonySetCustomName_WithControllerRemap()
+        public void EntityDisplayName_HarmonySetCustomName_GlobalRefresh()
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Overrides", "WEEntityDisplayNameRefreshPatches.cs"));
             Assert.That(src, Does.Contain("SetCustomName"));
             Assert.That(src, Does.Contain("bool __runOriginal"));
             Assert.That(src, Does.Contain("Priority.Last"));
-            Assert.That(src, Does.Contain("Controller"));
             Assert.That(src, Does.Contain("EntityDisplayName"));
-            Assert.That(src, Does.Contain("EnqueueExact(subject"));
+            // Global enqueue — street plates TargetEntity is the prop, named entity is the aggregate.
+            Assert.That(src, Does.Contain("EnqueueExact((uint)WEBuiltinUpdateGroups.EntityDisplayName)"));
+            Assert.That(src, Does.Not.Contain("EnqueueExact(subject"));
+            Assert.That(src, Does.Not.Contain("Controller"));
         }
 
         [Test]

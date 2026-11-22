@@ -87,6 +87,9 @@ namespace BelzontWE
             if (m_aggregatesTouched.IsEmptyIgnoreFilter)
                 return false;
 
+            // AggregateElement may still have outstanding RW jobs from earlier Mod phases.
+            EntityManager.CompleteAllTrackedJobs();
+
             var aggregates = m_aggregatesTouched.ToEntityArray(Allocator.Temp);
             var elementsLkp = GetBufferLookup<AggregateElement>(true);
             var connectedLkp = GetBufferLookup<ConnectedBuilding>(true);

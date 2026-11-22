@@ -1,7 +1,5 @@
 using Belzont.Utils;
-using Colossal.Entities;
 using Game.UI;
-using Game.Vehicles;
 using HarmonyLib;
 using Unity.Entities;
 
@@ -9,9 +7,14 @@ namespace BelzontWE
 {
     /// <summary>
     /// FNMAP-obs-0x15: Harmony postfix on <see cref="NameSystem.SetCustomName"/> →
-    /// entity <see cref="WEBuiltinUpdateGroups.EntityDisplayName"/> (Controller remap).
+    /// global <see cref="WEBuiltinUpdateGroups.EntityDisplayName"/>.
     /// Locale/translated names unfreeze via global <see cref="WEBuiltinUpdateGroups.GameLocale"/> (FNMAP-obs-0x02).
     /// After patch takes <c>bool __runOriginal</c> and <see cref="Priority.Last"/> so it runs after other mods.
+    /// <para>
+    /// Global (not entity-scoped): street plates and similar layouts call <c>GetEntityName</c> on a
+    /// resolved aggregate/destination while <see cref="WETextDataMain.TargetEntity"/> is the prop —
+    /// entity Refresh on the named entity would never match those layouts.
+    /// </para>
     /// </summary>
     public class WEEntityDisplayNameRefreshPatches : Redirector, IRedirectableWorldless
     {
@@ -28,15 +31,14 @@ namespace BelzontWE
 
         private static void AfterSetCustomName(NameSystem __instance, Entity entity, string name, bool __runOriginal)
         {
-            if (entity == Entity.Null)
+            // Skip when a higher-priority prefix aborted the original (name unchanged).
+            // Still run for empty/whitespace clears — SetCustomName removes CustomName + m_Names.
+            if (!__runOriginal || entity == Entity.Null)
                 return;
 
-            var subject = entity;
-            var em = __instance.EntityManager;
-            if (em.TryGetComponent(entity, out Controller controller) && controller.m_Controller != Entity.Null)
-                subject = controller.m_Controller;
-
-            WEUpdateGroupSystem.Instance?.EnqueueExact(subject, (uint)WEBuiltinUpdateGroups.EntityDisplayName);
+            // Global EntityDisplayName: TargetEntity (layout owner) is often not the named entity
+            // (e.g. street plate prop → edge → aggregate → GetEntityName).
+            WEUpdateGroupSystem.Instance?.EnqueueExact((uint)WEBuiltinUpdateGroups.EntityDisplayName);
         }
     }
 }

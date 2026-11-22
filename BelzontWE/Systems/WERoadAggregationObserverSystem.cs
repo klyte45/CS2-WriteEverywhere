@@ -62,6 +62,10 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
+            // AggregateSystem schedules RW jobs on Aggregated/AggregateElement and does not Complete.
+            // UpdateSystem.UpdateAfter only orders OnUpdate — it does not chain JobHandles.
+            EntityManager.CompleteAllTrackedJobs();
+
             var subjects = new NativeHashSet<Entity>(32, Allocator.Temp);
             try
             {

@@ -55,6 +55,9 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
+            // Layout hash filter mutates WEPreviousLayoutHash; fan-out reads LayoutElement.
+            EntityManager.CompleteAllTrackedJobs();
+
             var controllerLkp = GetComponentLookup<Controller>(true);
             var layoutLkp = GetBufferLookup<LayoutElement>(true);
             var subjects = new NativeHashSet<Entity>(16, Allocator.Temp);

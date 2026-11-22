@@ -56,6 +56,10 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
+            // MeshColorSystem schedules RW MeshColor jobs and does not Complete;
+            // UpdateAfter only orders OnUpdate — sync before RO buffer walks / HasBuffer.
+            EntityManager.CompleteAllTrackedJobs();
+
             var meshLkp = GetBufferLookup<MeshColor>(true);
             var subLkp = GetBufferLookup<SubObject>(true);
             var routeVehicleLkp = GetBufferLookup<RouteVehicle>(true);

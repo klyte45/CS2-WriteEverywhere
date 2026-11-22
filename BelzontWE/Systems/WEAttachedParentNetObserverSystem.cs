@@ -56,6 +56,9 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
+            // CompositionSelectSystem / GeometrySystem may leave jobs unfinished; UpdateAfter does not chain them.
+            EntityManager.CompleteAllTrackedJobs();
+
             var subjects = new NativeHashSet<Entity>(16, Allocator.Temp);
             try
             {

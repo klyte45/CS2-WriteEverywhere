@@ -10,10 +10,18 @@ namespace BelzontWE
 {
     /// <summary>
     /// Drains pending RefreshGroup / RefreshGroupByMask conditions and disables matching <see cref="WEFormulaeFrozen"/>.
-    /// Not phase-locked; uses a private <see cref="JobHandle"/> (not folded into <c>state.Dependency</c>).
+    /// Enqueue is phase-agnostic (UI Harmony / Mod observers) and must not <see cref="JobHandle.Complete"/> —
+    /// conditions wait <see cref="DeferFrames"/> EndFrame ticks so writers (e.g. <c>EndFrameBarrier</c> CustomName)
+    /// land before unfreeze; then unfreeze runs folded into <c>Dependency</c> and Completes before return.
     /// </summary>
     public partial class WEUpdateGroupSystem : BelzontBasicSystem
     {
+        /// <summary>
+        /// EndFrame ticks to wait after Enqueue before unfreeze.
+        /// Covers same-frame UI writers whose ECB plays on the next MainLoop <c>EndFrameBarrier</c>.
+        /// </summary>
+        public const int DeferFrames = 2;
+
         protected override AllowedPhase UpdatePhase => AllowedPhase.EndFrame;
 
         public static WEUpdateGroupSystem Instance { get; private set; }
@@ -21,7 +29,13 @@ namespace BelzontWE
         private EntityQuery m_frozenWithGroupsQuery;
         private EntityQuery m_enabledFrozenQuery;
         private NativeHashSet<WEUpdateGroupMaskCondition> m_pendingConditions;
-        private JobHandle m_unfreezeDependency;
+        private NativeList<DeferredCondition> m_deferred;
+
+        private struct DeferredCondition
+        {
+            public WEUpdateGroupMaskCondition Condition;
+            public int FramesRemaining;
+        }
 
         protected override void OnCreateWithBarrier()
         {
@@ -31,6 +45,7 @@ namespace BelzontWE
             WEBuiltinUpdateGroupsUtil.RegisterBuiltins(GetType().Assembly);
 
             m_pendingConditions = new NativeHashSet<WEUpdateGroupMaskCondition>(16, Allocator.Persistent);
+            m_deferred = new NativeList<DeferredCondition>(16, Allocator.Persistent);
             m_frozenWithGroupsQuery = GetEntityQuery(new EntityQueryDesc
             {
                 All = new[]
@@ -51,9 +66,10 @@ namespace BelzontWE
 
         protected override void OnDestroy()
         {
-            m_unfreezeDependency.Complete();
             if (m_pendingConditions.IsCreated)
                 m_pendingConditions.Dispose();
+            if (m_deferred.IsCreated)
+                m_deferred.Dispose();
             if (Instance == this)
                 Instance = null;
             base.OnDestroy();
@@ -65,11 +81,15 @@ namespace BelzontWE
         public void EnqueueExact(Entity subject, params uint[] updateGroupIds)
         {
             if (updateGroupIds == null || updateGroupIds.Length == 0) return;
-            m_unfreezeDependency.Complete();
+            // Do not Complete jobs here — callers include NameSystem.SetCustomName (UI) and Mod2B observers.
             for (int i = 0; i < updateGroupIds.Length; i++)
             {
-                if(updateGroupIds[i] == 0) continue;
-                m_pendingConditions.Add(WEUpdateGroupMaskCondition.Exact(subject, updateGroupIds[i]));
+                if (updateGroupIds[i] == 0) continue;
+                m_deferred.Add(new DeferredCondition
+                {
+                    Condition = WEUpdateGroupMaskCondition.Exact(subject, updateGroupIds[i]),
+                    FramesRemaining = DeferFrames,
+                });
             }
         }
 
@@ -86,35 +106,65 @@ namespace BelzontWE
                     b, f);
                 return;
             }
-            m_unfreezeDependency.Complete();
-            m_pendingConditions.Add(new WEUpdateGroupMaskCondition { Base = b, Flags = f, Subject = subject });
+            m_deferred.Add(new DeferredCondition
+            {
+                Condition = new WEUpdateGroupMaskCondition { Base = b, Flags = f, Subject = subject },
+                FramesRemaining = DeferFrames,
+            });
         }
 
         /// <summary>Disable all enabled <see cref="WEFormulaeFrozen"/>; buffers unchanged.</summary>
         public void UnfreezeAll()
         {
-            m_unfreezeDependency.Complete();
+            // May be called from UI (DebugController / ModData) — sync before enable-bit writes.
+            EntityManager.CompleteAllTrackedJobs();
+            if (m_deferred.IsCreated)
+                m_deferred.Clear();
+            m_pendingConditions.Clear();
             EntityManager.SetComponentEnabled<WEFormulaeFrozen>(m_enabledFrozenQuery, false);
         }
 
         protected override void OnUpdate()
         {
-            m_unfreezeDependency.Complete();
+            PromoteDeferred();
+
             if (m_pendingConditions.IsEmpty || m_frozenWithGroupsQuery.IsEmptyIgnoreFilter)
                 return;
 
             var conditions = m_pendingConditions.ToNativeArray(Allocator.TempJob);
             m_pendingConditions.Clear();
 
-            m_unfreezeDependency = new WEFormulaeUnfreezeJob
+            var unfreeze = new WEFormulaeUnfreezeJob
             {
                 m_conditions = conditions,
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
                 m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
-            }.ScheduleParallel(m_frozenWithGroupsQuery, default);
+            }.ScheduleParallel(m_frozenWithGroupsQuery, Dependency);
 
-            conditions.Dispose(m_unfreezeDependency);
+            conditions.Dispose(unfreeze);
+            // Sync before leaving MainLoop — avoids Frozen enable writes racing PreCulling / next EndFrameBarrier.
+            unfreeze.Complete();
+            Dependency = unfreeze;
+        }
+
+        /// <summary>Count down deferred refreshes; promote ready conditions into the pending set.</summary>
+        private void PromoteDeferred()
+        {
+            for (int i = m_deferred.Length - 1; i >= 0; i--)
+            {
+                var item = m_deferred[i];
+                item.FramesRemaining--;
+                if (item.FramesRemaining <= 0)
+                {
+                    m_pendingConditions.Add(item.Condition);
+                    m_deferred.RemoveAtSwapBack(i);
+                }
+                else
+                {
+                    m_deferred[i] = item;
+                }
+            }
         }
 
 #if BURST

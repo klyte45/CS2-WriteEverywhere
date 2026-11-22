@@ -48,6 +48,10 @@ namespace BelzontWE
         {
             if (!m_ModifiedQuery.IsEmpty)
             {
+                // AggregateSystem (same Mod2B) leaves RW AggregateElement jobs unfinished;
+                // UpdateAfter does not chain JobHandles — sync before RO lookups in the eraser.
+                EntityManager.CompleteAllTrackedJobs();
+
                 // Do not collect erased nodes into a ParallelHashSet here: ParallelWriter cannot
                 // grow, and save load can touch far more than a fixed capacity (Dispose corruption).
                 // RoadNodeExtraData Refresh is enqueued by WENodeExtraDataUpdater after rebuild.

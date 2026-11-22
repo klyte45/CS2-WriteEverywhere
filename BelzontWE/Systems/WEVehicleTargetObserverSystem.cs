@@ -46,6 +46,9 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
+            // FilterTargetChanged does sync Add/SetComponentData — sync jobs first.
+            EntityManager.CompleteAllTrackedJobs();
+
             var entities = m_vehicleTargetUpdated.ToEntityArray(Allocator.Temp);
             var changed = WEVehicleConsistSubjects.FilterTargetChanged(EntityManager, entities);
             entities.Dispose();
