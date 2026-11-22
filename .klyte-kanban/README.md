@@ -1,4 +1,4 @@
-<!-- kk-workspace-version: 1.4.4 -->
+<!-- kk-workspace-version: 1.5.5 -->
 # Task project workspace  - Klyte Kanban CLI format
 
 This folder is used to organize all actionable improvement tasks to be done on the project.
@@ -65,6 +65,26 @@ Completed or cancelled tasks moved here at the end of each sprint.
 ### RefsLibrary/
 
 Reference documents, research notes, and design decisions related to the project.
+
+## Git branches (sprint & transactions)
+
+Sprint and off-sprint edits use git branches under the repository that contains this workspace.
+
+| Concept | Detail |
+|---------|--------|
+| Main branch | `KK_MAIN_BRANCH` env (default `main`) — merge target for close and transactions |
+| Sprint branch | `feature/sprint-NNN-slug` — created by `kk sprint init` (must start from main) |
+| Mid-sprint writes | `add-task` / `verify` require the sprint branch. Task / backlog / epic mutators require the sprint branch **or** `kanban-transaction` (not during an open review). Command `--force` never bypasses branch rules — only global `--bypass-branch-control` does |
+| Off-sprint writes | With no active sprint, mutators require `kanban-transaction` (`transaction-start` first). `--force` still does not waive this |
+| Sprint status | Works on the sprint branch **or** on main during review; when `.git/KK_REVIEW_ONGOING` is set, returns `review.inProgress` / `originBranch` (not `WRONG_BRANCH`) |
+| Optional review | `kk sprint review` (clean tree required — commit product work first; on sprint branch) → checkout main, `merge --squash` **without** commit, write `.git/KK_REVIEW_ONGOING`, install pre-commit hook blocking manual commits **and** MCP auto-commit. You stay on **main** — that is expected |
+| During review | Edit the staged squash / worktree on main. Hook blocks commits until close/unreview. Leftover uncommitted files (incl. product edits) are folded into the finalize commit on close (`git add -A`). Prefer finishing `includeWholeRepo` commits **before** review |
+| After review | `kk sprint close` to approve **or** `kk sprint unreview` to abort (reset main, return to origin sprint branch, clear lock). No separate commit command |
+| Sprint close | Always finalizes: archives ActiveSprint, then either squash-merges the sprint branch into main **or** (if review lock is set) commits the reviewed tree on main without re-squash; deletes origin sprint branch + lock; ends on main |
+| Transaction | `kk workspace transaction-start` creates `kanban-transaction` **from main** (not from the current sprint branch); `transaction-commit --message "…"` squash-merges into main and deletes the branch. After commit you are on main — re-checkout the sprint branch for mid-sprint writes, **unless** a review lock is already open (then stay on main for status/close/unreview) |
+| Bypass | Global `--bypass-branch-control` skips branch guards and create/merge actions (filesystem ops still run) |
+
+Squash message on sprint close includes non-autocommit commit bodies plus MCP `implementationMessage` excerpts from whole-repo auto-commits (plain kanban auto-commits are omitted).
 
 ## Task file naming convention
 
@@ -194,9 +214,17 @@ Run `kk schema task` to see the full JSON schema.
 | `EPIC_MERGE_CONFLICT` | The target epic already has a task that conflicts with the merge. |
 | `TASK_NOT_READY` | The task is not in a state that allows this operation. |
 | `MISSING_ARGUMENT` | A required argument or option was not provided. |
-| `INVALID_ARGUMENT` |  |
+| `INVALID_ARGUMENT` | An argument or option value is invalid. |
 | `DEVELOPER_CONFLICT` | The developer name conflicts with the existing assignment. |
-| `DOD_INCOMPLETE` |  |
+| `DOD_INCOMPLETE` | One or more Definition of Done items are still unchecked. |
+| `WRONG_BRANCH` | The current git branch is not the one required for this command. Exception: kk sprint status during an open squash review (KK_REVIEW_ONGOING) succeeds on main and reports review.inProgress instead of this error. Command --force flags never bypass branch control; only --bypass-branch-control does. |
+| `BRANCH_EXISTS` | The target git branch already exists. |
+| `NO_GIT_REPO` | No git repository was found walking up from the workspace. |
+| `GIT_ERROR` | A git command failed. |
+| `SPRINT_MERGE_FAILED` | Sprint archive succeeded but squash-merge into main failed; resolve manually. |
+| `REVIEW_IN_PROGRESS` | A squash review is already in progress (KK_REVIEW_ONGOING). |
+| `NO_REVIEW_IN_PROGRESS` | No squash review is in progress. |
+| `DIRTY_WORKING_TREE` | The git working tree has uncommitted changes. |
 
 ## Mutable data
 

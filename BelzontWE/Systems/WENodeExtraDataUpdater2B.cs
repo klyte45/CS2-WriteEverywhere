@@ -4,7 +4,6 @@ using Game.Common;
 using Game.Net;
 using Game.Tools;
 using Unity.Burst.Intrinsics;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using static BelzontWE.WENodeExtraDataUpdater;
@@ -49,39 +48,18 @@ namespace BelzontWE
         {
             if (!m_ModifiedQuery.IsEmpty)
             {
-                var erasedNodes = new NativeParallelHashSet<Entity>(128, Allocator.TempJob);
-                try
+                // Do not collect erased nodes into a ParallelHashSet here: ParallelWriter cannot
+                // grow, and save load can touch far more than a fixed capacity (Dispose corruption).
+                // RoadNodeExtraData Refresh is enqueued by WENodeExtraDataUpdater after rebuild.
+                new NodeCacheEraserFromDeletedAggregated
                 {
-                    new NodeCacheEraserFromDeletedAggregated
-                    {
-                        m_CommandBuffer = Barrier.CreateCommandBuffer().AsParallelWriter(),
-                        m_EntityTypeHandle = GetEntityTypeHandle(),
-                        m_aggregateElementLkp = GetBufferLookup<AggregateElement>(true),
-                        m_EdgeLookup = GetComponentLookup<Edge>(true),
-                        m_DeletedLookup = GetComponentLookup<Deleted>(true),
-                        m_aggregatedLkp = GetComponentLookup<Aggregated>(true),
-                        m_erasedNodes = erasedNodes.AsParallelWriter(),
-                    }.ScheduleParallel(m_ModifiedQuery, Dependency).Complete();
-
-                    var ug = WEUpdateGroupSystem.Instance;
-                    if (ug != null && !erasedNodes.IsEmpty)
-                    {
-                        var nodes = erasedNodes.ToNativeArray(Allocator.Temp);
-                        try
-                        {
-                            for (int i = 0; i < nodes.Length; i++)
-                                ug.EnqueueExact(nodes[i], (uint)WEBuiltinUpdateGroups.RoadNodeExtraData);
-                        }
-                        finally
-                        {
-                            nodes.Dispose();
-                        }
-                    }
-                }
-                finally
-                {
-                    erasedNodes.Dispose();
-                }
+                    m_CommandBuffer = Barrier.CreateCommandBuffer().AsParallelWriter(),
+                    m_EntityTypeHandle = GetEntityTypeHandle(),
+                    m_aggregateElementLkp = GetBufferLookup<AggregateElement>(true),
+                    m_EdgeLookup = GetComponentLookup<Edge>(true),
+                    m_DeletedLookup = GetComponentLookup<Deleted>(true),
+                    m_aggregatedLkp = GetComponentLookup<Aggregated>(true),
+                }.ScheduleParallel(m_ModifiedQuery, Dependency).Complete();
             }
         }
 
@@ -96,7 +74,6 @@ namespace BelzontWE
             public ComponentLookup<Aggregated> m_aggregatedLkp;
             public ComponentLookup<Edge> m_EdgeLookup;
             public ComponentLookup<Deleted> m_DeletedLookup;
-            public NativeParallelHashSet<Entity>.ParallelWriter m_erasedNodes;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
@@ -116,12 +93,10 @@ namespace BelzontWE
                             if (edge.m_End != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_End))
                             {
                                 m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_End);
-                                m_erasedNodes.Add(edge.m_End);
                             }
                             if (edge.m_Start != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_Start))
                             {
                                 m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_Start);
-                                m_erasedNodes.Add(edge.m_Start);
                             }
                         }
 

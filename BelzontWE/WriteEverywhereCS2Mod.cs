@@ -101,7 +101,7 @@ namespace BelzontWE
             // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
             // │                                                                          │
             // │  Self-registered (Modification2B via BelzontBasicSystem):                │
-            // │    WENodeExtraDataUpdater2B → erase + EnqueueExact RoadNodeExtraData    │
+            // │    WENodeExtraDataUpdater2B → erase WENetNodeInformation on agg nodes   │
             // │    WEGamePropSpawnSystem  → reads WETemplateManager; spawns game props   │
             // │                                                                          │
             // │  Self-registered (ModificationEnd via BelzontBasicSystem):               │
