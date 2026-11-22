@@ -51,7 +51,7 @@ public static void RegisterPslGroups()
 
 - The third argument is a **locale entry key** for the update-group picker label.
 - Using `0xXXXXXXXX` matches WE builtins and works if you ship that key in your i18n (or rely on hex fallback UX).
-- Prefer a namespaced key such as `K45::yourmod.psl[fuelPriceTable]` if you already use that pattern.
+- Prefer a namespaced key such as `yourModderSlug::yourMod.psl[fuelPriceTable]` if you already use that pattern.
 
 ## 4. Optional inventory
 

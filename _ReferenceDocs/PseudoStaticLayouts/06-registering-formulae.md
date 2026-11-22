@@ -44,7 +44,7 @@ namespace YourModule.Formulae
 }
 ```
 
-Name them however you like; keep **class → category** and **method → `RequiredUpdateGroups`** as the two pieces WE’s bridge expects.
+Name them however you like; keep **class → category** and **method →** `RequiredUpdateGroups` as the two pieces WE’s bridge expects.
 
 ### Annotate formula hosts
 
@@ -117,7 +117,7 @@ If you prefer not to add attributes:
 ```csharp
 WEUpdateGroupBridge.RegisterFormulaUtilityClass(
     typeof(MyStationBoardFn),
-    "K45::mymod.formulaCategory[stationBoard]");
+    "myModderSlug::myMod.formulaCategory[stationBoard]");
 
 var method = typeof(MyStationBoardFn).GetMethod(
     nameof(MyStationBoardFn.GetNextDeparture),
