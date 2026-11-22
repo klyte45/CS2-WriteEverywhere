@@ -30,7 +30,7 @@ These docs are for **WE Module** authors who ship layouts and/or custom formulae
 ## Hard rules
 
 1. **Do not** reference `BelzontWE.Bridge.UpdateGroupBridge` as a compile-time dependency. Use a stub in your assembly and **Harmony ReversePatch** at runtime (see [03](03-bridge-setup.md)).
-2. **Do not** claim namespace `0x0000` (Write Everywhere). Claim your own ushort namespace.
+2. **Do not** claim namespace `0x0000` (Write Everywhere). Claim your own ushort namespace. Restricted / forbidden bands: `0xF450`–`0xF45F` and `0xF460`–`0xF46F` (see [02](02-update-group-ids.md)).
 3. Prefer **narrow Refresh**: subject overload when the signal is on one entity; city-wide only when any layout listing that group must unfreeze. Do **not** Refresh WE **systemwide** ids (`0x0X` / `0x00000XXX`) — the bridge drops them. **Overridable** (`0x1X`+) builtins are the ones modules may call.
 4. Call Refresh **after** your data write is visible to formulae (same frame is fine; unfreeze drains at EndFrame).
 

@@ -15,6 +15,11 @@ namespace BelzontWE
         public const ushort NamespaceExtendedTransportManager = 0xF451;
         public const ushort NamespaceForbiddenStart = 0xF452;
         public const ushort NamespaceForbiddenEnd = 0xF45F;
+        public const ushort NamespacePtVehiclesModule = 0xF460;
+        public const ushort NamespaceVanillaThemeOverride = 0xF461;
+        public const ushort NamespaceAddressesRoadMarkerBrPack = 0xF462;
+        public const ushort NamespaceWeModulesForbiddenStart = 0xF463;
+        public const ushort NamespaceWeModulesForbiddenEnd = 0xF46F;
         public const int MaxNamespacesPerAssembly = 4;
 
         private static readonly object Sync = new();
@@ -28,6 +33,8 @@ namespace BelzontWE
             {
                 if (seeded) return;
                 for (ushort ns = NamespaceForbiddenStart; ns <= NamespaceForbiddenEnd; ns++)
+                    NamespaceOwners[ns] = null;
+                for (ushort ns = NamespaceWeModulesForbiddenStart; ns <= NamespaceWeModulesForbiddenEnd; ns++)
                     NamespaceOwners[ns] = null;
                 seeded = true;
             }
@@ -138,6 +145,9 @@ namespace BelzontWE
                 NamespaceWe => ReferenceEquals(mainAssembly, typeof(WEUpdateGroupRegistry).Assembly),
                 NamespaceAddressesCs2 => string.Equals(shortName, "AddressesCS2", StringComparison.Ordinal),
                 NamespaceExtendedTransportManager => string.Equals(shortName, "ExtendedTransportManager", StringComparison.Ordinal),
+                NamespacePtVehiclesModule => string.Equals(shortName, "K45WE_PTVehicleModule", StringComparison.Ordinal),
+                NamespaceVanillaThemeOverride => string.Equals(shortName, "K45WE_VanillaThemeOverride", StringComparison.Ordinal),
+                NamespaceAddressesRoadMarkerBrPack => string.Equals(shortName, "AddressesRoadMarkerBrPack", StringComparison.Ordinal),
                 _ => true
             };
         }

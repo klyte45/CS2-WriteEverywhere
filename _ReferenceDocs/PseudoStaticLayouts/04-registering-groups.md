@@ -19,7 +19,9 @@ Returns `false` if the namespace is taken, forbidden, reserved for another produ
 
 > NOTE: If you want to claim permanently a namespace for your mod without risk of being overwritten by someone's else module, you can talk with Klyte to him put a protection on that ID for you. You will need just to pass the dll name of your module.
 >
-> Examples of already claim namespaces: 0xF450 is Xtended Transport Manager, 0xF451 is Addresses & Names mod; Others from 0xF45N range are reserved for future usage. 
+> Examples of already claimed namespaces:
+> - `0xF450` → `AddressesCS2`; `0xF451` → `ExtendedTransportManager`; `0xF452`–`0xF45F` forbidden
+> - `0xF460` → `K45WE_PTVehicleModule`; `0xF461` → `K45WE_VanillaThemeOverride`; `0xF462` → `AddressesRoadMarkerBrPack`; `0xF463`–`0xF46F` forbidden (future WE modules) 
 
 ## 2. Define ids under that namespace
 

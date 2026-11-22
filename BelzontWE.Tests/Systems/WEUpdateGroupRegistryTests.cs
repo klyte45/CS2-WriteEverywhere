@@ -28,6 +28,20 @@ namespace BelzontWE.Tests.Systems
         {
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0xF452));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, 0xF45F));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceWeModulesForbiddenStart));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceWeModulesForbiddenEnd));
+        }
+
+        [Test]
+        public void RegisterNamespace_WeModulesRestricted_RejectsWrongAssembly()
+        {
+            var foreign = typeof(object).Assembly;
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespacePtVehiclesModule));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceVanillaThemeOverride));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceAddressesRoadMarkerBrPack));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespacePtVehiclesModule));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceVanillaThemeOverride));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceAddressesRoadMarkerBrPack));
         }
 
         [Test]
