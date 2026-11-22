@@ -8,6 +8,8 @@
     <Bursted Condition="'$(Configuration)'=='Debug'">true</Bursted>    
     <!--The file where mod information which is required for publishing mod on PDX mods are stored--> 
     <PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
+    <!-- Must be set before belzont_public.targets import (embed uses it at eval time). WE folder is Commons; XTM uses BelzontCommons. -->
+    <BelzontCommonsDir>Commons</BelzontCommonsDir>
   </PropertyGroup>
   
   <!--Imports must be after PropertyGroup block-->
