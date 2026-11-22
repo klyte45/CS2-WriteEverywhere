@@ -24,6 +24,7 @@ These docs are for **WE Module** authors who ship layouts and/or custom formulae
 | [05-refreshing-groups.md](05-refreshing-groups.md) | `RefreshGroup` / `ByMask`, city-wide vs subject overload |
 | [06-registering-formulae.md](06-registering-formulae.md) | Soft-dep formula class + `RequiredUpdateGroups` |
 | [07-when-to-refresh-builtins.md](07-when-to-refresh-builtins.md) | Systemwide vs overridable WE builtins; when modules may Refresh |
+| [08-builtin-formulae-update-groups.md](08-builtin-formulae-update-groups.md) | Appendix: each builtin method → suggested `RequiredUpdateGroups` |
 | [examples/WEUpdateGroupBridge.cs](examples/WEUpdateGroupBridge.cs) | Stub class to copy into `WEBridge/` |
 | [examples/ModDoPatchesSnippet.cs](examples/ModDoPatchesSnippet.cs) | Reverse-patch loop snippet |
 

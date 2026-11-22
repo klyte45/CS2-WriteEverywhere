@@ -63,4 +63,6 @@ Call the matching **overridable** WE builtin Refresh (`0x1X`+) — see [07](07-w
 
 ### D. A text node that is pure static, and does not contain any formula
 
-Use the special group `0x00000000` on that text node. WE will not treat it as a live unfreeze target, which helps performance.
+Use the special group `0x00000000` (`NeverUpdating`) on that text node. WE will not treat it as a live unfreeze target, which helps performance.
+
+**Alongside other groups, `NeverUpdating` is a no-op for keep frozen.** Membership is OR’d: any non-zero listed id that matches a Refresh still unfreezes the item. `NeverUpdating` is never enqueued as a Refresh signal, and it does **not** veto other groups (e.g. `NeverUpdating` + `VehicleTarget` still unfreeze on `VehicleTarget`). Use it alone when the node should stay frozen after first eval.

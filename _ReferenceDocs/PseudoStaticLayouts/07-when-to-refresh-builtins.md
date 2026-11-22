@@ -26,7 +26,7 @@ Ids in **`0x00000XXX`**. The bridge **ignores** exact `RefreshGroup` for those i
 | `0x06` Effects | DayNightEffect (`0x00000601`) | **Blocked** — WE observers only |
 | `0x07`–`0x0F` | reserved | **Blocked** |
 
-`NeverUpdating` (`0x00000000`) stays membership-only and is never an unfreeze target (also covered by the systemwide filter).
+`NeverUpdating` (`0x00000000`) stays membership-only and is never an unfreeze target (also covered by the systemwide filter). Mixed with other memberships it is effectively a **no-op for keeping frozen** — other ids still unfreeze normally; it does not block them (see [01](01-concepts.md) §D).
 
 If your mod changes city name / locale / etc., rely on vanilla + WE observers — do **not** call the bridge for those ids.
 
