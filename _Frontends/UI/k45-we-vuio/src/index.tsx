@@ -2,9 +2,13 @@ import engine from "cohtml/cohtml";
 import { bindValue } from "cs2/api";
 import { ModRegistrar } from "cs2/modding";
 import { Panel, Portal } from "cs2/ui";
+import { configureVuioCommons, WhatsNewHost } from "@klyte45/vuio-commons";
 import { WeMainPanelId, WEButton, WEMainPanel } from "mainUI/WEMainUI";
-import { Component, ComponentType, FunctionComponent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { WriteEverywhereToolOptions, WriteEverywhereToolOptionsVisibility } from "toolOptions/WriteEverywhereToolOptions";
+import "./style/whatsNew.scss";
+
+configureVuioCommons({ acronym: "WE" });
 
 const register: ModRegistrar = (moduleRegistry) => {
     moduleRegistry.extend("game-ui/game/components/tool-options/tool-options-panel.tsx", 'useToolOptionsVisible', WriteEverywhereToolOptionsVisibility);
@@ -12,6 +16,7 @@ const register: ModRegistrar = (moduleRegistry) => {
     moduleRegistry.extend("game-ui/game/data-binding/game-bindings.ts", 'GamePanelType', RegisterWePanelType);
     moduleRegistry.extend("game-ui/game/components/game-panel-renderer.tsx", 'gamePanelComponents', RegisterWePanel);
     moduleRegistry.extend("game-ui/editor/components/toolbar/toolbar.tsx", 'Toolbar', WePanelEditor);
+    moduleRegistry.extend("game-ui/game/components/game-main-screen.tsx", "GameMainScreen", WeWhatsNewShell);
     moduleRegistry.append('GameTopLeft', WEButton);
 }
 
@@ -24,6 +29,15 @@ const RegisterWePanel = (input: any) => {
     input[WeMainPanelId] = WEMainPanel
     return input;
 }
+
+const WeWhatsNewShell = (Component: any): any => {
+    return (props: any) => (
+        <>
+            <Component {...props} />
+            <WhatsNewHost />
+        </>
+    );
+};
 
 const WePanelEditor = (input: any) => {
     const editorGroup = "editorTool"

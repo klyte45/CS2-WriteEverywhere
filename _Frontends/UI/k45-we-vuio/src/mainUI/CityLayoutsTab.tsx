@@ -121,13 +121,16 @@ export const CityLayoutsTab = (props: Props) => {
 
     const [alertToDisplay, setAlertToDisplay] = useState(undefined as string | undefined)
     const [isAskingPathAdd, setIsAskingPathAdd] = useState(false);
-    const onAskPathAdd = async (x?: string) => {
-        if (!x) return;
-        const newTemplateName = await LayoutsService.importAsCityTemplateFromXml(x);
-        if (newTemplateName) {
-            setSelectedTemplate(newTemplateName);
+    const onAskPathAdd = async (paths?: string[]) => {
+        if (!paths?.length) return;
+        const imported = await LayoutsService.importAsCityTemplatesFromXml(paths);
+        if (imported?.length) {
+            setSelectedTemplate(imported[imported.length - 1]);
+            if (imported.length < paths.length) {
+                setAlertToDisplay(T_addDialogErrorGeneric);
+            }
         } else {
-            setAlertToDisplay(T_addDialogErrorGeneric)
+            setAlertToDisplay(T_addDialogErrorGeneric);
         }
     }
 
@@ -162,6 +165,7 @@ export const CityLayoutsTab = (props: Props) => {
             actionOnSuccess={onDuplicateLayout}
         />
         <FilePickerDialog dialogTitle={T_addDialogTitle} dialogPromptText={T_addDialogText} isActive={isAskingPathAdd} setIsActive={setIsAskingPathAdd}
+            allowMultiple
             actionOnSuccess={onAskPathAdd} allowedExtensions={extensionsImport} initialFolder={layoutFolder} bookmarks={modsLayoutsFolder.sort((a, b) => a.ModName.localeCompare(b.ModName)).map(x => {
                 return {
                     name: x.ModName,

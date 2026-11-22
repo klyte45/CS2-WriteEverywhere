@@ -45,6 +45,9 @@ export class LayoutsService {
     static async importAsCityTemplateFromXml(saveName: string): Promise<string> {
         return engine.call("k45::we.layouts.importAsCityTemplateFromXml", saveName);
     }
+    static async importAsCityTemplatesFromXml(paths: string[]): Promise<string[]> {
+        return engine.call("k45::we.layouts.importAsCityTemplatesFromXml", paths);
+    }
     static async listModsLoadableTemplates(): Promise<ModFolder[]> { return await engine.call("k45::we.layouts.listModsLoadableTemplates"); }
     static async listModsReplacementData(): Promise<ModReplacementData[]> { return await engine.call("k45::we.layouts.listModsReplacementData"); }
     static async setModFontReplacement(modId: string, original: string, target: string): Promise<string> { return await engine.call("k45::we.layouts.setModFontReplacement", modId, original, target); }

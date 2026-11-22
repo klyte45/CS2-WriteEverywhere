@@ -1,15 +1,14 @@
-﻿using Belzont.Interfaces;
-using Belzont.Systems;
+﻿using Belzont.Systems;
 using Belzont.Utils;
 using Colossal;
 using Colossal.Entities;
+using Colossal.OdinSerializer.Utilities;
 using Game.Prefabs;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using Unity.Entities;
-using static BelzontWE.Sprites.WEAtlasesLibrary;
 using static BelzontWE.WETemplateManager;
 
 namespace BelzontWE
@@ -37,6 +36,7 @@ namespace BelzontWE
             callBinder($"{PREFIX}openExportedFilesFolder", OpenExportedFilesFolder);
             callBinder($"{PREFIX}loadAsChildFromCityTemplate", LoadAsChildFromCityTemplate);
             callBinder($"{PREFIX}importAsCityTemplateFromXml", ImportAsCityTemplateFromXml);
+            callBinder($"{PREFIX}importAsCityTemplatesFromXml", ImportAsCityTemplatesFromXml);
             callBinder($"{PREFIX}listModsLoadableTemplates", ListModsLoadableTemplates);
             callBinder($"{PREFIX}listModsReplacementData", ListModsReplacementData);
             callBinder($"{PREFIX}setModFontReplacement", SetModFontReplacement);
@@ -140,6 +140,19 @@ namespace BelzontWE
                 LogUtils.DoWarnLog($"Exception importing layout: {e}");
                 return null;
             }
+        }
+
+        private string[] ImportAsCityTemplatesFromXml(string[] paths)
+        {
+            if (paths is null || paths.Length == 0) return Array.Empty<string>();
+            var imported = new List<string>(paths.Length);
+            foreach (var path in paths)
+            {
+                if (path.IsNullOrWhitespace()) continue;
+                var name = ImportAsCityTemplateFromXml(path);
+                if (!name.IsNullOrWhitespace()) imported.Add(name);
+            }
+            return [.. imported];
         }
 
         private int ExportComponentAsPrefabDefault(Entity e, bool force = false)
