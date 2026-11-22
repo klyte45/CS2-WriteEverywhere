@@ -132,13 +132,16 @@ export const FontsTab = (props: Props) => {
     }
 
     const [isAskingPathAdd, setIsAskingPathAdd] = useState(false);
-    const onAskPathAdd = async (x?: string) => {
-        if (!x) return;
-        const newFontName = await FontService.requireFontInstallation(x);
-        if (newFontName) {
-            setSelectedFont(newFontName);
+    const onAskPathAdd = async (paths?: string[]) => {
+        if (!paths?.length) return;
+        const imported = await FontService.requireFontsInstallation(paths);
+        if (imported?.length) {
+            setSelectedFont(imported[imported.length - 1]);
+            if (imported.length < paths.length) {
+                setAlertToDisplay(T_addDialogErrorGeneric);
+            }
         } else {
-            setAlertToDisplay(T_addDialogErrorGeneric)
+            setAlertToDisplay(T_addDialogErrorGeneric);
         }
     }
 
@@ -182,6 +185,7 @@ export const FontsTab = (props: Props) => {
         />
 
         <FilePickerDialog dialogTitle={T_addDialogTitle} dialogPromptText={T_addDialogText} isActive={isAskingPathAdd} setIsActive={setIsAskingPathAdd} generateDataProvider={FileService.generateDataProvider} translate={translate}
+            allowMultiple
             actionOnSuccess={onAskPathAdd} allowedExtensions={"*.ttf"} initialFolder={fontsFolder} bookmarks={modsFontsFolder.sort((a, b) => a.ModName.localeCompare(b.ModName)).map(x => {
                 return {
                     name: x.ModName,

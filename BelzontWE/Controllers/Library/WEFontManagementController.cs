@@ -1,6 +1,7 @@
 ﻿using Belzont.Interfaces;
 using Belzont.Systems;
 using Belzont.Utils;
+using Colossal.OdinSerializer.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -18,6 +19,7 @@ namespace BelzontWE
         public override void SetupCallBinder(Action<string, Delegate> callBinder)
         {
             callBinder($"{PREFIX}requireFontInstallation", RequireFontInstallation);
+            callBinder($"{PREFIX}requireFontsInstallation", RequireFontsInstallation);
             callBinder($"{PREFIX}listCityFonts", ListCityFonts);
             callBinder($"{PREFIX}checkFontExists", CheckFontExists);
             callBinder($"{PREFIX}getFontDetail", GetFontDetail);
@@ -55,6 +57,19 @@ namespace BelzontWE
                 } while (FontServer.Instance.FontExists(name));
             }
             return FontServer.Instance.RegisterFont(name, File.ReadAllBytes(path)) ? name : null;
+        }
+
+        private string[] RequireFontsInstallation(string[] paths)
+        {
+            if (paths is null || paths.Length == 0) return Array.Empty<string>();
+            var imported = new List<string>(paths.Length);
+            foreach (var path in paths)
+            {
+                if (path.IsNullOrWhitespace()) continue;
+                var name = RequireFontInstallation(path);
+                if (!name.IsNullOrWhitespace()) imported.Add(name);
+            }
+            return [.. imported];
         }
 
         private Dictionary<string, bool> ListCityFonts() => m_fontServer.GetLoadedFontsNames().ToDictionary(x => x, x => x == FontServer.DEFAULT_FONT_KEY);
