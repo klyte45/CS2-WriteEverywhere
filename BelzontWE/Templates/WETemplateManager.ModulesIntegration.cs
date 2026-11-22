@@ -121,6 +121,34 @@ namespace BelzontWE
             return result;
         }
 
+        /// <summary>Import-only: null/empty values mean unmapped — drop those settings; skip empty/null mod maps.</summary>
+        private static Dictionary<string, string> WithoutNullMappings(IDictionary<string, string> source)
+        {
+            if (source is null || source.Count == 0) return new();
+            return source
+                .Where(kv => kv.Value.TrimToNull() is not null)
+                .ToDictionary(kv => kv.Key, kv => kv.Value);
+        }
+
+        private void ApplyImportedReplacements(
+            Dictionary<string, Dictionary<string, string>> target,
+            IEnumerable<string> knownModIds,
+            ModReplacementDataXml content,
+            System.Func<ModReplacementData, IDictionary<string, string>> pick)
+        {
+            target.Clear();
+            foreach (var modId in knownModIds)
+            {
+                var mod = content.Mods?.FirstOrDefault(y => y.modId == modId);
+                if (mod is null) continue;
+                var raw = pick(mod);
+                if (raw is null) continue;
+                var cleaned = WithoutNullMappings(raw);
+                if (cleaned.Count == 0) continue;
+                target[modId] = cleaned;
+            }
+        }
+
         [XmlRoot("WEModReplacementData")]
         public class ModReplacementDataXml
         {
@@ -285,12 +313,11 @@ namespace BelzontWE
             try
             {
                 var content = XmlUtils.DefaultXmlDeserialize<ModReplacementDataXml>(File.ReadAllText(fullPath));
-                m_atlasesReplacements.Clear();
-                m_fontsReplacements.Clear();
-                m_subtemplatesReplacements.Clear();
-                m_atlasesReplacements.AddRange(m_atlasesMapped.Keys.Select(x => (content.Mods.Where(y => y.modId == x).FirstOrDefault()) ?? new() { modId = x }).ToDictionary(x => x.modId, x => x.atlases ?? new()));
-                m_fontsReplacements.AddRange(m_fontsMapped.Keys.Select(x => (content.Mods.Where(y => y.modId == x).FirstOrDefault()) ?? new() { modId = x }).ToDictionary(x => x.modId, x => x.fonts ?? new()));
-                m_subtemplatesReplacements.AddRange(m_subtemplatesMapped.Keys.Select(x => (content.Mods.Where(y => y.modId == x).FirstOrDefault()) ?? new() { modId = x }).ToDictionary(x => x.modId, x => x.subtemplates ?? new()));
+                // Null setting value / null section = unmapped: do not keep those entries (import only).
+                ApplyImportedReplacements(m_atlasesReplacements, m_atlasesMapped.Keys, content, m => m.atlases);
+                ApplyImportedReplacements(m_fontsReplacements, m_fontsMapped.Keys, content, m => m.fonts);
+                ApplyImportedReplacements(m_subtemplatesReplacements, m_subtemplatesMapped.Keys, content, m => m.subtemplates);
+                ApplyImportedReplacements(m_meshesReplacements, m_meshesMapped.Keys, content, m => m.meshes);
                 IncreaseSpritesAndLayoutsDataVersion();
             }
             catch

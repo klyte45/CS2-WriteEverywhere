@@ -206,7 +206,7 @@
     <None Update="i18n\devInstructions.md">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="i18n\*.csv">
+    <None Update="**\i18n\*.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="i18n\keyGroups.json">
