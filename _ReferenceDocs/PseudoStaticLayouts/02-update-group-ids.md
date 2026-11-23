@@ -43,6 +43,8 @@ WEUpdateGroupBridge.RegisterUpdateGroupNamespace(typeof(Mod).Assembly, YourNs);
 | Max namespaces | **4** per assembly |
 | Forbidden | `0x0000` (WE); reserved bands `0xF452`–`0xF45F` and `0xF463`–`0xF46F` |
 | Reserved by assembly name | `0xF450` → `AddressesCS2`; `0xF451` → `ExtendedTransportManager`; `0xF460` → `K45WE_PTVehicleModule`; `0xF461` → `K45WE_VanillaThemeOverride`; `0xF462` → `AddressesRoadMarkerBrPack` |
+
+AddressesCS2 (`0xF450`) currently registers: `0xF4500101` RoadMarkerParams, `0xF4500201` HighwayRouteNaming, `0xF4500301` AdrNameAggregateMembership. Street house-number / edge-range signals also use WE overridable `BuildingAddress` (`0x00001201`); generated road names use city-wide `EntityDisplayName` (`0x00001501`).
 | Collision | Second claimant for the same `ns` fails |
 
 Pick a stable namespace for your product and keep it forever (saved layouts / docs may embed the ids).

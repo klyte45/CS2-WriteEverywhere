@@ -192,6 +192,7 @@ Node prop cache / aggregation. Rebuild + Refresh for node extra data is owned by
 | `GetRoadOwnSegmentForProp` | `WENetNodeInformation` | `RoadNodeExtraData` |
 | `GetFromPropByTargetVar` | `WENetNodeInformation` | `RoadNodeExtraData` |
 | `GetRoadAggregation` | `Entity` | `RoadAggregation` |
+| `GetRoadNamingAggregate` | `Entity` | `RoadAggregation`, `EntityDisplayName` |
 
 ---
 

@@ -100,5 +100,13 @@ namespace BelzontWE.Builtin
 
         [WEFormula(typeof(Entity), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadAggregation])]
         public static Entity GetRoadAggregation(Entity reference) => World.DefaultGameObjectInjectionWorld.EntityManager.TryGetComponent<Aggregated>(reference, out var agg) ? agg.m_Aggregate : Entity.Null;
+
+        /// <summary>
+        /// Naming host for an edge (street plates / labels). Vanilla default = <see cref="Aggregated.m_Aggregate"/>.
+        /// Soft-dep mods (e.g. Addresses) may Harmony-prefix to prefer their own naming aggregate when linked.
+        /// </summary>
+        [WEFormula(typeof(Entity), RequiredUpdateGroups = [(uint)WEBuiltinUpdateGroups.RoadAggregation, (uint)WEBuiltinUpdateGroups.EntityDisplayName])]
+        public static Entity GetRoadNamingAggregate(Entity reference)
+            => GetRoadAggregation(reference);
     }
 }
