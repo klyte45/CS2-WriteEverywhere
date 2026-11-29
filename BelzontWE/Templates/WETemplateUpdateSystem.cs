@@ -367,7 +367,6 @@ namespace BelzontWE
                 }
                 if (m_textDataDirtyQuery.CalculateChunkCount() > 0)
                 {
-                    using var tempArr = m_textDataDirtyQuery.ToArchetypeChunkArray(Allocator.Temp);
                     var job = new WEUpdateFormulaesJob
                     {
                         m_MainDataHdl = GetComponentTypeHandle<WETextDataMain>(false),
@@ -376,15 +375,13 @@ namespace BelzontWE
                         m_MeshDataHdl = GetComponentTypeHandle<WETextDataMesh>(false),
                         m_DirtyFormulaeHdl = GetComponentTypeHandle<WETextDataDirtyFormulae>(true),
                         m_EntityType = GetEntityTypeHandle(),
-                        m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer(),
+                        m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
                         em = EntityManager,
                         nextUpdateFrame = UnityEngine.Time.frameCount + WEModData.InstanceWE.FramesCheckUpdateVal,
                         intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal
                     };
-                    for (int i = 0; i < tempArr.Length; i++)
-                    {
-                        job.Execute(tempArr[i]);
-                    }
+                    Dependency.Complete();
+                    job.Run(m_textDataDirtyQuery);
                 }
 
             }
@@ -397,7 +394,7 @@ namespace BelzontWE
         /// <summary>
         /// Job for updating formulae on text data entities
         /// </summary>
-        private struct WEUpdateFormulaesJob
+        private struct WEUpdateFormulaesJob : IJobChunk
         {
             public ComponentTypeHandle<WETextDataMain> m_MainDataHdl;
             public ComponentTypeHandle<WETextDataMaterial> m_MaterialDataHdl;
@@ -405,12 +402,12 @@ namespace BelzontWE
             public ComponentTypeHandle<WETextDataMesh> m_MeshDataHdl;
             public ComponentTypeHandle<WETextDataDirtyFormulae> m_DirtyFormulaeHdl;
             public EntityTypeHandle m_EntityType;
-            public EntityCommandBuffer m_CommandBuffer;
+            public EntityCommandBuffer.ParallelWriter m_CommandBuffer;
             public EntityManager em;
             public int nextUpdateFrame;
             internal int intervalUpdate;
 
-            public void Execute(in ArchetypeChunk chunk)
+            public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
                 var entities = chunk.GetNativeArray(m_EntityType);
                 var mainData = chunk.GetNativeArray(ref m_MainDataHdl);
@@ -430,37 +427,38 @@ namespace BelzontWE
                     var materialChanged = material.UpdateFormulaes(em, dirtyData.geometry, vars);
                     var canMultiply = mesh.TextType == WESimulationTextType.Placeholder || mesh.TextType == WESimulationTextType.GameProp;
                     var transformChanged = transform.UpdateFormulae(em, dirtyData.geometry, vars, canMultiply);
-                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars);                    
+                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars);
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;
                         if (mesh.TextType == WESimulationTextType.GameProp)
                         {
-                            m_CommandBuffer.AddComponent<WEWaitingRendering>(entities[i]);
-                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(entities[i], true);
+                            m_CommandBuffer.AddComponent<WEWaitingRendering>(unfilteredChunkIndex, entities[i]);
+                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entities[i], true);
                         }
                     }
-                    main.nextUpdateFrame = nextUpdateFrame + intervalUpdate + (i % intervalUpdate); 
+                    main.nextUpdateFrame = nextUpdateFrame + intervalUpdate + (i % intervalUpdate);
                     mainData[i] = main;
                     materialData[i] = material;
                     transformData[i] = transform;
                     meshData[i] = mesh;
                     if (canMultiply && transformChanged)
                     {
-                        m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(entities[i]);
-                        m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(entities[i], true);
+                        m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(unfilteredChunkIndex, entities[i]);
+                        m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(unfilteredChunkIndex, entities[i], true);
                     }
-                    m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(entities[i], false);
+                    m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, entities[i], false);
 
                     // PSL: after successful eval, freeze branch when update-group buffer is non-empty.
                     if (em.TryGetBuffer<WEUpdateGroup>(entities[i], true, out var updateGroups) && updateGroups.Length > 0)
                     {
                         if (!em.HasComponent<WEFormulaeFrozen>(entities[i]))
-                            m_CommandBuffer.AddComponent<WEFormulaeFrozen>(entities[i]);
-                        m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(entities[i], true);
+                            m_CommandBuffer.AddComponent<WEFormulaeFrozen>(unfilteredChunkIndex, entities[i]);
+                        m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(unfilteredChunkIndex, entities[i], true);
                     }
                 }
             }
+
         }
     }
 }
