@@ -97,8 +97,8 @@ namespace BelzontWE
             // │  Phase: Modification5 (ordered)                                          │
             // │    WERouteTopologyObserverSystem → after WaypointConnectionSystem       │
             // │                                                                          │
-            // │  Phase: Cleanup                                                          │
-            // │    WETemplateDisposalSystem → disposes orphaned WETextData components    │
+            // │  Phase: ModificationEnd (ordered)                                        │
+            // │    WETemplateDisposalSystem → after LanesModifiedSystem; orphan layouts  │
             // │                                                                          │
             // │  Self-registered (Modification2B via BelzontBasicSystem):                │
             // │    WENodeExtraDataUpdater2B → erase WENetNodeInformation on agg nodes   │
@@ -127,7 +127,8 @@ namespace BelzontWE
             updateSystem.UpdateAfter<WETemplateUpdateSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<WETemplateQuerySystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAfter<WEPrefabLayoutSystem>(SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAt<WETemplateDisposalSystem>(SystemUpdatePhase.Cleanup);
+            updateSystem.UpdateAfter<WETemplateDisposalSystem, Game.Pathfind.LanesModifiedSystem>(
+                SystemUpdatePhase.ModificationEnd);
 
             // FNMAP-obs Effects (feature 0x06): DayNight only — never EnqueueExact(NeverUpdating); no ByMask(0,…).
             updateSystem.UpdateAfter<WEDayNightEffectObserverSystem, LightingSystem>(SystemUpdatePhase.PreCulling);

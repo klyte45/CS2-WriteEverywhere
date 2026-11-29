@@ -1,5 +1,8 @@
 using Game;
+using Game.Common;
 using Game.Prefabs;
+using Game.SceneFlow;
+using Game.Tools;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
 using Unity.Entities;
@@ -9,11 +12,13 @@ namespace BelzontWE
 {
     /// <summary>
     /// System responsible for disposing entities and components marked for removal.
-    /// Handles proper cleanup of WETextData components and their associated resources.
+    /// Runs at ModificationEnd (before PreCulling) so orphans from net/object deletes are torn down same frame.
+    /// Only processes entities already marked <see cref="Deleted"/> to avoid tearing down in-flight layout ECB work.
     /// </summary>
     public partial class WETemplateDisposalSystem : GameSystemBase
     {
-        private EndFrameBarrier m_endFrameBarrier;
+        private WETemplateManager m_manager;
+        private ModificationEndBarrier m_modificationEndBarrier;
         private EntityQuery m_componentsToDispose;
         private EntityQuery m_templateUpdaterToDispose;
         private EntityQuery m_templatesToDispose;
@@ -22,19 +27,19 @@ namespace BelzontWE
         {
             base.OnCreate();
 
-            m_endFrameBarrier = World.GetOrCreateSystemManaged<EndFrameBarrier>();
+            m_modificationEndBarrier = World.GetOrCreateSystemManaged<ModificationEndBarrier>();
+            m_manager = World.GetExistingSystemManaged<WETemplateManager>();
 
-            // Query for entities that need to be disposed
-            // Matches entities with WE components but no WETextComponentValid marker
-            // OR entities with WETemplateForPrefab but no PrefabRef
+            // Intentional orphans: Deleted + WE text stack without Valid (WECleanup / dirty teardown strip Valid after Deleted).
             m_componentsToDispose = GetEntityQuery(new EntityQueryDesc[]
             {
                 new()
                 {
-                    Any = new ComponentType[]
+                    All = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Deleted>(),
                         ComponentType.ReadOnly<WETextDataMain>(),
-                        ComponentType.ReadOnly<WETextDataMaterial>(),
+                        ComponentType.ReadOnly<WETextDataMesh>(),
                     },
                     None = new ComponentType[]
                     {
@@ -42,12 +47,15 @@ namespace BelzontWE
                     }
                 },
             });
+            // Updater buffer on orphan text only — strip children; do not destroy host (components pass handles text entity).
             m_templateUpdaterToDispose = GetEntityQuery(new EntityQueryDesc[]
-           {
-                new ()
+            {
+                new()
                 {
-                    Any = new ComponentType[]
+                    All = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Deleted>(),
+                        ComponentType.ReadOnly<WETextDataMain>(),
                         ComponentType.ReadOnly<WETemplateUpdater>(),
                     },
                     None = new ComponentType[]
@@ -55,47 +63,47 @@ namespace BelzontWE
                         ComponentType.ReadOnly<WETextComponentValid>(),
                     }
                 }
-           });
+            });
+            // Layout host remnants after instance delete (no PrefabRef); skip temps and live instances.
             m_templatesToDispose = GetEntityQuery(new EntityQueryDesc[]
-           {
-                new ()
+            {
+                new()
                 {
-                    Any = new ComponentType[]
+                    All = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Deleted>(),
                         ComponentType.ReadOnly<WETemplateForPrefab>(),
                     },
                     None = new ComponentType[]
                     {
                         ComponentType.ReadOnly<PrefabRef>(),
+                        ComponentType.ReadOnly<Temp>(),
                     }
                 }
-           });
-            RequireAnyForUpdate(m_componentsToDispose, m_templatesToDispose);
+            });
+            RequireAnyForUpdate(m_componentsToDispose, m_templatesToDispose, m_templateUpdaterToDispose);
         }
 
-        public override int GetUpdateInterval(SystemUpdatePhase phase)
-        {
-            return WEConstants.DISPOSAL_FRAME_INTERVAL;
-        }
+        public override int GetUpdateInterval(SystemUpdatePhase phase) => 1;
 
         protected override void OnUpdate()
         {
-            // Check if there are any entities to dispose using chunk count
-            // This prevents the assertion error when scheduling parallel jobs on empty queries
+            if (GameManager.instance.isGameLoading || m_manager.IsLoadingLayouts)
+                return;
+
+            Dependency.Complete();
             if (!m_componentsToDispose.IsEmpty)
             {
-                // Create temporary queues for collecting dispose operations
                 var disposeQueueMesh = new NativeQueue<WETextDataMesh>(Allocator.Persistent);
                 var disposeQueueMaterial = new NativeQueue<WETextDataMaterial>(Allocator.Persistent);
 
                 using var entitiesToDispose = m_componentsToDispose.ToEntityArray(Allocator.TempJob);
-                // Schedule the disposal job
                 if (entitiesToDispose.Length > 0)
                 {
                     new WEComponentDisposalJob
                     {
                         entities = entitiesToDispose,
-                        m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer(),
+                        m_CommandBuffer = m_modificationEndBarrier.CreateCommandBuffer(),
                         m_MaterialDataLkp = GetComponentLookup<WETextDataMaterial>(true),
                         m_MeshDataLkp = GetComponentLookup<WETextDataMesh>(true),
                         m_DisposeQueueMesh = disposeQueueMesh,
@@ -104,48 +112,38 @@ namespace BelzontWE
 
                     if (!disposeQueueMesh.IsEmpty())
                     {
-                        // Process disposal queues on main thread
                         while (disposeQueueMesh.TryDequeue(out var meshData))
-                        {
                             meshData.Dispose();
-                        }
                     }
                     disposeQueueMesh.Dispose();
                     if (!disposeQueueMaterial.IsEmpty())
                     {
                         while (disposeQueueMaterial.TryDequeue(out var materialData))
-                        {
                             materialData.Dispose();
-                        }
                     }
                     disposeQueueMaterial.Dispose();
                 }
             }
             if (m_templatesToDispose.CalculateChunkCount() > 0)
             {
-
-                // Schedule the disposal job
                 new WETemplateDisposalJob
                 {
                     m_EntityType = GetEntityTypeHandle(),
-                    m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
+                    m_CommandBuffer = m_modificationEndBarrier.CreateCommandBuffer().AsParallelWriter(),
                     m_WETemplateForPrefabLkp = GetComponentTypeHandle<WETemplateForPrefab>(true),
                 }.ScheduleParallel(m_templatesToDispose, Dependency).Complete();
-
             }
             if (m_templateUpdaterToDispose.CalculateChunkCount() > 0)
             {
-
-                // Schedule the disposal job
                 new WETemplateUpdaterDisposalJob
                 {
                     m_EntityType = GetEntityTypeHandle(),
-                    m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
+                    m_CommandBuffer = m_modificationEndBarrier.CreateCommandBuffer().AsParallelWriter(),
                     m_WETemplateForPrefabHnd = GetBufferTypeHandle<WETemplateUpdater>(true),
                 }.ScheduleParallel(m_templateUpdaterToDispose, Dependency).Complete();
-
             }
         }
+
         private unsafe struct WEComponentDisposalJob : IJobFor
         {
             [ReadOnly] public ComponentLookup<WETextDataMaterial> m_MaterialDataLkp;
@@ -157,17 +155,16 @@ namespace BelzontWE
 
             public void Execute(int i)
             {
-                if (i < entities.Length)
-                {
-                    var data = entities[i];
-                    if (m_MaterialDataLkp.TryGetComponent(data, out var materialData))
-                        m_DisposeQueueMaterial.Enqueue(materialData);
-                    if (m_MeshDataLkp.TryGetComponent(data, out var meshData))
-                        m_DisposeQueueMesh.Enqueue(meshData);
-                    m_CommandBuffer.RemoveComponent<WETextDataMesh>(data);
-                    m_CommandBuffer.RemoveComponent<WETextDataMaterial>(data);
-                    m_CommandBuffer.DestroyEntity(data);
-                }
+                if (i >= entities.Length)
+                    return;
+                var data = entities[i];
+                if (m_MaterialDataLkp.TryGetComponent(data, out var materialData))
+                    m_DisposeQueueMaterial.Enqueue(materialData);
+                if (m_MeshDataLkp.TryGetComponent(data, out var meshData))
+                    m_DisposeQueueMesh.Enqueue(meshData);
+                m_CommandBuffer.RemoveComponent<WETextDataMesh>(data);
+                m_CommandBuffer.RemoveComponent<WETextDataMaterial>(data);
+                m_CommandBuffer.DestroyEntity(data);
             }
         }
 
@@ -182,18 +179,19 @@ namespace BelzontWE
                 var entities = chunk.GetNativeArray(m_EntityType);
                 var templateDatas = chunk.GetNativeArray(ref m_WETemplateForPrefabLkp);
 
-                // Queue component removal and entity destruction commands
                 for (int i = 0; i < entities.Length; i++)
                 {
                     var entity = entities[i];
                     var templateData = templateDatas[i];
 
-                    m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, templateData.childEntity);
+                    if (templateData.childEntity != Entity.Null)
+                        m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, templateData.childEntity);
                     m_CommandBuffer.RemoveComponent<WETemplateForPrefab>(unfilteredChunkIndex, entity);
                     m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, entity);
                 }
             }
         }
+
         private unsafe struct WETemplateUpdaterDisposalJob : IJobChunk
         {
             public EntityTypeHandle m_EntityType;
@@ -206,19 +204,17 @@ namespace BelzontWE
                 var templateUpdaters = chunk.GetBufferAccessor(ref m_WETemplateForPrefabHnd);
                 for (int i = 0; i < entities.Length; i++)
                 {
-                    var entity = entities[i];
                     var updaterBuffer = templateUpdaters[i];
 
                     for (var j = 0; j < updaterBuffer.Length; j++)
                     {
-                        var updater = updaterBuffer[j];
-                        m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, updater.childEntity);
+                        var child = updaterBuffer[j].childEntity;
+                        if (child != Entity.Null)
+                            m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, child);
                     }
 
-                    var buffer = m_CommandBuffer.SetBuffer<WETemplateUpdater>(unfilteredChunkIndex, entity);
-                    buffer.Clear();
-                    m_CommandBuffer.RemoveComponent<WETemplateUpdater>(unfilteredChunkIndex, entity);
-                    m_CommandBuffer.DestroyEntity(unfilteredChunkIndex, entity);
+                    m_CommandBuffer.SetBuffer<WETemplateUpdater>(unfilteredChunkIndex, entities[i]).Clear();
+                    m_CommandBuffer.RemoveComponent<WETemplateUpdater>(unfilteredChunkIndex, entities[i]);
                 }
             }
         }

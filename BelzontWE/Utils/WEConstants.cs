@@ -23,6 +23,7 @@ namespace BelzontWE
 
         // Frame interval configuration
         public const int RENDERER_FRAME_CHECK_MASK = 0x1f;
+        /// <summary>Unused; <see cref="WETemplateDisposalSystem"/> runs at ModificationEnd when deleted-orphan queries match.</summary>
         public const int DISPOSAL_FRAME_INTERVAL = 256;
     }
 }
