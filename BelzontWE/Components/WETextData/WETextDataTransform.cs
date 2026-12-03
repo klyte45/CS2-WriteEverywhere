@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using BelzontWE.Utils;
+using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -146,13 +147,16 @@ namespace BelzontWE
         public int SetFormulaeArrayInstancingGapMeters(string value, out string[] cmpErr) => arrayInstancingGapMeters.SetFormulae(value, out cmpErr);
 
         public bool UpdateFormulae(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter)
+            => UpdateFormulae(new EntityManagerECSReader(em), geometryEntity, vars, updateCounter);
+
+        public bool UpdateFormulae(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter)
         {
             var changed = lastUpdateUseFormulaeToCheckIfDraw != useFormulaeToCheckIfDraw;
             lastUpdateUseFormulaeToCheckIfDraw = useFormulaeToCheckIfDraw;
-            changed |= useFormulaeToCheckIfDraw && mustDrawFn.UpdateEffectiveValue(em, geometryEntity, vars);
+            changed |= useFormulaeToCheckIfDraw && mustDrawFn.UpdateEffectiveValue(reader, geometryEntity, vars);
             if (updateCounter)
             {
-                changed |= instanceCount.UpdateEffectiveValue(em, geometryEntity, vars) | arrayInstancingGapMeters.UpdateEffectiveValue(em, geometryEntity, vars) | arrayInstancingCount.UpdateEffectiveValue(em, geometryEntity, vars);
+                changed |= instanceCount.UpdateEffectiveValue(reader, geometryEntity, vars) | arrayInstancingGapMeters.UpdateEffectiveValue(reader, geometryEntity, vars) | arrayInstancingCount.UpdateEffectiveValue(reader, geometryEntity, vars);
             }
             return changed;
         }

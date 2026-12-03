@@ -112,21 +112,24 @@ namespace BelzontWE
         public int SetFormulaeColorMask3(string value, out string[] cmpErr) => colorMask3.SetFormulae(value, out cmpErr);
 
         public bool UpdateFormulaes(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars)
+            => UpdateFormulaes(new EntityManagerECSReader(em), geometryEntity, vars);
+
+        public bool UpdateFormulaes(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars)
         {
-            return dirty |= color.UpdateEffectiveValue(em, geometryEntity, vars)
-              | emissiveColor.UpdateEffectiveValue(em, geometryEntity, vars)
-              | glassColor.UpdateEffectiveValue(em, geometryEntity, vars)
-              | normalStrength.UpdateEffectiveValue(em, geometryEntity, vars)
-              | glassRefraction.UpdateEffectiveValue(em, geometryEntity, vars)
-              | metallic.UpdateEffectiveValue(em, geometryEntity, vars)
-              | smoothness.UpdateEffectiveValue(em, geometryEntity, vars)
-              | emissiveIntensity.UpdateEffectiveValue(em, geometryEntity, vars)
-              | emissiveExposureWeight.UpdateEffectiveValue(em, geometryEntity, vars)
-              | coatStrength.UpdateEffectiveValue(em, geometryEntity, vars)
-              | glassThickness.UpdateEffectiveValue(em, geometryEntity, vars)
-              | colorMask1.UpdateEffectiveValue(em, geometryEntity, vars)
-              | colorMask2.UpdateEffectiveValue(em, geometryEntity, vars)
-              | colorMask3.UpdateEffectiveValue(em, geometryEntity, vars);
+            return dirty |= color.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | emissiveColor.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | glassColor.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | normalStrength.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | glassRefraction.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | metallic.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | smoothness.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | emissiveIntensity.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | emissiveExposureWeight.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | coatStrength.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | glassThickness.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | colorMask1.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | colorMask2.UpdateEffectiveValue(reader, geometryEntity, vars)
+              | colorMask3.UpdateEffectiveValue(reader, geometryEntity, vars);
         }
 
         public readonly void CollectFormulaHealth(Dictionary<string, int> result)

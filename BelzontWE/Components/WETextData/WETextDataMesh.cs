@@ -1,4 +1,5 @@
 ﻿using BelzontWE.Font.Utility;
+using BelzontWE.Utils;
 using Colossal.Entities;
 using Colossal.Mathematics;
 using System;
@@ -133,6 +134,9 @@ namespace BelzontWE
         }
 
         public bool UpdateFormulaes(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars, List<IBasicRenderInformation> pendingDispose)
+            => UpdateFormulaes(new EntityManagerECSReader(em), geometryEntity, vars, pendingDispose);
+
+        public bool UpdateFormulaes(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars, List<IBasicRenderInformation> pendingDispose)
         {
             if (HasBRI)
             {
@@ -160,7 +164,7 @@ namespace BelzontWE
                         lastUpdateModReplacements = WETemplateManager.Instance.SpritesAndLayoutsDataVersion;
                         fontName = WETemplateManager.Instance.GetFontFor(originalName.ToString(), fontName, ref result);
                     }
-                    result |= valueData.UpdateEffectiveValue(em, geometryEntity, vars) | MaxWidthMeters.UpdateEffectiveValue(em, geometryEntity, vars);
+                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, vars) | MaxWidthMeters.UpdateEffectiveValue(reader, geometryEntity, vars);
                     break;
                 case WESimulationTextType.Image:
                     if (originalName.Length > 0 && lastUpdateModReplacements != WETemplateManager.Instance.SpritesAndLayoutsDataVersion)
@@ -172,7 +176,7 @@ namespace BelzontWE
                             result = true;
                         }
                     }
-                    result |= CustomMeshName.UpdateEffectiveValue(em, geometryEntity, vars) | valueData.UpdateEffectiveValue(em, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
+                    result |= CustomMeshName.UpdateEffectiveValue(reader, geometryEntity, vars) | valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
                     break;
                 case WESimulationTextType.Placeholder:
                     if (originalName.Length > 0 && lastUpdateModReplacements != WETemplateManager.Instance.SpritesAndLayoutsDataVersion)
@@ -180,19 +184,19 @@ namespace BelzontWE
                         lastUpdateModReplacements = WETemplateManager.Instance.SpritesAndLayoutsDataVersion;
                         valueData.DefaultValue = WETemplateManager.Instance.GetTemplateFor(originalName.ToString(), valueData.DefaultValue, ref result).ToString();
                     }
-                    result |= valueData.UpdateEffectiveValue(em, geometryEntity, vars);
+                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, vars);
                     break;
                 case WESimulationTextType.GameProp:
-                    result |= valueData.UpdateEffectiveValue(em, geometryEntity, vars);
+                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, vars);
                     break;
                 case WESimulationTextType.WhiteTexture:
                 case WESimulationTextType.WhiteCube:
                     templateDirty = dirty = false;
                     return true;
                 case WESimulationTextType.MatrixTransform:
-                    OffsetPositionFormulae.UpdateEffectiveValue(em, geometryEntity, vars);
-                    OffsetRotationFormulae.UpdateEffectiveValue(em, geometryEntity, vars);
-                    ScaleFormulae.UpdateEffectiveValue(em, geometryEntity, vars);
+                    OffsetPositionFormulae.UpdateEffectiveValue(reader, geometryEntity, vars);
+                    OffsetRotationFormulae.UpdateEffectiveValue(reader, geometryEntity, vars);
+                    ScaleFormulae.UpdateEffectiveValue(reader, geometryEntity, vars);
                     return true;
                 default:
                     return true;

@@ -1,6 +1,5 @@
 ﻿using BelzontWE.Utils;
 using Colossal.OdinSerializer.Utilities;
-using System;
 using System.Collections.Generic;
 using Unity.Entities;
 using static BelzontWE.WEFormulaeHelper;
@@ -16,8 +15,6 @@ namespace BelzontWE
         public float EffectiveValue { get; private set; }
         private bool loadingFnDone;
         private bool runtimeErrorLogged;
-
-        private static readonly object locker = new();
 
         private static readonly WEFormulaeEvalCore.EvalConfig<float> s_config = new()
         {
@@ -66,14 +63,10 @@ namespace BelzontWE
         {
             var initEff = InitializedEffectiveText;
             var effVal = EffectiveValue;
-            bool result;
-            lock (locker)
-            {
-                result = WEFormulaeEvalCore.TryEvaluate(
-                    ref formulaeStrBnk, ref formulaeCompilationStatus, ref loadingFnDone,
-                    ref runtimeErrorLogged, ref initEff, defaultValue, ref effVal,
-                    reader.RawManager, geometryEntity, vars, in s_config);
-            }
+            var result = WEFormulaeEvalCore.TryEvaluate(
+                ref formulaeStrBnk, ref formulaeCompilationStatus, ref loadingFnDone,
+                ref runtimeErrorLogged, ref initEff, defaultValue, ref effVal,
+                reader.RawManager, geometryEntity, vars, in s_config);
             InitializedEffectiveText = initEff;
             EffectiveValue = effVal;
             return result;

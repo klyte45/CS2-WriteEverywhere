@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using BelzontWE.Utils;
 using Colossal.Entities;
 using Game;
 using Game.Common;
@@ -439,6 +440,7 @@ namespace BelzontWE
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
                 var pendingBriDispose = s_pendingBriDisposeForJob;
+                var reader = new EntityManagerECSReader(em);
                 var entities = chunk.GetNativeArray(m_EntityType);
                 var mainData = chunk.GetNativeArray(ref m_MainDataHdl);
                 var materialData = chunk.GetNativeArray(ref m_MaterialDataHdl);
@@ -454,10 +456,10 @@ namespace BelzontWE
                     var dirtyData = dirtyFormulae[i];
 
                     var vars = WEVarsCacheBank.Instance[WEVarsCacheBank.Instance[dirtyData.vars]];
-                    var materialChanged = material.UpdateFormulaes(em, dirtyData.geometry, vars);
+                    var materialChanged = material.UpdateFormulaes(reader, dirtyData.geometry, vars);
                     var canMultiply = mesh.TextType == WESimulationTextType.Placeholder || mesh.TextType == WESimulationTextType.GameProp;
-                    var transformChanged = transform.UpdateFormulae(em, dirtyData.geometry, vars, canMultiply);
-                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars, pendingBriDispose);
+                    var transformChanged = transform.UpdateFormulae(reader, dirtyData.geometry, vars, canMultiply);
+                    var meshChanged = mesh.UpdateFormulaes(reader, dirtyData.geometry, vars, pendingBriDispose);
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;
