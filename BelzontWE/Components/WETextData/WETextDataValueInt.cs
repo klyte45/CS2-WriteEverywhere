@@ -47,9 +47,18 @@ namespace BelzontWE
         }
 
         public bool UpdateEffectiveValue(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars)
-            => UpdateEffectiveValue(new EntityManagerECSReader(em), geometryEntity, vars);
+        {
+            if (TryApplyNoFormulaFastPath(out var changed)) return changed;
+            return EvaluateWithReader(new EntityManagerECSReader(em), geometryEntity, vars);
+        }
 
         public bool UpdateEffectiveValue(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars)
+        {
+            if (TryApplyNoFormulaFastPath(out var changed)) return changed;
+            return EvaluateWithReader(reader, geometryEntity, vars);
+        }
+
+        private bool EvaluateWithReader(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars)
         {
             var initEff = InitializedEffectiveText;
             var effVal = EffectiveValue;
@@ -60,6 +69,18 @@ namespace BelzontWE
             InitializedEffectiveText = initEff;
             EffectiveValue = effVal;
             return result;
+        }
+
+        private bool TryApplyNoFormulaFastPath(out bool changed)
+        {
+            var initEff = InitializedEffectiveText;
+            var effVal = EffectiveValue;
+            if (!WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                    formulaeStrBnk, loadingFnDone, defaultValue, ref initEff, ref effVal, in s_config, out changed))
+                return false;
+            InitializedEffectiveText = initEff;
+            EffectiveValue = effVal;
+            return true;
         }
     }
 }

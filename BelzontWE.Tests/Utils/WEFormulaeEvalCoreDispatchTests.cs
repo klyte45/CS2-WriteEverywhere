@@ -196,6 +196,73 @@ namespace BelzontWE.Tests.Utils
             Assert.AreEqual("DEFAULT", effectiveValue);
         }
 
+        // ── No-Formula Fast Path (P1) ─────────────────────────────────────────
+
+        [Test]
+        public void TryApplyNoFormulaFastPath_Idle_NoChange_ReturnsTrueHandledFalseChanged()
+        {
+            bool initialized = false;
+            string effectiveValue = "DEFAULT";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                formulaeStrBnk: 0, loadingFnDone: true, defaultValue: "DEFAULT",
+                ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsTrue(handled);
+            Assert.IsFalse(changed);
+            Assert.IsTrue(initialized);
+            Assert.AreEqual("DEFAULT", effectiveValue);
+        }
+
+        [Test]
+        public void TryApplyNoFormulaFastPath_Idle_DefaultChanged_ReportsChanged()
+        {
+            bool initialized = false;
+            string effectiveValue = "old";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                formulaeStrBnk: 0, loadingFnDone: true, defaultValue: "DEFAULT",
+                ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsTrue(handled);
+            Assert.IsTrue(changed);
+            Assert.AreEqual("DEFAULT", effectiveValue);
+        }
+
+        [Test]
+        public void TryApplyNoFormulaFastPath_NotLoadedYet_DoesNotHandle()
+        {
+            bool initialized = false;
+            string effectiveValue = "old";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                formulaeStrBnk: 0, loadingFnDone: false, defaultValue: "DEFAULT",
+                ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsFalse(handled);
+            Assert.IsFalse(changed);
+            Assert.AreEqual("old", effectiveValue);
+        }
+
+        [Test]
+        public void TryApplyNoFormulaFastPath_HasFormula_DoesNotHandle()
+        {
+            bool initialized = false;
+            string effectiveValue = "old";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                formulaeStrBnk: 1, loadingFnDone: true, defaultValue: "DEFAULT",
+                ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsFalse(handled);
+            Assert.IsFalse(changed);
+            Assert.AreEqual("old", effectiveValue);
+        }
+
         // ── Known Formula → Cached Function ────────────────────────────────────
 
         [Test]

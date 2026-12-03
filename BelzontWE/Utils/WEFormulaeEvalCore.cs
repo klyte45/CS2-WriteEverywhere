@@ -40,6 +40,33 @@ namespace BelzontWE
             return IsMethodCallToken(token) ? "method" : "component";
         }
 
+        /// <summary>
+        /// Idle empty-formula fast path: when load already finished and there is no formula,
+        /// sync <paramref name="effectiveValue"/> from <paramref name="defaultValue"/> without ECS.
+        /// Returns true when the caller should skip <see cref="TryEvaluate"/>.
+        /// </summary>
+        public static bool TryApplyNoFormulaFastPath<T>(
+            int formulaeStrBnk,
+            bool loadingFnDone,
+            T defaultValue,
+            ref bool initializedEffectiveText,
+            ref T effectiveValue,
+            in EvalConfig<T> config,
+            out bool changed)
+        {
+            changed = false;
+            if (!loadingFnDone || formulaeStrBnk > 0)
+                return false;
+
+            initializedEffectiveText = true;
+            var oldValue = effectiveValue;
+            effectiveValue = defaultValue;
+            changed = config.equalityCheck != null
+                ? !config.equalityCheck(effectiveValue, oldValue)
+                : !EqualityComparer<T>.Default.Equals(effectiveValue, oldValue);
+            return true;
+        }
+
         public static bool TryEvaluate<T>(
             ref int formulaeStrBnk,
             ref byte formulaeCompilationStatus,

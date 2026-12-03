@@ -62,15 +62,26 @@ namespace BelzontWE
         }
 
         public bool UpdateEffectiveValue(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars)
-            => UpdateEffectiveValue(new EntityManagerECSReader(em), geometryEntity, EffectiveValue.ToString(), vars);
+            => UpdateEffectiveValue(em, geometryEntity, EffectiveValue.ToString(), vars);
 
         public bool UpdateEffectiveValue(EntityManager em, Entity geometryEntity, string oldEffText, Dictionary<string, string> vars)
-            => UpdateEffectiveValue(new EntityManagerECSReader(em), geometryEntity, oldEffText, vars);
+        {
+            if (TryApplyNoFormulaFastPath(out var changed))
+                return changed || EffectiveValue.ToString() != oldEffText;
+            return EvaluateWithReader(new EntityManagerECSReader(em), geometryEntity, oldEffText, vars);
+        }
 
         public bool UpdateEffectiveValue(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars)
             => UpdateEffectiveValue(reader, geometryEntity, EffectiveValue.ToString(), vars);
 
         public bool UpdateEffectiveValue(IECSReader reader, Entity geometryEntity, string oldEffText, Dictionary<string, string> vars)
+        {
+            if (TryApplyNoFormulaFastPath(out var changed))
+                return changed || EffectiveValue.ToString() != oldEffText;
+            return EvaluateWithReader(reader, geometryEntity, oldEffText, vars);
+        }
+
+        private bool EvaluateWithReader(IECSReader reader, Entity geometryEntity, string oldEffText, Dictionary<string, string> vars)
         {
             var initEff = InitializedEffectiveText;
             string effVal = EffectiveValue.ToString();
@@ -81,6 +92,18 @@ namespace BelzontWE
             InitializedEffectiveText = initEff;
             EffectiveValue = effVal;
             return loadedOrChanged || EffectiveValue.ToString() != oldEffText;
+        }
+
+        private bool TryApplyNoFormulaFastPath(out bool changed)
+        {
+            var initEff = InitializedEffectiveText;
+            string effVal = EffectiveValue.ToString();
+            if (!WEFormulaeEvalCore.TryApplyNoFormulaFastPath(
+                    formulaeStrBnk, loadingFnDone, DefaultValue, ref initEff, ref effVal, in s_config, out changed))
+                return false;
+            InitializedEffectiveText = initEff;
+            EffectiveValue = effVal;
+            return true;
         }
     }
 }

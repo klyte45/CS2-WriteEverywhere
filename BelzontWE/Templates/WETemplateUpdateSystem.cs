@@ -38,6 +38,8 @@ namespace BelzontWE
         private EntityQuery m_textDataDirtyQuery;
         private readonly List<IBasicRenderInformation> m_pendingBriDispose = new();
         private readonly HashSet<IBasicRenderInformation> m_pendingBriDisposeSeen = new();
+        // Job structs cannot hold managed references; set only for the duration of job.Run.
+        private static List<IBasicRenderInformation> s_pendingBriDisposeForJob;
 
         protected override void OnCreate()
         {
@@ -371,22 +373,29 @@ namespace BelzontWE
                 if (m_textDataDirtyQuery.CalculateChunkCount() > 0)
                 {
                     m_pendingBriDispose.Clear();
-                    var job = new WEUpdateFormulaesJob
+                    s_pendingBriDisposeForJob = m_pendingBriDispose;
+                    try
                     {
-                        m_MainDataHdl = GetComponentTypeHandle<WETextDataMain>(false),
-                        m_MaterialDataHdl = GetComponentTypeHandle<WETextDataMaterial>(false),
-                        m_TransformDataHdl = GetComponentTypeHandle<WETextDataTransform>(false),
-                        m_MeshDataHdl = GetComponentTypeHandle<WETextDataMesh>(false),
-                        m_DirtyFormulaeHdl = GetComponentTypeHandle<WETextDataDirtyFormulae>(true),
-                        m_EntityType = GetEntityTypeHandle(),
-                        m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
-                        em = EntityManager,
-                        nextUpdateFrame = UnityEngine.Time.frameCount + WEModData.InstanceWE.FramesCheckUpdateVal,
-                        intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal,
-                        m_PendingBriDispose = m_pendingBriDispose
-                    };
-                    Dependency.Complete();
-                    job.Run(m_textDataDirtyQuery);
+                        var job = new WEUpdateFormulaesJob
+                        {
+                            m_MainDataHdl = GetComponentTypeHandle<WETextDataMain>(false),
+                            m_MaterialDataHdl = GetComponentTypeHandle<WETextDataMaterial>(false),
+                            m_TransformDataHdl = GetComponentTypeHandle<WETextDataTransform>(false),
+                            m_MeshDataHdl = GetComponentTypeHandle<WETextDataMesh>(false),
+                            m_DirtyFormulaeHdl = GetComponentTypeHandle<WETextDataDirtyFormulae>(true),
+                            m_EntityType = GetEntityTypeHandle(),
+                            m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
+                            em = EntityManager,
+                            nextUpdateFrame = UnityEngine.Time.frameCount + WEModData.InstanceWE.FramesCheckUpdateVal,
+                            intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal
+                        };
+                        Dependency.Complete();
+                        job.Run(m_textDataDirtyQuery);
+                    }
+                    finally
+                    {
+                        s_pendingBriDisposeForJob = null;
+                    }
                     FlushPendingBriDispose();
                 }
 
@@ -426,10 +435,10 @@ namespace BelzontWE
             public EntityManager em;
             public int nextUpdateFrame;
             internal int intervalUpdate;
-            public List<IBasicRenderInformation> m_PendingBriDispose;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
+                var pendingBriDispose = s_pendingBriDisposeForJob;
                 var entities = chunk.GetNativeArray(m_EntityType);
                 var mainData = chunk.GetNativeArray(ref m_MainDataHdl);
                 var materialData = chunk.GetNativeArray(ref m_MaterialDataHdl);
@@ -448,7 +457,7 @@ namespace BelzontWE
                     var materialChanged = material.UpdateFormulaes(em, dirtyData.geometry, vars);
                     var canMultiply = mesh.TextType == WESimulationTextType.Placeholder || mesh.TextType == WESimulationTextType.GameProp;
                     var transformChanged = transform.UpdateFormulae(em, dirtyData.geometry, vars, canMultiply);
-                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars, m_PendingBriDispose);
+                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars, pendingBriDispose);
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;
