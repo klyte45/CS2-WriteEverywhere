@@ -371,7 +371,8 @@ namespace BelzontWE
                     }
                     chunks.Dispose();
                 }
-                if (m_textDataDirtyQuery.CalculateChunkCount() > 0)
+                // Prefer IsEmpty over IsEmptyIgnoreFilter: DirtyFormulae is enableable.
+                if (!m_textDataDirtyQuery.IsEmpty)
                 {
                     m_pendingBriDispose.Clear();
                     s_pendingBriDisposeForJob = m_pendingBriDispose;

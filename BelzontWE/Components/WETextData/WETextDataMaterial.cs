@@ -116,7 +116,7 @@ namespace BelzontWE
 
         public bool UpdateFormulaes(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars)
         {
-            return dirty |= color.UpdateEffectiveValue(reader, geometryEntity, vars)
+            var changed = color.UpdateEffectiveValue(reader, geometryEntity, vars)
               | emissiveColor.UpdateEffectiveValue(reader, geometryEntity, vars)
               | glassColor.UpdateEffectiveValue(reader, geometryEntity, vars)
               | normalStrength.UpdateEffectiveValue(reader, geometryEntity, vars)
@@ -130,6 +130,8 @@ namespace BelzontWE
               | colorMask1.UpdateEffectiveValue(reader, geometryEntity, vars)
               | colorMask2.UpdateEffectiveValue(reader, geometryEntity, vars)
               | colorMask3.UpdateEffectiveValue(reader, geometryEntity, vars);
+            if (changed) dirty = true;
+            return changed;
         }
 
         public readonly void CollectFormulaHealth(Dictionary<string, int> result)
