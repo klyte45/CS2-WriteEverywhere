@@ -7,6 +7,7 @@ using Game.Prefabs;
 using Game.Rendering;
 using Game.Tools;
 using System;
+using System.Collections.Generic;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
 using Unity.Entities;
@@ -35,6 +36,8 @@ namespace BelzontWE
         private EntityQuery m_entitiesToBeUpdatedInMain;
         private EntityQuery m_prefabArchetypesToBeUpdatedInMain;
         private EntityQuery m_textDataDirtyQuery;
+        private readonly List<IBasicRenderInformation> m_pendingBriDispose = new();
+        private readonly HashSet<IBasicRenderInformation> m_pendingBriDisposeSeen = new();
 
         protected override void OnCreate()
         {
@@ -367,6 +370,7 @@ namespace BelzontWE
                 }
                 if (m_textDataDirtyQuery.CalculateChunkCount() > 0)
                 {
+                    m_pendingBriDispose.Clear();
                     var job = new WEUpdateFormulaesJob
                     {
                         m_MainDataHdl = GetComponentTypeHandle<WETextDataMain>(false),
@@ -378,10 +382,12 @@ namespace BelzontWE
                         m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
                         em = EntityManager,
                         nextUpdateFrame = UnityEngine.Time.frameCount + WEModData.InstanceWE.FramesCheckUpdateVal,
-                        intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal
+                        intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal,
+                        m_PendingBriDispose = m_pendingBriDispose
                     };
                     Dependency.Complete();
                     job.Run(m_textDataDirtyQuery);
+                    FlushPendingBriDispose();
                 }
 
             }
@@ -389,6 +395,20 @@ namespace BelzontWE
             {
                 Dependency.Complete();
             }
+        }
+
+        private void FlushPendingBriDispose()
+        {
+            if (m_pendingBriDispose.Count == 0) return;
+            m_pendingBriDisposeSeen.Clear();
+            for (int i = 0; i < m_pendingBriDispose.Count; i++)
+            {
+                var bri = m_pendingBriDispose[i];
+                if (bri is null || !m_pendingBriDisposeSeen.Add(bri)) continue;
+                bri.Dispose();
+            }
+            m_pendingBriDispose.Clear();
+            m_pendingBriDisposeSeen.Clear();
         }
 
         /// <summary>
@@ -406,6 +426,7 @@ namespace BelzontWE
             public EntityManager em;
             public int nextUpdateFrame;
             internal int intervalUpdate;
+            public List<IBasicRenderInformation> m_PendingBriDispose;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
@@ -427,7 +448,7 @@ namespace BelzontWE
                     var materialChanged = material.UpdateFormulaes(em, dirtyData.geometry, vars);
                     var canMultiply = mesh.TextType == WESimulationTextType.Placeholder || mesh.TextType == WESimulationTextType.GameProp;
                     var transformChanged = transform.UpdateFormulae(em, dirtyData.geometry, vars, canMultiply);
-                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars);
+                    var meshChanged = mesh.UpdateFormulaes(em, dirtyData.geometry, vars, m_PendingBriDispose);
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;

@@ -132,7 +132,7 @@ namespace BelzontWE
 
         }
 
-        public bool UpdateFormulaes(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars)
+        public bool UpdateFormulaes(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars, List<IBasicRenderInformation> pendingDispose)
         {
             if (HasBRI)
             {
@@ -141,7 +141,8 @@ namespace BelzontWE
                 {
                     if (ibri != null && !ibri.IsValid())
                     {
-                        ibri.Dispose();
+                        // Destroy must not run inside IJobChunk.Execute; caller flushes after Run.
+                        pendingDispose.Add(ibri);
                     }
                     basicRenderInformation.Free();
                     basicRenderInformation = default;
