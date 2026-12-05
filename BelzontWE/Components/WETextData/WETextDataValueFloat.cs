@@ -27,9 +27,22 @@ namespace BelzontWE
             get => WEStringsBank.Instance[formulaeStrBnk];
             set
             {
-                formulaeStrBnk = WEStringsBank.Instance[value];
+                formulaeStrBnk = WEStringsBank.Instance[value ?? ""];
                 loadingFnDone = false;
             }
+        }
+
+        /// <summary>When no formula is set, copy <see cref="defaultValue"/> into <see cref="EffectiveValue"/>.</summary>
+        public bool ApplyFixedDefault()
+        {
+            var initEff = InitializedEffectiveText;
+            var effVal = EffectiveValue;
+            if (!WEFormulaeEvalCore.TryApplyFixedDefault(
+                    formulaeStrBnk, defaultValue, ref loadingFnDone, ref initEff, ref effVal, in s_config, out var changed))
+                return false;
+            InitializedEffectiveText = initEff;
+            EffectiveValue = effVal;
+            return changed;
         }
         public byte SetFormulae(string newFormulae, out string[] errorFmtArgs)
         {

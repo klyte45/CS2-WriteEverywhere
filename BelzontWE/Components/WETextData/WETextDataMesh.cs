@@ -242,7 +242,7 @@ namespace BelzontWE
             }
         }
 
-        public string Text { readonly get => valueData.DefaultValue.ToString(); set { valueData.DefaultValue = value; dirty = true; } }
+        public string Text { readonly get => valueData.DefaultValue.ToString(); set { valueData.DefaultValue = value; valueData.ApplyFixedDefault(); dirty = true; } }
         public readonly FixedString512Bytes EffectiveText => valueData.EffectiveValue;
     }
 }

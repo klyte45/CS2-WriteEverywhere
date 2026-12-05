@@ -67,6 +67,33 @@ namespace BelzontWE
             return true;
         }
 
+        /// <summary>
+        /// Seed/sync effective from default when there is no formula (bank ≤ 0).
+        /// Used after XML ToComponent and UI default edits so rendering does not wait on DirtyFormulae.
+        /// </summary>
+        public static bool TryApplyFixedDefault<T>(
+            int formulaeStrBnk,
+            T defaultValue,
+            ref bool loadingFnDone,
+            ref bool initializedEffectiveText,
+            ref T effectiveValue,
+            in EvalConfig<T> config,
+            out bool changed)
+        {
+            changed = false;
+            if (formulaeStrBnk > 0)
+                return false;
+
+            loadingFnDone = true;
+            initializedEffectiveText = true;
+            var oldValue = effectiveValue;
+            effectiveValue = defaultValue;
+            changed = config.equalityCheck != null
+                ? !config.equalityCheck(effectiveValue, oldValue)
+                : !EqualityComparer<T>.Default.Equals(effectiveValue, oldValue);
+            return true;
+        }
+
         public static bool TryEvaluate<T>(
             ref int formulaeStrBnk,
             ref byte formulaeCompilationStatus,

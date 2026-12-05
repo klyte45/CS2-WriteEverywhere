@@ -311,13 +311,27 @@ namespace BelzontWE
         {
             if (!EntityManager.TryGetComponent<WETextDataMesh>(subEntity, out var mesh)) return;
 
+            // UI edits must re-run formula eval immediately (bypass freeze + update interval).
+            if (EntityManager.TryGetComponent<WETextDataMain>(subEntity, out var main))
+            {
+                main.nextUpdateFrame = 0;
+                EntityManager.SetComponentData(subEntity, main);
+                if (EntityManager.HasComponent<WETextDataDirtyFormulae>(subEntity))
+                {
+                    EntityManager.SetComponentEnabled<WETextDataDirtyFormulae>(subEntity, true);
+                }
+                else
+                {
+                    EntityManager.AddComponentData(subEntity, new WETextDataDirtyFormulae
+                    {
+                        geometry = main.TargetEntity,
+                        vars = default
+                    });
+                }
+            }
+
             if (mesh.TextType == WESimulationTextType.GameProp)
             {
-                if (EntityManager.TryGetComponent<WETextDataMain>(subEntity, out var main))
-                {
-                    main.nextUpdateFrame = 0;
-                    EntityManager.SetComponentData(subEntity, main);
-                }
                 EntityManager.SafeSetComponentEnabled<WEWaitingGamePropRendering>(subEntity);
                 return;
             }

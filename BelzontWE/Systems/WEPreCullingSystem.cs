@@ -472,7 +472,7 @@ namespace BelzontWE
                     var mutableVars = variables;
                     PopulateVars(nextEntity, ref mutableVars, out var lclVars);
                     if (!skipFormulaeDirty)
-                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in lclVars, 2000);
+                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in lclVars, 2000, editorBypass);
                     return;
                 }
 
@@ -486,7 +486,7 @@ namespace BelzontWE
                         {
                             var matrix = prevMatrix * Matrix4x4.TRS(mesh.OffsetPositionFormulae.EffectiveValue, Quaternion.Euler(mesh.OffsetRotationFormulae.EffectiveValue), mesh.ScaleFormulae.EffectiveValue);
                             if (!skipFormulaeDirty)
-                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000, editorBypass);
                             for (int j = 0; j < subLayoutSc.Length; j++)
                             {
                                 DrawTree(geometryEntity, subLayoutSc[j].m_weTextData, matrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
@@ -521,7 +521,7 @@ namespace BelzontWE
 
                             int lod = CalculateLod(whiteTextureBounds, ref mesh, ref transform, geomMatrix * prevMatrix, out int minLod);
                             if (!skipFormulaeDirty)
-                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 var scale2 = transform.scale;
@@ -576,7 +576,7 @@ namespace BelzontWE
                             var lumMultiplier = GetEmissiveMultiplier(ref cubeMaterial);
                             int lod = CalculateLod(whiteCubeBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
-                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 // Optimize: Reuse mesh variable instead of re-looking up
@@ -616,7 +616,7 @@ namespace BelzontWE
                             var lumMultiplier = GetEmissiveMultiplier(ref textureMaterial);
                             int lod = CalculateLod(whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
-                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
                                 // Optimize: Reuse mesh variable
@@ -643,19 +643,11 @@ namespace BelzontWE
                         return;
                     case WESimulationTextType.GameProp:
                         {
-                            var forceEditorRefresh = isAtWeEditor && nextEntity == m_selectedSubEntity;
-                            if (forceEditorRefresh || (!skipFormulaeDirty && CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000)))
+                            // Selection bypasses interval/LOD; still refresh inherited vars + draw while selected.
+                            var propFormulaeRefreshed = !skipFormulaeDirty
+                                && CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000, editorBypass);
+                            if (!skipFormulaeDirty && (editorBypass || propFormulaeRefreshed))
                             {
-                                var dirtyFormulae = new WETextDataDirtyFormulae { geometry = geometryEntity, vars = currentVars };
-                                if (m_weDirtyFormulae.HasComponent(nextEntity))
-                                {
-                                    m_CommandBuffer.SetComponent(unfilteredChunkIndex, nextEntity, dirtyFormulae);
-                                }
-                                else
-                                {
-                                    m_CommandBuffer.AddComponent(unfilteredChunkIndex, nextEntity, dirtyFormulae);
-                                }
-                                m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, nextEntity, true);
                                 var inheritedCache = new WEInheritedVarsCache { vars = inheritableVars };
                                 if (m_weInheritedVarsCacheLkp.HasComponent(nextEntity))
                                 {
@@ -680,7 +672,7 @@ namespace BelzontWE
                                         }
                                     }
                                 }
-                                if (forceEditorRefresh)
+                                if (editorBypass)
                                 {
                                     var effectiveOffsetPosition = GetEffectiveOffsetPosition(nextEntity, mesh, transform);
                                     m_newItemsRender.Enqueue(new WERenderData
@@ -759,7 +751,7 @@ namespace BelzontWE
                                     float lumMultiplier = GetEmissiveMultiplier(ref defaultMaterial);
                                     int lod = invalidBri ? 0 : CalculateLod(mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
                                     if (!skipFormulaeDirty)
-                                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod);
+                                        CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                                     if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                                     {
                                         // Optimize: Reuse material and mesh variables
@@ -774,12 +766,12 @@ namespace BelzontWE
                                 }
                                 else if (!skipFormulaeDirty)
                                 {
-                                    CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
+                                    CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000, editorBypass);
                                 }
                             }
                             else if (!skipFormulaeDirty)
                             {
-                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000);
+                                CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000, editorBypass);
                             }
                             if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayout))
                             {
@@ -796,11 +788,12 @@ namespace BelzontWE
                 }
             }
 
-            private bool CheckForUpdates(Entity geometryEntity, Entity nextEntity, int unfilteredChunkIndex, in FixedString512Bytes variables, int currentLod)
+            private bool CheckForUpdates(Entity geometryEntity, Entity nextEntity, int unfilteredChunkIndex, in FixedString512Bytes variables, int currentLod, bool forceEditorRefresh = false)
             {
-                if (minLodUpdateSetting > currentLod) return false;
+                // Selected item in the WE editor always refreshes — bypass LOD throttle and update-interval.
+                if (!forceEditorRefresh && minLodUpdateSetting > currentLod) return false;
                 if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return false;
-                if (m_weMainLookup[nextEntity].nextUpdateFrame < frameCount)
+                if (forceEditorRefresh || m_weMainLookup[nextEntity].nextUpdateFrame < frameCount)
                 {
                     m_CommandBuffer.SetComponent(unfilteredChunkIndex, nextEntity, new WETextDataDirtyFormulae
                     {

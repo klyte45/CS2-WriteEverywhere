@@ -1,10 +1,163 @@
-﻿using NUnit.Framework;
+﻿using System.IO;
+using System.Xml.Serialization;
+using BelzontWE.Utils;
+using NUnit.Framework;
+using UnityEngine;
 
 namespace BelzontWE.Tests.IO
 {
     [TestFixture]
     public class WETextDataXmlTreeTests
     {
+        [Test]
+        public void ToComponent_FixedColors_SeedDistinctEffectiveValues()
+        {
+            var parentStyle = new WETextDataXml.DefaultStyleXml
+            {
+                color = new WETextDataXml.FormulaeColorRgbaXml { defaultValue = Color.red }
+            };
+            var childStyle = new WETextDataXml.DefaultStyleXml
+            {
+                color = new WETextDataXml.FormulaeColorRgbaXml { defaultValue = Color.blue }
+            };
+
+            var parentMat = WETextDataMaterial.ToComponent(parentStyle);
+            var childMat = WETextDataMaterial.ToComponent(childStyle);
+
+            Assert.AreEqual(Color.red, parentMat.Color);
+            Assert.AreEqual(Color.blue, childMat.Color);
+            Assert.AreEqual(Color.red, parentMat.ColorEffective);
+            Assert.AreEqual(Color.blue, childMat.ColorEffective);
+        }
+
+        [Test]
+        public void RoundTrip_SiblingChildren_DoNotShareStyleOrColorInstances()
+        {
+            var tree = new WETextDataXmlTree
+            {
+                self = new WETextDataXml
+                {
+                    itemName = "parent",
+                    textMesh = new WETextDataXml.MeshDataTextXml
+                    {
+                        text = new WETextDataXml.FormulaeStringXml { defaultValue = "P" }
+                    },
+                    defaultStyle = new WETextDataXml.DefaultStyleXml
+                    {
+                        color = new WETextDataXml.FormulaeColorRgbaXml { defaultValue = Color.red }
+                    }
+                },
+                children = new[]
+                {
+                    new WETextDataXmlTree
+                    {
+                        self = new WETextDataXml
+                        {
+                            itemName = "childA",
+                            textMesh = new WETextDataXml.MeshDataTextXml
+                            {
+                                text = new WETextDataXml.FormulaeStringXml { defaultValue = "A" }
+                            },
+                            defaultStyle = new WETextDataXml.DefaultStyleXml
+                            {
+                                color = new WETextDataXml.FormulaeColorRgbaXml { defaultValue = Color.blue }
+                            }
+                        }
+                    },
+                    new WETextDataXmlTree
+                    {
+                        self = new WETextDataXml
+                        {
+                            itemName = "childB",
+                            textMesh = new WETextDataXml.MeshDataTextXml
+                            {
+                                text = new WETextDataXml.FormulaeStringXml { defaultValue = "B" }
+                            },
+                            defaultStyle = new WETextDataXml.DefaultStyleXml()
+                        }
+                    }
+                }
+            };
+
+            var ser = new XmlSerializer(typeof(WETextDataXmlTree));
+            string xml;
+            using (var sw = new StringWriter())
+            {
+                ser.Serialize(sw, tree);
+                xml = sw.ToString();
+            }
+
+            WETextDataXmlTree back;
+            using (var sr = new StringReader(xml))
+                back = (WETextDataXmlTree)ser.Deserialize(sr);
+
+            var parentColor = back.self.defaultStyle.color;
+            var aColor = back.children[0].self.defaultStyle.color;
+            var bColor = back.children[1].self.defaultStyle.color;
+
+            Assert.IsFalse(ReferenceEquals(parentColor, aColor), "parent and childA color must be distinct instances");
+            Assert.IsFalse(ReferenceEquals(aColor, bColor), "sibling color instances must be distinct");
+            Assert.IsFalse(ReferenceEquals(parentColor, bColor), "parent and childB color must be distinct instances");
+
+            Assert.AreEqual((Color32)Color.red, parentColor.defaultValue);
+            Assert.AreEqual((Color32)Color.blue, aColor.defaultValue);
+            Assert.AreEqual((Color32)Color.white, bColor.defaultValue, "childB omitted color text should keep field-initializer white, not sibling blue/red");
+
+            // Mutate one sibling; others must not change
+            aColor.defaultValue = Color.green;
+            Assert.AreEqual((Color32)Color.red, parentColor.defaultValue);
+            Assert.AreEqual((Color32)Color.white, bColor.defaultValue);
+        }
+
+        [Test]
+        public void RoundTrip_SiblingChildren_OmittedDefaultStyle_StaysNull()
+        {
+            var tree = new WETextDataXmlTree
+            {
+                self = new WETextDataXml
+                {
+                    itemName = "parent",
+                    textMesh = new WETextDataXml.MeshDataTextXml
+                    {
+                        text = new WETextDataXml.FormulaeStringXml { defaultValue = "P" }
+                    },
+                    defaultStyle = new WETextDataXml.DefaultStyleXml
+                    {
+                        color = new WETextDataXml.FormulaeColorRgbaXml { defaultValue = Color.red }
+                    }
+                },
+                children = new[]
+                {
+                    new WETextDataXmlTree
+                    {
+                        self = new WETextDataXml
+                        {
+                            itemName = "childNoStyle",
+                            textMesh = new WETextDataXml.MeshDataTextXml
+                            {
+                                text = new WETextDataXml.FormulaeStringXml { defaultValue = "C" }
+                            }
+                        }
+                    }
+                }
+            };
+
+            var ser = new XmlSerializer(typeof(WETextDataXmlTree));
+            string xml;
+            using (var sw = new StringWriter())
+            {
+                ser.Serialize(sw, tree);
+                xml = sw.ToString();
+            }
+
+            WETextDataXmlTree back;
+            using (var sr = new StringReader(xml))
+                back = (WETextDataXmlTree)ser.Deserialize(sr);
+
+            Assert.IsNotNull(back.self.defaultStyle);
+            Assert.IsNull(back.children[0].self.defaultStyle);
+        }
+
         // â”€â”€ FromXML null / empty / invalid guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
         [Test]

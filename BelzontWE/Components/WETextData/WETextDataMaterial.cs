@@ -42,20 +42,20 @@ namespace BelzontWE
         private bool useGlobalLight;
 
         public WEShader Shader { readonly get => shader; set { shader = value; ResetMaterial(); } }
-        public Color Color { readonly get => color.defaultValue; set { color.defaultValue = value; dirty = true; } }
-        public Color EmissiveColor { readonly get => emissiveColor.defaultValue; set { emissiveColor.defaultValue = value; dirty = true; } }
-        public Color GlassColor { readonly get => glassColor.defaultValue; set { glassColor.defaultValue = value; } }
-        public float NormalStrength { readonly get => normalStrength.defaultValue; set { normalStrength.defaultValue = math.clamp(value, 0, 1); } }
-        public float GlassRefraction { readonly get => glassRefraction.defaultValue; set { glassRefraction.defaultValue = math.clamp(value, 1, 1000); } }
-        public float Metallic { readonly get => metallic.defaultValue; set { metallic.defaultValue = math.clamp(value, 0, 1); } }
-        public float Smoothness { readonly get => smoothness.defaultValue; set { smoothness.defaultValue = math.clamp(value, 0, 1); } }
-        public float EmissiveIntensity { readonly get => emissiveIntensity.defaultValue; set { emissiveIntensity.defaultValue = math.clamp(value, 0, 1000); } }
-        public float EmissiveExposureWeight { readonly get => emissiveExposureWeight.defaultValue; set { emissiveExposureWeight.defaultValue = math.clamp(value, 0, 1); } }
-        public float CoatStrength { readonly get => coatStrength.defaultValue; set { coatStrength.defaultValue = math.clamp(value, 0, 1); } }
-        public float GlassThickness { readonly get => glassThickness.defaultValue; set { glassThickness.defaultValue = math.clamp(value, 0, 10); } }
-        public Color ColorMask1 { readonly get => colorMask1.defaultValue; set { colorMask1.defaultValue = value; } }
-        public Color ColorMask2 { readonly get => colorMask2.defaultValue; set { colorMask2.defaultValue = value; } }
-        public Color ColorMask3 { readonly get => colorMask3.defaultValue; set { colorMask3.defaultValue = value; } }
+        public Color Color { readonly get => color.defaultValue; set { color.defaultValue = value; color.ApplyFixedDefault(); dirty = true; } }
+        public Color EmissiveColor { readonly get => emissiveColor.defaultValue; set { emissiveColor.defaultValue = value; emissiveColor.ApplyFixedDefault(); dirty = true; } }
+        public Color GlassColor { readonly get => glassColor.defaultValue; set { glassColor.defaultValue = value; glassColor.ApplyFixedDefault(); dirty = true; } }
+        public float NormalStrength { readonly get => normalStrength.defaultValue; set { normalStrength.defaultValue = math.clamp(value, 0, 1); normalStrength.ApplyFixedDefault(); dirty = true; } }
+        public float GlassRefraction { readonly get => glassRefraction.defaultValue; set { glassRefraction.defaultValue = math.clamp(value, 1, 1000); glassRefraction.ApplyFixedDefault(); dirty = true; } }
+        public float Metallic { readonly get => metallic.defaultValue; set { metallic.defaultValue = math.clamp(value, 0, 1); metallic.ApplyFixedDefault(); dirty = true; } }
+        public float Smoothness { readonly get => smoothness.defaultValue; set { smoothness.defaultValue = math.clamp(value, 0, 1); smoothness.ApplyFixedDefault(); dirty = true; } }
+        public float EmissiveIntensity { readonly get => emissiveIntensity.defaultValue; set { emissiveIntensity.defaultValue = math.clamp(value, 0, 1000); emissiveIntensity.ApplyFixedDefault(); dirty = true; } }
+        public float EmissiveExposureWeight { readonly get => emissiveExposureWeight.defaultValue; set { emissiveExposureWeight.defaultValue = math.clamp(value, 0, 1); emissiveExposureWeight.ApplyFixedDefault(); dirty = true; } }
+        public float CoatStrength { readonly get => coatStrength.defaultValue; set { coatStrength.defaultValue = math.clamp(value, 0, 1); coatStrength.ApplyFixedDefault(); dirty = true; } }
+        public float GlassThickness { readonly get => glassThickness.defaultValue; set { glassThickness.defaultValue = math.clamp(value, 0, 10); glassThickness.ApplyFixedDefault(); dirty = true; } }
+        public Color ColorMask1 { readonly get => colorMask1.defaultValue; set { colorMask1.defaultValue = value; colorMask1.ApplyFixedDefault(); dirty = true; } }
+        public Color ColorMask2 { readonly get => colorMask2.defaultValue; set { colorMask2.defaultValue = value; colorMask2.ApplyFixedDefault(); dirty = true; } }
+        public Color ColorMask3 { readonly get => colorMask3.defaultValue; set { colorMask3.defaultValue = value; colorMask3.ApplyFixedDefault(); dirty = true; } }
         public bool RenderBackface { readonly get => renderBackface; set { renderBackface = value; dirty = true; } }
 
 
@@ -411,7 +411,8 @@ namespace BelzontWE
                 shader = value.shader,
                 DecalFlags = value.decalFlags,
                 renderBackface = value.renderBackface,
-                useGlobalLight = value.useGlobalLight
+                useGlobalLight = value.useGlobalLight,
+                dirty = true
             };
         public static WETextDataMaterial ToComponent(WETextDataXml.DecalStyleXml value)
             => new()
@@ -426,7 +427,8 @@ namespace BelzontWE
                 DecalFlags = value.decalFlags,
                 coatStrength = value.metallicOpacity.ToComponent(),
                 normalStrength = value.normalOpacity.ToComponent(),
-                renderBackface = value.renderBackface
+                renderBackface = value.renderBackface,
+                dirty = true
             };
         public static WETextDataMaterial ToComponent(WETextDataXml.GlassStyleXml value)
             => new()
@@ -440,7 +442,8 @@ namespace BelzontWE
                 glassThickness = value.glassThickness.ToComponent(),
                 shader = value.shader,
                 DecalFlags = value.decalFlags,
-                renderBackface = value.renderBackface
+                renderBackface = value.renderBackface,
+                dirty = true
             };
     }
 }

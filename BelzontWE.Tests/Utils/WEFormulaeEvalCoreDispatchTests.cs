@@ -263,6 +263,45 @@ namespace BelzontWE.Tests.Utils
             Assert.AreEqual("old", effectiveValue);
         }
 
+        // ── Fixed default seed (XML / UI) ─────────────────────────────────────
+
+        [Test]
+        public void TryApplyFixedDefault_NoFormula_SeedsEffectiveEvenIfNotLoaded()
+        {
+            bool loadingFnDone = false;
+            bool initialized = false;
+            string effectiveValue = "old";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyFixedDefault(
+                formulaeStrBnk: 0, defaultValue: "DEFAULT",
+                ref loadingFnDone, ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsTrue(handled);
+            Assert.IsTrue(changed);
+            Assert.IsTrue(loadingFnDone);
+            Assert.IsTrue(initialized);
+            Assert.AreEqual("DEFAULT", effectiveValue);
+        }
+
+        [Test]
+        public void TryApplyFixedDefault_HasFormula_DoesNotHandle()
+        {
+            bool loadingFnDone = false;
+            bool initialized = false;
+            string effectiveValue = "old";
+            var config = new WEFormulaeEvalCore.EvalConfig<string>();
+
+            var handled = WEFormulaeEvalCore.TryApplyFixedDefault(
+                formulaeStrBnk: 1, defaultValue: "DEFAULT",
+                ref loadingFnDone, ref initialized, ref effectiveValue, in config, out var changed);
+
+            Assert.IsFalse(handled);
+            Assert.IsFalse(changed);
+            Assert.IsFalse(loadingFnDone);
+            Assert.AreEqual("old", effectiveValue);
+        }
+
         // ── Known Formula → Cached Function ────────────────────────────────────
 
         [Test]

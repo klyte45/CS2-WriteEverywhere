@@ -303,40 +303,82 @@ namespace BelzontWE.Utils
             formulae = value.Formulae
         };
 
-        public static WETextDataValueString ToComponent(this WETextDataXml.FormulaeStringXml value) => value is null ? default : new()
+        public static WETextDataValueString ToComponent(this WETextDataXml.FormulaeStringXml value)
         {
-            DefaultValue = value.defaultValue ?? "",
-            Formulae = value.formulae
-        };
-        public static WETextDataValueFloat ToComponent(this WETextDataXml.FormulaeFloatXml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueString
+            {
+                DefaultValue = value.defaultValue ?? "",
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueFloat ToComponent(this WETextDataXml.FormulaeFloatXml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
-        public static WETextDataValueFloat3 ToComponent(this WETextDataXml.FormulaeFloat3Xml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueFloat
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueFloat3 ToComponent(this WETextDataXml.FormulaeFloat3Xml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
-        public static WETextDataValueInt3 ToComponent(this WETextDataXml.FormulaeInt3Xml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueFloat3
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueInt3 ToComponent(this WETextDataXml.FormulaeInt3Xml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
-        public static WETextDataValueInt ToComponent(this WETextDataXml.FormulaeIntXml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueInt3
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueInt ToComponent(this WETextDataXml.FormulaeIntXml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
-        public static WETextDataValueColor ToComponent(this WETextDataXml.FormulaeColorRgbaXml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueInt
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueColor ToComponent(this WETextDataXml.FormulaeColorRgbaXml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
-        public static WETextDataValueColor ToComponent(this WETextDataXml.FormulaeColorRgbXml value) => value is null ? default : new()
+            if (value is null) return default;
+            var result = new WETextDataValueColor
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
+        public static WETextDataValueColor ToComponent(this WETextDataXml.FormulaeColorRgbXml value)
         {
-            defaultValue = value.defaultValue,
-            Formulae = value.formulae
-        };
+            if (value is null) return default;
+            var result = new WETextDataValueColor
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
     }
 }

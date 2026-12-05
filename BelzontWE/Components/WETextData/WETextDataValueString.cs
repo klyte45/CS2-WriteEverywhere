@@ -29,7 +29,7 @@ namespace BelzontWE
             readonly get => WEStringsBank.Instance[formulaeStrBnk];
             set
             {
-                formulaeStrBnk = WEStringsBank.Instance[value];
+                formulaeStrBnk = WEStringsBank.Instance[value ?? ""];
                 loadingFnDone = false;
             }
         }
@@ -39,8 +39,21 @@ namespace BelzontWE
             readonly get => WEStringsBank.Instance[defaultValueStrBnk];
             set
             {
-                defaultValueStrBnk = WEStringsBank.Instance[value];
+                defaultValueStrBnk = WEStringsBank.Instance[value ?? ""];
             }
+        }
+
+        /// <summary>When no formula is set, copy <see cref="DefaultValue"/> into <see cref="EffectiveValue"/>.</summary>
+        public bool ApplyFixedDefault()
+        {
+            var initEff = InitializedEffectiveText;
+            var effVal = EffectiveValue.ToString();
+            if (!WEFormulaeEvalCore.TryApplyFixedDefault(
+                    formulaeStrBnk, DefaultValue ?? "", ref loadingFnDone, ref initEff, ref effVal, in s_config, out var changed))
+                return false;
+            InitializedEffectiveText = initEff;
+            EffectiveValue = effVal ?? "";
+            return changed;
         }
 
         public readonly bool IsEmpty => defaultValueStrBnk <= 0 && formulaeStrBnk <= 0;
