@@ -26,7 +26,7 @@ namespace BelzontWE
         {
             // Vanilla: mask == -1 || (mask & 7) != 0  → Vehicles/Creatures/Other rejected
             // Patch: any non-zero mask receives (incl. unset -1); mask 0 does not.
-            __result = __instance.decalLayerMask ==-1 ||  (__instance.decalLayerMask & 0xf) != 0;
+            __result = __instance.decalLayerMask ==-1 ||  (__instance.decalLayerMask & 0xff) != 0;
             return false;
         }
     }

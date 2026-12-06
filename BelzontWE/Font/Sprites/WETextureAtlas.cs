@@ -10,12 +10,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using Color = UnityEngine.Color;
 using HeuristicMethod = BelzontWE.Commons.Utils.AssetPipeline.KMaxRectsBinPack.FreeRectChoiceHeuristic;
+using Belzont.Utils;
 
 namespace BelzontWE.Font
 {
@@ -630,14 +632,17 @@ namespace BelzontWE.Font
 
         internal void _SaveDebug(string atlasName)
         {
-            //var baseFolder = Path.Combine(BasicIMod.ModSettingsRootFolder, "_DebugAtlases", Regex.Replace(atlasName, $"[{new string(Path.GetInvalidFileNameChars())}]", "="));
-            //KFileUtils.EnsureFolderCreation(baseFolder);
-            //File.WriteAllBytes(Path.Combine(baseFolder, "__Main.png"), Main.MakeReadable().EncodeToPNG());
-            //File.WriteAllBytes(Path.Combine(baseFolder, "__Emissive.png"), Emissive.MakeReadable().EncodeToPNG());
-            //File.WriteAllBytes(Path.Combine(baseFolder, "__Control.png"), Control.MakeReadable().EncodeToPNG());
-            //File.WriteAllBytes(Path.Combine(baseFolder, "__Mask.png"), Mask.MakeReadable().EncodeToPNG());
-            //File.WriteAllBytes(Path.Combine(baseFolder, "__Normal.png"), Normal.MakeReadable().EncodeToPNG());
-            //File.WriteAllText(Path.Combine(baseFolder, "__AtlasData.xml"), XmlUtils.DefaultXmlSerialize(Sprites.Values.ToArray()));
+            #if DEBUG
+                var baseFolder = Path.Combine(BasicIMod.ModSettingsRootFolder, "_DebugAtlases", Regex.Replace(atlasName, $"[{new string(Path.GetInvalidFileNameChars())}]", "="));
+                Texture2D temp;
+                KFileUtils.EnsureFolderCreation(baseFolder);
+                File.WriteAllBytes(Path.Combine(baseFolder, "__Main.png"), (temp = m_main.MakeReadable(out bool isCopy)).EncodeToPNG()); if(isCopy) {GameObject.Destroy(temp);temp=null;}
+                File.WriteAllBytes(Path.Combine(baseFolder, "__Emissive.png"), (temp = m_emissive.MakeReadable(out isCopy)).EncodeToPNG()); if(isCopy) {GameObject.Destroy(temp);temp=null;}
+                File.WriteAllBytes(Path.Combine(baseFolder, "__Control.png"), (temp = m_control.MakeReadable(out isCopy)).EncodeToPNG()); if(isCopy) {GameObject.Destroy(temp);temp=null;}
+                File.WriteAllBytes(Path.Combine(baseFolder, "__Mask.png"), (temp = m_mask.MakeReadable(out isCopy)).EncodeToPNG()); if(isCopy) {GameObject.Destroy(temp);temp=null;}
+                File.WriteAllBytes(Path.Combine(baseFolder, "__Normal.png"), (temp = m_normal.MakeReadable(out isCopy)).EncodeToPNG()); if(isCopy) {GameObject.Destroy(temp);temp=null;}
+                File.WriteAllText(Path.Combine(baseFolder, "__AtlasData.xml"), XmlUtils.DefaultXmlSerialize(Sprites.Values.ToArray()));
+            #endif
         }
 
         public WEImageInfo[] ToImageInfoArray()
