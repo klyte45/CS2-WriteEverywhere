@@ -1,4 +1,5 @@
-﻿using Colossal.Entities;
+﻿using BelzontWE.Utils;
+using Colossal.Entities;
 using Colossal.Mathematics;
 using Game.Prefabs;
 using Game.Rendering;
@@ -612,7 +613,10 @@ namespace BelzontWE
                             // Optimize: Use already loaded mesh instead of re-looking up
                             var effectiveOffsetPosition = GetEffectiveOffsetPosition(nextEntity, mesh, transform);
 
-                            var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * Matrix4x4.Scale(isDecal ? localScale.xzy : new float3(localScale.xy, math.sign(localScale.z)));
+                            var wtLocalScale = isDecal
+                                ? WEDecalProjection.LocalScaleMatrix(localScale.xzy, textureMaterial.RenderBackface)
+                                : Matrix4x4.Scale(new float3(localScale.xy, math.sign(localScale.z)));
+                            var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * wtLocalScale;
                             var lumMultiplier = GetEmissiveMultiplier(ref textureMaterial);
                             int lod = CalculateLod(whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
@@ -739,8 +743,12 @@ namespace BelzontWE
                             var refPos = GetEffectiveOffsetPosition(nextEntity, mesh, transform.offsetPosition, transform.PivotAsFloat3, scale);
                             var refRot = parentIsPlaceholder ? default : transform.offsetRotation;
                             var effRot = (parentIsPlaceholder ? quaternion.identity : (Quaternion)refRot) * (isDecal ? Quaternion.Euler(new Vector3(-90, 180, 0)) : (Quaternion)quaternion.identity);
-                            var matrix = prevMatrix * Matrix4x4.TRS(refPos, effRot, Vector3.one)
-                                * Matrix4x4.Scale(isDecal ? (scale.xzy * new float3(meshTextType == WESimulationTextType.Image ? mesh.BriWidthMetersUnscaled : 1, 1, 1)) : new float3(scale.xy, math.sign(scale.z)));
+                            var localScaleMatrix = isDecal
+                                ? WEDecalProjection.LocalScaleMatrix(
+                                    scale.xzy * new float3(meshTextType == WESimulationTextType.Image ? mesh.BriWidthMetersUnscaled : 1, 1, 1),
+                                    defaultMaterial.RenderBackface)
+                                : Matrix4x4.Scale(new float3(scale.xy, math.sign(scale.z)));
+                            var matrix = prevMatrix * Matrix4x4.TRS(refPos, effRot, Vector3.one) * localScaleMatrix;
                             var zeroedBounds = (Vector3)(mesh.Bounds.min - mesh.Bounds.max) == default;
                             var invalidBri = (mesh.EffectiveText.Length >= 0 && zeroedBounds);
                             if (hasBRI || invalidBri)

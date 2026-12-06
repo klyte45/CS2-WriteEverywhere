@@ -1,8 +1,15 @@
-# v2.1.0r6 (05-DEC-26)
+# v2.1.0r7 (06-DEC-26)
+
+- Decals: **Render backface** off now uses a front-only (180°) projection volume so thin receivers no longer get a mirrored bleed on the far side. Turn **Render backface** on for the previous both-sides (360°) volume.
+- Restored move on editing not regenerating the text.
+- Restored prop decal projection support.
+- Fixed bug related to not cleaning WE entities when closing the city back to main menu.
+
+## FROM v2.1.0r6 (05-DEC-26)
 
 - Fixed changes when editing not affecting preview.
 
-## FROM  v2.1.0r5 (03-DEC-26)
+#  v2.1.0r5 (03-DEC-26)
 
 - Minor performance improvements
 
