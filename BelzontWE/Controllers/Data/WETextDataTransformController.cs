@@ -108,18 +108,70 @@ namespace BelzontWE
             CallBinder($"{PREFIX}suggestUpdateGroupsFromFormulae", (Func<uint[]>)SuggestUpdateGroupsFromFormulae);
 
 
-            CurrentScale.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.scale = x; return currentItem; });
-            CurrentRotation.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.offsetRotation = KMathUtils.UnityEulerToQuaternion(x); return currentItem; });
-            CurrentPosition.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) => { currentItem.offsetPosition = x; return currentItem; });
-            UseAbsoluteSizeEditing.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.useAbsoluteSizeEditing = x; return currentItem; });
-            Pivot.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementPivot, WETextDataTransform>(x, (x, currentItem) => { currentItem.pivot = x; if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(m_pickerController.CurrentSubEntity.Value)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
+            // Position/rotation/scale/pivot/alignment are applied live in DrawTree — skip MarkItemDirtyForRendering
+            // (that rebuilds text BRI and flashes while dragging). GameProp still refreshes via MarkTransformChanged.
+            CurrentScale.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.scale = x;
+                PickerController.MarkTransformChanged(m_pickerController.CurrentSubEntity.Value);
+                return currentItem;
+            }, markForRendering: false);
+            CurrentRotation.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.offsetRotation = KMathUtils.UnityEulerToQuaternion(x);
+                PickerController.MarkTransformChanged(m_pickerController.CurrentSubEntity.Value);
+                return currentItem;
+            }, markForRendering: false);
+            CurrentPosition.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.offsetPosition = x;
+                PickerController.MarkTransformChanged(m_pickerController.CurrentSubEntity.Value);
+                return currentItem;
+            }, markForRendering: false);
+            UseAbsoluteSizeEditing.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.useAbsoluteSizeEditing = x; return currentItem; }, markForRendering: false);
+            Pivot.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementPivot, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.pivot = x;
+                var sub = m_pickerController.CurrentSubEntity.Value;
+                if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(sub)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(sub);
+                PickerController.MarkTransformChanged(sub);
+                return currentItem;
+            }, markForRendering: false);
             UseFormulaeToCheckIfDraw.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.useFormulaeToCheckIfDraw = x; return currentItem; });
             SetupOnFormulaeChangedAction(PickerController, (ref WETextDataTransform data, string newFormulae, out string[] errorArgs) => data.SetFormulaeMustDraw(newFormulae, out errorArgs), MustDrawFnFormulaeStr, MustDrawFnFormulaeCompileResult, MustDrawFnFormulaeCompileResultErrorArgs);
 
-            PivotZ.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEZPlacementPivot, WETextDataTransform>(x, (x, currentItem) => { currentItem.pivotZ = x; if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(m_pickerController.CurrentSubEntity.Value)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
-            AlignmentX.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) => { currentItem.alignment = WEPlacementAligmentUtility.Encode(x, currentItem.alignment.GetY(), currentItem.alignment.GetZ()); if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(m_pickerController.CurrentSubEntity.Value)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
-            AlignmentY.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) => { currentItem.alignment = WEPlacementAligmentUtility.Encode(currentItem.alignment.GetX(), x, currentItem.alignment.GetZ()); if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(m_pickerController.CurrentSubEntity.Value)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
-            AlignmentZ.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) => { currentItem.alignment = WEPlacementAligmentUtility.Encode(currentItem.alignment.GetX(), currentItem.alignment.GetY(), x); if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(m_pickerController.CurrentSubEntity.Value)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
+            PivotZ.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEZPlacementPivot, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.pivotZ = x;
+                var sub = m_pickerController.CurrentSubEntity.Value;
+                if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(sub)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(sub);
+                PickerController.MarkTransformChanged(sub);
+                return currentItem;
+            }, markForRendering: false);
+            AlignmentX.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.alignment = WEPlacementAligmentUtility.Encode(x, currentItem.alignment.GetY(), currentItem.alignment.GetZ());
+                var sub = m_pickerController.CurrentSubEntity.Value;
+                if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(sub)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(sub);
+                PickerController.MarkTransformChanged(sub);
+                return currentItem;
+            }, markForRendering: false);
+            AlignmentY.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.alignment = WEPlacementAligmentUtility.Encode(currentItem.alignment.GetX(), x, currentItem.alignment.GetZ());
+                var sub = m_pickerController.CurrentSubEntity.Value;
+                if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(sub)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(sub);
+                PickerController.MarkTransformChanged(sub);
+                return currentItem;
+            }, markForRendering: false);
+            AlignmentZ.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementAlignment, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.alignment = WEPlacementAligmentUtility.Encode(currentItem.alignment.GetX(), currentItem.alignment.GetY(), x);
+                var sub = m_pickerController.CurrentSubEntity.Value;
+                if (EntityManager.HasEnabledComponent<WEIsPlaceholder>(sub)) EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(sub);
+                PickerController.MarkTransformChanged(sub);
+                return currentItem;
+            }, markForRendering: false);
 
             InstanceCount.OnScreenValueChanged += (x) => PickerController.EnqueueModification<int, WETextDataTransform>(x, (x, currentItem) => { currentItem.DefaultInstanceCount = x; return currentItem; });
             ArrayInstancing.OnScreenValueChanged += (x) => PickerController.EnqueueModification<int3, WETextDataTransform>(x, (x, currentItem) => { currentItem.arrayInstancingCount.defaultValue = x; EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); ; return currentItem; });
@@ -136,7 +188,7 @@ namespace BelzontWE
 
             ArrayAxisGrowthOrder.OnScreenValueChanged += (x) => PickerController.EnqueueModification<ArrayInstancingAxisOrder, WETextDataTransform>(x, (x, currentItem) => { currentItem.arrayAxisGrowthOrder = x; EntityManager.SafeSetComponentEnabled<WETemplateDirtyInstancing>(m_pickerController.CurrentSubEntity.Value); return currentItem; });
 
-            PropagateFormulaeFrozen.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.propagateFormulaeFrozen = x; return currentItem; });
+            PropagateFormulaeFrozen.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.propagateFormulaeFrozen = x; return currentItem; }, markForRendering: false);
             UpdateGroups.OnScreenValueChanged += (ids) =>
             {
                 if (!PickerController.IsValidEditingItem()) return;

@@ -340,7 +340,19 @@ namespace BelzontWE
             if (EntityManager.HasComponent<WEWaitingGamePropRendering>(subEntity)) EntityManager.SetComponentEnabled<WEWaitingGamePropRendering>(subEntity, false);
         }
 
-        internal void EnqueueModification<T, W>(T newVal, Func<T, W, W> x) where W : unmanaged, IComponentData
+        /// <summary>
+        /// Transform offset/rotation/scale/pivot are consumed live in DrawTree.
+        /// Only GameProp needs a refresh so spawned sub-objects follow the new transform.
+        /// Do not enable WaitingRendering / DirtyFormulae here — that regenerates text BRI and causes move flicker.
+        /// </summary>
+        internal void MarkTransformChanged(Entity subEntity)
+        {
+            if (!EntityManager.TryGetComponent<WETextDataMesh>(subEntity, out var mesh)) return;
+            if (mesh.TextType != WESimulationTextType.GameProp) return;
+            MarkItemDirtyForRendering(subEntity);
+        }
+
+        internal void EnqueueModification<T, W>(T newVal, Func<T, W, W> x, bool markForRendering = true) where W : unmanaged, IComponentData
         {
             if (IsValidEditingItem())
             {
@@ -352,7 +364,7 @@ namespace BelzontWE
                     //  if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"x = {x}; CurrentSubEntity = {currentItem.ItemName}");
                     currentItem = x(newVal, currentItem);
                     EntityManager.SetComponentData(subEntity, currentItem);
-                    MarkItemDirtyForRendering(subEntity);
+                    if (markForRendering) MarkItemDirtyForRendering(subEntity);
                 });
             }
         }
