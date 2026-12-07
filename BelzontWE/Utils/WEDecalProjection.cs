@@ -16,11 +16,14 @@ namespace BelzontWE.Utils
         /// </summary>
         public const int DepthComponentIndex = 1;
 
+        /// <summary>Linear scale on mesh X/Z so front-only contact face area is 2× (√2 per axis).</summary>
+        public static readonly float FrontOnlyContactLinearScale = math.sqrt(2f);
+
         /// <summary>
         /// Adjusts an already <c>xzy</c>-swizzled decal scale for 180 vs 360 volume.
         /// 360 leaves scale unchanged and offset zero.
-        /// 180 halves depth and shifts the pivot so the slab keeps the same front reach
-        /// on one side of the placement plane (mesh-local +Y).
+        /// 180 halves depth, shifts the pivot so the slab keeps the same front reach
+        /// on one side of the placement plane (mesh-local Y), and doubles contact-face area (X×Z).
         /// </summary>
         public static void ApplyVolumeMode(float3 decalScaleXzy, bool renderBackface, out float3 scale, out float3 localOffset)
         {
@@ -32,7 +35,9 @@ namespace BelzontWE.Utils
             }
 
             var depth = decalScaleXzy.y;
+            scale.x = decalScaleXzy.x * FrontOnlyContactLinearScale;
             scale.y = depth * 0.5f;
+            scale.z = decalScaleXzy.z * FrontOnlyContactLinearScale;
             localOffset.y = depth * -0.25f;
         }
 

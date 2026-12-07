@@ -227,6 +227,64 @@ namespace BelzontWE.Tests.IO
         // ── Sub-type initial states ────────────────────────────────────────
 
         [Test]
+        public void DecalStyleXml_ProjectFrontOnly_DefaultFalse_InvertsRenderBackface()
+        {
+            var style = new WETextDataXml.DecalStyleXml();
+            Assert.IsTrue(style.renderBackface);
+            Assert.IsFalse(style.projectFrontOnly);
+            style.projectFrontOnly = true;
+            Assert.IsFalse(style.renderBackface);
+            style.renderBackface = true;
+            Assert.IsFalse(style.projectFrontOnly);
+        }
+
+        [Test]
+        public void DecalStyleXml_XmlOmitsProjectFrontOnly_WhenFalse()
+        {
+            var xml = new WETextDataXml
+            {
+                decalStyle = new WETextDataXml.DecalStyleXml { projectFrontOnly = false }
+            };
+            var serializer = new XmlSerializer(typeof(WETextDataXml));
+            var sw = new StringWriter();
+            serializer.Serialize(sw, xml);
+            StringAssert.DoesNotContain("projectFrontOnly", sw.ToString());
+        }
+
+        [Test]
+        public void DecalStyleXml_XmlWritesProjectFrontOnly_WhenTrue()
+        {
+            var xml = new WETextDataXml
+            {
+                decalStyle = new WETextDataXml.DecalStyleXml { projectFrontOnly = true }
+            };
+            var serializer = new XmlSerializer(typeof(WETextDataXml));
+            var sw = new StringWriter();
+            serializer.Serialize(sw, xml);
+            StringAssert.Contains("projectFrontOnly", sw.ToString());
+        }
+
+        [Test]
+        public void DecalStyleXml_ToComponent_InvertsProjectFrontOnlyToRenderBackface()
+        {
+            var frontOnly = WETextDataMaterial.ToComponent(new WETextDataXml.DecalStyleXml { projectFrontOnly = true });
+            Assert.IsFalse(frontOnly.RenderBackface);
+            var bothSides = WETextDataMaterial.ToComponent(new WETextDataXml.DecalStyleXml { projectFrontOnly = false });
+            Assert.IsTrue(bothSides.RenderBackface);
+        }
+
+        [Test]
+        public void DecalStyleXml_ToDecalXml_InvertsRenderBackfaceToProjectFrontOnly()
+        {
+            var mat = WETextDataMaterial.CreateDefault(default);
+            mat.Shader = WEShader.Decal;
+            mat.RenderBackface = true;
+            Assert.IsFalse(mat.ToDecalXml().projectFrontOnly);
+            mat.RenderBackface = false;
+            Assert.IsTrue(mat.ToDecalXml().projectFrontOnly);
+        }
+
+        [Test]
         public void DefaultStyleXml_DefaultDecalFlags_EqualsDefaultDecalFlagsConstant()
         {
             var style = new WETextDataXml.DefaultStyleXml();

@@ -643,7 +643,8 @@ namespace BelzontWE
 
         public class DecalStyleXml : ISerializable
         {
-            private const int CURRENT_VERSION = 2;
+            /// <summary>v3: savegame migration forces RenderBackface true for older decals; XML uses inverted <see cref="projectFrontOnly"/>.</summary>
+            private const int CURRENT_VERSION = 3;
             [XmlIgnore] public WEShader shader => WEShader.Decal;
             [XmlAttribute][DefaultValue(WETextDataMaterial.DEFAULT_DECAL_FLAGS)] public int decalFlags = WETextDataMaterial.DEFAULT_DECAL_FLAGS;
             [XmlElement] public FormulaeColorRgbaXml color = new() { defaultValue = Color.white };
@@ -653,7 +654,21 @@ namespace BelzontWE
             [XmlElement] public FormulaeFloatXml metallicOpacity;
             [XmlAttribute] public bool affectSmoothness;
             [XmlAttribute] public float drawOrder;
-            [XmlAttribute][DefaultValue(false)] public bool renderBackface = false;
+            /// <summary>
+            /// Binary/component mirror of <see cref="WETextDataMaterial.RenderBackface"/> (not written to layout XML).
+            /// Defaults true so inverted <see cref="projectFrontOnly"/> defaults false/absent (360°).
+            /// </summary>
+            [XmlIgnore] public bool renderBackface = true;
+            /// <summary>
+            /// Layout XML only — direct get/set inversion of <see cref="renderBackface"/>.
+            /// Default false/absent = project on backfaces (360°). True = front-only (180°).
+            /// </summary>
+            [XmlAttribute][DefaultValue(false)]
+            public bool projectFrontOnly
+            {
+                get => !renderBackface;
+                set => renderBackface = !value;
+            }
             public void PreCompileFormulas()
             {
                 WEFormulaeHelper.WarmCache<Color>(color?.formulae);
@@ -707,6 +722,11 @@ namespace BelzontWE
                 else
                 {
                     renderBackface = false;
+                }
+                // Pre-v3 decals used a centered (360°) volume regardless of RenderBackface; preserve that.
+                if (version < 3)
+                {
+                    renderBackface = true;
                 }
             }
         }

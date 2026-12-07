@@ -40,6 +40,10 @@
       <ModId>74417</ModId>
       <DisplayName>Unified Icon Library</DisplayName>
     </Dependency>
+    <Dependency Include="LegacyDecalPatchMod">
+      <ModId>171123</ModId>
+      <DisplayName>Legacy Decal Patch</DisplayName>
+    </Dependency>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Game">
