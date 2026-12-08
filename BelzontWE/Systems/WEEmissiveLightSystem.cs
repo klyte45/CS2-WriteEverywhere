@@ -1,6 +1,6 @@
 using Belzont.Interfaces;
+using BelzontWE.Utils;
 using Colossal.Entities;
-using Game.Rendering;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -86,16 +86,10 @@ namespace BelzontWE
                     entry = CreateLightEntry(item.textDataEntity, mesh.TextType);
                 }
 
-                var baseMatrix = item.transformMatrix;
-                if (EntityManager.HasComponent<InterpolatedTransform>(item.geometryEntity))
-                {
-                    var transformInterpolated = EntityManager.GetComponentData<InterpolatedTransform>(item.geometryEntity);
-                    var interpolatedMatrix = Matrix4x4.TRS(transformInterpolated.m_Position, transformInterpolated.m_Rotation, Vector3.one);
-                    baseMatrix = interpolatedMatrix * item.transformMatrix;
-                }
+                // Stored matrix is host-local; world TRS applied only for this ephemeral light update.
+                var baseMatrix = WEGeometryTransformUtils.ResolveDrawMatrix(EntityManager, item.geometryEntity, item.transformMatrix);
 
-
-                // Update world position and rotation from the pre-culled transform matrix.
+                // Update world position and rotation from the resolved draw matrix.
                 var col = baseMatrix.GetColumn(3);
                 entry.go.transform.SetPositionAndRotation(
                     new Vector3(col.x, col.y, col.z),

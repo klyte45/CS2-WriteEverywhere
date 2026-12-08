@@ -116,7 +116,6 @@ namespace BelzontWE
                 m_weDirtyFormulae = GetComponentLookup<WETextDataDirtyFormulae>(false),
                 m_weFormulaeFrozen = GetComponentLookup<WEFormulaeFrozen>(true),
                 m_weUpdateGroupLookup = GetBufferLookup<WEUpdateGroup>(true),
-                m_interpolatedTransformLkp = GetComponentLookup<InterpolatedTransform>(true),
                 m_dependentsLkp = GetBufferLookup<WEDependantRendering>(true),
                 m_ownerLkp = GetComponentLookup<Game.Common.Owner>(true),
                 m_meshesLkp = GetBufferLookup<MeshBatch>(true),
@@ -177,7 +176,6 @@ namespace BelzontWE
             public ComponentLookup<WETemplateForPrefab> m_weTemplateForPrefabLookup;
             public ComponentLookup<WEWaitingRendering> m_weWaitingRenderingLookup;
             public ComponentLookup<Game.Objects.Transform> m_transform;
-            public ComponentLookup<InterpolatedTransform> m_interpolatedTransformLkp;
             public float4 m_LodParameters;
             public float3 m_CameraPosition;
             public float3 m_CameraDirection;
@@ -304,29 +302,16 @@ namespace BelzontWE
                 }
 
 
-                Matrix4x4 itemBaseMatrix;
-                Matrix4x4 geomMatrix;
-                if (m_transform.TryGetComponent(entity, out var transform2))
-                {
-                    var positionRef = transform2.m_Position;
-                    var rotationRef = transform2.m_Rotation;
-
-                    geomMatrix = itemBaseMatrix = Matrix4x4.TRS(positionRef, rotationRef, Vector3.one);
-                }
-                else
+                // Layout tree stays host-local (identity base). Host Transform is only used as
+                // geomMatrix for LOD distance (geomMatrix * localTree). Draw/light paths apply
+                // InterpolatedTransform/Transform once when sending to the renderer.
+                if (!m_transform.TryGetComponent(entity, out var transform2))
                 {
                     return;
                 }
 
-
-                if (m_interpolatedTransformLkp.HasComponent(entity))
-                {
-                    itemBaseMatrix = Matrix4x4.identity;
-                }
-                else
-                {
-                    geomMatrix = Matrix4x4.identity;
-                }
+                var itemBaseMatrix = Matrix4x4.identity;
+                var geomMatrix = Matrix4x4.TRS(transform2.m_Position, transform2.m_Rotation, Vector3.one);
                 FixedString512Bytes variables = new();
                 if (m_weInheritedVarsCacheLkp.HasComponent(entity))
                     variables = m_weInheritedVarsCacheLkp[entity].vars;

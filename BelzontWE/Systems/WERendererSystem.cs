@@ -2,12 +2,12 @@
 using Belzont.Utils;
 using BelzontWE.Font.Utility;
 using BelzontWE.Sprites;
+using BelzontWE.Utils;
 using System.Collections.Generic;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Colossal.Entities;
-using Game.Rendering;
 
 
 #if BURST
@@ -93,7 +93,7 @@ namespace BelzontWE
                     };
                     if (doRender && allowSelectedGamePropMatrix)
                     {
-                        var baseMatrix = item.transformMatrix;
+                        var baseMatrix = WEGeometryTransformUtils.ResolveDrawMatrix(EntityManager, item.geometryEntity, item.transformMatrix);
                         if (baseMatrix.ValidTRS())
                         {
                             m_pickerController.SetCurrentTargetMatrix(item.textDataEntity, baseMatrix);
@@ -157,13 +157,8 @@ namespace BelzontWE
                             bri.NotifyRendering();
                             var meshCount = bri2 is null || mesh.TextType == WESimulationTextType.WhiteCube ? 1 : bri2.MeshCount(materialData.Shader);
 
-                            var baseMatrix = item.transformMatrix;
-                            if (EntityManager.HasComponent<InterpolatedTransform>(item.geometryEntity))
-                            {
-                                var transformInterpolated = EntityManager.GetComponentData<InterpolatedTransform>(item.geometryEntity);
-                                var interpolatedMatrix = Matrix4x4.TRS(transformInterpolated.m_Position, transformInterpolated.m_Rotation, Vector3.one);
-                                baseMatrix = interpolatedMatrix * item.transformMatrix;
-                            }
+                            // Stored matrix is host-local; world TRS is applied only for this ephemeral draw.
+                            var baseMatrix = WEGeometryTransformUtils.ResolveDrawMatrix(EntityManager, item.geometryEntity, item.transformMatrix);
                             if (m_pickerTool.Enabled && (m_pickerController.CameraLocked.Value || m_pickerController.CurrentSubEntity.Value != m_pickerController.CurrentItemMatrixEntity)
                                                      && m_pickerController.CurrentSubEntity.Value == item.textDataEntity
                                                      && item.transformMatrix.ValidTRS())
@@ -174,7 +169,9 @@ namespace BelzontWE
                             for (int i = 0; i < meshCount; i++)
                             {
                                 var geomMesh = bri2 is not null ? (mesh.TextType == WESimulationTextType.WhiteCube ? bri2.GetMeshCube(isBackface) : bri2.GetMesh(materialData.Shader, isBackface, i)) : bri.GetMesh(materialData.Shader, isBackface);
-                                var effectiveMatrix = bri2 is null ? baseMatrix : baseMatrix * bri2.GetMeshTranslation(materialData.Shader, i);
+                                var effectiveMatrix = bri2 is null
+                                    ? baseMatrix
+                                    : WEGeometryTransformUtils.MultiplyAffine(baseMatrix, bri2.GetMeshTranslation(materialData.Shader, i));
 
                                 Graphics.DrawMesh(geomMesh, effectiveMatrix, ownMaterial[i], 0, null, 0, null, ShadowCastingMode.TwoSided, true, null, LightProbeUsage.BlendProbes);
                                 if (m_pickerController.IsValidEditingItem() && m_pickerController.ShowProjectionCube.Value && m_pickerController.CurrentSubEntity.Value == item.textDataEntity && materialData.Shader == WEShader.Decal)
