@@ -30,7 +30,6 @@ namespace BelzontWE
 #if DEBUG
         public uint DrawCallsLastFrame { get; private set; } = 0;
 #endif
-        private int FrameCounter { get; set; } = 0;
 #if BURST
         [Preserve]
 #endif
@@ -56,7 +55,6 @@ namespace BelzontWE
         private void Render(ScriptableRenderContext context, List<Camera> cameras)
         {
             if (WriteEverywhereCS2Mod.WeData.TempDisableRendering) return;
-            FrameCounter++;
 #if DEBUG
             DrawCallsLastFrame = 0;
 #endif
@@ -77,8 +75,6 @@ namespace BelzontWE
                         && m_pickerTool.Enabled
                         && m_pickerController.CurrentSubEntity.Value == item.textDataEntity;
                     if (main.nextUpdateFrame == 0 && !allowSelectedGamePropMatrix) continue;
-
-                    bool willCheckUpdate = ((FrameCounter + item.textDataEntity.Index) & WEConstants.RENDERER_FRAME_CHECK_MASK) == 0;
 
                     bool isPlaceholder = false;
 
@@ -116,7 +112,7 @@ namespace BelzontWE
                             {
                                 case WESimulationTextType.Text:
                                 case WESimulationTextType.Image:
-                                    if (willCheckUpdate && mesh.ValueData.EffectiveValue.Length > 0 && !EntityManager.HasEnabledComponent<WEWaitingRendering>(item.textDataEntity))
+                                    if (mesh.ValueData.EffectiveValue.Length > 0 && !EntityManager.HasEnabledComponent<WEWaitingRendering>(item.textDataEntity))
                                     {
                                         if (!EntityManager.HasComponent<WEWaitingRendering>(item.textDataEntity))
                                         {

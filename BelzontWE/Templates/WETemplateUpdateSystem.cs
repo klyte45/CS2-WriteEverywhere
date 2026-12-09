@@ -193,7 +193,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<WEWaitingRendering>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -464,7 +463,13 @@ namespace BelzontWE
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;
-                        if (mesh.TextType == WESimulationTextType.GameProp)
+                        var needsWaitingRendering = mesh.TextType switch
+                        {
+                            WESimulationTextType.GameProp => true,
+                            WESimulationTextType.Text or WESimulationTextType.Image => meshChanged,
+                            _ => false,
+                        };
+                        if (needsWaitingRendering)
                         {
                             m_CommandBuffer.AddComponent<WEWaitingRendering>(unfilteredChunkIndex, entities[i]);
                             m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entities[i], true);

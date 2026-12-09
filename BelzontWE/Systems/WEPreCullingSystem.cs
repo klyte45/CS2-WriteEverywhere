@@ -295,7 +295,7 @@ namespace BelzontWE
                     }
                 }
 
-                if (m_geomEntitiesLastFrame.Contains(entity) && (entity.Index & WEConstants.RENDERER_FRAME_CHECK_MASK) != (frameCount & WEConstants.RENDERER_FRAME_CHECK_MASK) && (!isAtWeEditor || entity != m_selectedEntity))
+                if (m_geomEntitiesLastFrame.Contains(entity) && (entity.Index & WEConstants.RENDERER_FRAME_CHECK_MASK) != (frameCount & WEConstants.RENDERER_FRAME_CHECK_MASK) && (!isAtWeEditor || entity != m_selectedEntity) && !ShouldForceDrawTreeRecalc(entity))
                 {
                     m_unmodifiedEntities.Add(entity);
                     return;
@@ -335,6 +335,54 @@ namespace BelzontWE
                 {
                     m_CommandBuffer.SetComponentEnabled<WEDrawing>(index, entity, false);
                 }
+            }
+
+            private bool ShouldForceDrawTreeRecalc(Entity host)
+            {
+                if (m_weTemplateForPrefabLookup.TryGetComponent(host, out var prefabWeLayout) && prefabWeLayout.childEntity != Entity.Null)
+                {
+                    if (LayoutSubtreeNeedsPipelineRecalc(prefabWeLayout.childEntity, 0)) return true;
+                }
+
+                if (m_weSubRefLookup.TryGetBuffer(host, out var subLayout))
+                {
+                    for (int j = 0; j < subLayout.Length; j++)
+                    {
+                        if (LayoutSubtreeNeedsPipelineRecalc(subLayout[j].m_weTextData, 0)) return true;
+                    }
+                }
+
+                return false;
+            }
+
+            private bool LayoutSubtreeNeedsPipelineRecalc(Entity nextEntity, int depth)
+            {
+                if (depth >= 16) return false;
+                if (m_weWaitingRenderingLookup.HasEnabledComponent(nextEntity)) return true;
+                if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return true;
+                if (m_weTemplateForPrefabLookup.TryGetComponent(nextEntity, out var prefab) && prefab.childEntity != Entity.Null)
+                {
+                    if (LayoutSubtreeNeedsPipelineRecalc(prefab.childEntity, depth + 1)) return true;
+                }
+
+                if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayout))
+                {
+                    for (int j = 0; j < subLayout.Length; j++)
+                    {
+                        if (LayoutSubtreeNeedsPipelineRecalc(subLayout[j].m_weTextData, depth + 1)) return true;
+                    }
+                }
+
+                if (m_weTemplateUpdaterLookup.TryGetBuffer(nextEntity, out var updaterBuff))
+                {
+                    for (int i = 0; i < updaterBuff.Length; i++)
+                    {
+                        if (updaterBuff[i].childEntity.Index >= 0 && LayoutSubtreeNeedsPipelineRecalc(updaterBuff[i].childEntity, depth + 1))
+                            return true;
+                    }
+                }
+
+                return false;
             }
 
             private unsafe void PopulateVars(Entity entity, ref FixedString512Bytes inheritableVars, out FixedString512Bytes localVars)
@@ -449,6 +497,7 @@ namespace BelzontWE
                         geometry = geometryEntity,
                         vars = lclVars,
                     });
+                    m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, nextEntity, true);
                     return;
                 }
                 CheckMesh(ref mesh, nextEntity, unfilteredChunkIndex);

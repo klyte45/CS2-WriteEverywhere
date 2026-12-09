@@ -371,25 +371,35 @@ namespace BelzontWE.Font
             {
                 m_textCache[""] = new PrimitiveRenderInformation("", [], [], [], default, null, null);
             }
-            if (framesBuffering++ > 15 && (itemsQueue.Count >= WEConstants.STRING_RENDERING_BATCH || framesBuffering > 60))
+            if (itemsQueue.Count == 0)
             {
                 framesBuffering = 0;
-                if (itemsQueue.Count != 0)
+                return dependency;
+            }
+
+            // One Rendering-frame debounce so multiple same-frame enqueues coalesce; never wait ~60 frames.
+            if (++framesBuffering < 2)
+            {
+                return dependency;
+            }
+
+            framesBuffering = 0;
+            {
+                NativeArray<StringRenderingQueueItem> itemsStarted;
+                var batchCap = WEConstants.STRING_RENDERING_QUEUE_PER_FRAME;
+                if (itemsQueue.Count > batchCap)
                 {
-                    NativeArray<StringRenderingQueueItem> itemsStarted;
-                    if (itemsQueue.Count > WEConstants.STRING_RENDERING_BATCH)
+                    itemsStarted = new(batchCap, Allocator.TempJob);
+                    for (int i = 0; i < batchCap; i++)
                     {
-                        itemsStarted = new(WEConstants.STRING_RENDERING_BATCH, Allocator.TempJob);
-                        for (int i = 0; i < WEConstants.STRING_RENDERING_BATCH; i++)
-                        {
-                            itemsStarted[i] = itemsQueue.Dequeue();
-                        }
+                        itemsStarted[i] = itemsQueue.Dequeue();
                     }
-                    else
-                    {
-                        itemsStarted = itemsQueue.ToArray(Allocator.TempJob);
-                        itemsQueue.Clear();
-                    }
+                }
+                else
+                {
+                    itemsStarted = itemsQueue.ToArray(Allocator.TempJob);
+                    itemsQueue.Clear();
+                }
                     var glyphs = GetGlyphsCollection(FontHeight);
                     if (BasicIMod.TraceMode) LogUtils.DoTraceLog($"Gliphs collection size = {glyphs.Count}");
                     var wordsToRender = itemsStarted.Select(x => GetRunes(x.text)).ToArray();
@@ -466,9 +476,8 @@ namespace BelzontWE.Font
                         VerticesPositionsCube = VerticesPositionsCube,
                         TriangleIndicesCube = TriangleIndicesCube,
                     };
-                    dependency = job.ScheduleParallel(itemsStarted.Length, WEConstants.FONT_JOB_BATCH_SIZE, dependency);
-                    itemsStarted.Dispose(dependency);
-                }
+                dependency = job.ScheduleParallel(itemsStarted.Length, WEConstants.FONT_JOB_BATCH_SIZE, dependency);
+                itemsStarted.Dispose(dependency);
             }
             return dependency;
         }
