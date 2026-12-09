@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	夜间光照效果
 ::NDK45::WE.registeringAtlasesVT	正在将图像图集重新注册到虚拟纹理
 ::NDK45::WE.registeringAtlasesVT.progress	正在注册图集（{progress}）
 ::NDK45::WE.registeringAtlasesVT.complete	虚拟纹理注册完成
+K45::WE.vuio[shaderProperties.supportDecalsNth]	支持图层 {n} 贴花（游戏默认未使用）
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	覆盖贴花图层 {n} 网格

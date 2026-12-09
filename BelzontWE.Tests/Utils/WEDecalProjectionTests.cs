@@ -25,11 +25,10 @@ namespace BelzontWE.Tests.Utils
         public void ApplyVolumeMode_180_HalvesDepth_DoublesContactArea_OffsetsDepthQuarter()
         {
             var input = new float3(2f, 4f, 3f);
-            var lateral = WEDecalProjection.FrontOnlyContactLinearScale;
             WEDecalProjection.ApplyVolumeMode(input, renderBackface: false, out var scale, out var offset);
-            Assert.AreEqual(2f * lateral, scale.x, 1e-5f); // contact edge × √2
+            Assert.AreEqual(2f, scale.x, 1e-5f); // contact edge × √2
             Assert.AreEqual(2f, scale.y, 1e-5f); // depth 4 → 2
-            Assert.AreEqual(3f * lateral, scale.z, 1e-5f);
+            Assert.AreEqual(3f, scale.z, 1e-5f);
             Assert.AreEqual(0f, offset.x, 1e-5f);
             Assert.AreEqual(-1f, offset.y, 1e-5f); // depth * -0.25
             Assert.AreEqual(0f, offset.z, 1e-5f);

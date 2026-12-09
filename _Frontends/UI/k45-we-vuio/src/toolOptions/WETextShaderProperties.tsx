@@ -17,7 +17,8 @@ export const WETextShaderProperties = (props: { initialPosition?: { x: number, y
     const T_supportCreatureDecals = translate("shaderProperties.supportCreatureDecals"); //"Emission Color"
     const T_supportOtherDecals = translate("shaderProperties.supportOtherDecals"); //"Emission Color"
     const T_shaderType = translate("shaderProperties.shaderType"); //"Emission Color"
-    const T_renderBackface = translate("shaderProperties.renderBackface"); //     
+    const T_renderBackface = translate("shaderProperties.renderBackface"); // 
+    const T_supportDecalsNthLayer = translate("shaderProperties.supportDecalsNth"); //"Emission Color"    
 
 
 
@@ -27,6 +28,7 @@ export const WETextShaderProperties = (props: { initialPosition?: { x: number, y
     const T_supportTerrainDecals_useOn = translate("shaderProperties.useOn.supportTerrainDecals"); //"Emission Color"
     const T_supportCreatureDecals_useOn = translate("shaderProperties.useOn.supportCreatureDecals"); //"Emission Color"
     const T_supportOtherDecals_useOn = translate("shaderProperties.useOn.supportOtherDecals"); //"Emission Color"
+    const T_supportDecalsNthLayer_useOn = translate("shaderProperties.useOn.supportDecalsNth"); //"Emission Color"    
 
     const material = WorldPickerService.instance.bindingList.material;
     const mesh = WorldPickerService.instance.bindingList.mesh;
@@ -62,6 +64,11 @@ export const WETextShaderProperties = (props: { initialPosition?: { x: number, y
                 <VanillaWidgets.instance.ToggleField value={(material.DecalFlags.value & 1) != 0} onChange={(x) => { material.DecalFlags.set(!x ? material.DecalFlags.value & ~1 : material.DecalFlags.value | 1) }} label={isDecalShader ? T_supportTerrainDecals_useOn : T_supportTerrainDecals} />
                 <VanillaWidgets.instance.ToggleField value={(material.DecalFlags.value & 16) != 0} onChange={(x) => { material.DecalFlags.set(!x ? material.DecalFlags.value & ~16 : material.DecalFlags.value | 16) }} label={isDecalShader ? T_supportCreatureDecals_useOn : T_supportCreatureDecals} />
                 <VanillaWidgets.instance.ToggleField value={(material.DecalFlags.value & 32) != 0} onChange={(x) => { material.DecalFlags.set(!x ? material.DecalFlags.value & ~32 : material.DecalFlags.value | 32) }} label={isDecalShader ? T_supportOtherDecals_useOn : T_supportOtherDecals} />
+                {
+                    [...new Array(25)].map((_, i) =>
+                        <VanillaWidgets.instance.ToggleField value={(material.DecalFlags.value & (64 << i)) != 0} onChange={(x) => { material.DecalFlags.set(!x ? material.DecalFlags.value & ~(64 << i) : material.DecalFlags.value | (64 << i)) }} label={replaceArgs(isDecalShader ? T_supportDecalsNthLayer_useOn : T_supportDecalsNthLayer, { n: (i + 6).toFixed(0) })} />
+                    )
+                }
             </Scrollable>
         </Panel>
     </Portal>;

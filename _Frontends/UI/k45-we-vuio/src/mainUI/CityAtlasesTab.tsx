@@ -124,7 +124,7 @@ export const CityAtlasesTab = (props: Props) => {
             .sort(([, av], [, bv]) => normalizedComparer(av.ModName, bv.ModName))
             .flatMap(([key, modRegistry]) => {
                 return [
-                    { section: replaceArgs(T_modTitlePattern, modRegistry) },
+                    { section: replaceArgs(T_modTitlePattern, modRegistry as { ModName: string }) },
                     ...modRegistry.Atlases.sort(normalizedComparer).map(x => { return { displayName: x.split(":")[1], value: x } })
                 ]
             })

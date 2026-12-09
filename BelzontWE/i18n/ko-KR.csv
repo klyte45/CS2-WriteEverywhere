@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	야간 조명 효과
 ::NDK45::WE.registeringAtlasesVT	이미지 아틀라스를 가상 텍스처링에 다시 등록하는 중
 ::NDK45::WE.registeringAtlasesVT.progress	아틀라스 등록 중 ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	가상 텍스처링 등록 완료
+K45::WE.vuio[shaderProperties.supportDecalsNth]	레이어 {n} 데칼 지원 (게임 기본값에서 미사용)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	데칼 레이어 {n} 메시에 적용

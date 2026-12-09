@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	Effet de lumière nocturne
 ::NDK45::WE.registeringAtlasesVT	Réenregistrement des atlas d’images dans la texturisation virtuelle
 ::NDK45::WE.registeringAtlasesVT.progress	Enregistrement des atlas ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	Enregistrement en texturisation virtuelle terminé
+K45::WE.vuio[shaderProperties.supportDecalsNth]	Prendre en charge les décalcomanies sur la couche {n} (non utilisée par défaut dans le jeu)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Couvrir les maillages sur la couche de décalcomanie {n}

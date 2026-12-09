@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	Nachtlicht-Effekt
 ::NDK45::WE.registeringAtlasesVT	Bildatlanten werden erneut in Virtual Texturing registriert
 ::NDK45::WE.registeringAtlasesVT.progress	Atlanten werden registriert ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	Virtual-Texturing-Registrierung abgeschlossen
+K45::WE.vuio[shaderProperties.supportDecalsNth]	Decals auf Ebene {n} unterstützen (Spielstandard ungenutzt)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Netze auf Decal-Ebene {n} bedecken

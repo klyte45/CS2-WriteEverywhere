@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	夜間燈光效果
 ::NDK45::WE.registeringAtlasesVT	正在將影像圖集重新登錄至虛擬紋理
 ::NDK45::WE.registeringAtlasesVT.progress	正在登錄圖集（{progress}）
 ::NDK45::WE.registeringAtlasesVT.complete	虛擬紋理登錄完成
+K45::WE.vuio[shaderProperties.supportDecalsNth]	支援圖層 {n} 貼花（遊戲預設未使用）
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	覆蓋貼花圖層 {n} 網格

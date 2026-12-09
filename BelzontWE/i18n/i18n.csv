@@ -626,3 +626,5 @@ K45::WE.vuio[updateGroups.0x00000601]	Night light effect	Luz noturna
 ::NDK45::WE.registeringAtlasesVT	Re-registering image atlases into Virtual Texturing	Re-registrando atlas de imagens na Texturização Virtual
 ::NDK45::WE.registeringAtlasesVT.progress	Registering atlases ({progress})	Registrando atlas ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	Virtual Texturing registration complete	Registro na Texturização Virtual concluído
+K45::WE.vuio[shaderProperties.supportDecalsNth]	Support decals on layer {n} (unused by game defaults)	Aceitar adesivos na camada {n} (não usada nos padrões do jogo)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Cover meshes on decal layer {n}	Cobrir malhas na camada de adesivo {n}

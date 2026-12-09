@@ -1,7 +1,9 @@
-# v2.1.0r9 (09-DEC-26)
+# v2.1.0r10 (09-DEC-26)
 
 - Improving layout position on high coordinates (MapExt compatibility enhancement)
 - Improving rendering behavior
+- Fixing wrong scaling when using decal shader without backface
+- Allowing use any layer for WE decals (0~30 - caster and receivers)
 
 ## FROM v2.1.0r7 (07-DEC-26)
 

@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	Эффект ночного освещен
 ::NDK45::WE.registeringAtlasesVT	Повторная регистрация атласов изображений в виртуальной текстуризации
 ::NDK45::WE.registeringAtlasesVT.progress	Регистрация атласов ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	Регистрация в виртуальной текстуризации завершена
+K45::WE.vuio[shaderProperties.supportDecalsNth]	Поддержка декалей на слое {n} (не используется в настройках игры по умолчанию)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Накладывать на сетки слоя декалей {n}

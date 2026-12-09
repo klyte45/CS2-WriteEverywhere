@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	Effetto luce notturna
 ::NDK45::WE.registeringAtlasesVT	Nuova registrazione degli atlas immagini in Virtual Texturing
 ::NDK45::WE.registeringAtlasesVT.progress	Registrazione atlas ({progress})
 ::NDK45::WE.registeringAtlasesVT.complete	Registrazione Virtual Texturing completata
+K45::WE.vuio[shaderProperties.supportDecalsNth]	Supporta decal sul livello {n} (non usato nei predefiniti del gioco)
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Copri mesh sul livello decal {n}

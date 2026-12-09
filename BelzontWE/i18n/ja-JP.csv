@@ -623,3 +623,5 @@ K45::WE.vuio[updateGroups.0x00000601]	夜間ライト効果
 ::NDK45::WE.registeringAtlasesVT	画像アトラスをバーチャルテクスチャリングに再登録しています
 ::NDK45::WE.registeringAtlasesVT.progress	アトラスを登録中（{progress}）
 ::NDK45::WE.registeringAtlasesVT.complete	バーチャルテクスチャリングの登録が完了しました
+K45::WE.vuio[shaderProperties.supportDecalsNth]	レイヤー {n} のデカールに対応（ゲーム既定では未使用）
+K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	デカールレイヤー {n} のメッシュを覆う
