@@ -1,4 +1,9 @@
-# v2.1.0r8 (07-DEC-26)
+# v2.1.0r9 (09-DEC-26)
+
+- Improving layout position on high coordinates (MapExt compatibility enhancement)
+- Improving rendering behavior
+
+## FROM v2.1.0r7 (07-DEC-26)
 
 - **NEW DEPENDENCY**: It requires [Legacy Decal Patch](https://mods.paradoxplaza.com/mods/171123/Windows) due recent changes on decal resolution made by game devs
 - Decals: **Render backface** off uses a front-only (180°) projection volume (no mirrored bleed on thin receivers); on keeps both-sides (360°). Layout XML uses inverted attribute `projectFrontOnly` on `<decalStyle>` (default false/absent = both sides). Older city saves migrate decals to both-sides to keep behavior.
@@ -6,7 +11,7 @@
 - Restored prop decal projection support.
 - Fixed bug related to not cleaning WE entities when closing the city back to main menu.
 
-## FROM v2.1.0r6 (05-DEC-26)
+# v2.1.0r6 (05-DEC-26)
 
 - Fixed changes when editing not affecting preview.
 
