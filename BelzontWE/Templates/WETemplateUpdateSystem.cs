@@ -60,7 +60,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<WEWaitingRendering>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
@@ -76,7 +75,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -139,7 +137,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                         ComponentType.ReadOnly<WEWaitingRendering>(),
                     }
@@ -161,7 +158,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -200,7 +196,6 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
-                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }

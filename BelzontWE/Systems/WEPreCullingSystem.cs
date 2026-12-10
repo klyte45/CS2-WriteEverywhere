@@ -220,7 +220,6 @@ namespace BelzontWE
             {
                 var cullingAction = m_CullingActions[index];
                 var entity = cullingAction.m_Entity;
-                if (m_tempLookup.HasComponent(entity)) return;
                 if (!m_CullInfoLkp.TryGetComponent(entity, out var cullInfo)) return;
                 var isDependent = (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(entity, out var buff) || buff.IsEmpty);
                 if (isDependent)
@@ -273,7 +272,6 @@ namespace BelzontWE
 
             private void AssertPass(int index, bool passed, Entity entity)
             {
-                if (m_tempLookup.HasComponent(entity)) return;
                 if (passed)
                 {
                     PassedCulling(index, entity);
@@ -470,7 +468,6 @@ namespace BelzontWE
             private void DrawTree(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int unfilteredChunkIndex, in FixedString512Bytes variables, int nthCall, bool parentIsPlaceholder = false, bool inheritedFormulaeFrozen = false)
             {
                 if (nthCall >= 16) return;
-                if (m_tempLookup.HasComponent(nextEntity) || m_tempLookup.HasComponent(geometryEntity)) return;
                 if (!m_weMainLookup.HasComponent(nextEntity)) return;
                 if (!m_weMeshLookup.TryGetComponent(nextEntity, out var mesh))
                 {
