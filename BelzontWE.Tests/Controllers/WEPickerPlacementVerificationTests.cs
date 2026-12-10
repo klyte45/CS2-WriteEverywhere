@@ -70,5 +70,21 @@ namespace BelzontWE.Tests.Controllers
             var tpl = File.ReadAllText(Path.Combine(BelzontWERoot, "Templates", "WETemplateUpdateSystem.cs"));
             Assert.That(tpl, Does.Match(@"m_dirtyInstancingWeQuery[\s\S]*?EntityManager\.HasBuffer<WETemplateUpdater>\(e\)[\s\S]*?SetBuffer<WETemplateUpdater>"));
         }
+
+        [Test]
+        public void FormulaeJob_StaleTarget_UsesImmediateMarkDeleted()
+        {
+            var tpl = File.ReadAllText(Path.Combine(BelzontWERoot, "Templates", "WETemplateUpdateSystem.cs"));
+            Assert.That(tpl, Does.Contain("TryMarkDeletedImmediate"));
+            Assert.That(tpl, Does.Match(@"IsEntityAlive\(main\.TargetEntity[\s\S]*?TryMarkDeletedImmediate"));
+        }
+
+        [Test]
+        public void PostRenderer_StaleTarget_ImmediateDeleteAfterJob()
+        {
+            var post = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEPostRendererSystem.cs"));
+            Assert.That(post, Does.Contain("staleLayoutEntities"));
+            Assert.That(post, Does.Match(@"TryMarkDeletedImmediate\(staleLayoutEntities"));
+        }
     }
 }

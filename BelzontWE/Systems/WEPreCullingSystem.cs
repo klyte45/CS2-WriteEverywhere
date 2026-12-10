@@ -710,6 +710,8 @@ namespace BelzontWE
                                     for (int si = 0; si < subObjBuf.Length; si++)
                                     {
                                         var subObjEntity = subObjBuf[si].m_SubObject;
+                                        if (!m_weMainLookup.HasComponent(subObjEntity))
+                                            continue;
                                         if (m_weInheritedVarsCacheLkp.HasComponent(subObjEntity))
                                         {
                                             m_CommandBuffer.SetComponent(unfilteredChunkIndex, subObjEntity, new WEInheritedVarsCache { vars = inheritableVars });

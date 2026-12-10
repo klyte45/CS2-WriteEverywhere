@@ -477,6 +477,12 @@ namespace BelzontWE
                     var transform = transformData[i];
                     var mesh = meshData[i];
                     var dirtyData = dirtyFormulae[i];
+                    if (!WELayoutUtility.IsEntityAlive(main.TargetEntity, em)
+                        || (dirtyData.geometry != Entity.Null && !em.Exists(dirtyData.geometry)))
+                    {
+                        WELayoutUtility.TryMarkDeletedImmediate(entity, em);
+                        continue;
+                    }
 
                     var vars = WEVarsCacheBank.Instance[WEVarsCacheBank.Instance[dirtyData.vars]];
                     var materialChanged = material.UpdateFormulaes(reader, dirtyData.geometry, vars);

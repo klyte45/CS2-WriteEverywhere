@@ -61,6 +61,7 @@ namespace BelzontWE
             if (!m_pendingQueueEntities.IsEmpty)
             {
                 var cmdBuff = Barrier.CreateCommandBuffer();
+                var staleLayoutEntities = new NativeList<Entity>(System.Math.Max(4, m_pendingQueueEntities.CalculateEntityCount()), Allocator.TempJob);
                 var layoutsAvailable = new NativeArray<FixedString128Bytes>(m_templateManager.GetTemplateAvailableKeys(), Allocator.TempJob);
                 new WETextImageDataUpdateJob
                 {
@@ -69,10 +70,12 @@ namespace BelzontWE
                     m_templateUpdaterLkp = GetBufferLookup<WETemplateUpdater>(true),
                     FontDictPtr = FontServer.Instance.DictPtr,
                     m_CommandBuffer = cmdBuff.AsParallelWriter(),
+                    m_staleLayoutEntities = staleLayoutEntities.AsParallelWriter(),
                     m_dataMainHdl = GetComponentTypeHandle<WETextDataMain>(),
                     m_dataMeshHdl = GetComponentTypeHandle<WETextDataMesh>(),
                     m_WeMeshLkp = GetComponentLookup<WETextDataMesh>(true),
                     m_WeIsPlaceholderLkp = GetComponentLookup<WEIsPlaceholder>(true),
+                    m_WeTemplateDirtyInstancingLkp = GetComponentLookup<WETemplateDirtyInstancing>(true),
                     m_WeWaitingRenderingLkp = GetComponentLookup<WEWaitingRendering>(true),
                     m_WeWaitingGamePropLkp = GetComponentLookup<WEWaitingGamePropRendering>(true),
                     m_DeletedLkp = GetComponentLookup<Deleted>(true),
@@ -80,6 +83,10 @@ namespace BelzontWE
                     m_SubObjectLkp = GetBufferLookup<WESubObject>(true),
                 }.Schedule(m_pendingQueueEntities, Dependency).Complete();
 
+                for (int i = 0; i < staleLayoutEntities.Length; i++)
+                    WELayoutUtility.TryMarkDeletedImmediate(staleLayoutEntities[i], EntityManager);
+
+                staleLayoutEntities.Dispose();
                 layoutsAvailable.Dispose();
             }
         }
@@ -94,9 +101,11 @@ namespace BelzontWE
             public EntityCommandBuffer.ParallelWriter m_CommandBuffer;
             public ComponentLookup<WETextDataMesh> m_WeMeshLkp;
             public ComponentLookup<WEIsPlaceholder> m_WeIsPlaceholderLkp;
+            public ComponentLookup<WETemplateDirtyInstancing> m_WeTemplateDirtyInstancingLkp;
             public ComponentLookup<WEWaitingRendering> m_WeWaitingRenderingLkp;
             public ComponentLookup<WEWaitingGamePropRendering> m_WeWaitingGamePropLkp;
             public ComponentLookup<Deleted> m_DeletedLkp;
+            public NativeList<Entity>.ParallelWriter m_staleLayoutEntities;
             public GCHandle FontDictPtr;
             public EntityStorageInfoLookup m_entityLookup;
             public BufferLookup<WETemplateUpdater> m_templateUpdaterLkp;
@@ -119,9 +128,12 @@ namespace BelzontWE
                     if (!m_entityLookup.Exists(weCustomData.TargetEntity) || weCustomData.TargetEntity == Entity.Null)
                     {
                         if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {entity} - Target doesntExists");
-                        m_CommandBuffer.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, entity);
+                        m_staleLayoutEntities.AddNoResize(entity);
                         continue;
                     }
+
+                    if (!m_WeMeshLkp.HasComponent(entity))
+                        continue;
 
                     weMeshData.ClearTemplateDirty();
                     switch (weMeshData.TextType)
@@ -153,9 +165,10 @@ namespace BelzontWE
                                 {
                                     m_CommandBuffer.AddComponent<WEIsPlaceholder>(unfilteredChunkIndex, entity);
                                     m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, true);
-                                    m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity);
-                                    m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity, true);
                                 }
+                                if (!m_WeTemplateDirtyInstancingLkp.HasComponent(entity))
+                                    m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity);
+                                m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity, true);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weCustomData);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
                                 if (m_WeWaitingRenderingLkp.HasComponent(entity))
@@ -207,7 +220,7 @@ namespace BelzontWE
 #if !BURST
                     if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {e} - Target doesntExists");
 #endif
-                    cmd.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, e);
+                    m_staleLayoutEntities.AddNoResize(e);
                     return false;
                 }
                 else

@@ -149,6 +149,30 @@ namespace BelzontWE
         public static bool IsEntityAlive(Entity entity, EntityManager em)
             => entity != Entity.Null && em.Exists(entity) && !em.HasComponent<Deleted>(entity);
 
+        private static void DisableLayoutPipelineFlags(Entity entity, EntityManager em)
+        {
+            if (em.HasComponent<WETextComponentValid>(entity))
+                em.RemoveComponent<WETextComponentValid>(entity);
+            if (em.HasComponent<WEWaitingRendering>(entity) && em.IsComponentEnabled<WEWaitingRendering>(entity))
+                em.SetComponentEnabled<WEWaitingRendering>(entity, false);
+            if (em.HasComponent<WEWaitingGamePropRendering>(entity) && em.IsComponentEnabled<WEWaitingGamePropRendering>(entity))
+                em.SetComponentEnabled<WEWaitingGamePropRendering>(entity, false);
+            if (em.HasComponent<WETextDataDirtyFormulae>(entity) && em.IsComponentEnabled<WETextDataDirtyFormulae>(entity))
+                em.SetComponentEnabled<WETextDataDirtyFormulae>(entity, false);
+        }
+
+        /// <summary>
+        /// Immediate delete for a single layout row (road churn / stale target). Avoids EndFrame ECB ordering with PostRenderer <c>SetComponent</c>.
+        /// </summary>
+        public static void TryMarkDeletedImmediate(Entity entity, EntityManager em)
+        {
+            if (!IsEntityAlive(entity, em))
+                return;
+            if (!em.HasComponent<Game.Common.Deleted>(entity))
+                em.AddComponent<Game.Common.Deleted>(entity);
+            DisableLayoutPipelineFlags(entity, em);
+        }
+
         /// <summary>
         /// Marks a layout text subtree <see cref="Deleted"/> (picker delete). Disables render pipeline flags so disposal can finish later.
         /// </summary>
@@ -167,16 +191,9 @@ namespace BelzontWE
                 }
             }
 
-            if (!em.HasComponent<Deleted>(root))
-                em.AddComponent<Deleted>(root);
-            if (em.HasComponent<WETextComponentValid>(root))
-                em.RemoveComponent<WETextComponentValid>(root);
-            if (em.HasComponent<WEWaitingRendering>(root) && em.IsComponentEnabled<WEWaitingRendering>(root))
-                em.SetComponentEnabled<WEWaitingRendering>(root, false);
-            if (em.HasComponent<WEWaitingGamePropRendering>(root) && em.IsComponentEnabled<WEWaitingGamePropRendering>(root))
-                em.SetComponentEnabled<WEWaitingGamePropRendering>(root, false);
-            if (em.HasComponent<WETextDataDirtyFormulae>(root) && em.IsComponentEnabled<WETextDataDirtyFormulae>(root))
-                em.SetComponentEnabled<WETextDataDirtyFormulae>(root, false);
+            if (!em.HasComponent<Game.Common.Deleted>(root))
+                em.AddComponent<Game.Common.Deleted>(root);
+            DisableLayoutPipelineFlags(root, em);
         }
     }
 }
