@@ -1,11 +1,15 @@
-# v2.1.0r10 (09-DEC-26)
+# v2.1.0r11 (10-DEC-26)
+
+- Fixing many sources of crash related to unsynced actions and deleted templates/formula origin props/buildings/etc
+
+## FROM v2.1.0r10 (09-DEC-26)
 
 - Improving layout position on high coordinates (MapExt compatibility enhancement)
 - Improving rendering behavior
 - Fixing wrong scaling when using decal shader without backface
 - Allowing use any layer for WE decals (0~30 - caster and receivers)
 
-## FROM v2.1.0r7 (07-DEC-26)
+## v2.1.0r7 (07-DEC-26)
 
 - **NEW DEPENDENCY**: It requires [Legacy Decal Patch](https://mods.paradoxplaza.com/mods/171123/Windows) due recent changes on decal resolution made by game devs
 - Decals: **Render backface** off uses a front-only (180°) projection volume (no mirrored bleed on thin receivers); on keeps both-sides (360°). Layout XML uses inverted attribute `projectFrontOnly` on `<decalStyle>` (default false/absent = both sides). Older city saves migrate decals to both-sides to keep behavior.
@@ -13,15 +17,15 @@
 - Restored prop decal projection support.
 - Fixed bug related to not cleaning WE entities when closing the city back to main menu.
 
-# v2.1.0r6 (05-DEC-26)
+## v2.1.0r6 (05-DEC-26)
 
 - Fixed changes when editing not affecting preview.
 
-#  v2.1.0r5 (03-DEC-26)
+##  v2.1.0r5 (03-DEC-26)
 
 - Minor performance improvements
 
-# v2.1.0r4 (02-DEC-26)
+## v2.1.0r4 (02-DEC-26)
 
 - Added the Pseudo-Static Layouts support. Use Update Groups to reduce refresh rate of formulas inside layouts. The builtin formulas may suggest an adequate update group for your expression. Mods can use API to create more update groups by reserving a namespace group prefix, and interact/require update via bridges.
  **NOTICE:** Full instructions about how to "claim" an update namespace: [Pseudo-Static Layouts reference](https://github.com/klyte45/CS2-WriteEverywhere/_ReferenceDocs/PseudoStaticLayouts/README.md).
