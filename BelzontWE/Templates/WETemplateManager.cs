@@ -94,12 +94,7 @@ namespace BelzontWE
                     if (dataTree?.children?.Length > 0)
                     {
                         var children = dataTree.children;
-                        m_executionQueue.Enqueue((cmd) =>
-                        {
-                            ComponentLookup<WETextDataMain> tdLookup = GetComponentLookup<WETextDataMain>();
-                            BufferLookup<WESubTextRef> subTextLookup = GetBufferLookup<WESubTextRef>();
-                            WELayoutUtility.DoCreateLayoutItemArray(false, null, children, key, key, ref tdLookup, ref subTextLookup, cmd);
-                        });
+                        m_executionQueue.Enqueue(_ => RestoreSavedLayout(key, children));
                     }
                 }
                 catch (Exception e)
@@ -130,6 +125,22 @@ namespace BelzontWE
             }
             SpritesAndLayoutsDataVersion = 3;
             m_templatesDirty = true;
+        }
+
+        private void RestoreSavedLayout(Entity host, WETextDataXmlTree[] children)
+        {
+            var manager = EntityManager;
+            if (host == Entity.Null || host.Index < 0 || !manager.Exists(host)
+                || !manager.HasComponent<PrefabRef>(host) || manager.HasComponent<Deleted>(host))
+            {
+                return;
+            }
+
+            // Create real entities before writing references into the host's live buffer.
+            foreach (var child in children)
+            {
+                WELayoutUtility.DoCreateLayoutItem(child, host, host, manager);
+            }
         }
 
 
