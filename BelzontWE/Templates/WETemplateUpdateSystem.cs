@@ -60,6 +60,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<WEWaitingRendering>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
@@ -75,6 +76,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -95,6 +97,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<WETemplateForPrefabEmpty>(),
                         ComponentType.ReadOnly<WETemplateForPrefabDirty>(),
                         ComponentType.ReadOnly<WETemplateForPrefab>(),
@@ -119,6 +122,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -135,6 +139,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                         ComponentType.ReadOnly<WEWaitingRendering>(),
                     }
@@ -156,6 +161,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -172,6 +178,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                         ComponentType.ReadOnly<WETemplateForPrefab>(),
                     }
@@ -193,6 +200,7 @@ namespace BelzontWE
                     },
                     None = new ComponentType[]
                     {
+                        ComponentType.ReadOnly<Temp>(),
                         ComponentType.ReadOnly<Deleted>(),
                     }
                 }
@@ -357,14 +365,25 @@ namespace BelzontWE
                         for (int i = 0; i < entities.Length; i++)
                         {
                             var e = entities[i];
-                            var buff = cmd.SetBuffer<WETemplateUpdater>(e);
-                            for (int j = 0; j < buff.Length; j++)
+                            if (!EntityManager.Exists(e) || EntityManager.HasComponent<Deleted>(e))
+                                continue;
+
+                            if (EntityManager.HasBuffer<WETemplateUpdater>(e))
                             {
-                                cmd.DestroyEntity(buff[j].childEntity);
+                                var buff = cmd.SetBuffer<WETemplateUpdater>(e);
+                                for (int j = 0; j < buff.Length; j++)
+                                {
+                                    var child = buff[j].childEntity;
+                                    if (child != Entity.Null && EntityManager.Exists(child))
+                                        cmd.DestroyEntity(child);
+                                }
+                                buff.Clear();
                             }
-                            buff.Clear();
-                            cmd.SetComponentEnabled<WETemplateDirtyInstancing>(e, false);
-                            cmd.AddComponent<WEWaitingRendering>(e);
+
+                            if (EntityManager.HasComponent<WETemplateDirtyInstancing>(e))
+                                cmd.SetComponentEnabled<WETemplateDirtyInstancing>(e, false);
+                            if (!EntityManager.HasComponent<WEWaitingRendering>(e))
+                                cmd.AddComponent<WEWaitingRendering>(e);
                             cmd.SetComponentEnabled<WEWaitingRendering>(e, true);
                         }
                     }
@@ -449,6 +468,10 @@ namespace BelzontWE
                 var dirtyFormulae = chunk.GetNativeArray(ref m_DirtyFormulaeHdl);
                 for (int i = 0; i < entities.Length; i++)
                 {
+                    var entity = entities[i];
+                    if (!em.Exists(entity) || em.HasComponent<Deleted>(entity))
+                        continue;
+
                     var main = mainData[i];
                     var material = materialData[i];
                     var transform = transformData[i];
@@ -471,8 +494,9 @@ namespace BelzontWE
                         };
                         if (needsWaitingRendering)
                         {
-                            m_CommandBuffer.AddComponent<WEWaitingRendering>(unfilteredChunkIndex, entities[i]);
-                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entities[i], true);
+                            if (!em.HasComponent<WEWaitingRendering>(entity))
+                                m_CommandBuffer.AddComponent<WEWaitingRendering>(unfilteredChunkIndex, entity);
+                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, true);
                         }
                     }
                     main.nextUpdateFrame = nextUpdateFrame + intervalUpdate + (i % intervalUpdate);
@@ -482,17 +506,19 @@ namespace BelzontWE
                     meshData[i] = mesh;
                     if (canMultiply && transformChanged)
                     {
-                        m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(unfilteredChunkIndex, entities[i]);
-                        m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(unfilteredChunkIndex, entities[i], true);
+                        if (!em.HasComponent<WETemplateDirtyInstancing>(entity))
+                            m_CommandBuffer.AddComponent<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity);
+                        m_CommandBuffer.SetComponentEnabled<WETemplateDirtyInstancing>(unfilteredChunkIndex, entity, true);
                     }
-                    m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, entities[i], false);
+                    if (em.HasComponent<WETextDataDirtyFormulae>(entity))
+                        m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, entity, false);
 
                     // PSL: after successful eval, freeze branch when update-group buffer is non-empty.
-                    if (em.TryGetBuffer<WEUpdateGroup>(entities[i], true, out var updateGroups) && updateGroups.Length > 0)
+                    if (em.TryGetBuffer<WEUpdateGroup>(entity, true, out var updateGroups) && updateGroups.Length > 0)
                     {
-                        if (!em.HasComponent<WEFormulaeFrozen>(entities[i]))
-                            m_CommandBuffer.AddComponent<WEFormulaeFrozen>(unfilteredChunkIndex, entities[i]);
-                        m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(unfilteredChunkIndex, entities[i], true);
+                        if (!em.HasComponent<WEFormulaeFrozen>(entity))
+                            m_CommandBuffer.AddComponent<WEFormulaeFrozen>(unfilteredChunkIndex, entity);
+                        m_CommandBuffer.SetComponentEnabled<WEFormulaeFrozen>(unfilteredChunkIndex, entity, true);
                     }
                 }
             }

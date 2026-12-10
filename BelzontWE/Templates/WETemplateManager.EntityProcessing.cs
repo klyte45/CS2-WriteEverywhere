@@ -1,4 +1,5 @@
 using Belzont.Utils;
+using Game.Common;
 using Game.Prefabs;
 using Unity.Collections;
 using Unity.Entities;
@@ -72,15 +73,23 @@ namespace BelzontWE
             for (int i = 0; i < entities.Length; i++)
             {
                 var e = entities[i];
-                if (e == Entity.Null) continue;
-                var buff = cmd.SetBuffer<WETemplateUpdater>(e);
+                if (e == Entity.Null || !EntityManager.Exists(e) || EntityManager.HasComponent<Deleted>(e))
+                    continue;
+                if (!EntityManager.HasComponent<WEPlaceholderToBeProcessedInMain>(e))
+                    continue;
+
+                var buff = EntityManager.HasBuffer<WETemplateUpdater>(e)
+                    ? cmd.SetBuffer<WETemplateUpdater>(e)
+                    : cmd.AddBuffer<WETemplateUpdater>(e);
                 var dataToBeProcessed = EntityManager.GetComponentData<WEPlaceholderToBeProcessedInMain>(e);
                 m_DataTransformLkp.TryGetComponent(e, out var transformData);
                 bool hasTemplate = TryGetTargetTemplate(dataToBeProcessed.layoutName, out WETextDataXmlTree targetTemplate);
 
                 for (int j = 0; j < buff.Length; j++)
                 {
-                    cmd.DestroyEntity(buff[j].childEntity);
+                    var child = buff[j].childEntity;
+                    if (child != Entity.Null && EntityManager.Exists(child))
+                        cmd.DestroyEntity(child);
                 }
                 buff.Clear();
                 if (hasTemplate)

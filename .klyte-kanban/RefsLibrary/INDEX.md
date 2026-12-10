@@ -17,6 +17,24 @@ For the **current** architecture of the mod, prefer `BelzontWE/ARCHITECTURE.md` 
 
 ## Packs
 
+### [2026121000_render-pipeline-temp-desync/](2026121000_render-pipeline-temp-desync/00-README.md) — **Delivered / Active**
+
+*2026-12-10 · 6 files · Index: `00-README.md`*
+
+Text **latency**, **flashing**, **never-appear**, and **`Game.Tools.Temp`** split-brain vs permanent entities. Documents Dec 2026 fixes and a checklist for safely **re-enabling preview rendering on tool ghosts**.
+
+| File | Topic |
+|------|--------|
+| `01_frame-order-and-phases.md` | Tick order; ModificationEnd vs Rendering/PreCull; picker dirty APIs |
+| `02_old-root-causes.md` | Deadlock, font batching, stagger, renderer throttle, Temp split-brain |
+| `03_fixes-dec-2026.md` | Shipped code touchpoints and acceptance scenarios |
+| `04_temp-reactivation-checklist.md` | Future Temp preview rollout |
+| `05-road-upgrade-placement-delete.md` | Picker hardening shipped; road upgrade + delete risks |
+
+Cross-check [03_RenderingPipelineEndToEnd.md](2026033023_CodeStructureAnalysis/04_OverallModStructure/03_RenderingPipelineEndToEnd.md) for generic pipeline; this pack supersedes it for Temp/waiting/dirty-formulae behavior.
+
+---
+
 ### [2026091600_architecture-legibility/](2026091600_architecture-legibility/00-README.md) — **Active**
 
 *2026-09-16 · 9 files · Index: `00-README.md`*

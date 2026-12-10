@@ -156,12 +156,15 @@ namespace BelzontWE
             {
                 return new string[0];
             }
-            string[] result = new string[buffer.Length];
-            for (int i = 0; i < result.Length; i++)
+            var result = new List<string>(buffer.Length);
+            for (int i = 0; i < buffer.Length; i++)
             {
-                result[i] = $"{EntityManager.GetComponentData<WETextDataMain>(buffer[i].m_weTextData).ItemName.ToString().TrimToNull() ?? "N/A"}";
+                var sub = buffer[i].m_weTextData;
+                if (!WELayoutUtility.IsEntityAlive(sub, EntityManager)) continue;
+                if (!EntityManager.TryGetComponent<WETextDataMain>(sub, out var main)) continue;
+                result.Add($"{main.ItemName.ToString().TrimToNull() ?? "N/A"}");
             }
-            return result;
+            return result.ToArray();
         }
 
 
@@ -309,6 +312,7 @@ namespace BelzontWE
 
         internal void MarkItemDirtyForRendering(Entity subEntity)
         {
+            if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
             if (!EntityManager.TryGetComponent<WETextDataMesh>(subEntity, out var mesh)) return;
 
             // UI edits must re-run formula eval immediately (bypass freeze + update interval).
@@ -316,17 +320,19 @@ namespace BelzontWE
             {
                 main.nextUpdateFrame = 0;
                 EntityManager.SetComponentData(subEntity, main);
+                var dirty = new WETextDataDirtyFormulae
+                {
+                    geometry = main.TargetEntity,
+                    vars = default
+                };
                 if (EntityManager.HasComponent<WETextDataDirtyFormulae>(subEntity))
                 {
+                    EntityManager.SetComponentData(subEntity, dirty);
                     EntityManager.SetComponentEnabled<WETextDataDirtyFormulae>(subEntity, true);
                 }
                 else
                 {
-                    EntityManager.AddComponentData(subEntity, new WETextDataDirtyFormulae
-                    {
-                        geometry = main.TargetEntity,
-                        vars = default
-                    });
+                    EntityManager.AddComponentData(subEntity, dirty);
                 }
             }
 
@@ -359,6 +365,7 @@ namespace BelzontWE
                 var subEntity = CurrentSubEntity.Value;
                 m_executionQueue.Enqueue(() =>
                 {
+                    if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
                     if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"CurrentSubEntity => {subEntity}");
                     var currentItem = EntityManager.GetComponentData<W>(subEntity);
                     //  if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"x = {x}; CurrentSubEntity = {currentItem.ItemName}");
@@ -372,11 +379,20 @@ namespace BelzontWE
         internal void EnqueueAction(System.Action action)
         {
             if (action is null || !IsValidEditingItem()) return;
-            m_executionQueue.Enqueue(action);
+            m_executionQueue.Enqueue(() =>
+            {
+                if (!IsValidEditingItem()) return;
+                action();
+            });
         }
 
         private void DoWithBuffer<T>(Entity parent, Action<DynamicBuffer<T>> task) where T : unmanaged, IBufferElementData
         {
+            if (!WELayoutUtility.IsEntityAlive(parent, EntityManager))
+            {
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"DoWithBuffer skipped: parent not alive ({parent})");
+                return;
+            }
             if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"!!ad  + {m_EndBarrier} | {parent}");
             if (!EntityManager.TryGetBuffer<T>(parent, false, out var buff))
             {
@@ -396,7 +412,11 @@ namespace BelzontWE
             {
                 var targetParent = parent.Index == 0 ? CurrentEntity.Value : parent;
                 var currentEntity = CurrentEntity.Value;
-                m_executionQueue.Enqueue(() => DoWithBuffer(targetParent,
+                m_executionQueue.Enqueue(() =>
+                {
+                    if (!WELayoutUtility.IsEntityAlive(targetParent, EntityManager) || !WELayoutUtility.IsEntityAlive(currentEntity, EntityManager))
+                        return;
+                    DoWithBuffer(targetParent,
                    (Action<DynamicBuffer<WESubTextRef>>)((buff) =>
                    {
                        var subref = new WESubTextRef
@@ -411,7 +431,8 @@ namespace BelzontWE
                        buff.Add(subref);
                        CurrentSubEntity.ChangeValueWithEffects(subref.m_weTextData);
                        UpdateTree();
-                   })));
+                   }));
+                });
             }
         }
 
@@ -445,38 +466,49 @@ namespace BelzontWE
 
         private void DoRemoveItem(Entity subEntity)
         {
-            var main = EntityManager.GetComponentData<WETextDataMain>(subEntity);
-            m_executionQueue.Enqueue(() => DoWithBuffer(main.ParentEntity
-                , (Action<DynamicBuffer<WESubTextRef>>)((buff) =>
+            if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
+            if (!EntityManager.TryGetComponent<WETextDataMain>(subEntity, out var main)) return;
+            var parentEntity = main.ParentEntity;
+            m_executionQueue.Enqueue(() =>
+            {
+                if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
+                DoWithBuffer(parentEntity, (Action<DynamicBuffer<WESubTextRef>>)((buff) =>
                 {
                     if (RemoveSubItemRef(buff, subEntity, true))
                     {
                         CurrentSubEntity.ChangeValueWithEffects(Entity.Null);
                         UpdateTree();
                     }
-                })));
+                }));
+            });
         }
         #endregion
 
         #region Utility
-        public bool IsValidEditingItem() => CurrentItemIsValid.Value = CurrentEntity.Value != default && EntityManager.HasComponent<WETextDataMain>(CurrentSubEntity.Value);
+        public bool IsValidEditingItem()
+            => CurrentItemIsValid.Value = WELayoutUtility.IsEntityAlive(CurrentEntity.Value, EntityManager)
+               && WELayoutUtility.IsEntityAlive(CurrentSubEntity.Value, EntityManager)
+               && EntityManager.HasComponent<WETextDataMain>(CurrentSubEntity.Value);
 
         private WETextItemResume[] GetTextTreeForEntity(Entity e)
         {
-            if (!EntityManager.TryGetBuffer<WESubTextRef>(e, true, out var refSubs)) return new WETextItemResume[0];
-            var result = new WETextItemResume[refSubs.Length];
+            if (!WELayoutUtility.IsEntityAlive(e, EntityManager)) return Array.Empty<WETextItemResume>();
+            if (!EntityManager.TryGetBuffer<WESubTextRef>(e, true, out var refSubs)) return Array.Empty<WETextItemResume>();
+            var result = new List<WETextItemResume>(refSubs.Length);
             for (int i = 0; i < refSubs.Length; i++)
             {
-                if (!EntityManager.TryGetComponent<WETextDataMain>(refSubs[i].m_weTextData, out var data) || !EntityManager.TryGetComponent<WETextDataMesh>(refSubs[i].m_weTextData, out var mesh)) continue;
-                result[i] = new()
+                var sub = refSubs[i].m_weTextData;
+                if (!WELayoutUtility.IsEntityAlive(sub, EntityManager)) continue;
+                if (!EntityManager.TryGetComponent<WETextDataMain>(sub, out var data) || !EntityManager.TryGetComponent<WETextDataMesh>(sub, out var mesh)) continue;
+                result.Add(new()
                 {
                     name = data.ItemName.ToString(),
-                    id = refSubs[i].m_weTextData,
+                    id = sub,
                     type = (int)mesh.TextType,
-                    children = GetTextTreeForEntity(refSubs[i].m_weTextData)
-                };
+                    children = GetTextTreeForEntity(sub)
+                });
             }
-            return result;
+            return result.ToArray();
         }
         private bool RemoveSubItemRef(DynamicBuffer<WESubTextRef> buff, Entity subEntity, bool destroy)
         {
@@ -486,8 +518,8 @@ namespace BelzontWE
                 {
                     if (destroy)
                     {
-                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {subEntity} - subEntity");
-                        EntityManager.AddComponent<Game.Common.Deleted>(subEntity);
+                        if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {subEntity} - subEntity (recursive)");
+                        WELayoutUtility.MarkLayoutSubtreeDeleted(subEntity, EntityManager);
                     }
 
                     buff.RemoveAt(i);
@@ -495,6 +527,27 @@ namespace BelzontWE
                 }
             }
             return false;
+        }
+
+        private void InvalidateEditingSelectionIfStale()
+        {
+            var host = CurrentEntity.Value;
+            if (host != Entity.Null && !WELayoutUtility.IsEntityAlive(host, EntityManager))
+            {
+                CurrentEntity.ChangeValueWithEffects(Entity.Null);
+                CurrentSubEntity.ChangeValueWithEffects(Entity.Null);
+                CurrentTree.Value = Array.Empty<WETextItemResume>();
+                CurrentItemIsValid.Value = false;
+                return;
+            }
+
+            var sub = CurrentSubEntity.Value;
+            if (sub != Entity.Null && !WELayoutUtility.IsEntityAlive(sub, EntityManager))
+            {
+                CurrentSubEntity.ChangeValueWithEffects(Entity.Null);
+                UpdateTree();
+                CurrentItemIsValid.Value = false;
+            }
         }
 
         public Matrix4x4 CurrentItemMatrix { get; private set; }
@@ -543,6 +596,7 @@ namespace BelzontWE
             while (m_executionQueue.TryDequeue(out var action))
             {
                 action();
+                InvalidateEditingSelectionIfStale();
             }
         }
 

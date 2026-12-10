@@ -1,5 +1,6 @@
 ﻿using BelzontWE.Utils;
 using Colossal.Entities;
+using Game.Common;
 using Unity.Entities;
 
 namespace BelzontWE
@@ -143,6 +144,39 @@ namespace BelzontWE
             main.ParentEntity = parent;
             main.TargetEntity = target;
 
+        }
+
+        public static bool IsEntityAlive(Entity entity, EntityManager em)
+            => entity != Entity.Null && em.Exists(entity) && !em.HasComponent<Deleted>(entity);
+
+        /// <summary>
+        /// Marks a layout text subtree <see cref="Deleted"/> (picker delete). Disables render pipeline flags so disposal can finish later.
+        /// </summary>
+        public static void MarkLayoutSubtreeDeleted(Entity root, EntityManager em, int depth = 0)
+        {
+            if (depth > 256 || !IsEntityAlive(root, em))
+                return;
+
+            if (em.TryGetBuffer<WESubTextRef>(root, true, out var subRefs))
+            {
+                for (int i = 0; i < subRefs.Length; i++)
+                {
+                    var child = subRefs[i].m_weTextData;
+                    if (child != Entity.Null && child != root)
+                        MarkLayoutSubtreeDeleted(child, em, depth + 1);
+                }
+            }
+
+            if (!em.HasComponent<Deleted>(root))
+                em.AddComponent<Deleted>(root);
+            if (em.HasComponent<WETextComponentValid>(root))
+                em.RemoveComponent<WETextComponentValid>(root);
+            if (em.HasComponent<WEWaitingRendering>(root) && em.IsComponentEnabled<WEWaitingRendering>(root))
+                em.SetComponentEnabled<WEWaitingRendering>(root, false);
+            if (em.HasComponent<WEWaitingGamePropRendering>(root) && em.IsComponentEnabled<WEWaitingGamePropRendering>(root))
+                em.SetComponentEnabled<WEWaitingGamePropRendering>(root, false);
+            if (em.HasComponent<WETextDataDirtyFormulae>(root) && em.IsComponentEnabled<WETextDataDirtyFormulae>(root))
+                em.SetComponentEnabled<WETextDataDirtyFormulae>(root, false);
         }
     }
 }

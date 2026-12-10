@@ -1,6 +1,7 @@
 using Belzont.Interfaces;
 using BelzontWE.Utils;
 using Colossal.Entities;
+using Game.Tools;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -59,6 +60,9 @@ namespace BelzontWE
             for (int j = 0; j < count; j++)
             {
                 var item = m_wePreCullSys.m_availToDraw[j];
+                if (EntityManager.HasComponent<Temp>(item.textDataEntity)
+                    || EntityManager.HasComponent<Temp>(item.geometryEntity))
+                    continue;
 
                 if (!EntityManager.TryGetComponent(item.textDataEntity, out WETextDataMaterial materialData)
                     || !EntityManager.TryGetComponent(item.textDataEntity, out WETextDataMesh mesh))

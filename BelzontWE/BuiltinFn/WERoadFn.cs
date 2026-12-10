@@ -7,6 +7,8 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Transform = Game.Objects.Transform;
 
+using BelzontWE;
+
 namespace BelzontWE.Builtin
 {
     [WEBuiltinFunction(WEFormulaCategoryI18n.Road)]
@@ -46,7 +48,11 @@ namespace BelzontWE.Builtin
 
             var em = World.DefaultGameObjectInjectionWorld.EntityManager;
 
-            if (!em.TryGetComponent<Owner>(reference, out var owner) || !em.TryGetBuffer<WENodeExtraDataUpdater.WENetNodeInformation>(owner.m_Owner, true, out var nodeInfo) || nodeInfo.Length == 0)
+            if (!WELayoutUtility.IsEntityAlive(reference, em)
+                || !em.TryGetComponent<Owner>(reference, out var owner)
+                || !WELayoutUtility.IsEntityAlive(owner.m_Owner, em)
+                || !em.TryGetBuffer<WENodeExtraDataUpdater.WENetNodeInformation>(owner.m_Owner, true, out var nodeInfo)
+                || nodeInfo.Length == 0)
             {
                 return default;
             }
@@ -92,7 +98,14 @@ namespace BelzontWE.Builtin
                     result.ExtraDataBelongingIdx = (byte)nextRefIdx;
                     result.ExtraDataBelongingSideIdx = (byte)prevRefIdx;
                 }
-                WENodeExtraDataUpdater.EnqueueToRun((B) => B.CreateCommandBuffer().AddComponent(reference, result));
+                var targetRef = reference;
+                var cacheToApply = result;
+                WENodeExtraDataUpdater.EnqueueToRun((B) =>
+                {
+                    var barrierEm = B.World.EntityManager;
+                    if (WELayoutUtility.IsEntityAlive(targetRef, barrierEm))
+                        B.CreateCommandBuffer().AddComponent(targetRef, cacheToApply);
+                });
                 return doWithCache(result, ref nodeInfo);
             }
             return default;

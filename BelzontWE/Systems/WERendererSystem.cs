@@ -8,6 +8,8 @@ using Unity.Entities;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Colossal.Entities;
+using Game.Common;
+using Game.Tools;
 
 
 #if BURST
@@ -65,6 +67,11 @@ namespace BelzontWE
                 for (int j = 0; j < count; j++)
                 {
                     var item = m_wePreCullSys.m_availToDraw[j];
+                    if (EntityManager.HasComponent<Temp>(item.textDataEntity)
+                        || EntityManager.HasComponent<Temp>(item.geometryEntity))
+                        continue;
+                    if (!EntityManager.Exists(item.textDataEntity) || EntityManager.HasComponent<Deleted>(item.textDataEntity))
+                        continue;
                     if (!EntityManager.TryGetComponent(item.textDataEntity, out WETextDataMesh mesh)
                     || !EntityManager.TryGetComponent(item.textDataEntity, out WETextDataMain main)
                     || !EntityManager.TryGetComponent(item.textDataEntity, out WETextDataMaterial materialData)
@@ -104,7 +111,8 @@ namespace BelzontWE
                         {
                             mesh.ResetBri();
                             bri = null;
-                            EntityManager.SetComponentData(item.textDataEntity, mesh);
+                            if (EntityManager.Exists(item.textDataEntity) && !EntityManager.HasComponent<Deleted>(item.textDataEntity))
+                                EntityManager.SetComponentData(item.textDataEntity, mesh);
                         }
                         if (bri == null)
                         {
@@ -114,13 +122,12 @@ namespace BelzontWE
                                 case WESimulationTextType.Image:
                                     if (mesh.ValueData.EffectiveValue.Length > 0 && !EntityManager.HasEnabledComponent<WEWaitingRendering>(item.textDataEntity))
                                     {
-                                        if (!EntityManager.HasComponent<WEWaitingRendering>(item.textDataEntity))
+                                        if (EntityManager.Exists(item.textDataEntity) && !EntityManager.HasComponent<Deleted>(item.textDataEntity))
                                         {
-                                            cmd.AddComponent<WEWaitingRendering>(item.textDataEntity);
-                                        }
-                                        else
-                                        {
-                                            EntityManager.SetComponentEnabled<WEWaitingRendering>(item.textDataEntity, true);
+                                            if (!EntityManager.HasComponent<WEWaitingRendering>(item.textDataEntity))
+                                                cmd.AddComponent<WEWaitingRendering>(item.textDataEntity);
+                                            else
+                                                EntityManager.SetComponentEnabled<WEWaitingRendering>(item.textDataEntity, true);
                                         }
                                         if (dumpNextFrame)
                                         {
@@ -181,7 +188,8 @@ namespace BelzontWE
                                 if (dumpNextFrame) LogUtils.DoInfoLog($"DUMP! G = {item.geometryEntity} E = {item.textDataEntity}; T: {main.TargetEntity} P: {main.ParentEntity}\n{main.ItemName} - {mesh.TextType} - '{mesh.ValueData.EffectiveValue}'\nBRI: {geomMesh?.vertices?.Length} | {bri.IsValid()} | M= {item.transformMatrix}");
                             }
 
-                            if (materialChanged) EntityManager.SetComponentData(item.textDataEntity, materialData);
+                            if (materialChanged && EntityManager.Exists(item.textDataEntity) && !EntityManager.HasComponent<Deleted>(item.textDataEntity))
+                                EntityManager.SetComponentData(item.textDataEntity, materialData);
                         }
                     }
 

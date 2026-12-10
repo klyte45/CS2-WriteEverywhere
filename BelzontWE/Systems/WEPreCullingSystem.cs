@@ -3,6 +3,7 @@ using Colossal.Entities;
 using Colossal.Mathematics;
 using Game.Prefabs;
 using Game.Rendering;
+using Game.Tools;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -129,6 +130,7 @@ namespace BelzontWE
                 m_CullInfoLkp = GetComponentLookup<CullingInfo>(true),
                 m_objGeomLkp = GetComponentLookup<ObjectGeometryData>(true),
                 m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
+                m_tempLookup = GetComponentLookup<Temp>(true),
             };
 
             cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
@@ -199,6 +201,7 @@ namespace BelzontWE
             public ComponentLookup<CullingInfo> m_CullInfoLkp;
             public ComponentLookup<PrefabRef> m_PrefabRefLkp;
             public ComponentLookup<ObjectGeometryData> m_objGeomLkp;
+            [ReadOnly] public ComponentLookup<Temp> m_tempLookup;
             [ReadOnly] public BufferLookup<WESubObject> m_weSubObjectsLkp;
             public ComponentLookup<WEInheritedVarsCache> m_weInheritedVarsCacheLkp;
             public NativeList<PreCullingData> m_CullingActions;
@@ -217,6 +220,7 @@ namespace BelzontWE
             {
                 var cullingAction = m_CullingActions[index];
                 var entity = cullingAction.m_Entity;
+                if (m_tempLookup.HasComponent(entity)) return;
                 if (!m_CullInfoLkp.TryGetComponent(entity, out var cullInfo)) return;
                 var isDependent = (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(entity, out var buff) || buff.IsEmpty);
                 if (isDependent)
@@ -269,6 +273,7 @@ namespace BelzontWE
 
             private void AssertPass(int index, bool passed, Entity entity)
             {
+                if (m_tempLookup.HasComponent(entity)) return;
                 if (passed)
                 {
                     PassedCulling(index, entity);
@@ -465,8 +470,13 @@ namespace BelzontWE
             private void DrawTree(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int unfilteredChunkIndex, in FixedString512Bytes variables, int nthCall, bool parentIsPlaceholder = false, bool inheritedFormulaeFrozen = false)
             {
                 if (nthCall >= 16) return;
+                if (m_tempLookup.HasComponent(nextEntity) || m_tempLookup.HasComponent(geometryEntity)) return;
+                if (!m_weMainLookup.HasComponent(nextEntity)) return;
                 if (!m_weMeshLookup.TryGetComponent(nextEntity, out var mesh))
                 {
+                    // Road/tool churn can briefly drop mesh before teardown — avoid ECB delete storms on valid layout rows.
+                    if (m_weMainLookup.HasComponent(nextEntity))
+                        return;
                     DestroyRecursive(ref this, nextEntity, unfilteredChunkIndex);
                     return;
                 }
@@ -837,11 +847,15 @@ namespace BelzontWE
                 if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return false;
                 if (forceEditorRefresh || m_weMainLookup[nextEntity].nextUpdateFrame < frameCount)
                 {
-                    m_CommandBuffer.SetComponent(unfilteredChunkIndex, nextEntity, new WETextDataDirtyFormulae
+                    var dirty = new WETextDataDirtyFormulae
                     {
                         geometry = geometryEntity,
                         vars = variables
-                    });
+                    };
+                    if (m_weDirtyFormulae.HasComponent(nextEntity))
+                        m_CommandBuffer.SetComponent(unfilteredChunkIndex, nextEntity, dirty);
+                    else
+                        m_CommandBuffer.AddComponent(unfilteredChunkIndex, nextEntity, dirty);
                     m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, nextEntity, true);
                     return true;
                 }

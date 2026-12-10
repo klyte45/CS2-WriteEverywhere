@@ -4,6 +4,7 @@ using Game.Common;
 using Game.Net;
 using Game.Tools;
 using Unity.Burst.Intrinsics;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using static BelzontWE.WENodeExtraDataUpdater;
@@ -63,6 +64,7 @@ namespace BelzontWE
                     m_EdgeLookup = GetComponentLookup<Edge>(true),
                     m_DeletedLookup = GetComponentLookup<Deleted>(true),
                     m_aggregatedLkp = GetComponentLookup<Aggregated>(true),
+                    m_nodeInfoLkp = GetBufferLookup<WENetNodeInformation>(true),
                 }.ScheduleParallel(m_ModifiedQuery, Dependency).Complete();
             }
         }
@@ -78,6 +80,7 @@ namespace BelzontWE
             public ComponentLookup<Aggregated> m_aggregatedLkp;
             public ComponentLookup<Edge> m_EdgeLookup;
             public ComponentLookup<Deleted> m_DeletedLookup;
+            [ReadOnly] public BufferLookup<WENetNodeInformation> m_nodeInfoLkp;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
@@ -94,11 +97,11 @@ namespace BelzontWE
                             var element = elements[j];
                             if (initEdge == element.m_Edge) continue;
                             var edge = m_EdgeLookup[element.m_Edge];
-                            if (edge.m_End != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_End))
+                            if (edge.m_End != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_End) && m_nodeInfoLkp.HasBuffer(edge.m_End))
                             {
                                 m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_End);
                             }
-                            if (edge.m_Start != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_Start))
+                            if (edge.m_Start != Entity.Null && !m_DeletedLookup.HasComponent(edge.m_Start) && m_nodeInfoLkp.HasBuffer(edge.m_Start))
                             {
                                 m_CommandBuffer.RemoveComponent<WENetNodeInformation>(unfilteredChunkIndex, edge.m_Start);
                             }

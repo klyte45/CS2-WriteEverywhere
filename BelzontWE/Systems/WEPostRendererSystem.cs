@@ -73,6 +73,9 @@ namespace BelzontWE
                     m_dataMeshHdl = GetComponentTypeHandle<WETextDataMesh>(),
                     m_WeMeshLkp = GetComponentLookup<WETextDataMesh>(true),
                     m_WeIsPlaceholderLkp = GetComponentLookup<WEIsPlaceholder>(true),
+                    m_WeWaitingRenderingLkp = GetComponentLookup<WEWaitingRendering>(true),
+                    m_WeWaitingGamePropLkp = GetComponentLookup<WEWaitingGamePropRendering>(true),
+                    m_DeletedLkp = GetComponentLookup<Deleted>(true),
                     m_templateManagerEntries = layoutsAvailable,
                     m_SubObjectLkp = GetBufferLookup<WESubObject>(true),
                 }.Schedule(m_pendingQueueEntities, Dependency).Complete();
@@ -91,6 +94,9 @@ namespace BelzontWE
             public EntityCommandBuffer.ParallelWriter m_CommandBuffer;
             public ComponentLookup<WETextDataMesh> m_WeMeshLkp;
             public ComponentLookup<WEIsPlaceholder> m_WeIsPlaceholderLkp;
+            public ComponentLookup<WEWaitingRendering> m_WeWaitingRenderingLkp;
+            public ComponentLookup<WEWaitingGamePropRendering> m_WeWaitingGamePropLkp;
+            public ComponentLookup<Deleted> m_DeletedLkp;
             public GCHandle FontDictPtr;
             public EntityStorageInfoLookup m_entityLookup;
             public BufferLookup<WETemplateUpdater> m_templateUpdaterLkp;
@@ -107,13 +113,14 @@ namespace BelzontWE
                 for (var i = 0; i < entities.Length; i++)
                 {
                     var entity = entities[i];
+                    if (!m_entityLookup.Exists(entity) || m_DeletedLkp.HasComponent(entity)) continue;
                     var weCustomData = weTextDatas[i];
                     var weMeshData = weMeshDatas[i];
                     if (!m_entityLookup.Exists(weCustomData.TargetEntity) || weCustomData.TargetEntity == Entity.Null)
                     {
                         if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {entity} - Target doesntExists");
                         m_CommandBuffer.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, entity);
-                        return;
+                        continue;
                     }
 
                     weMeshData.ClearTemplateDirty();
@@ -124,7 +131,8 @@ namespace BelzontWE
                             {
                                 if (m_WeIsPlaceholderLkp.HasComponent(entity)) m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, false);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
-                                m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                                if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                    m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
                             }
                             ClearGamePropSubObjects(entity, unfilteredChunkIndex, m_CommandBuffer);
                             break;
@@ -133,7 +141,8 @@ namespace BelzontWE
                             {
                                 if (m_WeIsPlaceholderLkp.HasComponent(entity)) m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, false);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
-                                m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                                if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                    m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
                             }
                             ClearGamePropSubObjects(entity, unfilteredChunkIndex, m_CommandBuffer);
                             break;
@@ -149,22 +158,26 @@ namespace BelzontWE
                                 }
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weCustomData);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
-                                m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                                if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                    m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
                             }
                             ClearGamePropSubObjects(entity, unfilteredChunkIndex, m_CommandBuffer);
                             break;
                         case WESimulationTextType.GameProp:
                             // Swap WEWaitingRendering → WEWaitingGamePropRendering so WEGamePropSpawnSystem
                             // can consume it at Modification2B without conflicting with text/image rendering.
-                            m_CommandBuffer.AddComponent<WEWaitingGamePropRendering>(unfilteredChunkIndex, entity);
+                            if (!m_WeWaitingGamePropLkp.HasComponent(entity))
+                                m_CommandBuffer.AddComponent<WEWaitingGamePropRendering>(unfilteredChunkIndex, entity);
                             m_CommandBuffer.SetComponentEnabled<WEWaitingGamePropRendering>(unfilteredChunkIndex, entity, true);
-                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                            if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
                             break;
                         default:
                             if (m_WeIsPlaceholderLkp.HasComponent(entity)) m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, false);
                             m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
                             ClearGamePropSubObjects(entity, unfilteredChunkIndex, m_CommandBuffer);
-                            m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                            if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
                             break;
 
                     }
@@ -172,13 +185,16 @@ namespace BelzontWE
             }
             private void ClearGamePropSubObjects(Entity entity, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd)
             {
-                if (!m_SubObjectLkp.TryGetBuffer(entity, out var subBuf) || subBuf.Length == 0) return;
+                if (!m_SubObjectLkp.HasBuffer(entity) || !m_SubObjectLkp.TryGetBuffer(entity, out var subBuf) || subBuf.Length == 0)
+                    return;
                 for (int j = 0; j < subBuf.Length; j++)
                 {
                     var sub = subBuf[j].m_SubObject;
-                    if (sub != Entity.Null) cmd.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, sub);
+                    if (sub != Entity.Null && m_entityLookup.Exists(sub))
+                        cmd.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, sub);
                 }
-                cmd.SetBuffer<WESubObject>(unfilteredChunkIndex, entity).Clear();
+                if (m_SubObjectLkp.HasBuffer(entity))
+                    cmd.SetBuffer<WESubObject>(unfilteredChunkIndex, entity).Clear();
             }
 
             private bool UpdatePlaceholder(Entity e, ref WETextDataMain weCustomData, string templateName, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd)
@@ -191,7 +207,8 @@ namespace BelzontWE
 #if !BURST
                     if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {e} - Target doesntExists");
 #endif
-                    cmd.DestroyEntity(unfilteredChunkIndex, e);
+                    cmd.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, e);
+                    return false;
                 }
                 else
                 {
@@ -210,12 +227,12 @@ namespace BelzontWE
                         for (int i = 0; i < templateUpdatedBuff.Length; i++)
                         {
                             var templateUpdated = templateUpdatedBuff[i];
-                            if (templateUpdated.childEntity != Entity.Null)
+                            if (templateUpdated.childEntity != Entity.Null && m_entityLookup.Exists(templateUpdated.childEntity))
                             {
 #if !BURST
                                 if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Destroy Entity! {templateUpdated.childEntity} - Target outdated child");
 #endif 
-                                cmd.DestroyEntity(unfilteredChunkIndex, templateUpdated.childEntity);
+                                cmd.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, templateUpdated.childEntity);
                             }
                         }
                         templateUpdatedBuff.Clear();
