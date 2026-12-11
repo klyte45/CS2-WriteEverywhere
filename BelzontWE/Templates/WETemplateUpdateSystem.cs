@@ -13,6 +13,8 @@ using Unity.Burst.Intrinsics;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
 
 namespace BelzontWE
 {
@@ -22,11 +24,11 @@ namespace BelzontWE
     /// parallel jobs for efficient entity processing.
     /// </summary>
     [UpdateAfter(typeof(WETemplateManager))]
-    public partial class WETemplateUpdateSystem : SystemBase
+    public partial class WETemplateUpdateSystem : GameSystemBase
     {
         private WETemplateManager m_manager;
         private PrefabSystem m_prefabSystem;
-        private EndFrameBarrier m_endFrameBarrier;
+        private ModificationBarrier4B m_endFrameBarrier;
 
         // Entity queries moved from WETemplateManager
         private EntityQuery m_templateBasedEntities;
@@ -47,7 +49,7 @@ namespace BelzontWE
             base.OnCreate();
             m_manager = World.GetExistingSystemManaged<WETemplateManager>();
             m_prefabSystem = World.GetExistingSystemManaged<PrefabSystem>();
-            m_endFrameBarrier = World.GetOrCreateSystemManaged<EndFrameBarrier>();
+            m_endFrameBarrier = World.GetOrCreateSystemManaged<ModificationBarrier4B>();
 
             // Initialize entity queries
             m_templateBasedEntities = GetEntityQuery(new EntityQueryDesc[]
@@ -294,7 +296,7 @@ namespace BelzontWE
                     {
                         outputArray = m_prefabArchetypesToBeUpdatedInMain.ToEntityArray(Allocator.Temp);
                     }
-                    m_manager.UpdatePrefabArchetypes(outputArray);
+                    UpdatePrefabArchetypes(outputArray);
                     outputArray.Dispose();
                     if (BasicIMod.TraceMode)
                     {
@@ -322,7 +324,7 @@ namespace BelzontWE
                         outputArray = m_entitiesToBeUpdatedInMain.ToEntityArray(Allocator.Temp);
                     }
 
-                    m_manager.UpdateLayouts(outputArray);
+                    UpdateLayouts(outputArray);
                     outputArray.Dispose();
                     if (BasicIMod.TraceMode)
                     {
@@ -391,6 +393,7 @@ namespace BelzontWE
                     s_pendingBriDisposeForJob = m_pendingBriDispose;
                     try
                     {
+                        Dependency.Complete();
                         var job = new WEUpdateFormulaesJob
                         {
                             m_MainDataHdl = GetComponentTypeHandle<WETextDataMain>(false),
@@ -404,7 +407,6 @@ namespace BelzontWE
                             nextUpdateFrame = UnityEngine.Time.frameCount + WEModData.InstanceWE.FramesCheckUpdateVal,
                             intervalUpdate = WEModData.InstanceWE.FramesCheckUpdateVal
                         };
-                        Dependency.Complete();
                         job.Run(m_textDataDirtyQuery);
                     }
                     finally
@@ -433,6 +435,138 @@ namespace BelzontWE
             }
             m_pendingBriDispose.Clear();
             m_pendingBriDisposeSeen.Clear();
+        }
+
+
+        /// <summary>
+        /// Updates prefab archetypes by applying templates to prefab entities.
+        /// Processes up to 10,000 entities per call to avoid frame drops.
+        /// </summary>
+        internal void UpdatePrefabArchetypes(NativeArray<Entity> entities)
+        {
+            var m_TextDataLkp = GetComponentLookup<WETextDataMain>();
+            var m_prefabDataLkp = GetComponentLookup<PrefabData>();
+            var m_subRefLkp = GetBufferLookup<WESubTextRef>();
+            var m_prefabEmptyLkp = GetComponentLookup<WETemplateForPrefabEmpty>();
+            for (int i = 0; i < entities.Length; i++)
+            {
+                var e = entities[i];
+                if (e == Entity.Null) continue;
+                var prefabRef = EntityManager.GetComponentData<PrefabRef>(e);
+
+                EntityCommandBuffer cmd = m_endFrameBarrier.CreateCommandBuffer();
+                cmd.SetComponentEnabled<WETemplateForPrefabToRunOnMain>(e, false);
+                if (m_prefabDataLkp.TryGetComponent(prefabRef.m_Prefab, out var prefabData))
+                {
+                    if (m_manager.GetPrefabLayoutTree(prefabData, out var newTemplate))
+                    {
+                        var guid = newTemplate.Guid;
+                        var childEntity = WELayoutUtility.DoCreateLayoutItemCmdBuffer(true, newTemplate.ModSource, newTemplate, e, Entity.Null, ref m_TextDataLkp, ref m_subRefLkp, cmd, WELayoutUtility.ParentEntityMode.TARGET_IS_SELF_FOR_PARENT);
+                        if (m_prefabEmptyLkp.HasComponent(e)) cmd.RemoveComponent<WETemplateForPrefabEmpty>(e);
+                        cmd.AddComponent<WETemplateForPrefab>(entities[i], new()
+                        {
+                            templateRef = guid,
+                            childEntity = childEntity
+                        });
+
+                        continue;
+                    }
+                }
+
+                cmd.AddComponent<WETemplateForPrefab>(entities[i], new()
+                {
+                    templateRef = default,
+                    childEntity = Entity.Null
+                });
+                if (!m_prefabEmptyLkp.HasComponent(e)) cmd.AddComponent<WETemplateForPrefabEmpty>(e);
+
+            }
+        }
+
+        /// <summary>
+        /// Updates placeholder layouts by instantiating template children
+        /// Handles array instancing with proper spacing and alignment.
+        /// </summary>
+        internal void UpdateLayouts(NativeArray<Entity> entities)
+        {
+            var m_MainDataLkp = GetComponentLookup<WETextDataMain>();
+            var m_DataTransformLkp = GetComponentLookup<WETextDataTransform>();
+            var m_subRefLkp = GetBufferLookup<WESubTextRef>();
+            EntityCommandBuffer cmd = m_endFrameBarrier.CreateCommandBuffer();
+            var totalInstances = 0;
+            for (int i = 0; i < entities.Length; i++)
+            {
+                var e = entities[i];
+                if (e == Entity.Null || !EntityManager.Exists(e) || EntityManager.HasComponent<Deleted>(e))
+                    continue;
+                if (!EntityManager.HasComponent<WEPlaceholderToBeProcessedInMain>(e))
+                    continue;
+
+                var buff = EntityManager.HasBuffer<WETemplateUpdater>(e)
+                    ? cmd.SetBuffer<WETemplateUpdater>(e)
+                    : cmd.AddBuffer<WETemplateUpdater>(e);
+                var dataToBeProcessed = EntityManager.GetComponentData<WEPlaceholderToBeProcessedInMain>(e);
+                m_DataTransformLkp.TryGetComponent(e, out var transformData);
+                bool hasTemplate = m_manager.TryGetTargetTemplate(dataToBeProcessed.layoutName, out WETextDataXmlTree targetTemplate);
+
+                for (int j = 0; j < buff.Length; j++)
+                {
+                    var child = buff[j].childEntity;
+                    if (child != Entity.Null && EntityManager.Exists(child))
+                        cmd.DestroyEntity(child);
+                }
+                buff.Clear();
+                if (hasTemplate)
+                {
+                    var registeredGuid = targetTemplate.Guid;
+                    targetTemplate = targetTemplate.Clone();
+
+                    var targetSize = transformData.InstanceCountFn.EffectiveValue < 0 ? math.clamp(transformData.ArrayInstancing.x * transformData.ArrayInstancing.y * transformData.ArrayInstancing.z, 1, 256) : math.min(256, transformData.InstanceCountFn.EffectiveValue);
+                    if (targetSize == 0) goto end;
+                    var instancingCount = (uint3)math.min(transformData.InstanceCountByAxisOrder, math.ceil(targetSize / new float3(1, transformData.InstanceCountByAxisOrder[0], transformData.InstanceCountByAxisOrder[0] * transformData.InstanceCountByAxisOrder[1])));
+                    var spacingOffsets = transformData.SpacingByAxisOrder;
+                    var totalArea = (transformData.ArrayInstancing - 1) * transformData.arrayInstancingGapMeters.EffectiveValue;
+
+                    var effectivePivot = transformData.PivotAsFloat3 - (math.sign(totalArea.xyz) / 2) - .5f;
+
+                    var pivotOffset = effectivePivot * math.abs(totalArea);
+                    var alignmentByAxisOrder = transformData.AlignmentByAxisOrder;
+
+                    var spacingO = spacingOffsets[2];
+                    WETemplateManager.GetSpacingAndOffset(instancingCount.z, transformData.InstanceCountByAxisOrder.z, alignmentByAxisOrder.o, ref spacingO, out float3 offsetO);
+                    for (int o = 0; o < instancingCount.z; o++)
+                    {
+                        var spacingN = spacingOffsets[1];
+                        var effectiveCountN = (uint)math.min(math.ceil((targetSize - buff.Length) / (float)instancingCount.x), instancingCount.y);
+                        WETemplateManager.GetSpacingAndOffset(effectiveCountN, transformData.InstanceCountByAxisOrder.y, alignmentByAxisOrder.n, ref spacingN, out float3 offsetN);
+                        for (int n = 0; n < effectiveCountN; n++)
+                        {
+                            var spacingM = spacingOffsets[0];
+                            var effectiveCountM = (uint)math.min(targetSize - buff.Length, instancingCount.x);
+                            WETemplateManager.GetSpacingAndOffset(effectiveCountM, transformData.InstanceCountByAxisOrder.x, alignmentByAxisOrder.m, ref spacingM, out float3 offsetM);
+                            var totalOffset = pivotOffset + offsetM + offsetN + offsetO;
+                            for (int m = 0; m < effectiveCountM; m++)
+                            {
+                                targetTemplate.self.transform.offsetPosition = (Vector3Xml)(Vector3)(totalOffset + (m * spacingM) + (n * spacingN) + (o * spacingO));
+                                targetTemplate.self.transform.pivot = transformData.pivot;
+
+                                var updater = new WETemplateUpdater()
+                                {
+                                    templateEntity = registeredGuid,
+                                    childEntity = WELayoutUtility.DoCreateLayoutItemCmdBuffer(true, targetTemplate.ModSource, targetTemplate, e, Entity.Null, ref m_MainDataLkp, ref m_subRefLkp, cmd, WELayoutUtility.ParentEntityMode.TARGET_IS_SELF_PARENT_HAS_TARGET)
+                                };
+
+                                buff.Add(updater);
+                                totalInstances++;
+                                if (buff.Length >= targetSize) goto end;
+                            }
+                        }
+                    }
+                }
+            end:
+                cmd.RemoveComponent<WEPlaceholderToBeProcessedInMain>(e);
+                if (totalInstances > WETemplateManager.ItemsPerFrame) break;
+            }
         }
 
         /// <summary>
@@ -519,5 +653,7 @@ namespace BelzontWE
             }
 
         }
+
+
     }
 }

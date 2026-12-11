@@ -22,7 +22,7 @@ namespace BelzontWE
 {
     public partial class WENodeExtraDataUpdater : BelzontBasicSystem
     {
-        protected override AllowedPhase UpdatePhase => AllowedPhase.ModificationEnd;
+        protected override AllowedPhase UpdatePhase => AllowedPhase.Modification5;
         private EntityQuery m_toBeCalculatedQuery;
         private readonly Queue<Action<SafeCommandBufferSystem>> m_actionsToRun = new();
         private static WENodeExtraDataUpdater Instance { get; set; }

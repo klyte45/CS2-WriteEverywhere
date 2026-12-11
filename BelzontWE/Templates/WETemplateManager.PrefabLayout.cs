@@ -3,6 +3,7 @@ using Belzont.Utils;
 using BelzontWE.Utils;
 using Colossal.Entities;
 using Colossal.IO.AssetDatabase;
+using Game;
 using Game.Objects;
 using Game.Prefabs;
 using Game.SceneFlow;
@@ -210,7 +211,7 @@ namespace BelzontWE
             {
                 m_componentLkp = GetComponentLookup<WETemplateForPrefabDirty>(true),
                 m_EntityType = GetEntityTypeHandle(),
-                m_CommandBuffer = m_endFrameBarrier.CreateCommandBuffer().AsParallelWriter(),
+                m_CommandBuffer = World.GetExistingSystemManaged<EndFrameBarrier>().CreateCommandBuffer().AsParallelWriter(),
             }.ScheduleParallel(m_prefabsToMarkDirty, Dependency).Complete();
         }
 

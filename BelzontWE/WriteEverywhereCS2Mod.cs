@@ -121,13 +121,12 @@ namespace BelzontWE
             updateSystem.UpdateAt<WEMainUISystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateAt<WELayoutController>(SystemUpdatePhase.UIUpdate);
 
-            updateSystem.UpdateAt<FontServer>(SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAt<WEAtlasesLibrary>(SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAt<WECustomMeshLibrary>(SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAfter<WETemplateManager>(SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAfter<WETemplateUpdateSystem>(SystemUpdatePhase.Rendering);
+            updateSystem.UpdateAt<FontServer>(SystemUpdatePhase.ModificationEnd);
+            updateSystem.UpdateAt<WEAtlasesLibrary>(SystemUpdatePhase.MainLoop);
+            updateSystem.UpdateAt<WECustomMeshLibrary>(SystemUpdatePhase.ModificationEnd);
+            updateSystem.UpdateAt<WETemplateManager>(SystemUpdatePhase.Modification4);
+            updateSystem.UpdateAt<WETemplateUpdateSystem>(SystemUpdatePhase.Modification4B);
             updateSystem.UpdateAt<WETemplateQuerySystem>(SystemUpdatePhase.UIUpdate);
-            updateSystem.UpdateAfter<WEPrefabLayoutSystem>(SystemUpdatePhase.Rendering);
             updateSystem.UpdateAt<WETemplateDisposalSystem>(SystemUpdatePhase.Cleanup);
 
             // FNMAP-obs Effects (feature 0x06): DayNight only — never EnqueueExact(NeverUpdating); no ByMask(0,…).

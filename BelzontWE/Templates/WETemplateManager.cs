@@ -3,7 +3,6 @@ using Belzont.Serialization;
 using Belzont.Utils;
 using BelzontWE.Sprites;
 using Colossal.Serialization.Entities;
-using Game;
 using Game.Common;
 using Game.Prefabs;
 using Game.SceneFlow;
@@ -35,7 +34,7 @@ namespace BelzontWE
 
         private Dictionary<FixedString128Bytes, WETextDataXmlTree> RegisteredTemplates;
         private PrefabSystem m_prefabSystem;
-        private EndFrameBarrier m_endFrameBarrier;
+        private ModificationBarrier4 m_endFrameBarrier;
         private EntityQuery m_prefabsToMarkDirty;
         private EntityQuery m_prefabsDataToSerialize;
         private Dictionary<long, WETextDataXmlTree> PrefabTemplates;
@@ -61,6 +60,11 @@ namespace BelzontWE
                 if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loaded {tree} @ {idx}");
                 return tree;
             }
+        }
+
+        internal bool GetPrefabLayoutTree(in PrefabData prefabData, out WETextDataXmlTree dataTree)
+        {
+            return PrefabTemplates.TryGetValue(prefabData.m_Index, out dataTree);
         }
 
         public void Deserialize<TReader>(TReader reader) where TReader : IReader
@@ -227,7 +231,7 @@ namespace BelzontWE
             RegisteredTemplates = new();
             PrefabTemplates = new();
             m_prefabSystem = World.GetExistingSystemManaged<PrefabSystem>();
-            m_endFrameBarrier = World.GetOrCreateSystemManaged<EndFrameBarrier>();
+            m_endFrameBarrier = World.GetOrCreateSystemManaged<ModificationBarrier4>();
             PrefabUpdateSource = EntityManager.CreateEntity();
 
             m_prefabsToMarkDirty = GetEntityQuery(new EntityQueryDesc[]
@@ -281,7 +285,7 @@ namespace BelzontWE
         }
         private static int itemsPerFrame2n = 6;
 
-        private static int ItemsPerFrame => 1 << itemsPerFrame2n;
+        internal static int ItemsPerFrame => 1 << itemsPerFrame2n;
 
         protected override void OnUpdate()
         {

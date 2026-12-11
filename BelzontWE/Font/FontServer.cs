@@ -5,6 +5,7 @@ using Belzont.Utils;
 using BelzontWE.Font;
 using Colossal.Serialization.Entities;
 using Game;
+using Game.Common;
 using Game.SceneFlow;
 using System;
 using System.Collections.Generic;
@@ -53,7 +54,7 @@ namespace BelzontWE
         public static FontServer Instance { get; private set; }
         private Dictionary<FixedString64Bytes, FontSystemData> LoadedFonts { get; } = new();
 
-        private EndFrameBarrier m_endFrameBarrier;
+        private ModificationEndBarrier m_endFrameBarrier;
         private EntityQuery m_weTextEntities;
 
         public FontSystemData this[string name] => LoadedFonts.TryGetValue(name, out var e) ? e : null;
@@ -72,7 +73,7 @@ namespace BelzontWE
             base.OnCreate();
             Instance = this;
             DefaultFont = FontSystemData.From(KResourceLoader.LoadResourceDataMod("Resources.SourceSansPro-Regular.ttf"), DEFAULT_FONT_KEY, true);
-            m_endFrameBarrier = World.GetOrCreateSystemManaged<EndFrameBarrier>();
+            m_endFrameBarrier = World.GetOrCreateSystemManaged<ModificationEndBarrier>();
 
             m_weTextEntities = GetEntityQuery(new EntityQueryDesc
             {

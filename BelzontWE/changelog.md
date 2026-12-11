@@ -1,6 +1,7 @@
-# v2.1.0r12 (11-DEC-26)
+# v2.1.0r13 (11-DEC-26)
 
 - Restoring proper template loading process
+- Reorganized many code systems to avoid CTD while playing, optimizing performance
 - Possible fix for the issues related to loading city with many WE layouts (by baipin)
 
 ## FROM v2.1.0r11 (10-DEC-26)
