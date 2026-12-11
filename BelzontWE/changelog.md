@@ -1,8 +1,13 @@
-# v2.1.0r11 (10-DEC-26)
+# v2.1.0r12 (11-DEC-26)
+
+- Restoring proper template loading process
+- Possible fix for the issues related to loading city with many WE layouts (by baipin)
+
+## FROM v2.1.0r11 (10-DEC-26)
 
 - Fixing many sources of crash related to unsynced actions and deleted templates/formula origin props/buildings/etc
 
-## FROM v2.1.0r10 (09-DEC-26)
+## v2.1.0r10 (09-DEC-26)
 
 - Improving layout position on high coordinates (MapExt compatibility enhancement)
 - Improving rendering behavior

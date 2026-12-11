@@ -177,7 +177,11 @@ namespace BelzontWE
         /// </summary>
         public void EnqueueToBeDestructed(Material m)
         {
-            m_executionQueue.Enqueue((x) => GameObject.Destroy(m));
+            m_executionQueue.Enqueue((x) =>
+            {
+                GameObject.Destroy(m);
+                return 1;
+            });
         }
 
         #endregion

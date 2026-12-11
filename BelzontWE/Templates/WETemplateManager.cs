@@ -39,7 +39,7 @@ namespace BelzontWE
         private EntityQuery m_prefabsToMarkDirty;
         private EntityQuery m_prefabsDataToSerialize;
         private Dictionary<long, WETextDataXmlTree> PrefabTemplates;
-        private readonly Queue<Action<EntityCommandBuffer>> m_executionQueue = new();
+        private readonly Queue<Func<EntityCommandBuffer, int>> m_executionQueue = new();
         private bool m_templatesDirty;
         public Entity PrefabUpdateSource { get; private set; } = Entity.Null;
 
@@ -127,20 +127,24 @@ namespace BelzontWE
             m_templatesDirty = true;
         }
 
-        private void RestoreSavedLayout(Entity host, WETextDataXmlTree[] children)
+        private int RestoreSavedLayout(Entity host, WETextDataXmlTree[] children)
         {
             var manager = EntityManager;
             if (host == Entity.Null || host.Index < 0 || !manager.Exists(host)
                 || !manager.HasComponent<PrefabRef>(host) || manager.HasComponent<Deleted>(host))
             {
-                return;
+                return 0;
             }
 
+            var count = 0;
             // Create real entities before writing references into the host's live buffer.
             foreach (var child in children)
             {
                 WELayoutUtility.DoCreateLayoutItem(child, host, host, manager);
+                count++;
             }
+
+            return count;
         }
 
 
@@ -277,7 +281,7 @@ namespace BelzontWE
         }
         private static int itemsPerFrame2n = 6;
 
-        private static int ItemsPerFrame =>  1 << itemsPerFrame2n;
+        private static int ItemsPerFrame => 1 << itemsPerFrame2n;
 
         protected override void OnUpdate()
         {
@@ -291,8 +295,8 @@ namespace BelzontWE
                 var maxItems = ItemsPerFrame;
                 while (m_executionQueue.TryDequeue(out var nextAction))
                 {
-                    nextAction?.Invoke(cmdBuffer);
-                    if(++counter >= maxItems) break;
+                    counter += nextAction?.Invoke(cmdBuffer) ?? 0;
+                    if (counter >= maxItems) break;
                 }
             }
 
