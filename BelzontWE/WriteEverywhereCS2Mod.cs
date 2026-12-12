@@ -34,32 +34,40 @@ namespace BelzontWE
         {
             // ┌──────────────────────────────────────────────────────────────────────────┐
             // │              SYSTEM DEPENDENCY GRAPH — Write Everywhere                  │
-            // │  Update this comment when adding, moving, or removing systems.           │
+            // │  Update when adding, moving, or removing systems (here or self-reg).     │
+            // ├──────────────────────────────────────────────────────────────────────────┤
+            // │  Explicit: UpdateAt / UpdateAfter in DoOnCreateWorld (calls below).     │
+            // │  Self-reg: IBelzontBasicSystem / IBelzontToolSystem register in OnCreate │
+            // │    (BelzontBasicSystem); eager-created via BasicIMod.RegisterBelzont     │
+            // │    Systems — not assigned in DoOnCreateWorld.                             │
             // ├──────────────────────────────────────────────────────────────────────────┤
             // │                                                                          │
-            // │  Phase: UITooltip                                                        │
-            // │    WEWorldPickerTooltip → reads WEWorldPickerTool hover state            │
+            // │  Phase: UITooltip (explicit)                                             │
+            // │    WEWorldPickerTooltip → WEWorldPickerTool hover state                  │
             // │                                                                          │
-            // │  Phase: ModificationEnd                                                  │
-            // │    WEWorldPickerController → reads WEWorldPickerTool selection           │
+            // │  Phase: ModificationEnd (explicit)                                       │
+            // │    WEWorldPickerController → WEWorldPickerTool selection                 │
+            // │    FontServer              → font data                                   │
+            // │    WECustomMeshLibrary     → custom meshes                               │
             // │                                                                          │
-            // │  Phase: UIUpdate                                                         │
-            // │    WEUISystem          → toggles WEWorldPickerTool via keyboard          │
-            // │    WEMainUISystem      → registers UI panel (no WE deps)                 │
-            // │    WELayoutController  → reads WETemplateManager, WEWorldPickerController│
-            // │    WETemplateQuerySystem → reads WETemplateManager (on-demand queries)   │
+            // │  Phase: UIUpdate (explicit)                                              │
+            // │    WEUISystem            → toggles WEWorldPickerTool via keyboard        │
+            // │    WEMainUISystem        → UI panel (no WE deps)                         │
+            // │    WELayoutController    → WETemplateManager, WEWorldPickerController    │
+            // │    WETemplateQuerySystem → WETemplateManager (on-demand UI queries)      │
             // │                                                                          │
-            // │  Phase: Rendering (ordered)                                              │
-            // │    FontServer          → produces font data (no WE deps)                 │
-            // │    WEAtlasesLibrary    → produces texture atlases (no WE deps)           │
-            // │    WECustomMeshLibrary → produces custom meshes (no WE deps)             │
-            // │    WETemplateManager   → produces templates; reads WETemplateQuerySystem │
-            // │      ↓ [UpdateAfter]                                                     │
-            // │    WETemplateUpdateSystem → reads WETemplateManager; writes WETextData   │
-            // │      ↓ [UpdateAfter]                                                     │
-            // │    WEPrefabLayoutSystem  → reads WETemplateManager; loads prefab layouts │
+            // │  Phase: MainLoop (explicit)                                              │
+            // │    WEAtlasesLibrary → texture atlases                                    │
             // │                                                                          │
-            // │  Phase: PreCulling (ordered)                                             │
+            // │  Phase: Modification4 (explicit)                                         │
+            // │    WETemplateManager → templates; UI/query consumers                     │
+            // │                                                                          │
+            // │  Phase: Modification4B (explicit)                                        │
+            // │    WETemplateUpdateSystem → WETemplateManager; writes WETextData         │
+            // │    WEBuildingAddressObserverSystem → [UpdateAfter RoadConnectionSystem]   │
+            // │      RoadConnectionUpdated + Aggregate→ConnectedBuilding → G address     │
+            // │                                                                          │
+            // │  Phase: PreCulling (explicit, ordered)                                   │
             // │    WEDayNightEffectObserverSystem → after LightingSystem writes night     │
             // │      light intensity; samples PlanetarySystem.NightLight (interval 128) │
             // │      ↓ [UpdateAfter LightingSystem]                                    │
@@ -69,7 +77,7 @@ namespace BelzontWE
             // │    WEPreCullingSystem → reads WEWorldPickerTool, WEWorldPickerController │
             // │                         produces m_availToDraw for WERendererSystem      │
             // │                                                                          │
-            // │  Phase: GameSimulation (ordered)                                         │
+            // │  Phase: GameSimulation (explicit, ordered)                               │
             // │    WECalendarObserverSystem → after TimeSystem; minute/date edge (64)   │
             // │    WESimulationFrameObserverSystem → band 32; pause early-out           │
             // │    WECompanyTradeCostObserverSystem → band 1024; pause early-out        │
@@ -77,41 +85,39 @@ namespace BelzontWE
             // │    WEVehicleAssignedLineObserverSystem → WEPreviousCurrentRoute (1)    │
             // │    WEVehicleConsistObserverSystem → WEPreviousLayoutHash / Ctrl Del    │
             // │                                                                          │
-            // │  Phase: Modification1 (ordered)                                          │
-            // │    WECityLiveStatsObserverSystem → after CitySystem; pop/money/XP (64)  │
+            // │  Phase: Modification1 (explicit + self-reg)                              │
+            // │    WECityLiveStatsObserverSystem → [UpdateAfter CitySystem] pop/money/XP │
+            // │    WECleanupSystem (self) → orphan GameProp / WESubObject cleanup        │
             // │                                                                          │
-            // │  Phase: Modification2B (ordered)                                         │
-            // │    WERoadAggregationObserverSystem → after AggregateSystem (1)          │
+            // │  Phase: Modification2B (explicit + self-reg)                             │
+            // │    WERoadAggregationObserverSystem → [UpdateAfter AggregateSystem] (1) │
+            // │    WENodeExtraDataUpdater2B (self) → WENetNodeInformation on agg nodes   │
+            // │    WEGamePropSpawnSystem (self) → WETemplateManager; game props          │
             // │                                                                          │
-            // │  Phase: Modification3 (ordered)                                          │
-            // │    WEAttachedParentNetObserverSystem → after CompositionSelectSystem   │
+            // │  Phase: Modification3 (explicit)                                         │
+            // │    WEAttachedParentNetObserverSystem → [UpdateAfter CompositionSelect]   │
             // │                                                                          │
-            // │  Phase: Modification4 (ordered)                                          │
-            // │    WERouteNumberObserverSystem → after Routes.InitializeSystem (Created)│
-            // │    WEAttachedParentNetObserverSystem → after GeometrySystem (curve)    │
+            // │  Phase: Modification4 (explicit; AttachedParentNet also at Mod3)         │
+            // │    WERouteNumberObserverSystem → [UpdateAfter Routes.InitializeSystem] │
+            // │    WEAttachedParentNetObserverSystem → [UpdateAfter GeometrySystem]      │
             // │                                                                          │
-            // │  Phase: Modification4B (ordered)                                         │
-            // │    WEBuildingAddressObserverSystem → after RoadConnectionSystem (1)     │
-            // │      RoadConnectionUpdated + Aggregate→ConnectedBuilding → G address  │
+            // │  Phase: Modification5 (explicit + self-reg)                              │
+            // │    WERouteTopologyObserverSystem → [UpdateAfter WaypointConnectionSystem]│
+            // │    WENodeExtraDataUpdater (self) → RoadNodeExtraData rebuild / enqueue   │
             // │                                                                          │
-            // │  Phase: Modification5 (ordered)                                          │
-            // │    WERouteTopologyObserverSystem → after WaypointConnectionSystem       │
-            // │                                                                          │
-            // │  Phase: Cleanup (ordered)                                                │
+            // │  Phase: Cleanup (explicit)                                               │
             // │    WETemplateDisposalSystem → CleanupEntity remnants + Deleted orphans  │
             // │      (runs on city unload / main menu; no Deserialize required)         │
             // │                                                                          │
-            // │  Self-registered (Modification2B via BelzontBasicSystem):                │
-            // │    WENodeExtraDataUpdater2B → erase WENetNodeInformation on agg nodes   │
-            // │    WEGamePropSpawnSystem  → reads WETemplateManager; spawns game props   │
+            // │  Phase: ToolUpdate (self-reg via IBelzontToolSystem)                     │
+            // │    WEWorldPickerTool → hover/selection for tooltip + controller          │
             // │                                                                          │
-            // │  Self-registered (ModificationEnd via BelzontBasicSystem):               │
-            // │    WENodeExtraDataUpdater → rebuild + EnqueueExact RoadNodeExtraData    │
-            // │                                                                          │
-            // │  Self-registered (EndFrame via BelzontBasicSystem):                      │
-            // │    WERendererSystem       → reads WEPreCullingSystem, WEWorldPicker*     │
-            // │    WEPostRendererSystem   → reads WETemplateManager; resolves text/image │
-            // │    WEEmissiveLightSystem  → reads WEPreCullingSystem; emissive lighting  │
+            // │  EndFrame = UpdateAfter MainLoop (self-reg via BelzontBasicSystem)       │
+            // │    WEUpdateGroupSystem   → RefreshGroup drain / formulae unfreeze        │
+            // │    WEVTRequestSystem     → batch VT RequestRegion (WEAtlasesLibrary)     │
+            // │    WERendererSystem      → WEPreCullingSystem, WEWorldPicker*            │
+            // │    WEPostRendererSystem  → WETemplateManager; text/image resolve         │
+            // │    WEEmissiveLightSystem → WEPreCullingSystem; emissive lighting          │
             // │                                                                          │
             // └──────────────────────────────────────────────────────────────────────────┘
             updateSystem.UpdateAfter<WEWorldPickerTooltip>(SystemUpdatePhase.UITooltip);
