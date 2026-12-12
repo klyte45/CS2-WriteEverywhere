@@ -59,7 +59,8 @@ namespace BelzontWE
             if (GameManager.instance.isGameLoading) return;
             if (!m_pendingQueueEntities.IsEmpty)
             {
-                var cmdBuff = Barrier.CreateCommandBuffer();
+                // Play back in-frame (see WEPreCullingSystem) — EndFrameBarrier would apply after Cleanup DestroyEntity.
+                var cmdBuff = new EntityCommandBuffer(Allocator.TempJob);
                 var layoutsAvailable = new NativeArray<FixedString128Bytes>(m_templateManager.GetTemplateAvailableKeys(), Allocator.TempJob);
                 new WETextImageDataUpdateJob
                 {
@@ -79,6 +80,8 @@ namespace BelzontWE
                     m_SubObjectLkp = GetBufferLookup<WESubObject>(true),
                 }.Schedule(m_pendingQueueEntities, Dependency).Complete();
 
+                cmdBuff.Playback(EntityManager);
+                cmdBuff.Dispose();
                 layoutsAvailable.Dispose();
             }
         }

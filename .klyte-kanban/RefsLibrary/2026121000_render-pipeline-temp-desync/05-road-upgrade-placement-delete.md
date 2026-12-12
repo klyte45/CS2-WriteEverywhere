@@ -40,6 +40,10 @@ Road upgrade still triggers observer refreshes (`WERoadAggregationObserverSystem
 
 **Follow-up (Dec 10 r201, `SetBufferRaw`):** ECB playback NRE when `SetBuffer<T>` runs on an entity without that buffer (e.g. `WETemplateDirtyInstancing` refresh with no `WETemplateUpdater` yet). Fixes: dirty-instancing EndFrame path only `SetBuffer` when `HasBuffer`; `UpdateLayouts` uses `AddBuffer` when missing; PostRenderer `WESubObject` clear guarded.
 
+**Cross-phase race (community diagnostic, Dec 2026):** `WEPostRendererSystem` recorded `SetComponent<WETextDataMesh>` + `SetComponentEnabled<WEWaitingRendering>` into `EndFrameBarrier`, completed the job in `OnUpdate`, but playback waited until the **next** MainLoop `EndFrameBarrier`. Same frame **Cleanup** `WETemplateDisposalSystem` can `DestroyEntity` children still named in `WETemplateUpdater` / `WESubTextRef` / `WESubObject` while the text row still had `WEWaitingRendering` (e.g. camera move after unpause). Record-time `Exists` / `Deleted` / `HasComponent` guards do not cover destroys after the job finishes.
+
+**Fix shipped:** Post-renderer and renderer re-queue paths use a **local** `EntityCommandBuffer`, `Complete()` the producer job, then `Playback(EntityManager)` in the same update (same pattern as `WEPreCullingSystem`). No longer defer those mesh/waiting writes to the shared EndFrameBarrier. Prior Dec same-job placeholder fixes and enable guards remain necessary but were insufficient for this window.
+
 ## Follow-ups (not in this change)
 
 - Observer to retarget or delete WE layouts when net `TargetEntity` is destroyed/recreated.

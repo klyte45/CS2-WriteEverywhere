@@ -4,6 +4,7 @@ using BelzontWE.Font.Utility;
 using BelzontWE.Sprites;
 using BelzontWE.Utils;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -63,7 +64,7 @@ namespace BelzontWE
             if (m_wePreCullSys.m_availToDraw.Length > 0)
             {
                 var count = m_wePreCullSys.m_availToDraw.Length;
-                EntityCommandBuffer cmd = Barrier.CreateCommandBuffer();
+                var cmd = new EntityCommandBuffer(Allocator.Temp);
                 for (int j = 0; j < count; j++)
                 {
                     var item = m_wePreCullSys.m_availToDraw[j];
@@ -192,6 +193,8 @@ namespace BelzontWE
 
                 }
 
+                cmd.Playback(EntityManager);
+                cmd.Dispose();
                 dumpNextFrame = false;
             }
         }
