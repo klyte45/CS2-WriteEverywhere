@@ -1,4 +1,5 @@
 using Belzont.Interfaces;
+using BelzontWE.Utils;
 using Game.Common;
 using Game.Objects;
 using Game.Prefabs;
@@ -8,6 +9,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
+using UnityEngine;
 
 
 namespace BelzontWE
@@ -53,6 +55,7 @@ namespace BelzontWE
         protected override void OnUpdate()
         {
             var ensuredNativeOwnerBuffers = new NativeParallelHashSet<Entity>(math.max(16, m_pendingGamePropEntities.CalculateEntityCount()), Allocator.TempJob);
+            var layoutLookups = WELayoutMatrixLookups.FromSystem(this);
             new WEGamePropSpawnJob
             {
                 m_EntityType = GetEntityTypeHandle(),
@@ -61,16 +64,18 @@ namespace BelzontWE
                 m_dataMainHdl = GetComponentTypeHandle<WETextDataMain>(true),
                 m_dataMeshHdl = GetComponentTypeHandle<WETextDataMesh>(false),
                 m_WeMainLkp = GetComponentLookup<WETextDataMain>(true),
-                m_SubObjectLkp = GetBufferLookup<WESubObject>(true),
+                m_SubObjectLkp = GetBufferLookup<WESubObject>(false),
                 m_GameSubObjectLkp = GetBufferLookup<Game.Objects.SubObject>(false),
                 m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
                 m_PrefabObjectDataLkp = GetComponentLookup<ObjectData>(true),
                 m_OwnerLkp = GetComponentLookup<Owner>(true),
                 m_UpdatedLkp = GetComponentLookup<Updated>(true),
+                m_DeletedLkp = GetComponentLookup<Deleted>(true),
                 m_WeTransformLkp = GetComponentLookup<WETextDataTransform>(true),
                 m_GameTransformLkp = GetComponentLookup<Game.Objects.Transform>(true),
                 m_InterpolatedTransformLkp = GetComponentLookup<InterpolatedTransform>(true),
                 m_inheritedVarsCacheLkp = GetComponentLookup<WEInheritedVarsCache>(true),
+                m_layoutLookups = layoutLookups,
                 m_EnsuredNativeOwnerBuffers = ensuredNativeOwnerBuffers.AsParallelWriter(),
             }.Schedule(m_pendingGamePropEntities, Dependency).Complete();
             ensuredNativeOwnerBuffers.Dispose();
@@ -90,10 +95,12 @@ namespace BelzontWE
             [ReadOnly] public ComponentLookup<ObjectData> m_PrefabObjectDataLkp;
             [ReadOnly] public ComponentLookup<Owner> m_OwnerLkp;
             [ReadOnly] public ComponentLookup<Updated> m_UpdatedLkp;
+            [ReadOnly] public ComponentLookup<Deleted> m_DeletedLkp;
             [ReadOnly] public ComponentLookup<WETextDataTransform> m_WeTransformLkp;
             [ReadOnly] public ComponentLookup<Game.Objects.Transform> m_GameTransformLkp;
             [ReadOnly] public ComponentLookup<InterpolatedTransform> m_InterpolatedTransformLkp;
             [ReadOnly] public ComponentLookup<WEInheritedVarsCache> m_inheritedVarsCacheLkp;
+            public WELayoutMatrixLookups m_layoutLookups;
             public NativeParallelHashSet<Entity>.ParallelWriter m_EnsuredNativeOwnerBuffers;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
@@ -140,6 +147,68 @@ namespace BelzontWE
                 newBuf.Clear();
             }
 
+            private void SanitizeSubObjectBuffer(Entity entity, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd, ref DynamicBuffer<WESubObject> existingBuf)
+            {
+                if (!existingBuf.IsCreated || existingBuf.Length == 0)
+                    return;
+
+                int validCount = 0;
+                for (int j = 0; j < existingBuf.Length; j++)
+                {
+                    var sub = existingBuf[j].m_SubObject;
+                    if (IsAliveSubObject(sub))
+                        validCount++;
+                    else if (sub != Entity.Null && m_entityLookup.Exists(sub) && !m_DeletedLkp.HasComponent(sub))
+                        cmd.AddComponent<Deleted>(unfilteredChunkIndex, sub);
+                }
+
+                if (validCount == existingBuf.Length)
+                    return;
+
+                var newBuf = cmd.SetBuffer<WESubObject>(unfilteredChunkIndex, entity);
+                for (int j = 0; j < existingBuf.Length; j++)
+                {
+                    var sub = existingBuf[j].m_SubObject;
+                    if (sub != Entity.Null && m_entityLookup.Exists(sub) && !m_DeletedLkp.HasComponent(sub))
+                        newBuf.Add(existingBuf[j]);
+                }
+
+                existingBuf = newBuf;
+            }
+
+            private Matrix4x4 GetHostLocalLayoutMatrix(Entity entity, in WETextDataMain main, in WETextDataMesh weMeshData, in WETextDataTransform weTransform)
+            {
+                if (WELayoutHostLocalMatrix.TryComputeHostLocalMatrix(in m_layoutLookups, main.TargetEntity, entity, out var hostLocal))
+                    return hostLocal;
+
+                var effectiveOffset = WELayoutEffectiveOffset.Get(
+                    entity,
+                    in weMeshData,
+                    in weTransform,
+                    m_layoutLookups.SubObject,
+                    m_layoutLookups.PrefabRef,
+                    m_layoutLookups.ObjGeom,
+                    m_layoutLookups.EntityLookup);
+                return Matrix4x4.TRS(effectiveOffset, weTransform.offsetRotation, Vector3.one);
+            }
+
+            private void LayoutLocalToWorld(Entity geometryEntity, Matrix4x4 hostLocalLayout, float3 extraLocal, out float3 worldPos, out quaternion worldRot)
+            {
+                var instanceHostLocal = WEGeometryTransformUtils.MultiplyAffine(
+                    hostLocalLayout,
+                    Matrix4x4.TRS(extraLocal, Quaternion.identity, Vector3.one));
+                var worldMatrix = WEGeometryTransformUtils.ResolveDrawMatrix(
+                    geometryEntity,
+                    instanceHostLocal,
+                    m_GameTransformLkp,
+                    m_InterpolatedTransformLkp,
+                    m_entityLookup);
+                WEGeometryTransformUtils.DecomposePositionRotation(worldMatrix, out worldPos, out worldRot);
+            }
+
+            private bool IsAliveSubObject(Entity sub)
+                => sub != Entity.Null && m_entityLookup.Exists(sub) && !m_DeletedLkp.HasComponent(sub);
+
             private void SpawnOrUpdateGameProp(Entity entity, ref WETextDataMesh weMeshData, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd, WEInheritedVarsCache inheritedVars)
             {
                 var gameIndex = Instance.m_templateManager.WEGamePropIndex;
@@ -154,13 +223,12 @@ namespace BelzontWE
                 var nativeOwnerEntity = main.TargetEntity;
                 var canUseNativeOwner = nativeOwnerEntity != Entity.Null && m_entityLookup.Exists(nativeOwnerEntity);
                 var hasNativeOwnerBuffer = canUseNativeOwner && m_GameSubObjectLkp.HasBuffer(nativeOwnerEntity);
-                var geomTransform = default(Game.Objects.Transform);
-                m_GameTransformLkp.TryGetComponent(main.TargetEntity, out geomTransform);
                 var hasGeom = main.TargetEntity != Entity.Null && m_entityLookup.Exists(main.TargetEntity);
                 m_WeTransformLkp.TryGetComponent(entity, out var weTransform);
 
-                // Read existing sub-objects
+                // Read existing sub-objects (prune stale entries before reposition)
                 m_SubObjectLkp.TryGetBuffer(entity, out var existingBuf);
+                SanitizeSubObjectBuffer(entity, unfilteredChunkIndex, cmd, ref existingBuf);
                 int existingCount = existingBuf.IsCreated ? existingBuf.Length : 0;
 
                 // Block GameProp on Moveable Objects (InterpolatedTransform geometry)
@@ -196,7 +264,7 @@ namespace BelzontWE
                 for (int j = 0; allSamePrefab && j < existingCount; j++)
                 {
                     var sub = existingBuf[j].m_SubObject;
-                    if (!m_entityLookup.Exists(sub)
+                    if (!IsAliveSubObject(sub)
                         || !m_PrefabRefLkp.TryGetComponent(sub, out var subPrefabRef)
                         || subPrefabRef.m_Prefab != prefabEntity
                         || (hasNativeOwnerBuffer && (!m_OwnerLkp.TryGetComponent(sub, out var subOwner) || subOwner.m_Owner != nativeOwnerEntity)))
@@ -224,25 +292,21 @@ namespace BelzontWE
                 var pivotOffset = effectivePivot * math.abs(totalArea);
                 var alignmentByAxisOrder = weTransform.AlignmentByAxisOrder;
 
-                var geomMtx = hasGeom
-                    ? float4x4.TRS(geomTransform.m_Position, geomTransform.m_Rotation, new float3(1f))
-                    : float4x4.identity;
-                var baseRot = hasGeom
-                    ? math.mul(geomTransform.m_Rotation, weTransform.offsetRotation)
-                    : weTransform.offsetRotation;
+                var hostLocalLayout = GetHostLocalLayoutMatrix(entity, main, weMeshData, weTransform);
+                var geometryEntity = main.TargetEntity;
 
                 if (!allSamePrefab)
                 {
                     // Prefab changed — clear all, then spawn fresh
                     ClearGamePropSubObjects(entity, unfilteredChunkIndex, cmd, out _);
-                    SpawnAllInstances(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, weTransform, geomMtx, baseRot, unfilteredChunkIndex, cmd, inheritedVars);
+                    SpawnAllInstances(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, geometryEntity, hostLocalLayout, hasGeom, unfilteredChunkIndex, cmd, inheritedVars);
                     return;
                 }
 
                 if (existingCount == (int)targetSize)
                 {
                     // Count matches, prefab matches — reposition only
-                    RepositionInstances(existingBuf, existingCount, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, weTransform, geomMtx, baseRot, (int)targetSize, hasGeom, unfilteredChunkIndex, cmd);
+                    RepositionInstances(existingBuf, existingCount, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, geometryEntity, hostLocalLayout, hasGeom, unfilteredChunkIndex, cmd);
                     return;
                 }
 
@@ -252,26 +316,27 @@ namespace BelzontWE
                     for (int j = (int)targetSize; j < existingCount; j++)
                     {
                         var sub = existingBuf[j].m_SubObject;
-                        if (sub != Entity.Null) cmd.AddComponent<Deleted>(unfilteredChunkIndex, sub);
+                        if (IsAliveSubObject(sub)) cmd.AddComponent<Deleted>(unfilteredChunkIndex, sub);
                     }
                     var newBuf = cmd.SetBuffer<WESubObject>(unfilteredChunkIndex, entity);
                     for (int j = 0; j < (int)targetSize; j++) newBuf.Add(existingBuf[j]);
-                    RepositionInstances(existingBuf, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, weTransform, geomMtx, baseRot, (int)targetSize, hasGeom, unfilteredChunkIndex, cmd);
+                    RepositionInstances(newBuf, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, geometryEntity, hostLocalLayout, hasGeom, unfilteredChunkIndex, cmd);
                     return;
                 }
 
                 // existingCount < targetSize — spawn delta at correct grid positions, reposition existing
-                RepositionInstances(existingBuf, existingCount, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, weTransform, geomMtx, baseRot, (int)targetSize, hasGeom, unfilteredChunkIndex, cmd);
-                SpawnAllInstances(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, weTransform, geomMtx, baseRot, unfilteredChunkIndex, cmd, inheritedVars, existingCount);
+                RepositionInstances(existingBuf, existingCount, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, geometryEntity, hostLocalLayout, hasGeom, unfilteredChunkIndex, cmd);
+                SpawnAllInstances(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, (int)targetSize, instancingCount, weTransform.InstanceCountByAxisOrder, spacingOffsets, pivotOffset, alignmentByAxisOrder, geometryEntity, hostLocalLayout, hasGeom, unfilteredChunkIndex, cmd, inheritedVars, existingCount);
             }
 
             private void SpawnAllInstances(Entity entity, Entity nativeOwnerEntity, bool hasNativeOwnerBuffer, Entity prefabEntity, ObjectData prefabObjectData, int targetSize,
                 uint3 instancingCount, int3 originalCount,
                 float3[] spacingOffsets, float3 pivotOffset,
                 (WEPlacementAlignment m, WEPlacementAlignment n, WEPlacementAlignment o) alignmentByAxisOrder,
-                WETextDataTransform weTransform, float4x4 geomMtx, quaternion baseRot,
+                Entity geometryEntity, Matrix4x4 hostLocalLayout, bool hasGeom,
                 int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd, WEInheritedVarsCache inheritedVarsCache, int startIndex = 0)
             {
+                if (!hasGeom) return;
                 if (spacingOffsets != null)
                 {
                     int spawned = 0;
@@ -288,25 +353,26 @@ namespace BelzontWE
                                 if (spawned < startIndex) continue;
                                 var spacingM = spacingOffsets[0];
                                 WETemplateManager.GetSpacingAndOffset(instancingCount.x, originalCount.x, alignmentByAxisOrder.m, ref spacingM, out var offsetM);
-                                var localPos = weTransform.offsetPosition + pivotOffset + offsetM + offsetN + offsetO + (m2 * spacingM) + (n * spacingN) + (o * spacingO);
-                                SpawnPropInstance(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, math.transform(geomMtx, localPos), baseRot, unfilteredChunkIndex, cmd, inheritedVarsCache);
+                                var extraLocal = pivotOffset + offsetM + offsetN + offsetO + (m2 * spacingM) + (n * spacingN) + (o * spacingO);
+                                LayoutLocalToWorld(geometryEntity, hostLocalLayout, extraLocal, out var worldPos, out var worldRot);
+                                SpawnPropInstance(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, worldPos, worldRot, unfilteredChunkIndex, cmd, inheritedVarsCache);
                             }
                         }
                     }
                 }
                 else
                 {
-                    var pos = math.transform(geomMtx, weTransform.offsetPosition);
+                    LayoutLocalToWorld(geometryEntity, hostLocalLayout, float3.zero, out var pos, out var rot);
                     for (int idx = startIndex; idx < targetSize; idx++)
-                        SpawnPropInstance(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, pos, baseRot, unfilteredChunkIndex, cmd, inheritedVarsCache);
+                        SpawnPropInstance(entity, nativeOwnerEntity, hasNativeOwnerBuffer, prefabEntity, prefabObjectData, pos, rot, unfilteredChunkIndex, cmd, inheritedVarsCache);
                 }
             }
 
             private void RepositionInstances(DynamicBuffer<WESubObject> existingBuf, int count, uint3 instancingCount,
                 int3 originalInstancingCount, float3[] spacingOffsets, float3 pivotOffset,
                 (WEPlacementAlignment m, WEPlacementAlignment n, WEPlacementAlignment o) alignmentByAxisOrder,
-                WETextDataTransform weTransform, float4x4 geomMtx, quaternion baseRot,
-                int totalTarget, bool hasGeom, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd)
+                Entity geometryEntity, Matrix4x4 hostLocalLayout, bool hasGeom,
+                int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd)
             {
                 if (count == 0 || !hasGeom) return;
                 if (spacingOffsets != null)
@@ -322,19 +388,26 @@ namespace BelzontWE
                             WETemplateManager.GetSpacingAndOffset(instancingCount.y, originalInstancingCount.y, alignmentByAxisOrder.n, ref spacingN, out var offsetN);
                             for (int m2 = 0; m2 < instancingCount.x && idx < count; m2++, idx++)
                             {
+                                var sub = existingBuf[idx].m_SubObject;
+                                if (!IsAliveSubObject(sub)) continue;
                                 var spacingM = spacingOffsets[0];
                                 WETemplateManager.GetSpacingAndOffset(instancingCount.x, originalInstancingCount.x, alignmentByAxisOrder.m, ref spacingM, out var offsetM);
-                                var localPos = weTransform.offsetPosition + pivotOffset + offsetM + offsetN + offsetO + (m2 * spacingM) + (n * spacingN) + (o * spacingO);
-                                SetInstanceTransform(existingBuf[idx].m_SubObject, math.transform(geomMtx, localPos), baseRot, unfilteredChunkIndex, cmd);
+                                var extraLocal = pivotOffset + offsetM + offsetN + offsetO + (m2 * spacingM) + (n * spacingN) + (o * spacingO);
+                                LayoutLocalToWorld(geometryEntity, hostLocalLayout, extraLocal, out var worldPos, out var worldRot);
+                                SetInstanceTransform(sub, worldPos, worldRot, unfilteredChunkIndex, cmd);
                             }
                         }
                     }
                 }
                 else
                 {
-                    var worldPos = math.transform(geomMtx, weTransform.offsetPosition);
+                    LayoutLocalToWorld(geometryEntity, hostLocalLayout, float3.zero, out var worldPos, out var worldRot);
                     for (int j = 0; j < count; j++)
-                        SetInstanceTransform(existingBuf[j].m_SubObject, worldPos, baseRot, unfilteredChunkIndex, cmd);
+                    {
+                        var sub = existingBuf[j].m_SubObject;
+                        if (!IsAliveSubObject(sub)) continue;
+                        SetInstanceTransform(sub, worldPos, worldRot, unfilteredChunkIndex, cmd);
+                    }
                 }
             }
 

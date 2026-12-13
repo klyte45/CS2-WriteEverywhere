@@ -58,6 +58,59 @@ namespace BelzontWE.Utils
         }
 
         /// <summary>
+        /// Ephemeral world matrix for spawn/jobs: <c>hostWorld * hostLocalTree</c> using ECS lookups.
+        /// </summary>
+        public static Matrix4x4 ResolveDrawMatrix(
+            Entity geometryEntity,
+            Matrix4x4 hostLocalMatrix,
+            ComponentLookup<Game.Objects.Transform> gameTransform,
+            ComponentLookup<InterpolatedTransform> interpolated,
+            EntityStorageInfoLookup entityLookup)
+        {
+            if (!TryGetHostWorldMatrix(geometryEntity, gameTransform, interpolated, entityLookup, out var worldMatrix))
+            {
+                return hostLocalMatrix;
+            }
+
+            return MultiplyAffine(worldMatrix, hostLocalMatrix);
+        }
+
+        public static bool TryGetHostWorldMatrix(
+            Entity geometryEntity,
+            ComponentLookup<Game.Objects.Transform> gameTransform,
+            ComponentLookup<InterpolatedTransform> interpolated,
+            EntityStorageInfoLookup entityLookup,
+            out Matrix4x4 worldMatrix)
+        {
+            if (geometryEntity != Entity.Null
+                && entityLookup.Exists(geometryEntity)
+                && interpolated.HasComponent(geometryEntity))
+            {
+                var it = interpolated[geometryEntity];
+                worldMatrix = Matrix4x4.TRS(it.m_Position, it.m_Rotation, Vector3.one);
+                return true;
+            }
+
+            if (geometryEntity != Entity.Null
+                && entityLookup.Exists(geometryEntity)
+                && gameTransform.TryGetComponent(geometryEntity, out var transform))
+            {
+                worldMatrix = Matrix4x4.TRS(transform.m_Position, transform.m_Rotation, Vector3.one);
+                return true;
+            }
+
+            worldMatrix = Matrix4x4.identity;
+            return false;
+        }
+
+        public static void DecomposePositionRotation(Matrix4x4 worldMatrix, out float3 worldPosition, out quaternion worldRotation)
+        {
+            var col = worldMatrix.GetColumn(3);
+            worldPosition = new float3(col.x, col.y, col.z);
+            worldRotation = worldMatrix.rotation;
+        }
+
+        /// <summary>
         /// Affine 4x4 product. When either matrix translation has a component at/above
         /// <see cref="LargeWorldTranslationThreshold"/>, multiplies in <see cref="double4x4"/>
         /// then casts back so <c>R*small + largeT</c> keeps host-relative offsets.

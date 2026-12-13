@@ -1,7 +1,9 @@
-# v2.1.0r15 (13-DEC-26)
+# v2.1.1r0 (13-DEC-26)
 
 - Font list UI no longer updated from the deserialize worker thread during city load (cohtml / `OnFontsLoadedChanged`).
 - Fixed cut and paste process
+- World **GameProp** placement now follows the same parent-chain transforms as the layout editor preview (nested props under WhiteCube and other parents). Existing layouts may show a one-time position shift until opened and saved again.
+- Cut/copy/reparent and transform edits on parents now refresh spawned GameProps; stale prop sub-objects are pruned before respawn to reduce object-override log noise.
 
 ## FROM  v2.1.0r14 (12-DEC-26)
 

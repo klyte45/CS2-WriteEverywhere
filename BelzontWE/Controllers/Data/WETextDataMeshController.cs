@@ -160,7 +160,14 @@ namespace BelzontWE
                     LogUtils.DoWarnLog($"[WE] GameProp type is not supported on Moveable Objects. Ignoring change.");
                     return;
                 }
-                PickerController.EnqueueModification<int, WETextDataMesh>(x, (x, currentItem) => { currentItem.TextType = (WESimulationTextType)x; PickerController.ReloadTreeDelayed(); return currentItem; });
+                PickerController.EnqueueModification<int, WETextDataMesh>(x, (x, currentItem) =>
+                {
+                    currentItem.TextType = (WESimulationTextType)x;
+                    PickerController.ReloadTreeDelayed();
+                    if (currentItem.TextType == WESimulationTextType.GameProp)
+                        PickerController.MarkItemDirtyForRendering(PickerController.CurrentSubEntity.Value);
+                    return currentItem;
+                }, markForRendering: false);
             };
             ImageAtlasName.OnScreenValueChanged += (x) => PickerController.EnqueueModification<string, WETextDataMesh>(x, (x, currentItem) => { currentItem.Atlas = x ?? ""; return currentItem; });
             RescaleHeightOnTextOverflow.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataMesh>(x, (x, currentItem) => { currentItem.RescaleHeightOnTextOverflow = x; return currentItem; });

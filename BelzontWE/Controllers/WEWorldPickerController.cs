@@ -191,6 +191,7 @@ namespace BelzontWE
             if (!weData.SetNewParent(newParent, EntityManager))
                 return false;
             EntityManager.SetComponentData(sourceLayoutEntity, weData);
+            WELayoutUtility.MarkGamePropRefreshInSubtree(sourceLayoutEntity, EntityManager);
             ReloadTree();
             CurrentSubEntity.ChangeValueWithEffects(sourceLayoutEntity);
             return true;
@@ -225,6 +226,7 @@ namespace BelzontWE
             }
             var newTarget = EntityManager.TryGetComponent<WETextDataMain>(newParent, out var mainParent) ? mainParent.TargetEntity : newParent;
             var newEntity = WELayoutUtility.DoCreateLayoutItem(XmlUtils.CloneViaXml(WETextDataXmlTree.FromEntity(sourceLayoutEntity, EntityManager)), newParent, newTarget, EntityManager);
+            WELayoutUtility.MarkGamePropRefreshInSubtree(newEntity, EntityManager);
             ReloadTree();
             CurrentSubEntity.ChangeValueWithEffects(newEntity);
             return true;
@@ -366,9 +368,8 @@ namespace BelzontWE
         /// </summary>
         internal void MarkTransformChanged(Entity subEntity)
         {
-            if (!EntityManager.TryGetComponent<WETextDataMesh>(subEntity, out var mesh)) return;
-            if (mesh.TextType != WESimulationTextType.GameProp) return;
-            MarkItemDirtyForRendering(subEntity);
+            if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
+            WELayoutUtility.MarkGamePropRefreshInSubtree(subEntity, EntityManager);
         }
 
         internal void EnqueueModification<T, W>(T newVal, Func<T, W, W> x, bool markForRendering = true) where W : unmanaged, IComponentData

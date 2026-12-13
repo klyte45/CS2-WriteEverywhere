@@ -131,6 +131,7 @@ namespace BelzontWE
                 m_objGeomLkp = GetComponentLookup<ObjectGeometryData>(true),
                 m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
                 m_tempLookup = GetComponentLookup<Temp>(true),
+                m_entityLookup = GetEntityStorageInfoLookup(),
             };
 
             cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
@@ -203,6 +204,7 @@ namespace BelzontWE
             public ComponentLookup<ObjectGeometryData> m_objGeomLkp;
             [ReadOnly] public ComponentLookup<Temp> m_tempLookup;
             [ReadOnly] public BufferLookup<WESubObject> m_weSubObjectsLkp;
+            public EntityStorageInfoLookup m_entityLookup;
             public ComponentLookup<WEInheritedVarsCache> m_weInheritedVarsCacheLkp;
             public NativeList<PreCullingData> m_CullingActions;
             public int frameCount;
@@ -862,32 +864,21 @@ namespace BelzontWE
             private float GetEmissiveMultiplier(ref WETextDataMaterial material) => 1 << (int)math.ceil(math.clamp(material.EmissiveIntensityEffective, 0, 10) * .5f);
 
             private readonly float3 GetEffectiveOffsetPosition(Entity currentEntity, WETextDataMesh meshData, WETextDataTransform transform)
-            {
-                return GetEffectiveOffsetPosition(currentEntity, meshData, transform.offsetPosition, transform.PivotAsFloat3, transform.scale);
-            }
+                => WELayoutEffectiveOffset.Get(currentEntity, in meshData, in transform, m_weSubObjectsLkp, m_PrefabRefLkp, m_objGeomLkp, m_entityLookup);
 
             private readonly float3 GetEffectiveOffsetPosition(Entity currentEntity, WETextDataMesh meshData, float3 offsetPosition, float3 pivot, float3 scale)
+                => WELayoutEffectiveOffset.Get(offsetPosition, pivot, scale, in meshData,
+                    TryGetGamePropPrefabCenter(currentEntity, meshData.TextType));
+
+            private float3? TryGetGamePropPrefabCenter(Entity currentEntity, WESimulationTextType textType)
             {
-                var effectiveOffsetPosition = offsetPosition;
-
-                if (meshData.TextType == WESimulationTextType.GameProp)
-                {
-                    if (m_weSubObjectsLkp.TryGetBuffer(currentEntity, out var subObjects)
-                        && subObjects.Length > 0
-                        && m_PrefabRefLkp.TryGetComponent(subObjects[0].m_SubObject, out var prefabRef)
-                        && m_objGeomLkp.TryGetComponent(prefabRef.m_Prefab, out var geom))
-                    {
-                        var center = (geom.m_Bounds.min + geom.m_Bounds.max) * 0.5f;
-                        effectiveOffsetPosition += center;
-                    }
-                }
-                else
-                {
-                    float3 meshSize = meshData.Bounds.max - meshData.Bounds.min;
-                    effectiveOffsetPosition += (pivot - new float3(.5f, .5f, .5f)) * meshSize * scale;
-                }
-
-                return effectiveOffsetPosition;
+                if (textType != WESimulationTextType.GameProp
+                    || !m_weSubObjectsLkp.TryGetBuffer(currentEntity, out var subObjects)
+                    || subObjects.Length == 0
+                    || !m_PrefabRefLkp.TryGetComponent(subObjects[0].m_SubObject, out var prefabRef)
+                    || !m_objGeomLkp.TryGetComponent(prefabRef.m_Prefab, out var geom))
+                    return null;
+                return (geom.m_Bounds.min + geom.m_Bounds.max) * 0.5f;
             }
 
             private int CalculateLod(Bounds3 meshBounds, ref WETextDataMesh meshData, ref WETextDataTransform transformData, Matrix4x4 matrix, out int minLod)

@@ -1,4 +1,5 @@
-﻿using BelzontWE.Utils;
+﻿using Belzont.Utils;
+using BelzontWE.Utils;
 using Colossal.Entities;
 using Game.Common;
 using Game.Objects;
@@ -198,6 +199,35 @@ namespace BelzontWE
                     em.AddComponent<Deleted>(child);
                 if (em.HasComponent<Transform>(child) && !em.HasComponent<Updated>(child))
                     em.AddComponent<Updated>(child);
+            }
+        }
+
+        /// <summary>
+        /// Schedules GameProp spawn refresh for every alive GameProp node in a layout subtree.
+        /// </summary>
+        public static void MarkGamePropRefreshInSubtree(Entity root, EntityManager em, int depth = 0)
+        {
+            if (depth > 256 || !IsEntityAlive(root, em))
+                return;
+
+            if (em.TryGetComponent(root, out WETextDataMesh mesh) && mesh.TextType == WESimulationTextType.GameProp)
+            {
+                if (em.TryGetComponent(root, out WETextDataMain main))
+                {
+                    main.nextUpdateFrame = 0;
+                    em.SetComponentData(root, main);
+                }
+
+                em.SafeSetComponentEnabled<WEWaitingGamePropRendering>(root);
+            }
+
+            if (!em.TryGetBuffer<WESubTextRef>(root, true, out var subRefs))
+                return;
+            for (int i = 0; i < subRefs.Length; i++)
+            {
+                var child = subRefs[i].m_weTextData;
+                if (child != Entity.Null && child != root)
+                    MarkGamePropRefreshInSubtree(child, em, depth + 1);
             }
         }
     }
