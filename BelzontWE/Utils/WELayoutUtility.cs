@@ -1,6 +1,7 @@
 ﻿using BelzontWE.Utils;
 using Colossal.Entities;
 using Game.Common;
+using Game.Objects;
 using Unity.Entities;
 
 namespace BelzontWE
@@ -167,6 +168,8 @@ namespace BelzontWE
                 }
             }
 
+            MarkGamePropSubObjectsDeleted(root, em);
+
             if (!em.HasComponent<Deleted>(root))
                 em.AddComponent<Deleted>(root);
             if (em.HasComponent<WETextComponentValid>(root))
@@ -177,6 +180,25 @@ namespace BelzontWE
                 em.SetComponentEnabled<WEWaitingGamePropRendering>(root, false);
             if (em.HasComponent<WETextDataDirtyFormulae>(root) && em.IsComponentEnabled<WETextDataDirtyFormulae>(root))
                 em.SetComponentEnabled<WETextDataDirtyFormulae>(root, false);
+        }
+
+        /// <summary>
+        /// Marks spawned GameProp object entities for vanilla teardown (object search / quadtree), without <c>DestroyEntity</c>.
+        /// </summary>
+        public static void MarkGamePropSubObjectsDeleted(Entity textNode, EntityManager em)
+        {
+            if (!em.TryGetBuffer<WESubObject>(textNode, true, out var objs))
+                return;
+            for (int j = 0; j < objs.Length; j++)
+            {
+                var child = objs[j].m_SubObject;
+                if (child == Entity.Null || !em.Exists(child))
+                    continue;
+                if (!em.HasComponent<Deleted>(child))
+                    em.AddComponent<Deleted>(child);
+                if (em.HasComponent<Transform>(child) && !em.HasComponent<Updated>(child))
+                    em.AddComponent<Updated>(child);
+            }
         }
     }
 }

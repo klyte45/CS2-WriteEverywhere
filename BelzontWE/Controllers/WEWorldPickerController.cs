@@ -170,38 +170,49 @@ namespace BelzontWE
 
         private bool ChangeParent(Entity sourceLayoutEntity, Entity newParent)
         {
-            if (!EntityManager.TryGetComponent<WETextDataMain>(sourceLayoutEntity, out var weData)) return false;
-            if (weData.ParentEntity == newParent) return false;
-            CloneAsChild(sourceLayoutEntity, newParent);
-            DoRemoveItem(sourceLayoutEntity);
-
-            //var parentCheck = newParent;
-            //while (EntityManager.TryGetComponent<WETextDataMain>(parentCheck, out var data))
-            //{
-            //    if (data.ParentEntity == sourceLayoutEntity) return false;
-            //    parentCheck = data.ParentEntity;
-            //}
-            //if (!EntityManager.TryGetComponent<WETextDataMain>(sourceLayoutEntity, out var weData)) return false;
-
-            //if (weData.ParentEntity == newParent) return true;
-            //if (weData.TargetEntity != newParent && (!EntityManager.TryGetComponent<WETextDataMain>(newParent, out var weDataParent) || weDataParent.TargetEntity != weData.TargetEntity)) return false;
-            //if (!EntityManager.TryGetBuffer<WESubTextRef>(weData.ParentEntity, false, out var buff)) return false;
-            //if (!EntityManager.HasBuffer<WESubTextRef>(newParent))
-            //{
-            //    EntityManager.AddBuffer<WESubTextRef>(newParent);
-            //}
-            //if (!RemoveSubItemRef(buff, sourceLayoutEntity, false)) return false;
-            //var newBuff = EntityManager.GetBuffer<WESubTextRef>(newParent, false);
-            //newBuff.Add(new WESubTextRef
-            //{
-            //    m_weTextData = sourceLayoutEntity
-            //});
-            //if (weData.SetNewParent(newParent, EntityManager))
-            //{
-            //    EntityManager.SetComponentData(sourceLayoutEntity, weData);
-            //}
+            if (!EntityManager.TryGetComponent<WETextDataMain>(sourceLayoutEntity, out var weData))
+                return false;
+            if (weData.ParentEntity == newParent)
+                return true;
+            if (newParent == sourceLayoutEntity || IsLayoutDescendantOf(sourceLayoutEntity, newParent))
+                return false;
+            if (weData.TargetEntity != newParent
+                && (!EntityManager.TryGetComponent<WETextDataMain>(newParent, out var weDataParent)
+                    || weDataParent.TargetEntity != weData.TargetEntity))
+                return false;
+            if (!EntityManager.TryGetBuffer<WESubTextRef>(weData.ParentEntity, false, out var oldParentBuff))
+                return false;
+            if (!EntityManager.HasBuffer<WESubTextRef>(newParent))
+                EntityManager.AddBuffer<WESubTextRef>(newParent);
+            if (!RemoveSubItemRef(oldParentBuff, sourceLayoutEntity, destroy: false))
+                return false;
+            var newBuff = EntityManager.GetBuffer<WESubTextRef>(newParent, false);
+            newBuff.Add(new WESubTextRef { m_weTextData = sourceLayoutEntity });
+            if (!weData.SetNewParent(newParent, EntityManager))
+                return false;
+            EntityManager.SetComponentData(sourceLayoutEntity, weData);
             ReloadTree();
+            CurrentSubEntity.ChangeValueWithEffects(sourceLayoutEntity);
             return true;
+        }
+
+        /// <summary>
+        /// True when <paramref name="candidate"/> is the source layout node or nested under it (invalid cut-paste target).
+        /// </summary>
+        private bool IsLayoutDescendantOf(Entity sourceLayoutEntity, Entity candidate)
+        {
+            if (candidate == sourceLayoutEntity)
+                return true;
+            var parentCheck = candidate;
+            for (var depth = 0; depth < 256 && EntityManager.TryGetComponent<WETextDataMain>(parentCheck, out var data); depth++)
+            {
+                if (data.ParentEntity == sourceLayoutEntity)
+                    return true;
+                parentCheck = data.ParentEntity;
+                if (parentCheck == Entity.Null || !WELayoutUtility.IsEntityAlive(parentCheck, EntityManager))
+                    break;
+            }
+            return false;
         }
 
 

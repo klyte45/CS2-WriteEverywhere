@@ -232,13 +232,8 @@ namespace BelzontWE
 
                 if (EntityManager.HasBuffer<WESubObject>(entity))
                 {
+                    WELayoutUtility.MarkGamePropSubObjectsDeleted(entity, EntityManager);
                     var objs = EntityManager.GetBuffer<WESubObject>(entity);
-                    for (var j = 0; j < objs.Length; j++)
-                    {
-                        var child = objs[j].m_SubObject;
-                        if (child != Entity.Null && EntityManager.Exists(child))
-                            EntityManager.DestroyEntity(child);
-                    }
                     objs.Clear();
                     EntityManager.RemoveComponent<WESubObject>(entity);
                 }

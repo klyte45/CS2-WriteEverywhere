@@ -219,6 +219,26 @@ export const WETextHierarchyView = ({ clipboard, setClipboard }: { clipboard: En
         return treeNode.children?.map(x => getParentNode(search, x)).find(x => x !== undefined)
     }
 
+    const findTreeNode = (search: Entity, treeNode: WETextItemResume): WETextItemResume | undefined => {
+        if (treeNode.id.Index == search.Index) return treeNode
+        return treeNode.children?.map(x => findTreeNode(search, x)).find(x => x !== undefined)
+    }
+
+    const collectSubtreeIds = (node: WETextItemResume): Set<number> => {
+        const ids = new Set<number>([node.id.Index])
+        node.children?.forEach(c => collectSubtreeIds(c).forEach(i => ids.add(i)))
+        return ids
+    }
+
+    const isInvalidCutPasteTarget = (parent: Entity | null | undefined) => {
+        if (!clipboardIsCut || !clipboard?.Index || !parent?.Index) return false
+        for (const root of wps.CurrentTree.value) {
+            const clipNode = findTreeNode(clipboard, root)
+            if (clipNode && collectSubtreeIds(clipNode).has(parent.Index)) return true
+        }
+        return false
+    }
+
     const [currentParentNode, setCurrentParentNode] = useState(null as Entity | null | undefined)
 
     useEffect(() => {
@@ -311,17 +331,17 @@ export const WETextHierarchyView = ({ clipboard, setClipboard }: { clipboard: En
         {
             label: T_pasteAtRoot,
             action: () => doPaste(wps.CurrentEntity.value!),
-            disabled: !wps.CurrentEntity.value?.Index
+            disabled: !wps.CurrentEntity.value?.Index || isInvalidCutPasteTarget(wps.CurrentEntity.value)
         },
         {
             label: T_pasteAsChildren,
             action: () => doPaste(wps.CurrentSubEntity.value!),
-            disabled: !wps.CurrentSubEntity.value?.Index
+            disabled: !wps.CurrentSubEntity.value?.Index || isInvalidCutPasteTarget(wps.CurrentSubEntity.value)
         },
         {
             label: T_pasteAsSibling,
             action: () => doPaste(currentParentNode!),
-            disabled: !currentParentNode
+            disabled: !currentParentNode || isInvalidCutPasteTarget(currentParentNode)
         },
         null,
         {
