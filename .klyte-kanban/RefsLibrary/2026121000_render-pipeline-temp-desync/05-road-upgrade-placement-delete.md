@@ -44,6 +44,10 @@ Road upgrade still triggers observer refreshes (`WERoadAggregationObserverSystem
 
 **Fix shipped:** Post-renderer and renderer re-queue paths use a **local** `EntityCommandBuffer`, `Complete()` the producer job, then `Playback(EntityManager)` in the same update (same pattern as `WEPreCullingSystem`). No longer defer those mesh/waiting writes to the shared EndFrameBarrier. Prior Dec same-job placeholder fixes and enable guards remain necessary but were insufficient for this window.
 
+**PreCull ECB (Player.log Dec 2026):** `PreCulling->WEPreCullingSystem` + `SetComponentDataRaw` NRE at local `Playback` (`WEPreCullingSystem.cs` ~138) — not the EndFrameBarrier deferral; stale `WESubTextRef` / **GameProp `WESubObject`** / template children after bulldozing a road-owned prop with a layout. Job recorded `SetComponent` / `SetComponentEnabled` on entities that no longer exist or lack the target type.
+
+**Fix shipped:** `WERenderingJob` `IsAlive` gate (`Exists` + not `Deleted`) before every ECB write; skip dead children in layout walks; filter `m_availToDraw` to alive `textDataEntity` rows.
+
 ## Follow-ups (not in this change)
 
 - Observer to retarget or delete WE layouts when net `TargetEntity` is destroyed/recreated.

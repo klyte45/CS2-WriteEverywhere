@@ -1,6 +1,7 @@
 ﻿using BelzontWE.Utils;
 using Colossal.Entities;
 using Colossal.Mathematics;
+using Game.Common;
 using Game.Prefabs;
 using Game.Rendering;
 using Game.Tools;
@@ -132,6 +133,7 @@ namespace BelzontWE
                 m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
                 m_tempLookup = GetComponentLookup<Temp>(true),
                 m_entityLookup = GetEntityStorageInfoLookup(),
+                m_DeletedLkp = GetComponentLookup<Deleted>(true),
             };
 
             cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
@@ -151,7 +153,23 @@ namespace BelzontWE
             }
 
             if (m_availToDraw.IsCreated) m_availToDraw.Dispose();
-            m_availToDraw = m_newItemsRender.ToArray(Allocator.Persistent);
+            using var renderQueue = m_newItemsRender.ToArray(Allocator.Temp);
+            var aliveCount = 0;
+            for (var i = 0; i < renderQueue.Length; i++)
+            {
+                var textEntity = renderQueue[i].textDataEntity;
+                if (EntityManager.Exists(textEntity) && !EntityManager.HasComponent<Deleted>(textEntity))
+                    aliveCount++;
+            }
+            m_availToDraw = new NativeArray<WERenderData>(aliveCount, Allocator.Persistent);
+            var writeIndex = 0;
+            for (var i = 0; i < renderQueue.Length; i++)
+            {
+                var item = renderQueue[i];
+                if (!EntityManager.Exists(item.textDataEntity) || EntityManager.HasComponent<Deleted>(item.textDataEntity))
+                    continue;
+                m_availToDraw[writeIndex++] = item;
+            }
 
         }
 
@@ -205,6 +223,7 @@ namespace BelzontWE
             [ReadOnly] public ComponentLookup<Temp> m_tempLookup;
             [ReadOnly] public BufferLookup<WESubObject> m_weSubObjectsLkp;
             public EntityStorageInfoLookup m_entityLookup;
+            [ReadOnly] public ComponentLookup<Deleted> m_DeletedLkp;
             public ComponentLookup<WEInheritedVarsCache> m_weInheritedVarsCacheLkp;
             public NativeList<PreCullingData> m_CullingActions;
             public int frameCount;
@@ -217,11 +236,14 @@ namespace BelzontWE
             private static readonly Bounds3 whiteTextureBounds = new(new(-.5f, -.5f, 0), new(.5f, .5f, 0));
             private static readonly Bounds3 whiteCubeBounds = new(new(-.5f, -.5f, -.5f), new(.5f, .5f, .5f));
 
+            private bool IsAlive(Entity e)
+                => e != Entity.Null && m_entityLookup.Exists(e) && !m_DeletedLkp.HasComponent(e);
 
             public void Execute(int index)
             {
                 var cullingAction = m_CullingActions[index];
                 var entity = cullingAction.m_Entity;
+                if (!IsAlive(entity)) return;
                 if (!m_CullInfoLkp.TryGetComponent(entity, out var cullInfo)) return;
                 var isDependent = (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(entity, out var buff) || buff.IsEmpty);
                 if (isDependent)
@@ -256,6 +278,7 @@ namespace BelzontWE
 
             private void CatalogSubObjects(int index, Entity entity)
             {
+                if (!IsAlive(entity)) return;
                 if (m_subObjectsLkp.TryGetBuffer(entity, out var subObjects) && !subObjects.IsEmpty)
                 {
                     DynamicBuffer<WEDependantRendering> dependentsBuff = m_CommandBuffer.AddBuffer<WEDependantRendering>(index, entity);
@@ -263,6 +286,7 @@ namespace BelzontWE
                     for (int i = 0; i < subObjects.Length; i++)
                     {
                         var subObj = subObjects[i].m_SubObject;
+                        if (!IsAlive(subObj)) continue;
                         var shallBeDep = m_CullInfoLkp.TryGetComponent(subObj, out var cullInfo) && (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(subObj, out var buffSub) || buffSub.IsEmpty);
                         if (shallBeDep)
                         {
@@ -274,6 +298,7 @@ namespace BelzontWE
 
             private void AssertPass(int index, bool passed, Entity entity)
             {
+                if (!IsAlive(entity)) return;
                 if (passed)
                 {
                     PassedCulling(index, entity);
@@ -286,6 +311,7 @@ namespace BelzontWE
 
             private void PassedCulling(int index, Entity entity)
             {
+                if (!IsAlive(entity)) return;
                 if ((!m_weTemplateForPrefabLookup.TryGetComponent(entity, out var prefabWeLayout) || prefabWeLayout.childEntity == Entity.Null) & (!m_weSubRefLookup.TryGetBuffer(entity, out var subLayout) || subLayout.Length == 0)) return;
 
                 if (!m_WEDrawingLookup.HasEnabledComponent(entity))
@@ -321,7 +347,7 @@ namespace BelzontWE
                 if (m_weInheritedVarsCacheLkp.HasComponent(entity))
                     variables = m_weInheritedVarsCacheLkp[entity].vars;
                 PopulateVars(entity, ref variables, out _);
-                if (prefabWeLayout.childEntity != Entity.Null)
+                if (prefabWeLayout.childEntity != Entity.Null && IsAlive(prefabWeLayout.childEntity))
                 {
                     DrawTree(entity, prefabWeLayout.childEntity, itemBaseMatrix, geomMatrix, index, variables, 0);
                 }
@@ -329,13 +355,16 @@ namespace BelzontWE
                 {
                     for (int j = 0; j < subLayout.Length; j++)
                     {
-                        DrawTree(entity, subLayout[j].m_weTextData, itemBaseMatrix, geomMatrix, index, variables, 0);
+                        var child = subLayout[j].m_weTextData;
+                        if (!IsAlive(child)) continue;
+                        DrawTree(entity, child, itemBaseMatrix, geomMatrix, index, variables, 0);
                     }
                 }
             }
 
             private void FailedCulling(Entity entity, int index)
             {
+                if (!IsAlive(entity)) return;
                 if (m_WEDrawingLookup.HasEnabledComponent(entity))
                 {
                     m_CommandBuffer.SetComponentEnabled<WEDrawing>(index, entity, false);
@@ -435,6 +464,7 @@ namespace BelzontWE
 
             private void CheckMesh(ref WETextDataMesh mesh, Entity nextEntity, int index)
             {
+                if (!IsAlive(nextEntity)) return;
                 switch (mesh.TextType)
                 {
                     case WESimulationTextType.Text:
@@ -470,6 +500,7 @@ namespace BelzontWE
             private void DrawTree(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int unfilteredChunkIndex, in FixedString512Bytes variables, int nthCall, bool parentIsPlaceholder = false, bool inheritedFormulaeFrozen = false)
             {
                 if (nthCall >= 16) return;
+                if (!IsAlive(nextEntity)) return;
                 if (!m_weMainLookup.HasComponent(nextEntity)) return;
                 if (!m_weMeshLookup.TryGetComponent(nextEntity, out var mesh))
                 {
@@ -533,7 +564,9 @@ namespace BelzontWE
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, 2000, editorBypass);
                             for (int j = 0; j < subLayoutSc.Length; j++)
                             {
-                                DrawTree(geometryEntity, subLayoutSc[j].m_weTextData, matrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
+                                var child = subLayoutSc[j].m_weTextData;
+                                if (!IsAlive(child)) continue;
+                                DrawTree(geometryEntity, child, matrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                             }
                         }
                         break;
@@ -543,7 +576,9 @@ namespace BelzontWE
                             prevMatrix *= Matrix4x4.TRS(new Vector3(0, 0, .001f), default, Vector3.one);
                             for (int j = 0; j < subLayout2.Length; j++)
                             {
-                                DrawTree(geometryEntity, subLayout2[j].m_weTextData, prevMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
+                                var child = subLayout2[j].m_weTextData;
+                                if (!IsAlive(child)) continue;
+                                DrawTree(geometryEntity, child, prevMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                             }
                         }
                         return;
@@ -590,7 +625,7 @@ namespace BelzontWE
                                 for (int i = 0; i < updaterBuff.Length; i++)
                                 {
                                     var updater = updaterBuff[i];
-                                    if (updater.childEntity.Index < 0) continue;
+                                    if (updater.childEntity.Index < 0 || !IsAlive(updater.childEntity)) continue;
                                     // Optimize: Build variable string - only copy once per child that needs it
                                     var layoutVars = new FixedString512Bytes(inheritableVars);
                                     layoutVars.Append(counterStartString);
@@ -638,7 +673,9 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, mesh.childrenRefersToFrontFace ? (math.abs(transform.scale.z) * .5f) + .001f : .001f)), transform.offsetRotation, Vector3.one);
                                 for (int j = 0; j < subLayoutWt.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
+                                    var child = subLayoutWt[j].m_weTextData;
+                                    if (!IsAlive(child)) continue;
+                                    DrawTree(geometryEntity, child, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -683,7 +720,9 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, zOffset)), transform.offsetRotation, Vector3.one);
                                 for (int j = 0; j < subLayoutWt.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayoutWt[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
+                                    var child = subLayoutWt[j].m_weTextData;
+                                    if (!IsAlive(child)) continue;
+                                    DrawTree(geometryEntity, child, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -709,6 +748,7 @@ namespace BelzontWE
                                     for (int si = 0; si < subObjBuf.Length; si++)
                                     {
                                         var subObjEntity = subObjBuf[si].m_SubObject;
+                                        if (!IsAlive(subObjEntity)) continue;
                                         if (m_weInheritedVarsCacheLkp.HasComponent(subObjEntity))
                                         {
                                             m_CommandBuffer.SetComponent(unfilteredChunkIndex, subObjEntity, new WEInheritedVarsCache { vars = inheritableVars });
@@ -831,7 +871,9 @@ namespace BelzontWE
                                 var itemMatrix = prevMatrix * Matrix4x4.TRS(refPos + (float3)Matrix4x4.Rotate(refRot).MultiplyPoint(new float3(0, 0, zOffset)), refRot, Vector3.one);
                                 for (int j = 0; j < subLayout.Length; j++)
                                 {
-                                    DrawTree(geometryEntity, subLayout[j].m_weTextData, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
+                                    var child = subLayout[j].m_weTextData;
+                                    if (!IsAlive(child)) continue;
+                                    DrawTree(geometryEntity, child, itemMatrix, geomMatrix, unfilteredChunkIndex, in inheritableVars, nthCall + 1, inheritedFormulaeFrozen: formulaeFrozenForChildren);
                                 }
                             }
                         }
@@ -841,6 +883,7 @@ namespace BelzontWE
 
             private bool CheckForUpdates(Entity geometryEntity, Entity nextEntity, int unfilteredChunkIndex, in FixedString512Bytes variables, int currentLod, bool forceEditorRefresh = false)
             {
+                if (!IsAlive(nextEntity)) return false;
                 // Selected item in the WE editor always refreshes — bypass LOD throttle and update-interval.
                 if (!forceEditorRefresh && minLodUpdateSetting > currentLod) return false;
                 if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return false;
@@ -899,10 +942,13 @@ namespace BelzontWE
 
             private void DestroyRecursive(ref WERenderingJob job, Entity nextEntity, int unfilteredChunkIndex, Entity initialDelete = default)
             {
+                if (!job.IsAlive(nextEntity)) return;
                 if (nextEntity != initialDelete)
                 {
                     if (initialDelete == default) initialDelete = nextEntity;
-                    if (job.m_weTemplateForPrefabLookup.TryGetComponent(nextEntity, out var data))
+                    if (job.m_weTemplateForPrefabLookup.TryGetComponent(nextEntity, out var data)
+                        && data.childEntity != Entity.Null
+                        && job.IsAlive(data.childEntity))
                     {
                         DestroyRecursive(ref job, data.childEntity, unfilteredChunkIndex, initialDelete);
                     }
@@ -910,18 +956,23 @@ namespace BelzontWE
                     {
                         for (int j = 0; j < updater.Length; j++)
                         {
-                            DestroyRecursive(ref job, updater[j].childEntity, unfilteredChunkIndex, initialDelete);
+                            var child = updater[j].childEntity;
+                            if (job.IsAlive(child))
+                                DestroyRecursive(ref job, child, unfilteredChunkIndex, initialDelete);
                         }
                     }
                     if (job.m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayout))
                     {
                         for (int j = 0; j < subLayout.Length; j++)
                         {
-                            DestroyRecursive(ref job, subLayout[j].m_weTextData, unfilteredChunkIndex, initialDelete);
+                            var child = subLayout[j].m_weTextData;
+                            if (job.IsAlive(child))
+                                DestroyRecursive(ref job, child, unfilteredChunkIndex, initialDelete);
                         }
                     }
                 }
-                job.m_CommandBuffer.AddComponent<Game.Common.Deleted>(unfilteredChunkIndex, nextEntity);
+                if (job.IsAlive(nextEntity))
+                    job.m_CommandBuffer.AddComponent<Deleted>(unfilteredChunkIndex, nextEntity);
             }
         }
 
