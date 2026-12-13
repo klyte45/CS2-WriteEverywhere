@@ -222,6 +222,7 @@
 
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Properties\Thumbnail.png" />
     <None Remove="Resources\SourceSansPro-Regular.ttf" />
     <None Remove="UI\Images\FontHasNoGlyphs.png" />
     <None Remove="UI\Images\FrameBorder.png" />
@@ -237,6 +238,7 @@
     <Resource Remove="README.md" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Properties\Thumbnail.png" />
     <EmbeddedResource Include="Resources\SourceSansPro-Regular.ttf" />
     <EmbeddedResource Include="UI\Images\FrameBorder.png" />
     <EmbeddedResource Include="UI\Images\FrameParamsFolderRequired.png" />
