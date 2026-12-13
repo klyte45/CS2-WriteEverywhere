@@ -114,6 +114,8 @@ flowchart TD
     G --> H[Event: OnFontsLoadedChanged]
 ```
 
+**City load:** `FontServer.Deserialize` runs on `BelzontDeserializeJob` (worker thread). `OnFontsLoadedChanged` must not invoke cohtml / `UpdateUIs` synchronously from that thread. Per-font notify during deserialize is suppressed; `ScheduleFontsLoadedChanged` enqueues one coalesced notify on `OnUpdateActionQueue`, drained on the main thread after `isGameLoading` is false.
+
 ### Phase 2: Text Request
 
 When `DrawText(string)` is called:

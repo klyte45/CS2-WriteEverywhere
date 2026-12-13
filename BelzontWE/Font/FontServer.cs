@@ -33,6 +33,7 @@ namespace BelzontWE
         public static string FontFilesPath => Path.Combine(BasicIMod.ModSettingsRootFolder, FONTS_FILES_FOLDER);
         public event Action OnFontsLoadedChanged;
         private readonly Queue<Action> OnUpdateActionQueue = new();
+        private bool m_fontsLoadedNotifyQueued;
 
         private readonly Dictionary<Assembly, ModFolder> integrationFontsAvailable = new();
 
@@ -99,8 +100,21 @@ namespace BelzontWE
             requiresUpdateParameter = true;
         }
 
-        public bool RegisterFont(string name, byte[] fontData) => RegisterFont(name, fontData, false);
-        private bool RegisterFont(string name, byte[] fontData, bool isWeak)
+        public bool RegisterFont(string name, byte[] fontData) => RegisterFont(name, fontData, false, scheduleNotify: true);
+
+        private void ScheduleFontsLoadedChanged()
+        {
+            if (m_fontsLoadedNotifyQueued)
+                return;
+            m_fontsLoadedNotifyQueued = true;
+            OnUpdateActionQueue.Enqueue(() =>
+            {
+                m_fontsLoadedNotifyQueued = false;
+                OnFontsLoadedChanged?.Invoke();
+            });
+        }
+
+        private bool RegisterFont(string name, byte[] fontData, bool isWeak, bool scheduleNotify)
         {
             try
             {
@@ -118,7 +132,8 @@ namespace BelzontWE
                 {
                     LoadedFonts[fontSystemData.Name] = fontSystemData;
                 }
-                OnFontsLoadedChanged?.Invoke();
+                if (scheduleNotify)
+                    ScheduleFontsLoadedChanged();
             }
             catch (FontCreationException)
             {
@@ -226,7 +241,7 @@ namespace BelzontWE
                 {
                     LoadedFonts.Remove(key);
                 }
-                OnFontsLoadedChanged?.Invoke();
+                ScheduleFontsLoadedChanged();
             }
         }
 
@@ -312,9 +327,10 @@ namespace BelzontWE
                 if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Loading font: {key} {arrLength}B");
                 var dataToSerialize = new NativeArray<byte>(arrLength, Allocator.Temp);
                 reader.Read(dataToSerialize);
-                RegisterFont(key.ToString(), dataToSerialize.ToArray(), false);
+                RegisterFont(key.ToString(), dataToSerialize.ToArray(), isWeak: false, scheduleNotify: false);
                 dataToSerialize.Dispose();
             }
+            ScheduleFontsLoadedChanged();
         }
 
         public JobHandle SetDefaults(Context context)

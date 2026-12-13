@@ -1,9 +1,14 @@
-# v2.1.0r14 (12-DEC-26)
+# v2.1.0r15 (13-DEC-26)
+
+- Font list UI no longer updated from the deserialize worker thread during city load (cohtml / `OnFontsLoadedChanged`).
+- Fixed cut and paste process
+
+## FROM  v2.1.0r14 (12-DEC-26)
 
 - Applied fix that prevents racing condition that leads to crash on post rendering system.
 
 
-## FROM v2.1.0r13 (11-DEC-26)
+## v2.1.0r13 (11-DEC-26)
 
 - Restoring proper template loading process
 - Reorganized many code systems to avoid CTD while playing, optimizing performance

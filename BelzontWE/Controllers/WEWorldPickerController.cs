@@ -280,6 +280,8 @@ namespace BelzontWE
 
             FontServer.Instance.OnFontsLoadedChanged += () =>
             {
+                if (GameManager.instance.isGameLoading)
+                    return;
                 FontList.Value = [.. FontServer.Instance.GetLoadedFontsNames(), .. m_templateManager.ListAllFontsMapped()];
                 FontList.UpdateUIs();
             };
