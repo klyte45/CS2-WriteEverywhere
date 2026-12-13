@@ -35,6 +35,29 @@ namespace BelzontWE
             public byte lastLod;
         }
 
+        internal struct HostCullSnapshot
+        {
+            public float3 Position;
+            public quaternion Rotation;
+
+            public static HostCullSnapshot FromTransform(in Game.Objects.Transform transform)
+            {
+                return new HostCullSnapshot { Position = transform.m_Position, Rotation = transform.m_Rotation };
+            }
+
+            public bool ApproximatelyEquals(in HostCullSnapshot other)
+            {
+                if (math.distancesq(Position, other.Position) > 1e-8f) return false;
+                return math.abs(math.dot(Rotation.value, other.Rotation.value)) > 0.99999f;
+            }
+        }
+
+        private struct HostCullSnapshotEntry
+        {
+            public Entity Entity;
+            public HostCullSnapshot Snapshot;
+        }
+
         protected override void OnCreate()
         {
             base.OnCreate();
@@ -43,6 +66,7 @@ namespace BelzontWE
             m_pickerTool = World.GetOrCreateSystemManaged<WEWorldPickerTool>();
             m_pickerController = World.GetOrCreateSystemManaged<WEWorldPickerController>();
             m_preCullingSystem = World.GetOrCreateSystemManaged<PreCullingSystem>();
+            m_hostCullSnapshots = new NativeParallelHashMap<Entity, HostCullSnapshot>(1024, Allocator.Persistent);
             ready = true;
         }
 
@@ -53,11 +77,23 @@ namespace BelzontWE
             {
                 m_availToDraw.Dispose();
             }
+
+            if (m_hostCullSnapshots.IsCreated)
+            {
+                m_hostCullSnapshots.Dispose();
+            }
+
+            if (m_hostSnapshotUpdates.IsCreated)
+            {
+                m_hostSnapshotUpdates.Dispose();
+            }
         }
 
         private readonly NativeQueue<WERenderData> m_newItemsRender = new(Allocator.Persistent);
+        private readonly NativeQueue<HostCullSnapshotEntry> m_hostSnapshotUpdates = new(Allocator.Persistent);
         private readonly NativeParallelHashSet<Entity> m_unmodifiedEntities = new(1024, Allocator.Persistent);
         private readonly NativeParallelHashSet<Entity> m_geomEntitiesLastFrame = new(1024, Allocator.Persistent);
+        private NativeParallelHashMap<Entity, HostCullSnapshot> m_hostCullSnapshots;
 
         protected override void OnUpdate()
         {
@@ -81,6 +117,7 @@ namespace BelzontWE
             if (data.IsEmpty) return;
             var commandBuffer = new EntityCommandBuffer(Allocator.Persistent);
             m_newItemsRender.Clear();
+            m_hostSnapshotUpdates.Clear();
             m_unmodifiedEntities.Clear();
 
             m_geomEntitiesLastFrame.Clear();
@@ -134,9 +171,16 @@ namespace BelzontWE
                 m_tempLookup = GetComponentLookup<Temp>(true),
                 m_entityLookup = GetEntityStorageInfoLookup(),
                 m_DeletedLkp = GetComponentLookup<Deleted>(true),
+                m_hostCullSnapshots = m_hostCullSnapshots.AsReadOnly(),
+                m_hostSnapshotUpdates = m_hostSnapshotUpdates.AsParallelWriter(),
             };
 
             cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
+            while (m_hostSnapshotUpdates.TryDequeue(out var snapshotEntry))
+            {
+                m_hostCullSnapshots[snapshotEntry.Entity] = snapshotEntry.Snapshot;
+            }
+
             commandBuffer.Playback(EntityManager);
             commandBuffer.Dispose();
 
@@ -224,6 +268,8 @@ namespace BelzontWE
             [ReadOnly] public BufferLookup<WESubObject> m_weSubObjectsLkp;
             public EntityStorageInfoLookup m_entityLookup;
             [ReadOnly] public ComponentLookup<Deleted> m_DeletedLkp;
+            public NativeParallelHashMap<Entity, HostCullSnapshot>.ReadOnly m_hostCullSnapshots;
+            public NativeQueue<HostCullSnapshotEntry>.ParallelWriter m_hostSnapshotUpdates;
             public ComponentLookup<WEInheritedVarsCache> m_weInheritedVarsCacheLkp;
             public NativeList<PreCullingData> m_CullingActions;
             public int frameCount;
@@ -326,18 +372,21 @@ namespace BelzontWE
                     }
                 }
 
-                if (m_geomEntitiesLastFrame.Contains(entity) && (entity.Index & WEConstants.RENDERER_FRAME_CHECK_MASK) != (frameCount & WEConstants.RENDERER_FRAME_CHECK_MASK) && (!isAtWeEditor || entity != m_selectedEntity) && !ShouldForceDrawTreeRecalc(entity))
-                {
-                    m_unmodifiedEntities.Add(entity);
-                    return;
-                }
-
-
                 // Layout tree stays host-local (identity base). Host Transform is only used as
                 // geomMatrix for LOD distance (geomMatrix * localTree). Draw/light paths apply
                 // InterpolatedTransform/Transform once when sending to the renderer.
                 if (!m_transform.TryGetComponent(entity, out var transform2))
                 {
+                    return;
+                }
+
+                var hostSnapshot = HostCullSnapshot.FromTransform(transform2);
+                var hostTransformChanged = m_hostCullSnapshots.TryGetValue(entity, out var priorHostSnapshot)
+                                           && !hostSnapshot.ApproximatelyEquals(priorHostSnapshot);
+
+                if (m_geomEntitiesLastFrame.Contains(entity) && (entity.Index & WEConstants.RENDERER_FRAME_CHECK_MASK) != (frameCount & WEConstants.RENDERER_FRAME_CHECK_MASK) && (!isAtWeEditor || entity != m_selectedEntity) && !ShouldForceDrawTreeRecalc(entity) && !hostTransformChanged)
+                {
+                    m_unmodifiedEntities.Add(entity);
                     return;
                 }
 
@@ -360,6 +409,8 @@ namespace BelzontWE
                         DrawTree(entity, child, itemBaseMatrix, geomMatrix, index, variables, 0);
                     }
                 }
+
+                m_hostSnapshotUpdates.Enqueue(new HostCullSnapshotEntry { Entity = entity, Snapshot = hostSnapshot });
             }
 
             private void FailedCulling(Entity entity, int index)
@@ -392,6 +443,8 @@ namespace BelzontWE
             private bool LayoutSubtreeNeedsPipelineRecalc(Entity nextEntity, int depth)
             {
                 if (depth >= 16) return false;
+                if (m_weMeshLookup.TryGetComponent(nextEntity, out var meshData) && meshData.TextType == WESimulationTextType.GameProp)
+                    return true;
                 if (m_weWaitingRenderingLookup.HasEnabledComponent(nextEntity)) return true;
                 if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return true;
                 if (m_weTemplateForPrefabLookup.TryGetComponent(nextEntity, out var prefab) && prefab.childEntity != Entity.Null)
@@ -910,19 +963,7 @@ namespace BelzontWE
                 => WELayoutEffectiveOffset.Get(currentEntity, in meshData, in transform, m_weSubObjectsLkp, m_PrefabRefLkp, m_objGeomLkp, m_entityLookup);
 
             private readonly float3 GetEffectiveOffsetPosition(Entity currentEntity, WETextDataMesh meshData, float3 offsetPosition, float3 pivot, float3 scale)
-                => WELayoutEffectiveOffset.Get(offsetPosition, pivot, scale, in meshData,
-                    TryGetGamePropPrefabCenter(currentEntity, meshData.TextType));
-
-            private float3? TryGetGamePropPrefabCenter(Entity currentEntity, WESimulationTextType textType)
-            {
-                if (textType != WESimulationTextType.GameProp
-                    || !m_weSubObjectsLkp.TryGetBuffer(currentEntity, out var subObjects)
-                    || subObjects.Length == 0
-                    || !m_PrefabRefLkp.TryGetComponent(subObjects[0].m_SubObject, out var prefabRef)
-                    || !m_objGeomLkp.TryGetComponent(prefabRef.m_Prefab, out var geom))
-                    return null;
-                return (geom.m_Bounds.min + geom.m_Bounds.max) * 0.5f;
-            }
+                => WELayoutEffectiveOffset.Get(offsetPosition, pivot, scale, in meshData);
 
             private int CalculateLod(Bounds3 meshBounds, ref WETextDataMesh meshData, ref WETextDataTransform transformData, Matrix4x4 matrix, out int minLod)
             {

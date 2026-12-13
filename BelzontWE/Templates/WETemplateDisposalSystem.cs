@@ -115,6 +115,7 @@ namespace BelzontWE
                     ComponentType.ReadOnly<WETemplateUpdater>(),
                     ComponentType.ReadOnly<WESubTextRef>(),
                     ComponentType.ReadOnly<WESubObject>(),
+                    ComponentType.ReadOnly<WEOwner>(),
                 },
             });
 
@@ -203,6 +204,9 @@ namespace BelzontWE
                 var entity = entities[i];
                 if (!EntityManager.Exists(entity))
                     continue;
+
+                if (EntityManager.HasComponent<WEOwner>(entity))
+                    WEGamePropSubObjectUtility.HandlePropOwnerTeardown(EntityManager, entity, EntityManager.GetComponentData<WEOwner>(entity));
 
                 if (EntityManager.HasBuffer<WETemplateUpdater>(entity))
                 {

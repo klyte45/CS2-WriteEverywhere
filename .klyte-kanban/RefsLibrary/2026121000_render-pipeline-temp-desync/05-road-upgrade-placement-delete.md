@@ -48,6 +48,10 @@ Road upgrade still triggers observer refreshes (`WERoadAggregationObserverSystem
 
 **Fix shipped:** `WERenderingJob` `IsAlive` gate (`Exists` + not `Deleted`) before every ECB write; skip dead children in layout walks; filter `m_availToDraw` to alive `textDataEntity` rows.
 
+**GameProp on road rebuild (Dec 2026):** Road/node edits move host `Transform` without enabling `WEWaitingRendering` / `WETextDataDirtyFormulae`, so PreCull’s unmodified-host fast-path skipped `DrawTree` and reused stale draw rows; editor selection forced full recalc (symptom: props vanish until node click). **Fix shipped:** per-host TRS snapshot map invalidates the fast-path when the geometry host moves; `LayoutSubtreeNeedsPipelineRecalc` treats `GameProp` nodes as pipeline-sensitive; `WETemplateUpdateSystem` enables `WEWaitingGamePropRendering` (not `WEWaitingRendering`) after dirty formulae for GameProp.
+
+**GameProp vanish — stale `WESubObject` (Dec 2026):** Spawned props deleted or stripped without respawn left invalid buffer rows; spawn could hit reposition-only with dead refs. **Fix:** `WEOwner` + `ICleanupComponentData`; `WECleanupSystem` handles `WEOwner`∧¬`WEChild` and `CleanupEntity`+`WEOwner` (parent buffer prune + `WEWaitingGamePropRendering`); `WETemplateDisposalSystem` runs same parent repair on `WEOwner` cleanup remnants; `WEGamePropSubObjectUtility` shared validity for spawn sanitize.
+
 ## Follow-ups (not in this change)
 
 - Observer to retarget or delete WE layouts when net `TargetEntity` is destroyed/recreated.

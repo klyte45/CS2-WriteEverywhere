@@ -22,5 +22,11 @@ namespace BelzontWE.Tests.Systems
             Assert.That(typeof(WEOwner).GetInterface("IEmptySerializable"), Is.Null);
             Assert.That(typeof(WEOwner).GetInterface("ISerializable"), Is.Null);
         }
+
+        [Test]
+        public void WEOwner_ImplementsICleanupComponentData_ForPropTeardown()
+        {
+            Assert.That(typeof(WEOwner).GetInterface(nameof(Unity.Entities.ICleanupComponentData)), Is.Not.Null);
+        }
     }
 }

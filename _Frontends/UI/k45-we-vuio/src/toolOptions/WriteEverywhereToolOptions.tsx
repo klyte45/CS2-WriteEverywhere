@@ -288,7 +288,7 @@ const WEWorldPickerToolPanel = () => {
 
                     </div>
                 </VanillaComponentResolver.instance.Section>
-                {(!isGameProp || hasMultiInstancesXY) && <VanillaComponentResolver.instance.Section title={L_pivot}>
+                {!isMatrixTransform && <VanillaComponentResolver.instance.Section title={L_pivot}>
                     {ObjectTyped.values(WEPlacementPivot)
                         .filter(x => typeof x == "number")
                         .map(x => <>

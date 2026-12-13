@@ -615,12 +615,18 @@ namespace BelzontWE
                     if (materialChanged | transformChanged | meshChanged)
                     {
                         main.lastChangeFrame = main.nextUpdateFrame;
+                        var needsGamePropSpawn = mesh.TextType == WESimulationTextType.GameProp;
                         var needsWaitingRendering = mesh.TextType switch
                         {
-                            WESimulationTextType.GameProp => true,
                             WESimulationTextType.Text or WESimulationTextType.Image => meshChanged,
                             _ => false,
                         };
+                        if (needsGamePropSpawn)
+                        {
+                            if (!em.HasComponent<WEWaitingGamePropRendering>(entity))
+                                m_CommandBuffer.AddComponent<WEWaitingGamePropRendering>(unfilteredChunkIndex, entity);
+                            m_CommandBuffer.SetComponentEnabled<WEWaitingGamePropRendering>(unfilteredChunkIndex, entity, true);
+                        }
                         if (needsWaitingRendering)
                         {
                             if (!em.HasComponent<WEWaitingRendering>(entity))

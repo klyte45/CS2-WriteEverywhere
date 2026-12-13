@@ -9,16 +9,16 @@ namespace BelzontWE.Tests.Utils
     public class WELayoutEffectiveOffsetTests
     {
         [Test]
-        public void GameProp_AddsPrefabCenterWhenProvided()
+        public void GameProp_AppliesPivotLikeText()
         {
-            var mesh = new WETextDataMesh { TextType = WESimulationTextType.GameProp };
-            var result = WELayoutEffectiveOffset.Get(
-                new float3(1f, 2f, 3f),
-                float3.zero,
-                new float3(1f),
-                in mesh,
-                new float3(0.5f, 0f, 0f));
-            Assert.AreEqual(new float3(1.5f, 2f, 3f), (float3)result);
+            var gamePropMesh = new WETextDataMesh { TextType = WESimulationTextType.GameProp };
+            var textMesh = new WETextDataMesh { TextType = WESimulationTextType.Text };
+            var offset = new float3(1f, 2f, 3f);
+            var pivot = new float3(1f, 0.5f, 0f);
+            var scale = new float3(2f, 1f, 1f);
+            var gameProp = WELayoutEffectiveOffset.Get(offset, pivot, scale, in gamePropMesh);
+            var text = WELayoutEffectiveOffset.Get(offset, pivot, scale, in textMesh);
+            Assert.AreEqual((float3)text, (float3)gameProp);
         }
 
         [Test]

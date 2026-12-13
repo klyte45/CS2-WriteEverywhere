@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Colossal.Entities;
 using Game.Common;
 using Game.Prefabs;
 using Unity.Collections;
@@ -10,16 +11,19 @@ namespace BelzontWE
     /// <summary>
     /// Removes orphaned GameProp sub-entities spawned by WEGamePropSpawnSystem:
     ///   1. WEChild without WEOwner (post-load stale — owner was not serialized across save)
-    ///   2. WEChild + WEOwner where the owner entity no longer has WETextDataMesh
-    /// Also keeps WESubObject buffers on text nodes consistent.
+    ///   2. WEOwner without WEChild (corrupt spawned prop — spawn always adds both)
+    ///   3. CleanupEntity + WEOwner (ICleanupComponentData teardown — parent buffer + respawn)
     /// </summary>
     public partial class WECleanupSystem : BelzontBasicSystem
     {
         protected override AllowedPhase UpdatePhase => AllowedPhase.Modification1;
 
         private EntityQuery m_staleOrphanQuery;   // WEChild, no WEOwner
+        private EntityQuery m_ownerWithoutChildQuery;
+        private EntityQuery m_weOwnerCleanupRemnants;
         private EntityQuery m_orphanWeSubObjects; // WESubObject without data entity
         private EntityQuery m_orphanRefObjects; // WESubObject without data entity
+        private ComponentType m_cleanupEntityType;
 
         protected override void OnCreateWithBarrier()
         {
@@ -60,7 +64,41 @@ namespace BelzontWE
                 }
             });
 
-            RequireAnyForUpdate(m_staleOrphanQuery, m_orphanRefObjects, m_orphanWeSubObjects);
+            m_ownerWithoutChildQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new ComponentType[]
+                {
+                    ComponentType.ReadOnly<WEOwner>(),
+                },
+                None = new ComponentType[]
+                {
+                    ComponentType.ReadOnly<WEChild>(),
+                },
+            });
+
+            m_cleanupEntityType = ResolveCleanupEntityType();
+            m_weOwnerCleanupRemnants = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new ComponentType[]
+                {
+                    m_cleanupEntityType,
+                    ComponentType.ReadOnly<WEOwner>(),
+                },
+            });
+
+            RequireAnyForUpdate(
+                m_staleOrphanQuery,
+                m_ownerWithoutChildQuery,
+                m_weOwnerCleanupRemnants,
+                m_orphanRefObjects,
+                m_orphanWeSubObjects);
+        }
+
+        private static ComponentType ResolveCleanupEntityType()
+        {
+            var type = typeof(Entity).Assembly.GetType("Unity.Entities.CleanupEntity")
+                ?? throw new System.InvalidOperationException("Unity.Entities.CleanupEntity type not found.");
+            return ComponentType.ReadOnly(type);
         }
 
         protected override void OnUpdate()
@@ -78,6 +116,41 @@ namespace BelzontWE
                     cmd.RemoveComponent<WEChild>(stale[i]);
                 }
                 stale.Dispose();
+            }
+
+            // Pass 2: WEOwner without WEChild — repair parent WESubObject + schedule respawn
+            if (!m_ownerWithoutChildQuery.IsEmpty)
+            {
+                var corrupt = m_ownerWithoutChildQuery.ToEntityArray(Allocator.Temp);
+                for (int i = 0; i < corrupt.Length; i++)
+                {
+                    var propEntity = corrupt[i];
+                    var owner = EntityManager.GetComponentData<WEOwner>(propEntity);
+                    if (BasicIMod.DebugMode)
+                        LogUtils.DoDebugLog($"[WEGamePropCleanup] Corrupt prop (WEOwner, no WEChild) {propEntity} → parent {owner.m_weOwnerEntity}");
+                    WEGamePropSubObjectUtility.HandlePropOwnerTeardown(cmd, EntityManager, propEntity, owner);
+                    if (EntityManager.Exists(propEntity) && !EntityManager.HasComponent<Deleted>(propEntity))
+                        cmd.AddComponent<Deleted>(propEntity);
+                }
+                corrupt.Dispose();
+            }
+
+            // Pass 3: ICleanupComponentData remnants (destroyed spawned props)
+            if (!m_weOwnerCleanupRemnants.IsEmpty)
+            {
+                var remnants = m_weOwnerCleanupRemnants.ToEntityArray(Allocator.Temp);
+                for (int i = 0; i < remnants.Length; i++)
+                {
+                    var propEntity = remnants[i];
+                    if (!EntityManager.TryGetComponent(propEntity, out WEOwner owner))
+                        continue;
+                    if (BasicIMod.DebugMode)
+                        LogUtils.DoDebugLog($"[WEGamePropCleanup] WEOwner cleanup remnant {propEntity} → parent {owner.m_weOwnerEntity}");
+                    WEGamePropSubObjectUtility.HandlePropOwnerTeardown(cmd, EntityManager, propEntity, owner);
+                    if (EntityManager.Exists(propEntity))
+                        cmd.DestroyEntity(propEntity);
+                }
+                remnants.Dispose();
             }
 
             if (!m_orphanWeSubObjects.IsEmpty)
