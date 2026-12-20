@@ -2,7 +2,6 @@
 using Belzont.Utils;
 using BelzontWE.Font.Utility;
 using BelzontWE.Sprites;
-using BelzontWE.Utils;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
@@ -11,6 +10,8 @@ using UnityEngine.Rendering;
 using Colossal.Entities;
 using Game.Common;
 using Game.Tools;
+using BelzontWE.Utils;
+
 
 
 #if BURST
@@ -118,6 +119,7 @@ namespace BelzontWE
                             {
                                 case WESimulationTextType.Text:
                                 case WESimulationTextType.Image:
+                                case WESimulationTextType.NineSlice:
                                     if (mesh.ValueData.EffectiveValue.Length > 0 && !EntityManager.HasEnabledComponent<WEWaitingRendering>(item.textDataEntity))
                                     {
                                         if (EntityManager.Exists(item.textDataEntity) && !EntityManager.HasComponent<Deleted>(item.textDataEntity))
@@ -166,7 +168,7 @@ namespace BelzontWE
                             {
                                 m_pickerController.SetCurrentTargetMatrix(m_pickerController.CurrentSubEntity.Value, baseMatrix);
                             }
-                            var isBackface = transformData.scale.z < 0;
+                            var isBackface = transformData.GetEffectiveScale(mesh.TextType).z < 0;
                             for (int i = 0; i < meshCount; i++)
                             {
                                 var geomMesh = bri2 is not null ? (mesh.TextType == WESimulationTextType.WhiteCube ? bri2.GetMeshCube(isBackface) : bri2.GetMesh(materialData.Shader, isBackface, i)) : bri.GetMesh(materialData.Shader, isBackface);
@@ -195,6 +197,7 @@ namespace BelzontWE
 
                 cmd.Playback(EntityManager);
                 cmd.Dispose();
+                PrimitiveRenderInformation.FlushQueuedDispose();
                 dumpNextFrame = false;
             }
         }

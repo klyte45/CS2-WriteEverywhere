@@ -18,11 +18,20 @@ key	de-DE
 ::BkActionMoveUp	Nach oben bewegen
 ::BkActionRotateClockwise	Im Uhrzeigersinn drehen
 ::BkActionRotateCounterClockwise	Gegen den Uhrzeigersinn drehen
-::LTempDisableRendering	Rendering vorübergehend deaktivieren
+::BK45_WE_InstanceNavZNext	Array navigieren: Z+ (nächste)
+::BK45_WE_InstanceNavZPrev	Array navigieren: Z- (vorherige)
+::BK45_WE_InstanceNavXNext	Array navigieren: X+ (nächste)
+::BK45_WE_InstanceNavXPrev	Array navigieren: X- (vorherige)
+::BK45_WE_InstanceNavYNext	Array navigieren: Y+ (nächste)
+::BK45_WE_InstanceNavYPrev	Array navigieren: Y- (vorherige)
+::BK45_WE_TreeNavNext	Baum: nächstes Element auswählen
+::BK45_WE_TreeNavPrev	Baum: vorheriges Element auswählen
+::BK45_WE_TreeToggleFold	Baum: Element ein-/ausklappen
+::BK45_WE_TreeDelete	Baum: Element löschen (mit Bestätigung)
+::BK45_WE_TreeFoldAll	Baum: alle einklappen
+::BK45_WE_TreeUnfoldAll	Baum: alle ausklappen
 ::DTempDisableRendering	Rendering aller WE-Instanzen vorübergehend deaktivieren. Nützlich für mehr FPS, ohne WE-Daten zu verlieren.
-::LUseVT	Virtual Texturing verwenden
 ::DUseVT	Lässt den Mod alle Bildatlanten im Virtual-Texture-System des Spiels registrieren. Empfohlen bei vielen Texturen und/oder wenig verfügbarem RAM, auf Kosten unscharfer Texturen bei kleinen Layouts.\n\nJede Änderung dieser Einstellung erfordert einen Neustart des Spiels, um vollständig zu gelten.\n\nHINWEIS: Layouts vom Typ Prop-Rendering verwenden immer VT
-::LRequiredLodForFormulaesUpdate	Erforderlicher Detailgrad für Formel-Updates
 ::DRequiredLodForFormulaesUpdate	Je höher die Zahl, desto näher muss das Textlayout an der Kamera sein, damit seine Formeln aktualisiert werden. Erhöhen Sie diesen Wert für mehr Leistung auf Kosten eines kleineren Update-Bereichs.
 ::DActionMoveLeft	Element um einen Präzisionswert nach links bewegen
 ::DActionMoveRight	Element um einen Präzisionswert nach rechts bewegen
@@ -55,6 +64,23 @@ key	de-DE
 ::DToggleLockCameraRotation	Drehung der Kamera zusammen mit dem Text in der aktuellen Bearbeitungsebene umschalten; nur gültig, wenn der Kameramodus auf den Text fixiert ist.
 ::DToolIncreaseMovementStrenght	Lässt jeden Pixel, den die Maus beim Verschieben oder Drehen eines Textes bewegt, einen <bigger> Schritt ändern.
 ::DToolReduceMovementStrenght	Lässt jeden Pixel, den die Maus beim Verschieben oder Drehen eines Textes bewegt, einen <smaller> Schritt ändern.
+::DTemplateItemsPerFrame	Wie viele Vorlagenelemente pro Spiel-Frame verarbeitet werden.\n\nErhöhen Sie diesen Wert, wenn das Laden zu lange dauert.
+::DMeshesFolder	Dieser Ordner speichert die OBJ-Dateien, die dieser Mod als 3D-Modelle im Spiel laden kann
+::DMeshesRefresh	Alle 3D-Modelle aus dem Mesh-Ordner neu laden
+::DActionInstanceNavZNext	Kamera zur nächsten Instanz entlang der Z-Achse des Arrays bewegen
+::DActionInstanceNavZPrev	Kamera zur vorherigen Instanz entlang der Z-Achse des Arrays bewegen
+::DActionInstanceNavXNext	Kamera zur nächsten Instanz entlang der X-Achse des Arrays bewegen
+::DActionInstanceNavXPrev	Kamera zur vorherigen Instanz entlang der X-Achse des Arrays bewegen
+::DActionInstanceNavYNext	Kamera zur nächsten Instanz entlang der Y-Achse des Arrays bewegen
+::DActionInstanceNavYPrev	Kamera zur vorherigen Instanz entlang der Y-Achse des Arrays bewegen
+::DActionTreeNavNext	Auswahl zum nächsten sichtbaren Element im Layout-Baum bewegen (Page Down)
+::DActionTreeNavPrev	Auswahl zum vorherigen sichtbaren Element im Layout-Baum bewegen (Page Up)
+::DActionTreeToggleFold	Aktuell ausgewähltes Element im Layout-Baum ein- oder ausklappen (Leertaste)
+::DActionTreeDelete	Bestätigungsdialog zum Löschen des aktuell ausgewählten Elements im Layout-Baum anzeigen (Entf)
+::DActionTreeFoldAll	Alle Elemente im Layout-Baum einklappen (Pos1)
+::DActionTreeUnfoldAll	Alle Elemente im Layout-Baum rekursiv ausklappen (Ende)
+::DFormulaeUnfreezeAll	Deaktiviert die Markierung „Formeln eingefroren“ bei jedem Write-Everywhere-Textelement. Die Zugehörigkeit zu Update-Gruppen bleibt erhalten; Layouts werden beim nächsten natürlichen Formel-Check aktualisiert.
+::DRenderingDivider	Inverser des Mindestabstandsfaktors, der verwendet wird, um entfernte WE-Texte und -Layouts auszusortieren. Ein höherer Wert rendert weniger weit entfernte und kleine Elemente und verbessert die Leistung. Standard: 64.
 ::GFont	Schriftarten
 ::GFormatting	Formatierung
 ::GItemEditing	Elementbearbeitung
@@ -62,6 +88,12 @@ key	de-DE
 ::GToolControls	Werkzeugsteuerung
 ::GViewPerspective	Ansicht & Perspektive
 ::GLayoutDefaults	Standard-Layouts
+::GMeshes	Benutzerdefinierte Meshes
+::GArrayItemView	Instanz-Element (Array)
+::GItemTreeNavigation	Baum-Element (Layout-Hierarchie)
+::LTempDisableRendering	Rendering vorübergehend deaktivieren
+::LUseVT	Virtual Texturing verwenden
+::LRequiredLodForFormulaesUpdate	Erforderlicher Detailgrad für Formel-Updates
 ::LActionCycleAxisLock	Achsen-Sperrmodus durchschalten
 ::LActionMoveDown	Nach unten bewegen
 ::LActionMoveLeft	Nach links bewegen
@@ -95,10 +127,57 @@ key	de-DE
 ::LToolIncreaseMovementStrenght	Präzisionsschritt erhöhen
 ::LToolReduceMovementStrenght	Präzisionsschritt verringern
 ::LTemplateItemsPerFrame	Pro Frame verarbeitete Vorlagen
-::DTemplateItemsPerFrame	Wie viele Vorlagenelemente pro Spiel-Frame verarbeitet werden.\n\nErhöhen Sie diesen Wert, wenn das Laden zu lange dauert.
+::LMeshesFolder	Zum Mesh-Ordner wechseln
+::LMeshesRefresh	Meshes neu laden
+::LActionInstanceNavZNext	Array Z+ (nächste)
+::LActionInstanceNavZPrev	Array Z- (vorherige)
+::LActionInstanceNavXNext	Array X+ (nächste)
+::LActionInstanceNavXPrev	Array X- (vorherige)
+::LActionInstanceNavYNext	Array Y+ (nächste)
+::LActionInstanceNavYPrev	Array Y- (vorherige)
+::LActionTreeNavNext	Baum: nächstes Element
+::LActionTreeNavPrev	Baum: vorheriges Element
+::LActionTreeToggleFold	Baum: Ein-/Ausklappen umschalten
+::LActionTreeDelete	Baum: Element löschen
+::LActionTreeFoldAll	Baum: alle einklappen
+::LActionTreeUnfoldAll	Baum: alle ausklappen
+::LFormulaeUnfreezeAll	Alle Formeln zwingend auftauen
+::LRenderingDivider	Renderabstandsteiler
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	Standardlayouts der Prefabs werden geladen
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Alle Prefab-Indizes werden geholt
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab-Indizes geladen.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Cache wird gelöscht...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Alte Vorlagen werden freigegeben ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Dateien werden gesucht...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) {fileName} wird geladen
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Laden abgeschlossen
+::NDK45::WE.errorLoadingPrefabTemplates	Für Details klicken
+::NDK45::WE.generatingAtlasesCacheMod.loading	Atlas {atlasName} wird geladen ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} geladen
+::NDK45::WE.generatingAtlasesCacheMod.error	Fehler beim Laden von Atlas {atlasName} aus Mod '{mod}'
+::NDK45::WE.registeringAtlasesVT	Bildatlanten werden erneut in Virtual Texturing registriert
+::NDK45::WE.registeringAtlasesVT.progress	Atlanten werden registriert ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Virtual-Texturing-Registrierung abgeschlossen
+::NDK45::WE.generatingAtlasesCache	Atlas-Cache für Write Everywhere wird aktualisiert
+::NDK45::WE.generatingAtlasesCache.deletingOld	Alten Cache löschen
+::NDK45::WE.generatingAtlasesCache.loadingFolders	Atlas {atlasName} wird geladen ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Interner Atlas wird geladen
+::NDK45::WE.generatingAtlasesCache.complete	Laden abgeschlossen
+::NDK45::WE.loadingLocalMeshes	Laden wird gestartet
+::NDK45::WE.errorLoadingAtlasesCache	Klicken für Details
+::NDK45::WE.errorLoadingModuleAtlasesCache	Klicken für Details
+::NTK45::WE.loadingPrefabTemplates	WE: Prefab-Standardlayouts
+::NTK45::WE.errorLoadingPrefabTemplates	WE: Fehler beim Laden einiger Prefab-Layouts
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas für Mod {mod}
+::NTK45::WE.registeringAtlasesVT	WE: Virtual Texturing
+::NTK45::WE.generatingAtlasesCache	WE: Atlas-Cache
+::NTK45::WE.loadingLocalMeshes	[WE] Lokale Meshes
+::NTK45::WE.errorLoadingAtlasesCache	[WE] Fehler beim Laden einiger lokaler Bilder
+::NTK45::WE.errorLoadingModuleAtlasesCache	Fehler beim Laden von Atlas {atlasName} aus Mod '{mod}'
 ::TKeybinding	Tastenbelegung
 ::TSourcesTab	Quellen
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	Darstellungseinstellungen
 K45::WE.vuio[appearenceSettings.CoatStrength]	Lackstärke
 K45::WE.vuio[appearenceSettings.emissiveColor]	Emissionsfarbe
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	Farbmaske #2
 K45::WE.vuio[appearenceSettings.colorMask3]	Farbmaske #3
 K45::WE.vuio[appearenceSettings.normalStrength]	Normalenstärke
 K45::WE.vuio[appearenceSettings.glassThickness]	Glasdicke
-::NTK45::WE.generatingAtlasesCache	WE: Atlas-Cache
-::NDK45::WE.generatingAtlasesCache	Atlas-Cache für Write Everywhere wird aktualisiert
-::NDK45::WE.generatingAtlasesCache.deletingOld	Alten Cache löschen
-::NDK45::WE.generatingAtlasesCache.loadingFolders	Atlas {atlasName} wird geladen ({progress})
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Interner Atlas wird geladen
-::NDK45::WE.generatingAtlasesCache.complete	Laden abgeschlossen
-::NTK45::WE.loadingPrefabTemplates	WE: Prefab-Standardlayouts
-::NDK45::WE.loadingPrefabTemplates	Standardlayouts der Prefabs werden geladen
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Alle Prefab-Indizes werden geholt
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab-Indizes geladen.
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Cache wird gelöscht...
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Alte Vorlagen werden freigegeben ({progress})
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Dateien werden gesucht...
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) {fileName} wird geladen
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	Laden abgeschlossen
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	Kein Prefab mit dem Namen '{prefabName}' geladen. Wird übersprungen...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Standardvorlage für Prefab '{prefabName}' konnte nicht geladen werden. Prüfen Sie das Mod-Log für mehr Informationen ({validationResults})
-::NTK45::WE.errorLoadingPrefabTemplates	WE: Fehler beim Laden einiger Prefab-Layouts
-::NDK45::WE.errorLoadingPrefabTemplates	Für Details klicken
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Einige Dateien wurden wegen Fehlern nicht geladen. Prüfen Sie das Log für mehr Details.
 K45::WE.vuio[cityAtlasesTab.usages]	Verwendungen in Vorlageninstanzen
 K45::WE.vuio[cityAtlasesTab.imageCount]	Anzahl Bilder
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Normalenstärke
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Glasdicke
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Textinhalt
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Atlasbild
-::NDK45::WE.generatingAtlasesCacheMod.loading	Atlas {atlasName} wird geladen ({progress})
-::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} geladen
-::NDK45::WE.generatingAtlasesCacheMod.error	Fehler beim Laden von Atlas {atlasName} aus Mod '{mod}'
-::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas für Mod {mod}
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Fehler beim Laden eines Atlas aus einem anderen Mod
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	Der Atlas <{atlasName}> des Mods <{mod}> konnte nicht geladen werden. Kontaktieren Sie den Autor von <{mod}> für Support.\n\nFehlerdetails:
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Schriftarten aus Mods
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	Anfang
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	Mitte
 K45::WE.vuio[instancingSettings.placingAlignment.End]	Ende
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	Blocksatz
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	Skalierung nach Achse
 K45::WE.vuio[textValueSettings.contentType.5]	Matrix-Transformer
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	Der Endtext hat immer den Typ Float3
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	Weißer Würfel
 K45::WE.vuio[textValueSettings.dimensions]	Abmessungen (BxHxT) (cm)
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	Aus Prefab-Modulhierarchie auswählen
 K45::WE.vuio[textValueSettings.flipZ]	Z-Achse umkehren
-::NTK45::WE.loadingLocalMeshes	[WE] Lokale Meshes
-::NDK45::WE.loadingLocalMeshes	Laden wird gestartet
-::LMeshesFolder	Zum Mesh-Ordner wechseln
-::DMeshesFolder	Dieser Ordner speichert die OBJ-Dateien, die dieser Mod als 3D-Modelle im Spiel laden kann
-::LMeshesRefresh	Meshes neu laden
-::DMeshesRefresh	Alle 3D-Modelle aus dem Mesh-Ordner neu laden
-::GMeshes	Benutzerdefinierte Meshes
 K45::WE.vuio[textValueSettings.mesh]	Mesh
 K45::WE.vuio[textValueSettings.defaultPlane]	<Standardebene>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] Fehler beim Laden einiger lokaler Bilder
-::NDK45::WE.errorLoadingAtlasesCache	Klicken für Details
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	Einige Bilder sind beim Laden der Atlanten fehlgeschlagen.
-::NTK45::WE.errorLoadingModuleAtlasesCache	Fehler beim Laden von Atlas {atlasName} aus Mod '{mod}'
-::NDK45::WE.errorLoadingModuleAtlasesCache	Klicken für Details
 K45::WE.vuio[appearenceSettings.metallicOpacity]	Metallische Deckkraft
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	Optionen
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	In XY bewegen, um Z drehen (hinten)
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	In XZ bewegen, um Y drehen 
 K45::WE.vuio[toolOption.planeTilt.up]	Neigung der festen Kamera erhöhen (positiv zeigt die standardmäßig gerenderte Seite)
 K45::WE.vuio[toolOption.planeTilt.down]	Neigung der festen Kamera verringern (positiv zeigt die standardmäßig gerenderte Seite)
 K45::WE.vuio[shaderProperties.renderBackface]	Rückseite rendern
-::BK45_WE_InstanceNavZNext	Array navigieren: Z+ (nächste)
-::BK45_WE_InstanceNavZPrev	Array navigieren: Z- (vorherige)
-::BK45_WE_InstanceNavXNext	Array navigieren: X+ (nächste)
-::BK45_WE_InstanceNavXPrev	Array navigieren: X- (vorherige)
-::BK45_WE_InstanceNavYNext	Array navigieren: Y+ (nächste)
-::BK45_WE_InstanceNavYPrev	Array navigieren: Y- (vorherige)
-::LActionInstanceNavZNext	Array Z+ (nächste)
-::DActionInstanceNavZNext	Kamera zur nächsten Instanz entlang der Z-Achse des Arrays bewegen
-::LActionInstanceNavZPrev	Array Z- (vorherige)
-::DActionInstanceNavZPrev	Kamera zur vorherigen Instanz entlang der Z-Achse des Arrays bewegen
-::LActionInstanceNavXNext	Array X+ (nächste)
-::DActionInstanceNavXNext	Kamera zur nächsten Instanz entlang der X-Achse des Arrays bewegen
-::LActionInstanceNavXPrev	Array X- (vorherige)
-::DActionInstanceNavXPrev	Kamera zur vorherigen Instanz entlang der X-Achse des Arrays bewegen
-::LActionInstanceNavYNext	Array Y+ (nächste)
-::DActionInstanceNavYNext	Kamera zur nächsten Instanz entlang der Y-Achse des Arrays bewegen
-::LActionInstanceNavYPrev	Array Y- (vorherige)
-::DActionInstanceNavYPrev	Kamera zur vorherigen Instanz entlang der Y-Achse des Arrays bewegen
-::BK45_WE_TreeNavNext	Baum: nächstes Element auswählen
-::BK45_WE_TreeNavPrev	Baum: vorheriges Element auswählen
-::BK45_WE_TreeToggleFold	Baum: Element ein-/ausklappen
-::BK45_WE_TreeDelete	Baum: Element löschen (mit Bestätigung)
-::BK45_WE_TreeFoldAll	Baum: alle einklappen
-::BK45_WE_TreeUnfoldAll	Baum: alle ausklappen
-::LActionTreeNavNext	Baum: nächstes Element
-::DActionTreeNavNext	Auswahl zum nächsten sichtbaren Element im Layout-Baum bewegen (Page Down)
-::LActionTreeNavPrev	Baum: vorheriges Element
-::DActionTreeNavPrev	Auswahl zum vorherigen sichtbaren Element im Layout-Baum bewegen (Page Up)
-::LActionTreeToggleFold	Baum: Ein-/Ausklappen umschalten
-::DActionTreeToggleFold	Aktuell ausgewähltes Element im Layout-Baum ein- oder ausklappen (Leertaste)
-::LActionTreeDelete	Baum: Element löschen
-::DActionTreeDelete	Bestätigungsdialog zum Löschen des aktuell ausgewählten Elements im Layout-Baum anzeigen (Entf)
-::LActionTreeFoldAll	Baum: alle einklappen
-::DActionTreeFoldAll	Alle Elemente im Layout-Baum einklappen (Pos1)
-::LActionTreeUnfoldAll	Baum: alle ausklappen
-::DActionTreeUnfoldAll	Alle Elemente im Layout-Baum rekursiv ausklappen (Ende)
 K45::WE.vuio[instancingSettings.instanceNavTitle]	Array-Instanznavigation
 K45::WE.vuio[instancingSettings.instanceNav.x]	X-Achse
 K45::WE.vuio[instancingSettings.instanceNav.y]	Y-Achse
 K45::WE.vuio[instancingSettings.instanceNav.z]	Z-Achse
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	Möchten Sie dieses Element wirklich löschen?
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	Abbrechen
-::GArrayItemView	Instanz-Element (Array)
-::GItemTreeNavigation	Baum-Element (Layout-Hierarchie)
 K45::WE.vuio[textValueSettings.contentType.7]	Prop aus dem Spiel
 K45::WE.vuio[textValueSettings.gamePropName]	Prefab-Name
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Prop-Name
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	Fahrzeug
 K45::WE.vuio[toolOption.keysHelp.tooltip]	Tastaturkürzel-Info
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Zahlenformatierung
 K45::WE.formulaCategory[BelzontWE.Vectors]	Vektoren
-::LFormulaeUnfreezeAll	Alle Formeln zwingend auftauen
-::DFormulaeUnfreezeAll	Deaktiviert die Markierung „Formeln eingefroren“ bei jedem Write-Everywhere-Textelement. Die Zugehörigkeit zu Update-Gruppen bleibt erhalten; Layouts werden beim nächsten natürlichen Formel-Check aktualisiert.
 K45::WE.vuio[updateGroups.title]	Update-Gruppen
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	Bezeichnung
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	Mesh-Farbkanäle
 K45::WE.vuio[updateGroups.unsetGroup]	<nicht gesetzte Gruppe>
 K45::WE.formulaCategory[BelzontWE.Colors]	Farben
 K45::WE.vuio[updateGroups.0x00000601]	Nachtlicht-Effekt
-::NTK45::WE.registeringAtlasesVT	WE: Virtual Texturing
-::NDK45::WE.registeringAtlasesVT	Bildatlanten werden erneut in Virtual Texturing registriert
-::NDK45::WE.registeringAtlasesVT.progress	Atlanten werden registriert ({progress})
-::NDK45::WE.registeringAtlasesVT.complete	Virtual-Texturing-Registrierung abgeschlossen
 K45::WE.vuio[shaderProperties.supportDecalsNth]	Decals auf Ebene {n} unterstützen (Spielstandard ungenutzt)
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Netze auf Decal-Ebene {n} bedecken
+K45::WE.vuio[textValueSettings.contentType.8]	Nine-Slice
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	Pixel pro Meter
+K45::WE.vuio[textValueSettings.applyImageInfo]	Aus Bildinformationen anwenden
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	Atlasbild
+K45::WE.vuio[textValueSettings.sliceBorders]	Ränder (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	Links
+K45::WE.vuio[textValueSettings.sliceBorderRight]	Rechts
+K45::WE.vuio[textValueSettings.sliceBorderTop]	Oben
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	Unten
+K45::WE.vuio[formulaeHelp.panelTitle]	Hilfe zur Skalierungsformel
+K45::WE.vuio[formulaeHelp.openContextHelp]	Kontext-Hilfe öffnen
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Maßstab (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Kindermatrix-Skalierung
+::LLightDistanceMultiplier	Lichtabstandsmultiplikator
+::DLightDistanceMultiplier	Multiplikator, der auf die gerenderte Größe von WE-Layouts basierend auf ihrer Luminanz angewendet wird, damit hellere Elemente auch aus größerer Entfernung sichtbar bleiben. Standard: 1.0.

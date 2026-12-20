@@ -14,6 +14,11 @@ namespace BelzontWE
         public byte formulaeCompilationStatus;
         public bool InitializedEffectiveText { get; private set; }
         public float3 EffectiveValue { get; private set; }
+
+        /// <summary>Burst-safe: evaluated value when initialized, otherwise <see cref="defaultValue"/>.</summary>
+        public readonly float3 EffectiveOrDefault()
+            => InitializedEffectiveText ? EffectiveValue : defaultValue;
+
         private bool loadingFnDone;
         private bool runtimeErrorLogged;
 

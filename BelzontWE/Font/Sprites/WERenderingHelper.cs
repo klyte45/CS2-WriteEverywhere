@@ -61,6 +61,9 @@ namespace BelzontWE
         public static void DecalCubeFromPlanes(Vector3[] originalVertices, Vector2[] originalUv, out Vector3[][] cubeVertices, out int[][] cubeTris, out Vector2[][] uvCube, out Matrix4x4[] cubeOffsets)
             => KGeometryHelper.DecalCubeFromPlanes(originalVertices, originalUv, out cubeVertices, out cubeTris, out uvCube, out cubeOffsets);
 
+        public static void DecalBoxFromPlaneMesh(Vector3[] frontVerts, int[] frontTris, Vector2[] frontUv, out Vector3[] boxVertices, out int[] boxTriangles, out Vector2[] boxUv)
+            => KGeometryHelper.DecalBoxFromPlaneMesh(frontVerts, frontTris, frontUv, out boxVertices, out boxTriangles, out boxUv);
+
 
         public static IBasicRenderInformation GenerateBri(FixedString32Bytes refName, Texture main, Texture normal, Texture control, Texture emissive, Texture mask)
         {

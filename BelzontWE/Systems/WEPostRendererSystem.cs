@@ -3,6 +3,7 @@ using Belzont.Utils;
 using BelzontWE.Font;
 using BelzontWE.Font.Utility;
 using BelzontWE.Sprites;
+using UnityEngine;
 using Game;
 using Game.Common;
 using Game.Objects;
@@ -52,7 +53,6 @@ namespace BelzontWE
             });
 
             m_templateManager = World.GetOrCreateSystemManaged<WETemplateManager>();
-            RequireAnyForUpdate(m_pendingQueueEntities);
         }
         protected override void OnUpdate()
         {
@@ -78,12 +78,15 @@ namespace BelzontWE
                     m_DeletedLkp = GetComponentLookup<Deleted>(true),
                     m_templateManagerEntries = layoutsAvailable,
                     m_SubObjectLkp = GetBufferLookup<WESubObject>(true),
+                    m_TransformLkp = GetComponentLookup<WETextDataTransform>(true),
+                    m_MaterialLkp = GetComponentLookup<WETextDataMaterial>(true),
                 }.Schedule(m_pendingQueueEntities, Dependency).Complete();
 
                 cmdBuff.Playback(EntityManager);
                 cmdBuff.Dispose();
                 layoutsAvailable.Dispose();
             }
+            PrimitiveRenderInformation.FlushQueuedDispose();
         }
 
         private static IBasicRenderInformation cachedEmpty;
@@ -104,6 +107,8 @@ namespace BelzontWE
             public BufferLookup<WETemplateUpdater> m_templateUpdaterLkp;
             public NativeArray<FixedString128Bytes> m_templateManagerEntries;
             [ReadOnly] public BufferLookup<WESubObject> m_SubObjectLkp;
+            [ReadOnly] public ComponentLookup<WETextDataTransform> m_TransformLkp;
+            [ReadOnly] public ComponentLookup<WETextDataMaterial> m_MaterialLkp;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
@@ -140,6 +145,16 @@ namespace BelzontWE
                             break;
                         case WESimulationTextType.Image:
                             if (UpdateImageMesh(entity, ref weMeshData, weMeshData.ValueData.EffectiveValue.ToString(), unfilteredChunkIndex, m_CommandBuffer))
+                            {
+                                if (m_WeIsPlaceholderLkp.HasComponent(entity)) m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, false);
+                                m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
+                                if (m_WeWaitingRenderingLkp.HasComponent(entity))
+                                    m_CommandBuffer.SetComponentEnabled<WEWaitingRendering>(unfilteredChunkIndex, entity, false);
+                            }
+                            ClearGamePropSubObjects(entity, unfilteredChunkIndex, m_CommandBuffer);
+                            break;
+                        case WESimulationTextType.NineSlice:
+                            if (UpdateNineSliceMesh(entity, ref weMeshData, weMeshData.ValueData.EffectiveValue.ToString(), unfilteredChunkIndex, m_CommandBuffer))
                             {
                                 if (m_WeIsPlaceholderLkp.HasComponent(entity)) m_CommandBuffer.SetComponentEnabled<WEIsPlaceholder>(unfilteredChunkIndex, entity, false);
                                 m_CommandBuffer.SetComponent(unfilteredChunkIndex, entity, weMeshData);
@@ -263,7 +278,59 @@ namespace BelzontWE
                 return true;
             }
 
-
+            private bool UpdateNineSliceMesh(Entity e, ref WETextDataMesh weCustomData, string text, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd)
+            {
+                if (m_templateUpdaterLkp.HasBuffer(e)) cmd.RemoveComponent<WETemplateUpdater>(unfilteredChunkIndex, e);
+                if (!m_TransformLkp.TryGetComponent(e, out var transform))
+                    return false;
+                IBasicRenderInformation bri = null;
+                if (WEAtlasesLibrary.Instance.TryGetAtlas(weCustomData.Atlas.ToString(), out var atlas)
+                    && atlas.TryGetSprite(text, out var sprite)
+                    && sprite != null)
+                {
+                    var min = new Vector2(sprite.Region.position.x / atlas.Width, sprite.Region.position.y / atlas.Height);
+                    var max = min + new Vector2(sprite.Region.size.x / atlas.Width, sprite.Region.size.y / atlas.Height);
+                    var spriteSize = new float2(sprite.Region.size.x, sprite.Region.size.y);
+                    var uvMin = new float2(min.x, min.y);
+                    var uvMax = new float2(max.x, max.y);
+                    var borders = weCustomData.SliceBorderPixels.EffectiveValue;
+                    var ppm = weCustomData.PixelsPerMeter;
+                    var proportion = spriteSize.x / math.max(spriteSize.y, 1f);
+                    var bakeScale = WENineSliceMeshBuilder.ComputeBakeScale(transform, proportion);
+                    var reuseMismatch = weCustomData.DescribeNineSliceReuseMismatch(spriteSize.x, spriteSize.y, ppm, borders, uvMin, uvMax, bakeScale);
+                    if (reuseMismatch == "ok"
+                        && weCustomData.RenderInformation is PrimitiveRenderInformation cached
+                        && cached.IsDynamicNineSliceMesh
+                        && weCustomData.CanReuseNineSliceMesh(spriteSize.x, spriteSize.y, ppm, borders, uvMin, uvMax, bakeScale))
+                    {
+                        weCustomData.ClearDirty();
+                        return true;
+                    }
+                    var built = WENineSliceMeshBuilder.Build(
+                        spriteSize,
+                        uvMin,
+                        uvMax,
+                        borders,
+                        ppm,
+                        bakeScale);
+                    var sliceBri = new PrimitiveRenderInformation(atlas, text, built.Vertices, built.Triangles, built.Uv, default, useDecalBoxExtrusion: false)
+                    {
+                        m_sizeMetersUnscaled = built.SizeMetersUnscaled,
+                        IsDynamicNineSliceMesh = true,
+                    };
+                    bri = sliceBri;
+                    weCustomData.RememberNineSliceMesh(spriteSize.x, spriteSize.y, ppm, borders, uvMin, uvMax, bakeScale);
+                }
+                else
+                {
+                    weCustomData.ResetBri();
+                }
+                bri ??= WEAtlasesLibrary.Instance.GetFromAvailableAtlases(weCustomData.Atlas.ToString(), text, true);
+                if (bri == null)
+                    return false;
+                weCustomData = weCustomData.UpdateBRI(bri, text);
+                return true;
+            }
 
             private bool UpdateTextMesh(Entity e, ref WETextDataMesh weCustomData, string text, int unfilteredChunkIndex, EntityCommandBuffer.ParallelWriter cmd, Dictionary<FixedString64Bytes, FontSystemData> fontDict)
             {

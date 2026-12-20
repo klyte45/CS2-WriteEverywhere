@@ -95,7 +95,11 @@ namespace BelzontWE.Tests.IO
         [Test]
         public void XmlExtensions_PropagateFormulaeFrozen_RoundTrip()
         {
-            var component = new WETextDataTransform { propagateFormulaeFrozen = true, scale = UnityEngine.Vector3.one };
+            var component = new WETextDataTransform
+            {
+                propagateFormulaeFrozen = true,
+                scaleFormulae = new WETextDataValueFloat3 { defaultValue = UnityEngine.Vector3.one }
+            };
             var xml = component.ToXml();
             Assert.IsTrue(xml.propagateFormulaeFrozen);
             var back = xml.ToComponent();

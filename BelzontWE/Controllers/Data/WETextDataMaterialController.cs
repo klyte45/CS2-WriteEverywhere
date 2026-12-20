@@ -158,7 +158,17 @@ namespace BelzontWE
 
 
             DecalFlags.OnScreenValueChanged += (x) => PickerController.EnqueueModification<int, WETextDataMaterial>(x, (x, currentItem) => { currentItem.DecalFlags = x; return currentItem; });
-            ShaderType.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEShader, WETextDataMaterial>(x, (x, currentItem) => { currentItem.Shader = x; return currentItem; });
+            ShaderType.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEShader, WETextDataMaterial>(x, (shader, currentItem) =>
+            {
+                if (EntityManager.TryGetComponent<WETextDataMesh>(m_pickerController.CurrentSubEntity.Value, out var mesh)
+                    && mesh.TextType == WESimulationTextType.NineSlice
+                    && shader == WEShader.Decal)
+                {
+                    shader = WEShader.Default;
+                }
+                currentItem.Shader = shader;
+                return currentItem;
+            });
             MainColor.OnScreenValueChanged += (x) => PickerController.EnqueueModification<Color, WETextDataMaterial>(x, (x, currentItem) => { currentItem.Color = x; return currentItem; });
             EmissiveColor.OnScreenValueChanged += (x) => PickerController.EnqueueModification<Color, WETextDataMaterial>(x, (x, currentItem) => { currentItem.EmissiveColor = x; return currentItem; });
             Metallic.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float, WETextDataMaterial>(x, (x, currentItem) => { currentItem.Metallic = x; return currentItem; });
@@ -204,6 +214,18 @@ namespace BelzontWE
         public override void OnCurrentItemChanged(Entity entity)
         {
             EntityManager.TryGetComponent<WETextDataMaterial>(entity, out var material);
+            if (EntityManager.TryGetComponent<WETextDataMesh>(entity, out var meshData)
+                && meshData.TextType == WESimulationTextType.NineSlice
+                && material.Shader == WEShader.Decal)
+            {
+                PickerController.EnqueueModification<WEShader, WETextDataMaterial>(WEShader.Default, (x, currentItem) =>
+                {
+                    currentItem.Shader = x;
+                    return currentItem;
+                });
+                material.Shader = WEShader.Default;
+                PickerController.MarkNineSliceMeshRebuildIfNeeded(entity);
+            }
 
             MainColor.Value = material.Color;
             EmissiveColor.Value = material.EmissiveColor;

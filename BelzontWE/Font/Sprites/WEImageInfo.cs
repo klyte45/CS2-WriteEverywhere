@@ -32,6 +32,26 @@ namespace BelzontWE.Layout
         public Texture2D MaskMap { get; set; }
         public Texture2D Normal { get; set; }
         public Texture2D Emissive { get; set; }
+        public float PixelsPerMeters { get; set; } = 100f;
+        public int BorderLeft { get; set; }
+        public int BorderRight { get; set; }
+        public int BorderTop { get; set; }
+        public int BorderBottom { get; set; }
+        public bool HasImageInfo { get; set; }
+
+        public void CopyImageInfo(WEImageInfoXml xmlInfo)
+        {
+            if (xmlInfo == null) return;
+            HasImageInfo = true;
+            PixelsPerMeters = xmlInfo.pixelsPerMeters;
+            if (xmlInfo.borders != null)
+            {
+                BorderLeft = xmlInfo.borders.left;
+                BorderRight = xmlInfo.borders.right;
+                BorderTop = xmlInfo.borders.top;
+                BorderBottom = xmlInfo.borders.bottom;
+            }
+        }
         public void Dispose()
         {
             if (Main) GameObject.Destroy(Main);
@@ -52,16 +72,16 @@ namespace BelzontWE.Layout
         {
             if (data.Main == null) return null;
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            //WEImageInfoXml xmlInfo = null;
-            //if (!data.XmlInfo.IsNullOrWhitespace())
-            //{
-            //    xmlInfo = XmlUtils.DefaultXmlDeserialize<WEImageInfoXml>(data.XmlInfo);
-            //}
+            WEImageInfoXml xmlInfo = null;
+            if (!string.IsNullOrWhiteSpace(data.XmlInfo))
+            {
+                xmlInfo = XmlUtils.DefaultXmlDeserialize<WEImageInfoXml>(data.XmlInfo);
+            }
             if (tex.LoadImage(data.Main))
             {
                 if (tex.height <= MAX_SIZE_IMAGE_IMPORT_MODULES && tex.width <= MAX_SIZE_IMAGE_IMPORT_MODULES)
                 {
-                    return new WEImageInfo()
+                    var info = new WEImageInfo()
                     {
                         Name = data.Name,
                         Main = tex,
@@ -70,6 +90,8 @@ namespace BelzontWE.Layout
                         MaskMap = WEAtlasLoadingUtils.TryLoadTexture(data.MaskMap, tex.width, tex.height),
                         Normal = WEAtlasLoadingUtils.TryLoadTexture(data.Normal, tex.width, tex.height),
                     };
+                    info.CopyImageInfo(xmlInfo);
+                    return info;
                 }
                 else
                 {
@@ -102,7 +124,7 @@ namespace BelzontWE.Layout
                 if (tex.height <= MAX_SIZE_IMAGE_IMPORT && tex.width <= MAX_SIZE_IMAGE_IMPORT)
                 {
                     var imgName = Path.GetFileNameWithoutExtension(imgFile);
-                    return new WEImageInfo()
+                    var loaded = new WEImageInfo()
                     {
                         Name = imgName,
                         Main = tex,
@@ -111,6 +133,8 @@ namespace BelzontWE.Layout
                         MaskMap = WEAtlasLoadingUtils.TryLoadTexture(imgFile.Replace(".png", MASK_MAP_EXTENSION), tex.width, tex.height),
                         Normal = WEAtlasLoadingUtils.TryLoadTexture(imgFile.Replace(".png", NORMAL_MAP_EXTENSION), tex.width, tex.height),
                     };
+                    loaded.CopyImageInfo(xmlInfo);
+                    return loaded;
                 }
                 else
                 {

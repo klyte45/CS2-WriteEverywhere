@@ -274,15 +274,16 @@ namespace BelzontWE
             if (targetEntity == Entity.Null) return null;
 
             var result = new Dictionary<string, int>();
+            var hasMesh = EntityManager.TryGetComponent<WETextDataMesh>(targetEntity, out var mesh);
             if (EntityManager.TryGetComponent<WETextDataMaterial>(targetEntity, out var material))
             {
                 material.CollectFormulaHealth(result);
             }
             if (EntityManager.TryGetComponent<WETextDataTransform>(targetEntity, out var transform))
             {
-                transform.CollectFormulaHealth(result);
+                transform.CollectFormulaHealth(result, hasMesh ? mesh.TextType : default);
             }
-            if (EntityManager.TryGetComponent<WETextDataMesh>(targetEntity, out var mesh))
+            if (hasMesh)
             {
                 mesh.CollectFormulaHealth(result);
             }

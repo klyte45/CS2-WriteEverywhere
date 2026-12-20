@@ -65,6 +65,9 @@ namespace BelzontWE.Utils
                     case WESimulationTextType.GameProp:
                         result.gameProp = weMesh.ToGamePropXml();
                         break;
+                    case WESimulationTextType.NineSlice:
+                        result.nineSliceMesh = weMesh.ToNineSliceXml();
+                        break;
                 }
             }
             result.transform = hasTransf ? weTransf.ToXml() : default;
@@ -110,6 +113,7 @@ namespace BelzontWE.Utils
                 ?? xml.matrixTransform?.ToComponent()
                 ?? xml.whiteCubeMesh?.ToComponent()
                 ?? xml.gameProp?.ToComponent()
+                ?? xml.nineSliceMesh?.ToComponent()
                 ?? new() { TextType = WESimulationTextType.Archetype };
 
         }
@@ -131,7 +135,7 @@ namespace BelzontWE.Utils
             {
                 offsetPosition = (Vector3Xml)value.offsetPosition,
                 offsetRotation = (Vector3Xml)((Quaternion)value.offsetRotation).eulerAngles,
-                scale = (Vector3Xml)value.scale,
+                scale = value.scaleFormulae.ToXml(),
                 isAbsoluteScale = value.useAbsoluteSizeEditing,
                 pivot = value.pivot,
                 mustDraw = value.MustDrawFn.ToXml(),
@@ -147,12 +151,16 @@ namespace BelzontWE.Utils
             };
         public static WETextDataTransform ToComponent(this WETextDataXml.TransformXml value)
             => value is null
-            ? new WETextDataTransform { propagateFormulaeFrozen = false, scale = Vector3.one }
+            ? new WETextDataTransform
+            {
+                propagateFormulaeFrozen = false,
+                scaleFormulae = new WETextDataValueFloat3 { defaultValue = new float3(1, 1, 1) }
+            }
             : new()
             {
                 offsetPosition = value.offsetPosition ?? default,
                 offsetRotation = Quaternion.Euler(value.offsetRotation ?? default),
-                scale = value.scale ?? Vector3.one,
+                scaleFormulae = value.scale?.ToComponent() ?? new WETextDataValueFloat3 { defaultValue = new float3(1, 1, 1) },
                 useAbsoluteSizeEditing = value.isAbsoluteScale,
                 pivot = value.pivot,
                 MustDrawFn = value.mustDraw.ToComponent(),
@@ -265,6 +273,25 @@ namespace BelzontWE.Utils
                     TextType = value.textType
                 };
 
+        public static WETextDataXml.MeshDataNineSliceXml ToNineSliceXml(this WETextDataMesh value)
+            => new()
+            {
+                atlas = value.Atlas.ToString(),
+                image = value.ValueData.ToXml(),
+                pixelsPerMeter = value.PixelsPerMeter > 0f ? value.PixelsPerMeter : 256f,
+                borderPixels = value.SliceBorderPixels.ToXml(),
+            };
+        public static WETextDataMesh ToComponent(this WETextDataXml.MeshDataNineSliceXml value)
+            => value is null ? default : new()
+            {
+                Atlas = value.atlas ?? "",
+                originalName = $"{value.atlas}",
+                ValueData = value.image?.ToComponent() ?? default,
+                PixelsPerMeter = value.pixelsPerMeter > 0f ? value.pixelsPerMeter : 256f,
+                SliceBorderPixels = value.borderPixels?.ToComponent() ?? default,
+                TextType = value.textType
+            };
+
 
 
         public static WETextDataXml.FormulaeStringXml ToXml(this WETextDataValueString value) => new()
@@ -287,6 +314,22 @@ namespace BelzontWE.Utils
             defaultValue = (Vector3Xml)value.defaultValue,
             formulae = value.Formulae
         };
+        public static WETextDataXml.FormulaeUShort4Xml ToXml(this WETextDataValueUshort4 value) => new()
+        {
+            defaultValue = (Vector4Xml)value.defaultValue,
+            formulae = value.Formulae
+        };
+        public static WETextDataValueUshort4 ToComponent(this WETextDataXml.FormulaeUShort4Xml value)
+        {
+            if (value is null) return default;
+            var result = new WETextDataValueUshort4
+            {
+                defaultValue = value.defaultValue,
+                Formulae = value.formulae ?? ""
+            };
+            result.ApplyFixedDefault();
+            return result;
+        }
         public static WETextDataXml.FormulaeIntXml ToXml(this WETextDataValueInt value) => new()
         {
             defaultValue = value.defaultValue,

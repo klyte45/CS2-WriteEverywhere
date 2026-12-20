@@ -18,11 +18,20 @@ key	ru-RU
 ::BkActionMoveUp	Переместить вверх
 ::BkActionRotateClockwise	Вращать по часовой стрелке
 ::BkActionRotateCounterClockwise	Вращать против часовой стрелки
-::LTempDisableRendering	Временно отключить отрисовку
+::BK45_WE_InstanceNavZNext	Навигация по массиву: Z+ (следующий)
+::BK45_WE_InstanceNavZPrev	Навигация по массиву: Z− (предыдущий)
+::BK45_WE_InstanceNavXNext	Навигация по массиву: X+ (следующий)
+::BK45_WE_InstanceNavXPrev	Навигация по массиву: X− (предыдущий)
+::BK45_WE_InstanceNavYNext	Навигация по массиву: Y+ (следующий)
+::BK45_WE_InstanceNavYPrev	Навигация по массиву: Y− (предыдущий)
+::BK45_WE_TreeNavNext	Дерево: выбрать следующий элемент
+::BK45_WE_TreeNavPrev	Дерево: выбрать предыдущий элемент
+::BK45_WE_TreeToggleFold	Дерево: свернуть/развернуть элемент
+::BK45_WE_TreeDelete	Дерево: удалить элемент (с подтверждением)
+::BK45_WE_TreeFoldAll	Дерево: свернуть всё
+::BK45_WE_TreeUnfoldAll	Дерево: развернуть всё
 ::DTempDisableRendering	Временно отключает отрисовку всех экземпляров WE. Используйте, чтобы повысить FPS, не теряя данные WE.
-::LUseVT	Использовать виртуальные текстуры
 ::DUseVT	Заставляет мод регистрировать все атласы изображений в системе виртуальных текстур (VT) игры. Рекомендуется, если вы используете много текстур и/или у вас мало ОЗУ, ценой размытых текстур на небольших макетах.\n\nЛюбое изменение этого параметра требует перезапуска игры для полного применения.\n\nПРИМЕЧАНИЕ: макеты типа «отрисовка пропов» всегда используют VT
-::LRequiredLodForFormulaesUpdate	Требуемый уровень детализации для обновления формул
 ::DRequiredLodForFormulaesUpdate	Чем выше число, тем ближе к камере должен быть текстовый макет, чтобы его формулы обновлялись. Увеличьте значение для большей производительности ценой меньшей области обновления.
 ::DActionMoveLeft	Переместить элемент влево на один шаг точности
 ::DActionMoveRight	Переместить элемент вправо на один шаг точности
@@ -55,6 +64,23 @@ key	ru-RU
 ::DToggleLockCameraRotation	Переключает вращение камеры вместе с текстом в текущей плоскости редактирования; применимо только когда камера зафиксирована на тексте.
 ::DToolIncreaseMovementStrenght	Делает так, что каждый пиксель движения мыши при перемещении или вращении текста меняет значение на <bigger> шаг.
 ::DToolReduceMovementStrenght	Делает так, что каждый пиксель движения мыши при перемещении или вращении текста меняет значение на <smaller> шаг.
+::DTemplateItemsPerFrame	Сколько элементов шаблонов обрабатывается за каждый игровой кадр.\n\nУвеличьте значение, если загрузка занимает слишком долго.
+::DMeshesFolder	В этой папке хранятся OBJ-файлы, которые мод может загружать как 3D-модели в игре
+::DMeshesRefresh	Перезагрузить все 3D-модели из папки мешей
+::DActionInstanceNavZNext	Переместить камеру к следующему экземпляру вдоль оси Z массива
+::DActionInstanceNavZPrev	Переместить камеру к предыдущему экземпляру вдоль оси Z массива
+::DActionInstanceNavXNext	Переместить камеру к следующему экземпляру вдоль оси X массива
+::DActionInstanceNavXPrev	Переместить камеру к предыдущему экземпляру вдоль оси X массива
+::DActionInstanceNavYNext	Переместить камеру к следующему экземпляру вдоль оси Y массива
+::DActionInstanceNavYPrev	Переместить камеру к предыдущему экземпляру вдоль оси Y массива
+::DActionTreeNavNext	Переместить выделение на следующий видимый элемент в дереве макета (Page Down)
+::DActionTreeNavPrev	Переместить выделение на предыдущий видимый элемент в дереве макета (Page Up)
+::DActionTreeToggleFold	Свернуть или развернуть текущий выбранный элемент в дереве макета (Space)
+::DActionTreeDelete	Показать диалог подтверждения удаления текущего выбранного элемента в дереве макета (Delete)
+::DActionTreeFoldAll	Свернуть все элементы в дереве макета (Home)
+::DActionTreeUnfoldAll	Рекурсивно развернуть все элементы в дереве макета (End)
+::DFormulaeUnfreezeAll	Снять метку заморозки формул со всех текстовых элементов Write Everywhere. Членство в группах обновления сохраняется; макеты обновятся при следующей естественной проверке формул.
+::DRenderingDivider	Обратное значение минимального фактора расстояния, используемого для отсеивания удаленных текстов и макетов WE. Более высокое значение отрисовывает меньше удаленных и мелких элементов, улучшая производительность. По умолчанию: 64.
 ::GFont	Шрифты
 ::GFormatting	Форматирование
 ::GItemEditing	Редактирование элемента
@@ -62,6 +88,12 @@ key	ru-RU
 ::GToolControls	Управление инструментами
 ::GViewPerspective	Вид и перспектива
 ::GLayoutDefaults	Стандартные макеты
+::GMeshes	Пользовательские меши
+::GArrayItemView	Экземпляр элемента (массив)
+::GItemTreeNavigation	Элемент дерева (иерархия макета)
+::LTempDisableRendering	Временно отключить отрисовку
+::LUseVT	Использовать виртуальные текстуры
+::LRequiredLodForFormulaesUpdate	Требуемый уровень детализации для обновления формул
 ::LActionCycleAxisLock	Переключить режим блокировки оси
 ::LActionMoveDown	Переместить вниз
 ::LActionMoveLeft	Переместить влево
@@ -95,10 +127,57 @@ key	ru-RU
 ::LToolIncreaseMovementStrenght	Увеличить шаг точности
 ::LToolReduceMovementStrenght	Уменьшить шаг точности
 ::LTemplateItemsPerFrame	Шаблонов обрабатывается за кадр
-::DTemplateItemsPerFrame	Сколько элементов шаблонов обрабатывается за каждый игровой кадр.\n\nУвеличьте значение, если загрузка занимает слишком долго.
+::LMeshesFolder	Перейти к папке мешей
+::LMeshesRefresh	Перезагрузить меши
+::LActionInstanceNavZNext	Массив Z+ (следующий)
+::LActionInstanceNavZPrev	Массив Z− (предыдущий)
+::LActionInstanceNavXNext	Массив X+ (следующий)
+::LActionInstanceNavXPrev	Массив X− (предыдущий)
+::LActionInstanceNavYNext	Массив Y+ (следующий)
+::LActionInstanceNavYPrev	Массив Y− (предыдущий)
+::LActionTreeNavNext	Дерево: следующий элемент
+::LActionTreeNavPrev	Дерево: предыдущий элемент
+::LActionTreeToggleFold	Дерево: переключить свёрнутость
+::LActionTreeDelete	Дерево: удалить элемент
+::LActionTreeFoldAll	Дерево: свернуть всё
+::LActionTreeUnfoldAll	Дерево: развернуть всё
+::LFormulaeUnfreezeAll	Принудительно разморозить все формулы
+::LRenderingDivider	Разделитель дальности рендеринга
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	Загрузка стандартных макетов префабов
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Получение индексов всех префабов
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Индексы префабов загружены.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Очистка кэша...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Удаление старых шаблонов ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Поиск файлов...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Загрузка {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Загрузка завершена
+::NDK45::WE.errorLoadingPrefabTemplates	Нажмите для подробностей
+::NDK45::WE.generatingAtlasesCacheMod.loading	Загрузка атласа {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Атлас {atlasName} загружен
+::NDK45::WE.generatingAtlasesCacheMod.error	Ошибка загрузки атласа {atlasName} из мода '{mod}'
+::NDK45::WE.registeringAtlasesVT	Повторная регистрация атласов изображений в виртуальной текстуризации
+::NDK45::WE.registeringAtlasesVT.progress	Регистрация атласов ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Регистрация в виртуальной текстуризации завершена
+::NDK45::WE.generatingAtlasesCache	Обновление кэша атласов Write Everywhere
+::NDK45::WE.generatingAtlasesCache.deletingOld	Удаление старого кэша
+::NDK45::WE.generatingAtlasesCache.loadingFolders	Загрузка атласа {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Загрузка внутреннего атласа
+::NDK45::WE.generatingAtlasesCache.complete	Загрузка завершена
+::NDK45::WE.loadingLocalMeshes	Начало загрузки
+::NDK45::WE.errorLoadingAtlasesCache	Нажмите, чтобы посмотреть подробности
+::NDK45::WE.errorLoadingModuleAtlasesCache	Нажмите, чтобы посмотреть подробности
+::NTK45::WE.loadingPrefabTemplates	WE: стандартные макеты префабов
+::NTK45::WE.errorLoadingPrefabTemplates	WE: ошибка загрузки некоторых макетов префабов
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Атлас мода {mod}
+::NTK45::WE.registeringAtlasesVT	WE: виртуальная текстуризация
+::NTK45::WE.generatingAtlasesCache	WE: кэш атласов
+::NTK45::WE.loadingLocalMeshes	[WE] Локальные меши
+::NTK45::WE.errorLoadingAtlasesCache	[WE] Ошибка загрузки некоторых локальных изображений
+::NTK45::WE.errorLoadingModuleAtlasesCache	Ошибка загрузки атласа {atlasName} из мода '{mod}'
 ::TKeybinding	Горячие клавиши
 ::TSourcesTab	Источники
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	Настройки внешнего вида
 K45::WE.vuio[appearenceSettings.CoatStrength]	Сила покрытия
 K45::WE.vuio[appearenceSettings.emissiveColor]	Цвет свечения
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	Цветовая маска №2
 K45::WE.vuio[appearenceSettings.colorMask3]	Цветовая маска №3
 K45::WE.vuio[appearenceSettings.normalStrength]	Сила нормалей
 K45::WE.vuio[appearenceSettings.glassThickness]	Толщина стекла
-::NTK45::WE.generatingAtlasesCache	WE: кэш атласов
-::NDK45::WE.generatingAtlasesCache	Обновление кэша атласов Write Everywhere
-::NDK45::WE.generatingAtlasesCache.deletingOld	Удаление старого кэша
-::NDK45::WE.generatingAtlasesCache.loadingFolders	Загрузка атласа {atlasName} ({progress})
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Загрузка внутреннего атласа
-::NDK45::WE.generatingAtlasesCache.complete	Загрузка завершена
-::NTK45::WE.loadingPrefabTemplates	WE: стандартные макеты префабов
-::NDK45::WE.loadingPrefabTemplates	Загрузка стандартных макетов префабов
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Получение индексов всех префабов
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Индексы префабов загружены.
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Очистка кэша...
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Удаление старых шаблонов ({progress})
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Поиск файлов...
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Загрузка {fileName}
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	Загрузка завершена
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	Префаб с именем '{prefabName}' не загружен. Пропуск...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Не удалось загрузить стандартный шаблон для префаба '{prefabName}'. Подробности в логе мода ({validationResults})
-::NTK45::WE.errorLoadingPrefabTemplates	WE: ошибка загрузки некоторых макетов префабов
-::NDK45::WE.errorLoadingPrefabTemplates	Нажмите для подробностей
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Некоторые файлы не загружены из‑за ошибок. Подробности в логе.
 K45::WE.vuio[cityAtlasesTab.usages]	Использования в экземплярах шаблонов
 K45::WE.vuio[cityAtlasesTab.imageCount]	Количество изображений
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Сила нормал�
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Толщина стекла
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Текстовое содержимое
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Изображение атласа
-::NDK45::WE.generatingAtlasesCacheMod.loading	Загрузка атласа {atlasName} ({progress})
-::NDK45::WE.generatingAtlasesCacheMod.complete	Атлас {atlasName} загружен
-::NDK45::WE.generatingAtlasesCacheMod.error	Ошибка загрузки атласа {atlasName} из мода '{mod}'
-::NTK45::WE.generatingAtlasesCacheMod	[WE] Атлас мода {mod}
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Ошибка загрузки атласа из другого мода
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	Атлас <{atlasName}> мода <{mod}> не удалось загрузить. Обратитесь к автору <{mod}> за поддержкой.\n\nПодробности ошибки:
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Шрифты из модов
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	Начало
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	Центр
 K45::WE.vuio[instancingSettings.placingAlignment.End]	Конец
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	По ширине
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	Масштаб по осям
 K45::WE.vuio[textValueSettings.contentType.5]	Матричный трансформатор
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	Итоговый текст всегда будет иметь тип Float3
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	Белый куб
 K45::WE.vuio[textValueSettings.dimensions]	Размеры (Ш×В×Г) (см)
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	Выбрать из иерархии модулей префаба
 K45::WE.vuio[textValueSettings.flipZ]	Отразить ось Z
-::NTK45::WE.loadingLocalMeshes	[WE] Локальные меши
-::NDK45::WE.loadingLocalMeshes	Начало загрузки
-::LMeshesFolder	Перейти к папке мешей
-::DMeshesFolder	В этой папке хранятся OBJ-файлы, которые мод может загружать как 3D-модели в игре
-::LMeshesRefresh	Перезагрузить меши
-::DMeshesRefresh	Перезагрузить все 3D-модели из папки мешей
-::GMeshes	Пользовательские меши
 K45::WE.vuio[textValueSettings.mesh]	Меш
 K45::WE.vuio[textValueSettings.defaultPlane]	<Плоскость по умолчанию>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] Ошибка загрузки некоторых локальных изображений
-::NDK45::WE.errorLoadingAtlasesCache	Нажмите, чтобы посмотреть подробности
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	Некоторые изображения не удалось загрузить при создании атласов.
-::NTK45::WE.errorLoadingModuleAtlasesCache	Ошибка загрузки атласа {atlasName} из мода '{mod}'
-::NDK45::WE.errorLoadingModuleAtlasesCache	Нажмите, чтобы посмотреть подробности
 K45::WE.vuio[appearenceSettings.metallicOpacity]	Непрозрачность металличности
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	Параметры
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	Движение по XY, вращение по Z (сзади)
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	Движение по XZ, �
 K45::WE.vuio[toolOption.planeTilt.up]	Увеличить наклон фиксированной камеры (положительный показывает грань по умолчанию)
 K45::WE.vuio[toolOption.planeTilt.down]	Уменьшить наклон фиксированной камеры (положительный показывает грань по умолчанию)
 K45::WE.vuio[shaderProperties.renderBackface]	Отрисовывать заднюю грань
-::BK45_WE_InstanceNavZNext	Навигация по массиву: Z+ (следующий)
-::BK45_WE_InstanceNavZPrev	Навигация по массиву: Z− (предыдущий)
-::BK45_WE_InstanceNavXNext	Навигация по массиву: X+ (следующий)
-::BK45_WE_InstanceNavXPrev	Навигация по массиву: X− (предыдущий)
-::BK45_WE_InstanceNavYNext	Навигация по массиву: Y+ (следующий)
-::BK45_WE_InstanceNavYPrev	Навигация по массиву: Y− (предыдущий)
-::LActionInstanceNavZNext	Массив Z+ (следующий)
-::DActionInstanceNavZNext	Переместить камеру к следующему экземпляру вдоль оси Z массива
-::LActionInstanceNavZPrev	Массив Z− (предыдущий)
-::DActionInstanceNavZPrev	Переместить камеру к предыдущему экземпляру вдоль оси Z массива
-::LActionInstanceNavXNext	Массив X+ (следующий)
-::DActionInstanceNavXNext	Переместить камеру к следующему экземпляру вдоль оси X массива
-::LActionInstanceNavXPrev	Массив X− (предыдущий)
-::DActionInstanceNavXPrev	Переместить камеру к предыдущему экземпляру вдоль оси X массива
-::LActionInstanceNavYNext	Массив Y+ (следующий)
-::DActionInstanceNavYNext	Переместить камеру к следующему экземпляру вдоль оси Y массива
-::LActionInstanceNavYPrev	Массив Y− (предыдущий)
-::DActionInstanceNavYPrev	Переместить камеру к предыдущему экземпляру вдоль оси Y массива
-::BK45_WE_TreeNavNext	Дерево: выбрать следующий элемент
-::BK45_WE_TreeNavPrev	Дерево: выбрать предыдущий элемент
-::BK45_WE_TreeToggleFold	Дерево: свернуть/развернуть элемент
-::BK45_WE_TreeDelete	Дерево: удалить элемент (с подтверждением)
-::BK45_WE_TreeFoldAll	Дерево: свернуть всё
-::BK45_WE_TreeUnfoldAll	Дерево: развернуть всё
-::LActionTreeNavNext	Дерево: следующий элемент
-::DActionTreeNavNext	Переместить выделение на следующий видимый элемент в дереве макета (Page Down)
-::LActionTreeNavPrev	Дерево: предыдущий элемент
-::DActionTreeNavPrev	Переместить выделение на предыдущий видимый элемент в дереве макета (Page Up)
-::LActionTreeToggleFold	Дерево: переключить свёрнутость
-::DActionTreeToggleFold	Свернуть или развернуть текущий выбранный элемент в дереве макета (Space)
-::LActionTreeDelete	Дерево: удалить элемент
-::DActionTreeDelete	Показать диалог подтверждения удаления текущего выбранного элемента в дереве макета (Delete)
-::LActionTreeFoldAll	Дерево: свернуть всё
-::DActionTreeFoldAll	Свернуть все элементы в дереве макета (Home)
-::LActionTreeUnfoldAll	Дерево: развернуть всё
-::DActionTreeUnfoldAll	Рекурсивно развернуть все элементы в дереве макета (End)
 K45::WE.vuio[instancingSettings.instanceNavTitle]	Навигация по экземплярам массива
 K45::WE.vuio[instancingSettings.instanceNav.x]	Ось X
 K45::WE.vuio[instancingSettings.instanceNav.y]	Ось Y
 K45::WE.vuio[instancingSettings.instanceNav.z]	Ось Z
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	Удалить этот элемент?
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	Отмена
-::GArrayItemView	Экземпляр элемента (массив)
-::GItemTreeNavigation	Элемент дерева (иерархия макета)
 K45::WE.vuio[textValueSettings.contentType.7]	Проп из игры
 K45::WE.vuio[textValueSettings.gamePropName]	Имя префаба
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Имя пропа
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	Транспорт
 K45::WE.vuio[toolOption.keysHelp.tooltip]	Справка по горячим клавишам
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Форматирование чисел
 K45::WE.formulaCategory[BelzontWE.Vectors]	Векторы
-::LFormulaeUnfreezeAll	Принудительно разморозить все формулы
-::DFormulaeUnfreezeAll	Снять метку заморозки формул со всех текстовых элементов Write Everywhere. Членство в группах обновления сохраняется; макеты обновятся при следующей естественной проверке формул.
 K45::WE.vuio[updateGroups.title]	Группы обновления
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	Метка
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	Цветовые каналы меша
 K45::WE.vuio[updateGroups.unsetGroup]	<группа не задана>
 K45::WE.formulaCategory[BelzontWE.Colors]	Цвета
 K45::WE.vuio[updateGroups.0x00000601]	Эффект ночного освещения
-::NTK45::WE.registeringAtlasesVT	WE: виртуальная текстуризация
-::NDK45::WE.registeringAtlasesVT	Повторная регистрация атласов изображений в виртуальной текстуризации
-::NDK45::WE.registeringAtlasesVT.progress	Регистрация атласов ({progress})
-::NDK45::WE.registeringAtlasesVT.complete	Регистрация в виртуальной текстуризации завершена
 K45::WE.vuio[shaderProperties.supportDecalsNth]	Поддержка декалей на слое {n} (не используется в настройках игры по умолчанию)
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Накладывать на сетки слоя декалей {n}
+K45::WE.vuio[textValueSettings.contentType.8]	Панель 9-slice
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	Пикселей на метр
+K45::WE.vuio[textValueSettings.applyImageInfo]	Применить из информации об изображении
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	Изображение атласа
+K45::WE.vuio[textValueSettings.sliceBorders]	Границы (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	Слева
+K45::WE.vuio[textValueSettings.sliceBorderRight]	Справа
+K45::WE.vuio[textValueSettings.sliceBorderTop]	Вверху
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	Внизу
+K45::WE.vuio[formulaeHelp.panelTitle]	Помощь по формуле масштабирования
+K45::WE.vuio[formulaeHelp.openContextHelp]	Открыть контекстную справку
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Масштаб (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Масштаб дочерней матрицы
+::LLightDistanceMultiplier	Множитель расстояния света
+::DLightDistanceMultiplier	Множитель, применяемый к отображаемому размеру макетов WE на основе их яркости, чтобы более яркие элементы оставались видимыми издалека. По умолчанию: 1.0.

@@ -18,11 +18,20 @@ key	ja-JP
 ::BkActionMoveUp	上に移動
 ::BkActionRotateClockwise	時計回りに回転
 ::BkActionRotateCounterClockwise	反時計回りに回転
-::LTempDisableRendering	レンダリングを一時無効化
+::BK45_WE_InstanceNavZNext	配列をナビゲート: Z+（次）
+::BK45_WE_InstanceNavZPrev	配列をナビゲート: Z-（前）
+::BK45_WE_InstanceNavXNext	配列をナビゲート: X+（次）
+::BK45_WE_InstanceNavXPrev	配列をナビゲート: X-（前）
+::BK45_WE_InstanceNavYNext	配列をナビゲート: Y+（次）
+::BK45_WE_InstanceNavYPrev	配列をナビゲート: Y-（前）
+::BK45_WE_TreeNavNext	ツリー: 次のアイテムを選択
+::BK45_WE_TreeNavPrev	ツリー: 前のアイテムを選択
+::BK45_WE_TreeToggleFold	ツリー: アイテムを折りたたみ/展開
+::BK45_WE_TreeDelete	ツリー: アイテムを削除（確認あり）
+::BK45_WE_TreeFoldAll	ツリー: すべて折りたたむ
+::BK45_WE_TreeUnfoldAll	ツリー: すべて展開
 ::DTempDisableRendering	すべてのWEインスタンスのレンダリングを一時的に無効にします。WEデータを失わずにFPSを向上させるために使用します。
-::LUseVT	仮想テクスチャを使用
 ::DUseVT	モッドがすべての画像アトラスをゲームの仮想テクスチャ（VT）システムに登録します。多くのテクスチャを使用する場合や、利用可能なRAMが少ない場合に推奨されますが、小さなレイアウトではテクスチャがぼやける場合があります。\n\nこの設定の変更を完全に反映するには、ゲームの再起動が必要です。\n\n注意：プロップレンダリングのレイアウトは常にVTを使用します
-::LRequiredLodForFormulaesUpdate	数式更新に必要な詳細レベル
 ::DRequiredLodForFormulaesUpdate	数値が大きいほど、数式を更新するためにテキストレイアウトがカメラに近づいている必要があります。この設定を上げると、更新範囲が狭くなる代わりにパフォーマンスが向上します。
 ::DActionMoveLeft	精度値1つ分だけアイテムを左に移動
 ::DActionMoveRight	精度値1つ分だけアイテムを右に移動
@@ -55,6 +64,23 @@ key	ja-JP
 ::DToggleLockCameraRotation	現在の編集平面でテキストと一緒にカメラを回転するかどうかを切り替えます。カメラモードがテキストに固定されている場合にのみ適用されます。
 ::DToolIncreaseMovementStrenght	テキストの移動または回転中にマウスが動く各ピクセルが、<bigger> のステップで変化するようにします。
 ::DToolReduceMovementStrenght	テキストの移動または回転中にマウスが動く各ピクセルが、<smaller> のステップで変化するようにします。
+::DTemplateItemsPerFrame	各ゲームフレームで処理するテンプレートアイテムの数です。\n\nすべて読み込むのに時間がかかりすぎる場合は、この値を上げてください。
+::DMeshesFolder	このフォルダには、このモッドがゲーム内で3Dモデルとして読み込めるOBJファイルが格納されます
+::DMeshesRefresh	メッシュフォルダからすべての3Dモデルを再読み込みします
+::DActionInstanceNavZNext	配列のZ軸に沿って次のインスタンスへカメラを移動します
+::DActionInstanceNavZPrev	配列のZ軸に沿って前のインスタンスへカメラを移動します
+::DActionInstanceNavXNext	配列のX軸に沿って次のインスタンスへカメラを移動します
+::DActionInstanceNavXPrev	配列のX軸に沿って前のインスタンスへカメラを移動します
+::DActionInstanceNavYNext	配列のY軸に沿って次のインスタンスへカメラを移動します
+::DActionInstanceNavYPrev	配列のY軸に沿って前のインスタンスへカメラを移動します
+::DActionTreeNavNext	レイアウトツリーで次の表示中アイテムへ選択を移動します（Page Down）
+::DActionTreeNavPrev	レイアウトツリーで前の表示中アイテムへ選択を移動します（Page Up）
+::DActionTreeToggleFold	レイアウトツリーで現在選択中のアイテムを折りたたみまたは展開します（Space）
+::DActionTreeDelete	レイアウトツリーで現在選択中のアイテムを削除する確認ダイアログを表示します（Delete）
+::DActionTreeFoldAll	レイアウトツリーのすべてのアイテムを折りたたみます（Home）
+::DActionTreeUnfoldAll	レイアウトツリーのすべてのアイテムを再帰的に展開します（End）
+::DFormulaeUnfreezeAll	すべてのWrite Everywhereテキストアイテムの数式凍結タグを無効にします。更新グループの所属は維持され、レイアウトは次の通常の数式チェック時に更新されます。
+::DRenderingDivider	遠いWEテキストとレイアウトを破棄するために使用される最小距離ファクターの逆数です。値が高いほど、遠く小さく離れた要素が少なくなり、パフォーマンスが向上します。デフォルト: 64。
 ::GFont	フォント
 ::GFormatting	書式設定
 ::GItemEditing	アイテム編集
@@ -62,6 +88,12 @@ key	ja-JP
 ::GToolControls	ツール操作
 ::GViewPerspective	表示と視点
 ::GLayoutDefaults	既定レイアウト
+::GMeshes	カスタムメッシュ
+::GArrayItemView	インスタンスアイテム（配列）
+::GItemTreeNavigation	ツリーアイテム（レイアウト階層）
+::LTempDisableRendering	レンダリングを一時無効化
+::LUseVT	仮想テクスチャを使用
+::LRequiredLodForFormulaesUpdate	数式更新に必要な詳細レベル
 ::LActionCycleAxisLock	軸ロックモードを切り替え
 ::LActionMoveDown	下に移動
 ::LActionMoveLeft	左に移動
@@ -95,10 +127,57 @@ key	ja-JP
 ::LToolIncreaseMovementStrenght	精度ステップを増やす
 ::LToolReduceMovementStrenght	精度ステップを減らす
 ::LTemplateItemsPerFrame	フレームごとに処理するテンプレート数
-::DTemplateItemsPerFrame	各ゲームフレームで処理するテンプレートアイテムの数です。\n\nすべて読み込むのに時間がかかりすぎる場合は、この値を上げてください。
+::LMeshesFolder	メッシュフォルダを開く
+::LMeshesRefresh	メッシュを再読み込み
+::LActionInstanceNavZNext	配列 Z+（次）
+::LActionInstanceNavZPrev	配列 Z-（前）
+::LActionInstanceNavXNext	配列 X+（次）
+::LActionInstanceNavXPrev	配列 X-（前）
+::LActionInstanceNavYNext	配列 Y+（次）
+::LActionInstanceNavYPrev	配列 Y-（前）
+::LActionTreeNavNext	ツリー: 次のアイテム
+::LActionTreeNavPrev	ツリー: 前のアイテム
+::LActionTreeToggleFold	ツリー: 折りたたみを切り替え
+::LActionTreeDelete	ツリー: アイテムを削除
+::LActionTreeFoldAll	ツリー: すべて折りたたむ
+::LActionTreeUnfoldAll	ツリー: すべて展開
+::LFormulaeUnfreezeAll	すべての数式の凍結を強制解除
+::LRenderingDivider	レンダリング距離ディバイダー
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	プレハブの既定レイアウトを読み込み中
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	すべてのプレハブインデックスを取得中
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	プレハブインデックスを読み込みました。
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	キャッシュを消去中...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	古いテンプレートを破棄中（{progress}）
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	ファイルを検索中...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	（{progress}）{fileName} を読み込み中
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	読み込み完了
+::NDK45::WE.errorLoadingPrefabTemplates	クリックして詳細を表示
+::NDK45::WE.generatingAtlasesCacheMod.loading	アトラス {atlasName} を読み込み中（{progress}）
+::NDK45::WE.generatingAtlasesCacheMod.complete	アトラス {atlasName} を読み込みました
+::NDK45::WE.generatingAtlasesCacheMod.error	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
+::NDK45::WE.registeringAtlasesVT	画像アトラスをバーチャルテクスチャリングに再登録しています
+::NDK45::WE.registeringAtlasesVT.progress	アトラスを登録中（{progress}）
+::NDK45::WE.registeringAtlasesVT.complete	バーチャルテクスチャリングの登録が完了しました
+::NDK45::WE.generatingAtlasesCache	Write Everywhereのアトラスキャッシュを更新しています
+::NDK45::WE.generatingAtlasesCache.deletingOld	古いキャッシュを削除しています
+::NDK45::WE.generatingAtlasesCache.loadingFolders	アトラス {atlasName} を読み込み中（{progress}）
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	内部アトラスを読み込み中
+::NDK45::WE.generatingAtlasesCache.complete	読み込み完了
+::NDK45::WE.loadingLocalMeshes	読み込みを開始しています
+::NDK45::WE.errorLoadingAtlasesCache	クリックして詳細を確認
+::NDK45::WE.errorLoadingModuleAtlasesCache	クリックして詳細を確認
+::NTK45::WE.loadingPrefabTemplates	WE: プレハブ既定レイアウト
+::NTK45::WE.errorLoadingPrefabTemplates	WE: 一部のプレハブレイアウトの読み込みエラー
+::NTK45::WE.generatingAtlasesCacheMod	[WE] モッド {mod} のアトラス
+::NTK45::WE.registeringAtlasesVT	WE: バーチャルテクスチャリング
+::NTK45::WE.generatingAtlasesCache	WE: アトラスキャッシュ
+::NTK45::WE.loadingLocalMeshes	[WE] ローカルメッシュ
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 一部のローカル画像の読み込みエラー
+::NTK45::WE.errorLoadingModuleAtlasesCache	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
 ::TKeybinding	キーバインド
 ::TSourcesTab	ソース
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	外観設定
 K45::WE.vuio[appearenceSettings.CoatStrength]	コート強度
 K45::WE.vuio[appearenceSettings.emissiveColor]	発光色
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	カラーマスク #2
 K45::WE.vuio[appearenceSettings.colorMask3]	カラーマスク #3
 K45::WE.vuio[appearenceSettings.normalStrength]	法線の強度
 K45::WE.vuio[appearenceSettings.glassThickness]	ガラスの厚さ
-::NTK45::WE.generatingAtlasesCache	WE: アトラスキャッシュ
-::NDK45::WE.generatingAtlasesCache	Write Everywhereのアトラスキャッシュを更新しています
-::NDK45::WE.generatingAtlasesCache.deletingOld	古いキャッシュを削除しています
-::NDK45::WE.generatingAtlasesCache.loadingFolders	アトラス {atlasName} を読み込み中（{progress}）
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	内部アトラスを読み込み中
-::NDK45::WE.generatingAtlasesCache.complete	読み込み完了
-::NTK45::WE.loadingPrefabTemplates	WE: プレハブ既定レイアウト
-::NDK45::WE.loadingPrefabTemplates	プレハブの既定レイアウトを読み込み中
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	すべてのプレハブインデックスを取得中
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	プレハブインデックスを読み込みました。
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	キャッシュを消去中...
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	古いテンプレートを破棄中（{progress}）
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	ファイルを検索中...
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	（{progress}）{fileName} を読み込み中
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	読み込み完了
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	名前 '{prefabName}' のプレハブは読み込まれていません。スキップします...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	プレハブ '{prefabName}' の既定テンプレートの読み込みに失敗しました。詳細はモッドのログを確認してください（{validationResults}）
-::NTK45::WE.errorLoadingPrefabTemplates	WE: 一部のプレハブレイアウトの読み込みエラー
-::NDK45::WE.errorLoadingPrefabTemplates	クリックして詳細を表示
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	エラーのため一部のファイルが読み込まれませんでした。詳細はログを確認してください。
 K45::WE.vuio[cityAtlasesTab.usages]	テンプレートインスタンスでの使用箇所
 K45::WE.vuio[cityAtlasesTab.imageCount]	画像数
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	法線の強度
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	ガラスの厚さ
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	テキスト内容
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	アトラス画像
-::NDK45::WE.generatingAtlasesCacheMod.loading	アトラス {atlasName} を読み込み中（{progress}）
-::NDK45::WE.generatingAtlasesCacheMod.complete	アトラス {atlasName} を読み込みました
-::NDK45::WE.generatingAtlasesCacheMod.error	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
-::NTK45::WE.generatingAtlasesCacheMod	[WE] モッド {mod} のアトラス
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	別のモッドからのアトラス読み込みエラー
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	モッド <{mod}> のアトラス <{atlasName}> の読み込みに失敗しました。<{mod}> の作者にサポートを依頼してください。\n\nエラー詳細:
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	モッドのフォント
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	開始
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	中央
 K45::WE.vuio[instancingSettings.placingAlignment.End]	終了
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	両端揃え
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	軸ごとのスケール
 K45::WE.vuio[textValueSettings.contentType.5]	行列トランスフォーマー
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	最終テキストは常に Float3 型になります
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	白いキューブ
 K45::WE.vuio[textValueSettings.dimensions]	寸法（幅×高×奥）（cm）
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	プレハブモジュール階層から選択
 K45::WE.vuio[textValueSettings.flipZ]	Z軸を反転
-::NTK45::WE.loadingLocalMeshes	[WE] ローカルメッシュ
-::NDK45::WE.loadingLocalMeshes	読み込みを開始しています
-::LMeshesFolder	メッシュフォルダを開く
-::DMeshesFolder	このフォルダには、このモッドがゲーム内で3Dモデルとして読み込めるOBJファイルが格納されます
-::LMeshesRefresh	メッシュを再読み込み
-::DMeshesRefresh	メッシュフォルダからすべての3Dモデルを再読み込みします
-::GMeshes	カスタムメッシュ
 K45::WE.vuio[textValueSettings.mesh]	メッシュ
 K45::WE.vuio[textValueSettings.defaultPlane]	<既定の平面>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] 一部のローカル画像の読み込みエラー
-::NDK45::WE.errorLoadingAtlasesCache	クリックして詳細を確認
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	アトラス読み込み時に一部の画像で失敗しました。
-::NTK45::WE.errorLoadingModuleAtlasesCache	モッド '{mod}' からアトラス {atlasName} の読み込みエラー
-::NDK45::WE.errorLoadingModuleAtlasesCache	クリックして詳細を確認
 K45::WE.vuio[appearenceSettings.metallicOpacity]	メタリックの不透明度
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	オプション
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	XYで移動、Zで回転（背面）
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	XZで移動、Yで回転（
 K45::WE.vuio[toolOption.planeTilt.up]	固定カメラの傾きを増やす（正の値で既定の描画面を表示）
 K45::WE.vuio[toolOption.planeTilt.down]	固定カメラの傾きを減らす（正の値で既定の描画面を表示）
 K45::WE.vuio[shaderProperties.renderBackface]	裏面をレンダリング
-::BK45_WE_InstanceNavZNext	配列をナビゲート: Z+（次）
-::BK45_WE_InstanceNavZPrev	配列をナビゲート: Z-（前）
-::BK45_WE_InstanceNavXNext	配列をナビゲート: X+（次）
-::BK45_WE_InstanceNavXPrev	配列をナビゲート: X-（前）
-::BK45_WE_InstanceNavYNext	配列をナビゲート: Y+（次）
-::BK45_WE_InstanceNavYPrev	配列をナビゲート: Y-（前）
-::LActionInstanceNavZNext	配列 Z+（次）
-::DActionInstanceNavZNext	配列のZ軸に沿って次のインスタンスへカメラを移動します
-::LActionInstanceNavZPrev	配列 Z-（前）
-::DActionInstanceNavZPrev	配列のZ軸に沿って前のインスタンスへカメラを移動します
-::LActionInstanceNavXNext	配列 X+（次）
-::DActionInstanceNavXNext	配列のX軸に沿って次のインスタンスへカメラを移動します
-::LActionInstanceNavXPrev	配列 X-（前）
-::DActionInstanceNavXPrev	配列のX軸に沿って前のインスタンスへカメラを移動します
-::LActionInstanceNavYNext	配列 Y+（次）
-::DActionInstanceNavYNext	配列のY軸に沿って次のインスタンスへカメラを移動します
-::LActionInstanceNavYPrev	配列 Y-（前）
-::DActionInstanceNavYPrev	配列のY軸に沿って前のインスタンスへカメラを移動します
-::BK45_WE_TreeNavNext	ツリー: 次のアイテムを選択
-::BK45_WE_TreeNavPrev	ツリー: 前のアイテムを選択
-::BK45_WE_TreeToggleFold	ツリー: アイテムを折りたたみ/展開
-::BK45_WE_TreeDelete	ツリー: アイテムを削除（確認あり）
-::BK45_WE_TreeFoldAll	ツリー: すべて折りたたむ
-::BK45_WE_TreeUnfoldAll	ツリー: すべて展開
-::LActionTreeNavNext	ツリー: 次のアイテム
-::DActionTreeNavNext	レイアウトツリーで次の表示中アイテムへ選択を移動します（Page Down）
-::LActionTreeNavPrev	ツリー: 前のアイテム
-::DActionTreeNavPrev	レイアウトツリーで前の表示中アイテムへ選択を移動します（Page Up）
-::LActionTreeToggleFold	ツリー: 折りたたみを切り替え
-::DActionTreeToggleFold	レイアウトツリーで現在選択中のアイテムを折りたたみまたは展開します（Space）
-::LActionTreeDelete	ツリー: アイテムを削除
-::DActionTreeDelete	レイアウトツリーで現在選択中のアイテムを削除する確認ダイアログを表示します（Delete）
-::LActionTreeFoldAll	ツリー: すべて折りたたむ
-::DActionTreeFoldAll	レイアウトツリーのすべてのアイテムを折りたたみます（Home）
-::LActionTreeUnfoldAll	ツリー: すべて展開
-::DActionTreeUnfoldAll	レイアウトツリーのすべてのアイテムを再帰的に展開します（End）
 K45::WE.vuio[instancingSettings.instanceNavTitle]	配列インスタンスのナビゲート
 K45::WE.vuio[instancingSettings.instanceNav.x]	X軸
 K45::WE.vuio[instancingSettings.instanceNav.y]	Y軸
 K45::WE.vuio[instancingSettings.instanceNav.z]	Z軸
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	このアイテムを削除してもよろしいですか？
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	キャンセル
-::GArrayItemView	インスタンスアイテム（配列）
-::GItemTreeNavigation	ツリーアイテム（レイアウト階層）
 K45::WE.vuio[textValueSettings.contentType.7]	ゲームのプロップ
 K45::WE.vuio[textValueSettings.gamePropName]	プレハブ名
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	プロップ名
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	車両
 K45::WE.vuio[toolOption.keysHelp.tooltip]	キーショートカット情報
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	数値フォーマット
 K45::WE.formulaCategory[BelzontWE.Vectors]	ベクトル
-::LFormulaeUnfreezeAll	すべての数式の凍結を強制解除
-::DFormulaeUnfreezeAll	すべてのWrite Everywhereテキストアイテムの数式凍結タグを無効にします。更新グループの所属は維持され、レイアウトは次の通常の数式チェック時に更新されます。
 K45::WE.vuio[updateGroups.title]	更新グループ
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	ラベル
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	メッシュのカラーチャンネル
 K45::WE.vuio[updateGroups.unsetGroup]	<未設定グループ>
 K45::WE.formulaCategory[BelzontWE.Colors]	色
 K45::WE.vuio[updateGroups.0x00000601]	夜間ライト効果
-::NTK45::WE.registeringAtlasesVT	WE: バーチャルテクスチャリング
-::NDK45::WE.registeringAtlasesVT	画像アトラスをバーチャルテクスチャリングに再登録しています
-::NDK45::WE.registeringAtlasesVT.progress	アトラスを登録中（{progress}）
-::NDK45::WE.registeringAtlasesVT.complete	バーチャルテクスチャリングの登録が完了しました
 K45::WE.vuio[shaderProperties.supportDecalsNth]	レイヤー {n} のデカールに対応（ゲーム既定では未使用）
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	デカールレイヤー {n} のメッシュを覆う
+K45::WE.vuio[textValueSettings.contentType.8]	ナインスライス
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	1メートルあたりのピクセル
+K45::WE.vuio[textValueSettings.applyImageInfo]	画像情報から適用
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	アトラス画像
+K45::WE.vuio[textValueSettings.sliceBorders]	ボーダー (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	左
+K45::WE.vuio[textValueSettings.sliceBorderRight]	右
+K45::WE.vuio[textValueSettings.sliceBorderTop]	上
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	下
+K45::WE.vuio[formulaeHelp.panelTitle]	スケール計算式のヘルプ
+K45::WE.vuio[formulaeHelp.openContextHelp]	コンテキストヘルプを開く
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	スケール (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	子行列のスケール
+::LLightDistanceMultiplier	光距離乗数
+::DLightDistanceMultiplier	輝度に基づいてWEレイアウトのレンダリングサイズに適用される乗数。これにより、より明るい要素が遠くからでも見えるようになります。デフォルト: 1.0。

@@ -7,11 +7,21 @@ const gray = (text) => `\x1b[90m${text}\x1b[0m`;
 
 const CSII_USERDATAPATH = process.env.CSII_USERDATAPATH;
 
-if (!CSII_USERDATAPATH) {
-  throw "CSII_USERDATAPATH environment variable is not set, ensure the CSII Modding Toolchain is installed correctly";
-}
+const SRC_DIR = path.join(__dirname, "src");
+const VUIO_COMMONS_SRC = path.resolve(__dirname, "..", "_shared", "vuio-commons", "src");
+const VUIO_COMMONS_PACKAGE = path.resolve(__dirname, "node_modules", "@klyte45", "vuio-commons");
 
-const OUTPUT_DIR = `${CSII_USERDATAPATH}\\Mods\\BelzontWE\\UI`;
+/** @param {string} resourcePath */
+function isModBundledSource(resourcePath) {
+  const normalized = resourcePath.replace(/\\/g, "/").toLowerCase();
+  if (normalized.includes("/node_modules/")) {
+    return normalized.includes("/@klyte45/vuio-commons/");
+  }
+  return (
+    normalized.includes("/k45-we-vuio/") ||
+    normalized.includes("/_shared/vuio-commons/")
+  );
+}
 
 const banner = `
  * Cities: Skylines II UI Module
@@ -23,7 +33,13 @@ const banner = `
 `;
 
 module.exports = (en) => {
-  const outDir = en.production ? "dist" : OUTPUT_DIR
+  if (!CSII_USERDATAPATH && !en.production) {
+    throw "CSII_USERDATAPATH environment variable is not set, ensure the CSII Modding Toolchain is installed correctly";
+  }
+  const outputDir = CSII_USERDATAPATH
+    ? `${CSII_USERDATAPATH}\\Mods\\BelzontWE\\UI`
+    : path.join(__dirname, "dist");
+  const outDir = en.production ? "dist" : outputDir;
   return {
     mode: "production",
     stats: "none",
@@ -48,11 +64,11 @@ module.exports = (en) => {
         {
           test: /\.tsx?$/,
           use: "ts-loader",
-          exclude: /node_modules/,
+          exclude: (resourcePath) => !isModBundledSource(resourcePath),
         },
         {
           test: /\.s?css$/,
-          include: [path.join(__dirname, "src"), path.join(__dirname, "..", "_shared")],
+          exclude: (resourcePath) => !isModBundledSource(resourcePath),
           use: [
             MiniCssExtractPlugin.loader,
             {
@@ -71,7 +87,11 @@ module.exports = (en) => {
               loader: "sass-loader",
               options: {
                 sassOptions: {
-                  loadPaths: [path.resolve(__dirname, "node_modules")],
+                  loadPaths: [
+                    path.resolve(__dirname, "node_modules"),
+                    VUIO_COMMONS_SRC,
+                    path.join(VUIO_COMMONS_SRC, "styles"),
+                  ],
                 },
               },
             },
@@ -91,6 +111,12 @@ module.exports = (en) => {
       modules: ["node_modules", path.join(__dirname, "src")],
       alias: {
         "mod.json": path.resolve(__dirname, "mod.json"),
+        "#components": path.join(SRC_DIR, "components"),
+        "#enum": path.join(SRC_DIR, "enum"),
+        "#service": path.join(SRC_DIR, "service"),
+        "#utility": path.join(SRC_DIR, "utility"),
+        "#styles": path.join(SRC_DIR, "style"),
+        "#images": path.join(SRC_DIR, "images"),
       },
     },
     output: {

@@ -23,6 +23,9 @@ namespace BelzontWE
         public delegate T FormulaeFn<T>(EntityManager em, Entity e, Dictionary<string, string> vars);
         public static float3 NaNfloat3 => new(float.NaN, float.NaN, float.NaN);
         public static int3 NaNint3 => new(int.MinValue, int.MinValue, int.MinValue);
+        public static float4 NaNfloat4 => new(float.NaN, float.NaN, float.NaN, float.NaN);
+        public static int4 NaNint4 => new(int.MinValue, int.MinValue, int.MinValue, int.MinValue);
+        public static ushort4 SentinelUshort4 => new(ushort.MaxValue, ushort.MaxValue, ushort.MaxValue, ushort.MaxValue);
         private interface IBaseCache
         {
             byte ResultCode { get; }
@@ -71,6 +74,9 @@ namespace BelzontWE
         private static readonly Dictionary<string, BaseCache<Color>> cachedFnsColor = new();
         private static readonly Dictionary<string, BaseCache<float3>> cachedFnsFloat3 = new();
         private static readonly Dictionary<string, BaseCache<int3>> cachedFnsInt3 = new();
+        private static readonly Dictionary<string, BaseCache<float4>> cachedFnsFloat4 = new();
+        private static readonly Dictionary<string, BaseCache<int4>> cachedFnsInt4 = new();
+        private static readonly Dictionary<string, BaseCache<ushort4>> cachedFnsUShort4 = new();
         private static readonly Dictionary<string, BaseCache<IList<Entity>>> cachedFnsEntityArray = new();
 
         public static FormulaeFn<string> GetCachedStringFn(string formulae) => cachedFnsString.TryGetValue(formulae, out var cached) ? cached.Fn : null;
@@ -78,13 +84,16 @@ namespace BelzontWE
         public static FormulaeFn<int> GetCachedIntFn(string formulae) => cachedFnsInt.TryGetValue(formulae, out var cached) ? cached.Fn : null;
         public static FormulaeFn<float3> GetCachedFloat3Fn(string formulae) => cachedFnsFloat3.TryGetValue(formulae, out var cached) ? cached.Fn : null;
         public static FormulaeFn<int3> GetCachedInt3Fn(string formulae) => cachedFnsInt3.TryGetValue(formulae, out var cached) ? cached.Fn : null;
+        public static FormulaeFn<float4> GetCachedFloat4Fn(string formulae) => cachedFnsFloat4.TryGetValue(formulae, out var cached) ? cached.Fn : null;
+        public static FormulaeFn<int4> GetCachedInt4Fn(string formulae) => cachedFnsInt4.TryGetValue(formulae, out var cached) ? cached.Fn : null;
+        public static FormulaeFn<ushort4> GetCachedUShort4Fn(string formulae) => cachedFnsUShort4.TryGetValue(formulae, out var cached) ? cached.Fn : null;
         public static FormulaeFn<Color> GetCachedColorFn(string formulae) => cachedFnsColor.TryGetValue(formulae, out var cached) ? cached.Fn : null;
         public static FormulaeFn<IList<Entity>> GetCachedEntityArrayFn(string formulae) => cachedFnsEntityArray.TryGetValue(formulae, out var cached) ? cached.Fn : null;
 
         public static int GetRegisteredFormulaeCount()
             => cachedFnsString.Count + cachedFnsFloat.Count + cachedFnsInt.Count
              + cachedFnsColor.Count + cachedFnsFloat3.Count + cachedFnsEntityArray.Count
-             + cachedFnsInt3.Count;
+             + cachedFnsInt3.Count + cachedFnsFloat4.Count + cachedFnsInt4.Count + cachedFnsUShort4.Count;
 
         public static FormulaeFn<T> GetCachedFn<T>(string formulae)
         {
@@ -93,6 +102,9 @@ namespace BelzontWE
             if (typeof(T) == typeof(int)) return (FormulaeFn<T>)(object)GetCachedIntFn(formulae);
             if (typeof(T) == typeof(float3)) return (FormulaeFn<T>)(object)GetCachedFloat3Fn(formulae);
             if (typeof(T) == typeof(int3)) return (FormulaeFn<T>)(object)GetCachedInt3Fn(formulae);
+            if (typeof(T) == typeof(float4)) return (FormulaeFn<T>)(object)GetCachedFloat4Fn(formulae);
+            if (typeof(T) == typeof(int4)) return (FormulaeFn<T>)(object)GetCachedInt4Fn(formulae);
+            if (typeof(T) == typeof(ushort4)) return (FormulaeFn<T>)(object)GetCachedUShort4Fn(formulae);
             if (typeof(T) == typeof(Color)) return (FormulaeFn<T>)(object)GetCachedColorFn(formulae);
             if (typeof(T) == typeof(IList<Entity>)) return (FormulaeFn<T>)(object)GetCachedEntityArrayFn(formulae);
             return null;
@@ -112,10 +124,13 @@ namespace BelzontWE
                 : typeof(T) == typeof(float) ? cachedFnsFloat
                 : typeof(T) == typeof(float3) ? cachedFnsFloat3
                 : typeof(T) == typeof(int3) ? cachedFnsInt3
+                : typeof(T) == typeof(float4) ? cachedFnsFloat4
+                : typeof(T) == typeof(int4) ? cachedFnsInt4
+                : typeof(T) == typeof(ushort4) ? cachedFnsUShort4
                 : typeof(T) == typeof(Color) ? cachedFnsColor
                 : typeof(T) == typeof(IList<Entity>) ? (IDictionary)cachedFnsEntityArray
                 : typeof(T) == typeof(Entity) ? null
-                : throw new InvalidCastException("Formulae only support types float, int, float3, int3, string, UnityEngine.Color or list of Entities");
+                : throw new InvalidCastException("Formulae only support types float, int, float3, int3, float4, int4, ushort4, string, UnityEngine.Color or list of Entities");
             resultFormulaeStr = default;
             resultFormulaeFn = default;
             if (newFormulae512.Trim() == default)
@@ -261,6 +276,18 @@ namespace BelzontWE
                         else if (typeof(T) == typeof(int3))
                         {
                             iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNint3), RedirectorUtils.allFlags).GetMethod);
+                        }
+                        else if (typeof(T) == typeof(float4))
+                        {
+                            iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNfloat4), RedirectorUtils.allFlags).GetMethod);
+                        }
+                        else if (typeof(T) == typeof(int4))
+                        {
+                            iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNint4), RedirectorUtils.allFlags).GetMethod);
+                        }
+                        else if (typeof(T) == typeof(ushort4))
+                        {
+                            iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(SentinelUshort4), RedirectorUtils.allFlags).GetMethod);
                         }
                         result = 255;
                     }
@@ -526,6 +553,18 @@ namespace BelzontWE
                 else if (typeof(T) == typeof(int3))
                 {
                     iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNint3), RedirectorUtils.allFlags).GetMethod);
+                }
+                else if (typeof(T) == typeof(float4))
+                {
+                    iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNfloat4), RedirectorUtils.allFlags).GetMethod);
+                }
+                else if (typeof(T) == typeof(int4))
+                {
+                    iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(NaNint4), RedirectorUtils.allFlags).GetMethod);
+                }
+                else if (typeof(T) == typeof(ushort4))
+                {
+                    iLGenerator.Emit(OpCodes.Call, typeof(WEFormulaeHelper).GetProperty(nameof(SentinelUshort4), RedirectorUtils.allFlags).GetMethod);
                 }
             }
             iLGenerator.Emit(OpCodes.Ret);

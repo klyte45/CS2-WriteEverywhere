@@ -18,11 +18,20 @@ key	zh-HANS
 ::BkActionMoveUp	向上移动
 ::BkActionRotateClockwise	顺时针旋转
 ::BkActionRotateCounterClockwise	逆时针旋转
-::LTempDisableRendering	临时禁用渲染
+::BK45_WE_InstanceNavZNext	导航数组：Z+（下一个）
+::BK45_WE_InstanceNavZPrev	导航数组：Z-（上一个）
+::BK45_WE_InstanceNavXNext	导航数组：X+（下一个）
+::BK45_WE_InstanceNavXPrev	导航数组：X-（上一个）
+::BK45_WE_InstanceNavYNext	导航数组：Y+（下一个）
+::BK45_WE_InstanceNavYPrev	导航数组：Y-（上一个）
+::BK45_WE_TreeNavNext	树：选择下一项
+::BK45_WE_TreeNavPrev	树：选择上一项
+::BK45_WE_TreeToggleFold	树：折叠/展开项
+::BK45_WE_TreeDelete	树：删除项（需确认）
+::BK45_WE_TreeFoldAll	树：全部折叠
+::BK45_WE_TreeUnfoldAll	树：全部展开
 ::DTempDisableRendering	临时禁用所有 WE 实例的渲染。可用于在不丢失 WE 数据的情况下提升帧率。
-::LUseVT	使用虚拟纹理
 ::DUseVT	使模组将所有图像图集注册到游戏的虚拟纹理（VT）系统。如果您使用大量纹理和/或可用内存不多，建议开启；代价是较小布局上的纹理可能会模糊。\n\n更改此设置后需要重启游戏才能完全生效。\n\n注意：道具渲染类型的布局始终使用 VT
-::LRequiredLodForFormulaesUpdate	公式更新所需细节等级
 ::DRequiredLodForFormulaesUpdate	数值越高，文本布局需要离相机越近才会更新公式。提高此设置可换取更好性能，但更新范围会变小。
 ::DActionMoveLeft	将项目向左移动一个精度值
 ::DActionMoveRight	将项目向右移动一个精度值
@@ -55,6 +64,23 @@ key	zh-HANS
 ::DToggleLockCameraRotation	切换相机是否随当前编辑平面上的文本一起旋转；仅在相机固定到文本时适用。
 ::DToolIncreaseMovementStrenght	使移动或旋转文本时鼠标每移动一像素对应<更大>的步进。
 ::DToolReduceMovementStrenght	使移动或旋转文本时鼠标每移动一像素对应<更小>的步进。
+::DTemplateItemsPerFrame	每游戏帧处理的模板项目数量。\n\n若全部加载耗时过长，请提高此值。
+::DMeshesFolder	此文件夹存放可被本模组在游戏中加载为 3D 模型的 OBJ 文件
+::DMeshesRefresh	重新加载网格文件夹中的全部 3D 模型
+::DActionInstanceNavZNext	将相机移到数组 Z 轴上的下一个实例
+::DActionInstanceNavZPrev	将相机移到数组 Z 轴上的上一个实例
+::DActionInstanceNavXNext	将相机移到数组 X 轴上的下一个实例
+::DActionInstanceNavXPrev	将相机移到数组 X 轴上的上一个实例
+::DActionInstanceNavYNext	将相机移到数组 Y 轴上的下一个实例
+::DActionInstanceNavYPrev	将相机移到数组 Y 轴上的上一个实例
+::DActionTreeNavNext	将选择移到布局树中下一个可见项（Page Down）
+::DActionTreeNavPrev	将选择移到布局树中上一个可见项（Page Up）
+::DActionTreeToggleFold	折叠或展开布局树中当前选中的项（Space）
+::DActionTreeDelete	显示确认对话框以删除布局树中当前选中的项（Delete）
+::DActionTreeFoldAll	折叠布局树中的全部项（Home）
+::DActionTreeUnfoldAll	递归展开布局树中的全部项（End）
+::DFormulaeUnfreezeAll	清除所有 Write Everywhere 文本项上的公式冻结标记。更新组归属会保留；布局将在下一次常规公式检查时刷新。
+::DRenderingDivider	用于剔除遥远WE文本和布局的最小距离因数的倒数。值越高，渲染的远距离和小型元素越少，性能越好。默认值：64。
 ::GFont	字体
 ::GFormatting	格式
 ::GItemEditing	项目编辑
@@ -62,6 +88,12 @@ key	zh-HANS
 ::GToolControls	工具控制
 ::GViewPerspective	视图与透视
 ::GLayoutDefaults	默认布局
+::GMeshes	自定义网格
+::GArrayItemView	实例项（数组）
+::GItemTreeNavigation	树项（布局层级）
+::LTempDisableRendering	临时禁用渲染
+::LUseVT	使用虚拟纹理
+::LRequiredLodForFormulaesUpdate	公式更新所需细节等级
 ::LActionCycleAxisLock	循环切换轴向锁定模式
 ::LActionMoveDown	向下移动
 ::LActionMoveLeft	向左移动
@@ -95,10 +127,57 @@ key	zh-HANS
 ::LToolIncreaseMovementStrenght	增大精度步进
 ::LToolReduceMovementStrenght	减小精度步进
 ::LTemplateItemsPerFrame	每帧处理的模板数
-::DTemplateItemsPerFrame	每游戏帧处理的模板项目数量。\n\n若全部加载耗时过长，请提高此值。
+::LMeshesFolder	打开网格文件夹
+::LMeshesRefresh	重新加载网格
+::LActionInstanceNavZNext	数组 Z+（下一个）
+::LActionInstanceNavZPrev	数组 Z-（上一个）
+::LActionInstanceNavXNext	数组 X+（下一个）
+::LActionInstanceNavXPrev	数组 X-（上一个）
+::LActionInstanceNavYNext	数组 Y+（下一个）
+::LActionInstanceNavYPrev	数组 Y-（上一个）
+::LActionTreeNavNext	树：下一项
+::LActionTreeNavPrev	树：上一项
+::LActionTreeToggleFold	树：切换折叠
+::LActionTreeDelete	树：删除项
+::LActionTreeFoldAll	树：全部折叠
+::LActionTreeUnfoldAll	树：全部展开
+::LFormulaeUnfreezeAll	强制解冻全部公式
+::LRenderingDivider	渲染距离分界器
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	正在加载 prefab 默认布局
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	正在获取全部 prefab 索引
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab 索引已加载。
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	正在清除缓存…
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	正在释放旧模板（{progress}）
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	正在搜索文件…
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	（{progress}）正在加载 {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	加载完成
+::NDK45::WE.errorLoadingPrefabTemplates	点击查看详情
+::NDK45::WE.generatingAtlasesCacheMod.loading	正在加载图集 {atlasName}（{progress}）
+::NDK45::WE.generatingAtlasesCacheMod.complete	图集 {atlasName} 已加载
+::NDK45::WE.generatingAtlasesCacheMod.error	从模组 '{mod}' 加载图集 {atlasName} 时出错
+::NDK45::WE.registeringAtlasesVT	正在将图像图集重新注册到虚拟纹理
+::NDK45::WE.registeringAtlasesVT.progress	正在注册图集（{progress}）
+::NDK45::WE.registeringAtlasesVT.complete	虚拟纹理注册完成
+::NDK45::WE.generatingAtlasesCache	正在更新 Write Everywhere 的图集缓存
+::NDK45::WE.generatingAtlasesCache.deletingOld	正在删除旧缓存
+::NDK45::WE.generatingAtlasesCache.loadingFolders	正在加载图集 {atlasName}（{progress}）
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	正在加载内部图集
+::NDK45::WE.generatingAtlasesCache.complete	加载完成
+::NDK45::WE.loadingLocalMeshes	开始加载
+::NDK45::WE.errorLoadingAtlasesCache	点击查看详情
+::NDK45::WE.errorLoadingModuleAtlasesCache	点击查看详情
+::NTK45::WE.loadingPrefabTemplates	WE：Prefab 默认布局
+::NTK45::WE.errorLoadingPrefabTemplates	WE：加载部分 prefab 布局时出错
+::NTK45::WE.generatingAtlasesCacheMod	[WE] 模组 {mod} 的图集
+::NTK45::WE.registeringAtlasesVT	WE：虚拟纹理
+::NTK45::WE.generatingAtlasesCache	WE：图集缓存
+::NTK45::WE.loadingLocalMeshes	[WE] 本地网格
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 加载部分本地图像时出错
+::NTK45::WE.errorLoadingModuleAtlasesCache	从模组 '{mod}' 加载图集 {atlasName} 时出错
 ::TKeybinding	按键绑定
 ::TSourcesTab	资源
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	外观设置
 K45::WE.vuio[appearenceSettings.CoatStrength]	涂层强度
 K45::WE.vuio[appearenceSettings.emissiveColor]	自发光颜色
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	颜色遮罩 #2
 K45::WE.vuio[appearenceSettings.colorMask3]	颜色遮罩 #3
 K45::WE.vuio[appearenceSettings.normalStrength]	法线强度
 K45::WE.vuio[appearenceSettings.glassThickness]	玻璃厚度
-::NTK45::WE.generatingAtlasesCache	WE：图集缓存
-::NDK45::WE.generatingAtlasesCache	正在更新 Write Everywhere 的图集缓存
-::NDK45::WE.generatingAtlasesCache.deletingOld	正在删除旧缓存
-::NDK45::WE.generatingAtlasesCache.loadingFolders	正在加载图集 {atlasName}（{progress}）
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	正在加载内部图集
-::NDK45::WE.generatingAtlasesCache.complete	加载完成
-::NTK45::WE.loadingPrefabTemplates	WE：Prefab 默认布局
-::NDK45::WE.loadingPrefabTemplates	正在加载 prefab 默认布局
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	正在获取全部 prefab 索引
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab 索引已加载。
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	正在清除缓存…
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	正在释放旧模板（{progress}）
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	正在搜索文件…
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	（{progress}）正在加载 {fileName}
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	加载完成
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	未找到名为 '{prefabName}' 的 prefab。已跳过…
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	加载 prefab '{prefabName}' 的默认模板失败。请查看模组日志了解详情（{validationResults}）
-::NTK45::WE.errorLoadingPrefabTemplates	WE：加载部分 prefab 布局时出错
-::NDK45::WE.errorLoadingPrefabTemplates	点击查看详情
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	部分文件因错误未能加载。请查看日志了解详情。
 K45::WE.vuio[cityAtlasesTab.usages]	在模板实例中的用法
 K45::WE.vuio[cityAtlasesTab.imageCount]	图像数量
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	法线强度
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	玻璃厚度
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	文本内容
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	图集图像
-::NDK45::WE.generatingAtlasesCacheMod.loading	正在加载图集 {atlasName}（{progress}）
-::NDK45::WE.generatingAtlasesCacheMod.complete	图集 {atlasName} 已加载
-::NDK45::WE.generatingAtlasesCacheMod.error	从模组 '{mod}' 加载图集 {atlasName} 时出错
-::NTK45::WE.generatingAtlasesCacheMod	[WE] 模组 {mod} 的图集
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	从其他模组加载图集时出错
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	模组 <{mod}> 的图集 <{atlasName}> 加载失败。请联系 <{mod}> 的作者获取支持。\n\n错误详情：
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	来自模组的字体
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	起始
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	居中
 K45::WE.vuio[instancingSettings.placingAlignment.End]	末尾
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	两端对齐
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	按轴缩放
 K45::WE.vuio[textValueSettings.contentType.5]	矩阵变换器
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	最终文本的类型始终为 Float3
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	白色立方体
 K45::WE.vuio[textValueSettings.dimensions]	尺寸（宽×高×深）（厘米）
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	从 prefab 模块层级中选择
 K45::WE.vuio[textValueSettings.flipZ]	翻转 Z 轴
-::NTK45::WE.loadingLocalMeshes	[WE] 本地网格
-::NDK45::WE.loadingLocalMeshes	开始加载
-::LMeshesFolder	打开网格文件夹
-::DMeshesFolder	此文件夹存放可被本模组在游戏中加载为 3D 模型的 OBJ 文件
-::LMeshesRefresh	重新加载网格
-::DMeshesRefresh	重新加载网格文件夹中的全部 3D 模型
-::GMeshes	自定义网格
 K45::WE.vuio[textValueSettings.mesh]	网格
 K45::WE.vuio[textValueSettings.defaultPlane]	<默认平面>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] 加载部分本地图像时出错
-::NDK45::WE.errorLoadingAtlasesCache	点击查看详情
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	加载图集时部分图像失败。
-::NTK45::WE.errorLoadingModuleAtlasesCache	从模组 '{mod}' 加载图集 {atlasName} 时出错
-::NDK45::WE.errorLoadingModuleAtlasesCache	点击查看详情
 K45::WE.vuio[appearenceSettings.metallicOpacity]	金属不透明度
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	选项
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	沿 XY 移动，绕 Z 旋转（背面）
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	沿 XZ 移动，绕 Y 旋�
 K45::WE.vuio[toolOption.planeTilt.up]	增大固定相机倾角（正值显示默认渲染面）
 K45::WE.vuio[toolOption.planeTilt.down]	减小固定相机倾角（正值显示默认渲染面）
 K45::WE.vuio[shaderProperties.renderBackface]	渲染背面
-::BK45_WE_InstanceNavZNext	导航数组：Z+（下一个）
-::BK45_WE_InstanceNavZPrev	导航数组：Z-（上一个）
-::BK45_WE_InstanceNavXNext	导航数组：X+（下一个）
-::BK45_WE_InstanceNavXPrev	导航数组：X-（上一个）
-::BK45_WE_InstanceNavYNext	导航数组：Y+（下一个）
-::BK45_WE_InstanceNavYPrev	导航数组：Y-（上一个）
-::LActionInstanceNavZNext	数组 Z+（下一个）
-::DActionInstanceNavZNext	将相机移到数组 Z 轴上的下一个实例
-::LActionInstanceNavZPrev	数组 Z-（上一个）
-::DActionInstanceNavZPrev	将相机移到数组 Z 轴上的上一个实例
-::LActionInstanceNavXNext	数组 X+（下一个）
-::DActionInstanceNavXNext	将相机移到数组 X 轴上的下一个实例
-::LActionInstanceNavXPrev	数组 X-（上一个）
-::DActionInstanceNavXPrev	将相机移到数组 X 轴上的上一个实例
-::LActionInstanceNavYNext	数组 Y+（下一个）
-::DActionInstanceNavYNext	将相机移到数组 Y 轴上的下一个实例
-::LActionInstanceNavYPrev	数组 Y-（上一个）
-::DActionInstanceNavYPrev	将相机移到数组 Y 轴上的上一个实例
-::BK45_WE_TreeNavNext	树：选择下一项
-::BK45_WE_TreeNavPrev	树：选择上一项
-::BK45_WE_TreeToggleFold	树：折叠/展开项
-::BK45_WE_TreeDelete	树：删除项（需确认）
-::BK45_WE_TreeFoldAll	树：全部折叠
-::BK45_WE_TreeUnfoldAll	树：全部展开
-::LActionTreeNavNext	树：下一项
-::DActionTreeNavNext	将选择移到布局树中下一个可见项（Page Down）
-::LActionTreeNavPrev	树：上一项
-::DActionTreeNavPrev	将选择移到布局树中上一个可见项（Page Up）
-::LActionTreeToggleFold	树：切换折叠
-::DActionTreeToggleFold	折叠或展开布局树中当前选中的项（Space）
-::LActionTreeDelete	树：删除项
-::DActionTreeDelete	显示确认对话框以删除布局树中当前选中的项（Delete）
-::LActionTreeFoldAll	树：全部折叠
-::DActionTreeFoldAll	折叠布局树中的全部项（Home）
-::LActionTreeUnfoldAll	树：全部展开
-::DActionTreeUnfoldAll	递归展开布局树中的全部项（End）
 K45::WE.vuio[instancingSettings.instanceNavTitle]	数组实例导航
 K45::WE.vuio[instancingSettings.instanceNav.x]	X 轴
 K45::WE.vuio[instancingSettings.instanceNav.y]	Y 轴
 K45::WE.vuio[instancingSettings.instanceNav.z]	Z 轴
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	确定要删除此项吗？
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	取消
-::GArrayItemView	实例项（数组）
-::GItemTreeNavigation	树项（布局层级）
 K45::WE.vuio[textValueSettings.contentType.7]	游戏道具
 K45::WE.vuio[textValueSettings.gamePropName]	Prefab 名称
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	道具名称
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	载具
 K45::WE.vuio[toolOption.keysHelp.tooltip]	快捷键信息
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	数字格式
 K45::WE.formulaCategory[BelzontWE.Vectors]	向量
-::LFormulaeUnfreezeAll	强制解冻全部公式
-::DFormulaeUnfreezeAll	清除所有 Write Everywhere 文本项上的公式冻结标记。更新组归属会保留；布局将在下一次常规公式检查时刷新。
 K45::WE.vuio[updateGroups.title]	更新组
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	标签
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	网格颜色通道
 K45::WE.vuio[updateGroups.unsetGroup]	<未设置组>
 K45::WE.formulaCategory[BelzontWE.Colors]	颜色
 K45::WE.vuio[updateGroups.0x00000601]	夜间光照效果
-::NTK45::WE.registeringAtlasesVT	WE：虚拟纹理
-::NDK45::WE.registeringAtlasesVT	正在将图像图集重新注册到虚拟纹理
-::NDK45::WE.registeringAtlasesVT.progress	正在注册图集（{progress}）
-::NDK45::WE.registeringAtlasesVT.complete	虚拟纹理注册完成
 K45::WE.vuio[shaderProperties.supportDecalsNth]	支持图层 {n} 贴花（游戏默认未使用）
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	覆盖贴花图层 {n} 网格
+K45::WE.vuio[textValueSettings.contentType.8]	九宫格
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	每米像素
+K45::WE.vuio[textValueSettings.applyImageInfo]	根据图像信息应用
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	图集图像
+K45::WE.vuio[textValueSettings.sliceBorders]	边框 (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	左
+K45::WE.vuio[textValueSettings.sliceBorderRight]	右
+K45::WE.vuio[textValueSettings.sliceBorderTop]	顶部
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	底部
+K45::WE.vuio[formulaeHelp.panelTitle]	缩放公式帮助
+K45::WE.vuio[formulaeHelp.openContextHelp]	打开上下文帮助
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	缩放 (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	子矩阵缩放
+::LLightDistanceMultiplier	光距离乘数
+::DLightDistanceMultiplier	根据其亮度，应用于WE布局渲染尺寸的乘数，使更亮的元素即使从远处也能保持可见。默认值：1.0。

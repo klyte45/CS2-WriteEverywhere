@@ -1,6 +1,7 @@
 ﻿using Belzont.Interfaces;
 using Belzont.Utils;
 using BelzontWE.Commons.Utils.AssetPipeline;
+using BelzontWE.Font.Utility;
 using BelzontWE.Layout;
 using BelzontWE.Sprites;
 using Colossal.IO.AssetDatabase.VirtualTexturing;
@@ -17,13 +18,12 @@ using Unity.Mathematics;
 using UnityEngine;
 using Color = UnityEngine.Color;
 using HeuristicMethod = BelzontWE.Commons.Utils.AssetPipeline.KMaxRectsBinPack.FreeRectChoiceHeuristic;
-using Belzont.Utils;
 
 namespace BelzontWE.Font
 {
     public class WETextureAtlas : IDisposable, ISerializable
     {
-        public const uint CURRENT_VERSION = 3;
+        public const uint CURRENT_VERSION = 4;
         public const int MIN_SIZE = 18;
         // Game VT default maxTextureSize is 8192 (VirtualTexturingConfig / UberZOrderer).
         public static readonly int MAX_SIZE = Mathf.RoundToInt(Mathf.Log(WEConstants.MAX_ATLAS_SIZE, 2f) * 2f);
@@ -48,6 +48,9 @@ namespace BelzontWE.Font
         public int Size { get; private set; }
 
         public Dictionary<FixedString32Bytes, WESpriteInfo> Sprites { get; } = [];
+
+        /// <summary>Strong refs for per-entity nine-slice meshes; cleared when sprites/atlas are rebuilt.</summary>
+        private readonly List<PrimitiveRenderInformation> m_dynamicNineSliceBris = [];
 
         public Texture2D Main_preview => m_main;
 
@@ -127,7 +130,13 @@ namespace BelzontWE.Font
 
         #region Write
 
-        internal int Insert(WEImageInfo entry) => Insert(entry.Name, entry.Main, entry.Emissive, entry.ControlMask, entry.MaskMap, entry.Normal);
+        internal int Insert(WEImageInfo entry)
+        {
+            var result = Insert(entry.Name, entry.Main, entry.Emissive, entry.ControlMask, entry.MaskMap, entry.Normal);
+            if (result == 0 && Sprites.TryGetValue(entry.Name, out var sprite))
+                sprite.CopyImageInfo(entry);
+            return result;
+        }
 
         public int InsertAndApply(string spriteName, Texture2D main, Texture2D emissive = null, Texture2D control = null, Texture2D mask = null, Texture2D normal = null)
         {
@@ -364,8 +373,30 @@ namespace BelzontWE.Font
             if (m_normal) { GameObject.Destroy(m_normal); m_normal = null; }
         }
 
+        internal void RegisterDynamicNineSliceBri(PrimitiveRenderInformation bri)
+        {
+            if (bri is null || !bri.IsDynamicNineSliceMesh) return;
+            if (m_dynamicNineSliceBris.Contains(bri)) return;
+            m_dynamicNineSliceBris.Add(bri);
+        }
+
+        internal void UnregisterDynamicNineSliceBri(PrimitiveRenderInformation bri)
+        {
+            if (bri is null) return;
+            m_dynamicNineSliceBris.Remove(bri);
+        }
+
+        private void ClearDynamicNineSliceBris()
+        {
+            if (m_dynamicNineSliceBris.Count == 0) return;
+            foreach (var bri in m_dynamicNineSliceBris)
+                PrimitiveRenderInformation.QueueDispose(bri);
+            m_dynamicNineSliceBris.Clear();
+        }
+
         private void ClearSprites()
         {
+            ClearDynamicNineSliceBris();
             foreach (var spriteInfo in Sprites.Values)
             {
                 spriteInfo.Dispose();
@@ -450,6 +481,8 @@ namespace BelzontWE.Font
 
                 other.GetAsSingleImage(spriteInfo.Name, out var main, out var emissive, out var control, out var mask, out var normal);
                 Insert(spriteInfo.Name, main, emissive, control, mask, normal);
+                if (Sprites.TryGetValue(spriteInfo.Name, out var inserted))
+                    inserted.CopyImageInfo(spriteInfo);
                 if (main) GameObject.Destroy(main);
                 if (emissive) GameObject.Destroy(emissive);
                 if (control) GameObject.Destroy(control);
@@ -484,6 +517,12 @@ namespace BelzontWE.Font
             foreach (var spriteInfo in Sprites)
             {
                 writer.Write(spriteInfo.Value);
+                writer.Write(spriteInfo.Value.HasImageInfo);
+                writer.Write(spriteInfo.Value.PixelsPerMeters);
+                writer.Write(spriteInfo.Value.BorderLeft);
+                writer.Write(spriteInfo.Value.BorderRight);
+                writer.Write(spriteInfo.Value.BorderTop);
+                writer.Write(spriteInfo.Value.BorderBottom);
             }
 
             writer.Write(Version);
@@ -545,6 +584,21 @@ namespace BelzontWE.Font
             {
                 WESpriteInfo info = new();
                 reader.Read(info);
+                if (version >= 4)
+                {
+                    reader.Read(out bool hasImageInfo);
+                    reader.Read(out float pixelsPerMeters);
+                    reader.Read(out int borderLeft);
+                    reader.Read(out int borderRight);
+                    reader.Read(out int borderTop);
+                    reader.Read(out int borderBottom);
+                    info.HasImageInfo = hasImageInfo;
+                    info.PixelsPerMeters = pixelsPerMeters;
+                    info.BorderLeft = borderLeft;
+                    info.BorderRight = borderRight;
+                    info.BorderTop = borderTop;
+                    info.BorderBottom = borderBottom;
+                }
                 Sprites[info.Name] = info;
             }
 
@@ -615,6 +669,48 @@ namespace BelzontWE.Font
         #endregion
 
         public bool ContainsKey(FixedString32Bytes spriteName) => Sprites.ContainsKey(spriteName);
+
+        public bool TryGetSprite(string spriteName, out WESpriteInfo spriteInfo)
+            => Sprites.TryGetValue(spriteName ?? "", out spriteInfo);
+
+        internal void CopySpriteImageInfoFrom(WETextureAtlas other)
+        {
+            if (other == null) return;
+            foreach (var kv in other.Sprites)
+            {
+                if (Sprites.TryGetValue(kv.Key, out var dest))
+                    dest.CopyImageInfo(kv.Value);
+            }
+        }
+
+        internal void ApplyImageInfoFromFolder(string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return;
+            foreach (var kv in Sprites)
+            {
+                var xmlPath = Path.Combine(folder, kv.Key.ToString() + "_info.xml");
+                if (!File.Exists(xmlPath)) continue;
+                try
+                {
+                    kv.Value.CopyImageInfo(XmlUtils.DefaultXmlDeserialize<WEImageInfoXml>(File.ReadAllText(xmlPath)));
+                }
+                catch (Exception ex)
+                {
+                    LogUtils.DoWarnLog($"[WETextureAtlas] Failed reading '{xmlPath}': {ex.Message}");
+                }
+            }
+        }
+
+        internal void ApplyImageInfoFromEntries(IEnumerable<WEImageInfo> entries)
+        {
+            if (entries == null) return;
+            foreach (var entry in entries)
+            {
+                if (entry == null) continue;
+                if (Sprites.TryGetValue(entry.Name ?? "", out var sprite))
+                    sprite.CopyImageInfo(entry);
+            }
+        }
 
         public bool TryGetValue(FixedString32Bytes spriteName, out IBasicRenderInformation cachedInfo)
         {
@@ -738,6 +834,7 @@ namespace BelzontWE.Font
                 IsVTRegistered = true;
                 m_textureStreamingSystem = tss;
 
+                ClearDynamicNineSliceBris();
                 for (var i = 0; i < Sprites.Count; i++)
                 {
                     var sprite = Sprites.Values.ElementAt(i);
@@ -898,6 +995,7 @@ namespace BelzontWE.Font
                 m_emissive.name = "Emissive";
                 IsWritable = false;
 
+                ClearDynamicNineSliceBris();
                 for (var i = 0; i < Sprites.Count; i++)
                 {
                     var sprite = Sprites.Values.ElementAt(i);

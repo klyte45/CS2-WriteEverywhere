@@ -50,7 +50,7 @@ namespace BelzontWE.Tests.Enum
     [TestFixture]
     public class WESimulationTextTypeTests
     {
-        [Test] public void HasExactly_EightValues() => Assert.That(System.Enum.GetValues(typeof(WESimulationTextType)).Length, Is.EqualTo(8));
+        [Test] public void HasExactly_NineValues() => Assert.That(System.Enum.GetValues(typeof(WESimulationTextType)).Length, Is.EqualTo(9));
         [Test] public void Text_HasValue_Zero() => Assert.That((int)WESimulationTextType.Text, Is.EqualTo(0));
         [Test] public void Image_HasValue_One() => Assert.That((int)WESimulationTextType.Image, Is.EqualTo(1));
         [Test] public void Placeholder_HasValue_Two() => Assert.That((int)WESimulationTextType.Placeholder, Is.EqualTo(2));
@@ -58,6 +58,7 @@ namespace BelzontWE.Tests.Enum
         [Test] public void WhiteTexture_HasValue_Four() => Assert.That((int)WESimulationTextType.WhiteTexture, Is.EqualTo(4));
         [Test] public void MatrixTransform_HasValue_Five() => Assert.That((int)WESimulationTextType.MatrixTransform, Is.EqualTo(5));
         [Test] public void WhiteCube_HasValue_Six() => Assert.That((int)WESimulationTextType.WhiteCube, Is.EqualTo(6));
+        [Test] public void NineSlice_HasValue_Eight() => Assert.That((int)WESimulationTextType.NineSlice, Is.EqualTo(8));
     }
 
     [TestFixture]

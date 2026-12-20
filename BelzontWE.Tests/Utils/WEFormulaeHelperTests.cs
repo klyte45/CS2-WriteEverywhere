@@ -38,6 +38,9 @@ namespace BelzontWE.Tests.Utils
             else if (typeof(T) == typeof(float)) fieldName = "cachedFnsFloat";
             else if (typeof(T) == typeof(int)) fieldName = "cachedFnsInt";
             else if (typeof(T) == typeof(float3)) fieldName = "cachedFnsFloat3";
+            else if (typeof(T) == typeof(float4)) fieldName = "cachedFnsFloat4";
+            else if (typeof(T) == typeof(int4)) fieldName = "cachedFnsInt4";
+            else if (typeof(T) == typeof(ushort4)) fieldName = "cachedFnsUShort4";
             else if (typeof(T) == typeof(Color)) fieldName = "cachedFnsColor";
             else throw new NotSupportedException($"No cache dictionary for type {typeof(T).Name}");
 
@@ -114,6 +117,36 @@ namespace BelzontWE.Tests.Utils
 
             var result = retrieved(default, default, null);
             Assert.AreEqual(99, result);
+        }
+
+        [Test]
+        public void GetCachedFn_UShort4_ReturnsInjectedDelegate()
+        {
+            FormulaeFn<ushort4> fn = (em, e, vars) => new ushort4(1, 2, 3, 4);
+            InjectCachedFunction("helper_delegate_ushort4_01", fn);
+            var retrieved = WEFormulaeHelper.GetCachedFn<ushort4>("helper_delegate_ushort4_01");
+            Assert.IsNotNull(retrieved);
+            Assert.AreEqual(new ushort4(1, 2, 3, 4), retrieved(default, default, null));
+        }
+
+        [Test]
+        public void GetCachedFn_Int4_ReturnsInjectedDelegate()
+        {
+            FormulaeFn<int4> fn = (em, e, vars) => new int4(5, 6, 7, 8);
+            InjectCachedFunction("helper_delegate_int4_01", fn);
+            var retrieved = WEFormulaeHelper.GetCachedFn<int4>("helper_delegate_int4_01");
+            Assert.IsNotNull(retrieved);
+            Assert.AreEqual(new int4(5, 6, 7, 8), retrieved(default, default, null));
+        }
+
+        [Test]
+        public void GetCachedFn_Float4_ReturnsInjectedDelegate()
+        {
+            FormulaeFn<float4> fn = (em, e, vars) => new float4(1.5f, 2.5f, 3.5f, 4.5f);
+            InjectCachedFunction("helper_delegate_float4_01", fn);
+            var retrieved = WEFormulaeHelper.GetCachedFn<float4>("helper_delegate_float4_01");
+            Assert.IsNotNull(retrieved);
+            Assert.AreEqual(new float4(1.5f, 2.5f, 3.5f, 4.5f), retrieved(default, default, null));
         }
 
         [Test]

@@ -18,11 +18,20 @@ key	fr-FR
 ::BkActionMoveUp	Déplacer vers le haut
 ::BkActionRotateClockwise	Pivoter dans le sens horaire
 ::BkActionRotateCounterClockwise	Pivoter dans le sens antihoraire
-::LTempDisableRendering	Désactiver temporairement le rendu
+::BK45_WE_InstanceNavZNext	Naviguer dans le tableau : Z+ (suivant)
+::BK45_WE_InstanceNavZPrev	Naviguer dans le tableau : Z- (précédent)
+::BK45_WE_InstanceNavXNext	Naviguer dans le tableau : X+ (suivant)
+::BK45_WE_InstanceNavXPrev	Naviguer dans le tableau : X- (précédent)
+::BK45_WE_InstanceNavYNext	Naviguer dans le tableau : Y+ (suivant)
+::BK45_WE_InstanceNavYPrev	Naviguer dans le tableau : Y- (précédent)
+::BK45_WE_TreeNavNext	Arbre : sélectionner l'élément suivant
+::BK45_WE_TreeNavPrev	Arbre : sélectionner l'élément précédent
+::BK45_WE_TreeToggleFold	Arbre : plier/déplier l'élément
+::BK45_WE_TreeDelete	Arbre : supprimer l'élément (avec confirmation)
+::BK45_WE_TreeFoldAll	Arbre : tout plier
+::BK45_WE_TreeUnfoldAll	Arbre : tout déplier
 ::DTempDisableRendering	Désactive temporairement le rendu de toutes les instances WE. Utile pour gagner des FPS sans perdre les données WE.
-::LUseVT	Utiliser le texturing virtuel
 ::DUseVT	Fait enregistrer tous les atlas d'images dans le système de textures virtuelles du jeu. Recommandé si vous utilisez beaucoup de textures et/ou disposez de peu de RAM, au prix de textures floues sur les petits layouts.\n\nToute modification de ce paramètre nécessite un redémarrage du jeu pour s'appliquer pleinement.\n\nNOTE : les layouts en rendu de props utilisent toujours le VT
-::LRequiredLodForFormulaesUpdate	Niveau de détail requis pour les mises à jour de formules
 ::DRequiredLodForFormulaesUpdate	Plus le nombre est élevé, plus le layout de texte doit être proche de la caméra pour que ses formules soient mises à jour. Augmentez ce paramètre pour plus de performances au détriment d'une zone de mise à jour plus petite.
 ::DActionMoveLeft	Déplace l'élément vers la gauche d'une valeur de précision
 ::DActionMoveRight	Déplace l'élément vers la droite d'une valeur de précision
@@ -55,6 +64,23 @@ key	fr-FR
 ::DToggleLockCameraRotation	Bascule la rotation de la caméra avec le texte dans le plan d'édition actuel, uniquement applicable lorsque le mode caméra est fixé sur le texte.
 ::DToolIncreaseMovementStrenght	Fait en sorte que chaque pixel déplacé par la souris lors du déplacement ou de la rotation d'un texte change d'un pas <bigger>.
 ::DToolReduceMovementStrenght	Fait en sorte que chaque pixel déplacé par la souris lors du déplacement ou de la rotation d'un texte change d'un pas <smaller>.
+::DTemplateItemsPerFrame	Nombre d'éléments de modèles traités à chaque image du jeu.\n\nAugmentez cette valeur si le chargement prend trop de temps.
+::DMeshesFolder	Ce dossier contient les fichiers OBJ que ce mod peut charger comme modèles 3D en jeu
+::DMeshesRefresh	Recharger tous les modèles 3D du dossier des maillages
+::DActionInstanceNavZNext	Déplace la caméra vers l'instance suivante sur l'axe Z du tableau
+::DActionInstanceNavZPrev	Déplace la caméra vers l'instance précédente sur l'axe Z du tableau
+::DActionInstanceNavXNext	Déplace la caméra vers l'instance suivante sur l'axe X du tableau
+::DActionInstanceNavXPrev	Déplace la caméra vers l'instance précédente sur l'axe X du tableau
+::DActionInstanceNavYNext	Déplace la caméra vers l'instance suivante sur l'axe Y du tableau
+::DActionInstanceNavYPrev	Déplace la caméra vers l'instance précédente sur l'axe Y du tableau
+::DActionTreeNavNext	Déplace la sélection vers l'élément visible suivant dans l'arbre de layout (Page Down)
+::DActionTreeNavPrev	Déplace la sélection vers l'élément visible précédent dans l'arbre de layout (Page Up)
+::DActionTreeToggleFold	Plie ou déplie l'élément actuellement sélectionné dans l'arbre de layout (Espace)
+::DActionTreeDelete	Affiche une boîte de confirmation pour supprimer l'élément actuellement sélectionné dans l'arbre de layout (Suppr)
+::DActionTreeFoldAll	Replie tous les éléments de l'arbre de layout (Origine)
+::DActionTreeUnfoldAll	Déplie récursivement tous les éléments de l'arbre de layout (Fin)
+::DFormulaeUnfreezeAll	Désactive la balise formules gelées sur tous les éléments de texte Write Everywhere. L'appartenance aux groupes de mise à jour est conservée ; les layouts seront actualisés lors de la prochaine vérification naturelle des formules.
+::DRenderingDivider	Inverse du facteur de distance minimale utilisé pour éliminer les textes et mises en page WE éloignés. Une valeur plus élevée rend moins d'éléments éloignés et petits, améliorant les performances. Défaut : 64.
 ::GFont	Polices
 ::GFormatting	Formatage
 ::GItemEditing	Édition d'élément
@@ -62,6 +88,12 @@ key	fr-FR
 ::GToolControls	Contrôles des outils
 ::GViewPerspective	Vue et perspective
 ::GLayoutDefaults	Layouts par défaut
+::GMeshes	Maillages personnalisés
+::GArrayItemView	Élément d'instance (tableau)
+::GItemTreeNavigation	Élément d'arbre (hiérarchie de layout)
+::LTempDisableRendering	Désactiver temporairement le rendu
+::LUseVT	Utiliser le texturing virtuel
+::LRequiredLodForFormulaesUpdate	Niveau de détail requis pour les mises à jour de formules
 ::LActionCycleAxisLock	Parcourir les modes de verrouillage d'axe
 ::LActionMoveDown	Déplacer vers le bas
 ::LActionMoveLeft	Déplacer vers la gauche
@@ -95,10 +127,57 @@ key	fr-FR
 ::LToolIncreaseMovementStrenght	Augmenter le pas de précision
 ::LToolReduceMovementStrenght	Diminuer le pas de précision
 ::LTemplateItemsPerFrame	Modèles traités par image
-::DTemplateItemsPerFrame	Nombre d'éléments de modèles traités à chaque image du jeu.\n\nAugmentez cette valeur si le chargement prend trop de temps.
+::LMeshesFolder	Ouvrir le dossier des maillages
+::LMeshesRefresh	Recharger les maillages
+::LActionInstanceNavZNext	Tableau Z+ (suivant)
+::LActionInstanceNavZPrev	Tableau Z- (précédent)
+::LActionInstanceNavXNext	Tableau X+ (suivant)
+::LActionInstanceNavXPrev	Tableau X- (précédent)
+::LActionInstanceNavYNext	Tableau Y+ (suivant)
+::LActionInstanceNavYPrev	Tableau Y- (précédent)
+::LActionTreeNavNext	Arbre : élément suivant
+::LActionTreeNavPrev	Arbre : élément précédent
+::LActionTreeToggleFold	Arbre : basculer le pliage
+::LActionTreeDelete	Arbre : supprimer l'élément
+::LActionTreeFoldAll	Arbre : tout plier
+::LActionTreeUnfoldAll	Arbre : tout déplier
+::LFormulaeUnfreezeAll	Forcer le dégel de toutes les formules
+::LRenderingDivider	Diviseur de distance de rendu
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	Chargement des layouts par défaut des prefabs
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Récupération de tous les index des prefabs
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Index des prefabs chargés.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Effacement du cache...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Suppression des anciens modèles ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Recherche des fichiers...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Chargement de {fileName}
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	Chargement terminé
+::NDK45::WE.errorLoadingPrefabTemplates	Cliquez pour les détails
+::NDK45::WE.generatingAtlasesCacheMod.loading	Chargement de l'atlas {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} chargé
+::NDK45::WE.generatingAtlasesCacheMod.error	Erreur lors du chargement de l'atlas {atlasName} du mod '{mod}'
+::NDK45::WE.registeringAtlasesVT	Réenregistrement des atlas d’images dans la texturisation virtuelle
+::NDK45::WE.registeringAtlasesVT.progress	Enregistrement des atlas ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	Enregistrement en texturisation virtuelle terminé
+::NDK45::WE.generatingAtlasesCache	Mise à jour du cache des atlas pour Write Everywhere
+::NDK45::WE.generatingAtlasesCache.deletingOld	Suppression de l'ancien cache
+::NDK45::WE.generatingAtlasesCache.loadingFolders	Chargement de l'atlas {atlasName} ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Chargement de l'atlas interne
+::NDK45::WE.generatingAtlasesCache.complete	Chargement terminé
+::NDK45::WE.loadingLocalMeshes	Démarrage du chargement
+::NDK45::WE.errorLoadingAtlasesCache	Cliquez pour voir les détails
+::NDK45::WE.errorLoadingModuleAtlasesCache	Cliquez pour voir les détails
+::NTK45::WE.loadingPrefabTemplates	WE : Layouts par défaut des prefabs
+::NTK45::WE.errorLoadingPrefabTemplates	WE : Erreur lors du chargement de certains layouts de prefab
+::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas du mod {mod}
+::NTK45::WE.registeringAtlasesVT	WE : Texturisation virtuelle
+::NTK45::WE.generatingAtlasesCache	WE : Cache des atlas
+::NTK45::WE.loadingLocalMeshes	[WE] Maillages locaux
+::NTK45::WE.errorLoadingAtlasesCache	[WE] Erreur lors du chargement de certaines images locales
+::NTK45::WE.errorLoadingModuleAtlasesCache	Erreur lors du chargement de l'atlas {atlasName} du mod '{mod}'
 ::TKeybinding	Raccourcis clavier
 ::TSourcesTab	Sources
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	Paramètres d'apparence
 K45::WE.vuio[appearenceSettings.CoatStrength]	Intensité du vernis
 K45::WE.vuio[appearenceSettings.emissiveColor]	Couleur d'émission
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	Masque de couleur n°2
 K45::WE.vuio[appearenceSettings.colorMask3]	Masque de couleur n°3
 K45::WE.vuio[appearenceSettings.normalStrength]	Intensité des normales
 K45::WE.vuio[appearenceSettings.glassThickness]	Épaisseur du verre
-::NTK45::WE.generatingAtlasesCache	WE : Cache des atlas
-::NDK45::WE.generatingAtlasesCache	Mise à jour du cache des atlas pour Write Everywhere
-::NDK45::WE.generatingAtlasesCache.deletingOld	Suppression de l'ancien cache
-::NDK45::WE.generatingAtlasesCache.loadingFolders	Chargement de l'atlas {atlasName} ({progress})
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	Chargement de l'atlas interne
-::NDK45::WE.generatingAtlasesCache.complete	Chargement terminé
-::NTK45::WE.loadingPrefabTemplates	WE : Layouts par défaut des prefabs
-::NDK45::WE.loadingPrefabTemplates	Chargement des layouts par défaut des prefabs
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	Récupération de tous les index des prefabs
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Index des prefabs chargés.
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	Effacement du cache...
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	Suppression des anciens modèles ({progress})
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	Recherche des fichiers...
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) Chargement de {fileName}
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	Chargement terminé
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	Aucun prefab chargé avec le nom : '{prefabName}'. Ignoré...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Échec du chargement du modèle par défaut pour le prefab '{prefabName}'. Consultez le journal du mod pour plus d'informations ({validationResults})
-::NTK45::WE.errorLoadingPrefabTemplates	WE : Erreur lors du chargement de certains layouts de prefab
-::NDK45::WE.errorLoadingPrefabTemplates	Cliquez pour les détails
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	Certains fichiers n'ont pas été chargés en raison d'erreurs. Consultez le journal pour plus de détails.
 K45::WE.vuio[cityAtlasesTab.usages]	Usages dans les instances de modèles
 K45::WE.vuio[cityAtlasesTab.imageCount]	Nombre d'images
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	Intensité des normale
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	Épaisseur du verre
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	Contenu du texte
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	Image de l'atlas
-::NDK45::WE.generatingAtlasesCacheMod.loading	Chargement de l'atlas {atlasName} ({progress})
-::NDK45::WE.generatingAtlasesCacheMod.complete	Atlas {atlasName} chargé
-::NDK45::WE.generatingAtlasesCacheMod.error	Erreur lors du chargement de l'atlas {atlasName} du mod '{mod}'
-::NTK45::WE.generatingAtlasesCacheMod	[WE] Atlas du mod {mod}
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	Erreur lors du chargement d'un atlas d'un autre mod
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	L'atlas <{atlasName}> du mod <{mod}> n'a pas pu être chargé. Contactez l'auteur de <{mod}> pour obtenir de l'aide.\n\nDétails de l'erreur :
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	Polices des mods
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	Début
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	Centre
 K45::WE.vuio[instancingSettings.placingAlignment.End]	Fin
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	Justifié
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	Échelle par axe
 K45::WE.vuio[textValueSettings.contentType.5]	Transformateur de matrice
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	Le texte final sera toujours de type Float3
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	Cube blanc
 K45::WE.vuio[textValueSettings.dimensions]	Dimensions (L×H×P) (cm)
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	Sélectionner dans la hiérarchie des modules du prefab
 K45::WE.vuio[textValueSettings.flipZ]	Inverser l'axe Z
-::NTK45::WE.loadingLocalMeshes	[WE] Maillages locaux
-::NDK45::WE.loadingLocalMeshes	Démarrage du chargement
-::LMeshesFolder	Ouvrir le dossier des maillages
-::DMeshesFolder	Ce dossier contient les fichiers OBJ que ce mod peut charger comme modèles 3D en jeu
-::LMeshesRefresh	Recharger les maillages
-::DMeshesRefresh	Recharger tous les modèles 3D du dossier des maillages
-::GMeshes	Maillages personnalisés
 K45::WE.vuio[textValueSettings.mesh]	Maillage
 K45::WE.vuio[textValueSettings.defaultPlane]	<Plan par défaut>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] Erreur lors du chargement de certaines images locales
-::NDK45::WE.errorLoadingAtlasesCache	Cliquez pour voir les détails
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	Certaines images ont échoué lors du chargement des atlas.
-::NTK45::WE.errorLoadingModuleAtlasesCache	Erreur lors du chargement de l'atlas {atlasName} du mod '{mod}'
-::NDK45::WE.errorLoadingModuleAtlasesCache	Cliquez pour voir les détails
 K45::WE.vuio[appearenceSettings.metallicOpacity]	Opacité métallique
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	Options
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	Déplacer en XY, pivoter en Z (arrière)
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	Déplacer en XZ, pivoter en
 K45::WE.vuio[toolOption.planeTilt.up]	Augmenter l'inclinaison de la caméra fixe (positif montre la face rendue par défaut)
 K45::WE.vuio[toolOption.planeTilt.down]	Diminuer l'inclinaison de la caméra fixe (positif montre la face rendue par défaut)
 K45::WE.vuio[shaderProperties.renderBackface]	Rendre la face arrière
-::BK45_WE_InstanceNavZNext	Naviguer dans le tableau : Z+ (suivant)
-::BK45_WE_InstanceNavZPrev	Naviguer dans le tableau : Z- (précédent)
-::BK45_WE_InstanceNavXNext	Naviguer dans le tableau : X+ (suivant)
-::BK45_WE_InstanceNavXPrev	Naviguer dans le tableau : X- (précédent)
-::BK45_WE_InstanceNavYNext	Naviguer dans le tableau : Y+ (suivant)
-::BK45_WE_InstanceNavYPrev	Naviguer dans le tableau : Y- (précédent)
-::LActionInstanceNavZNext	Tableau Z+ (suivant)
-::DActionInstanceNavZNext	Déplace la caméra vers l'instance suivante sur l'axe Z du tableau
-::LActionInstanceNavZPrev	Tableau Z- (précédent)
-::DActionInstanceNavZPrev	Déplace la caméra vers l'instance précédente sur l'axe Z du tableau
-::LActionInstanceNavXNext	Tableau X+ (suivant)
-::DActionInstanceNavXNext	Déplace la caméra vers l'instance suivante sur l'axe X du tableau
-::LActionInstanceNavXPrev	Tableau X- (précédent)
-::DActionInstanceNavXPrev	Déplace la caméra vers l'instance précédente sur l'axe X du tableau
-::LActionInstanceNavYNext	Tableau Y+ (suivant)
-::DActionInstanceNavYNext	Déplace la caméra vers l'instance suivante sur l'axe Y du tableau
-::LActionInstanceNavYPrev	Tableau Y- (précédent)
-::DActionInstanceNavYPrev	Déplace la caméra vers l'instance précédente sur l'axe Y du tableau
-::BK45_WE_TreeNavNext	Arbre : sélectionner l'élément suivant
-::BK45_WE_TreeNavPrev	Arbre : sélectionner l'élément précédent
-::BK45_WE_TreeToggleFold	Arbre : plier/déplier l'élément
-::BK45_WE_TreeDelete	Arbre : supprimer l'élément (avec confirmation)
-::BK45_WE_TreeFoldAll	Arbre : tout plier
-::BK45_WE_TreeUnfoldAll	Arbre : tout déplier
-::LActionTreeNavNext	Arbre : élément suivant
-::DActionTreeNavNext	Déplace la sélection vers l'élément visible suivant dans l'arbre de layout (Page Down)
-::LActionTreeNavPrev	Arbre : élément précédent
-::DActionTreeNavPrev	Déplace la sélection vers l'élément visible précédent dans l'arbre de layout (Page Up)
-::LActionTreeToggleFold	Arbre : basculer le pliage
-::DActionTreeToggleFold	Plie ou déplie l'élément actuellement sélectionné dans l'arbre de layout (Espace)
-::LActionTreeDelete	Arbre : supprimer l'élément
-::DActionTreeDelete	Affiche une boîte de confirmation pour supprimer l'élément actuellement sélectionné dans l'arbre de layout (Suppr)
-::LActionTreeFoldAll	Arbre : tout plier
-::DActionTreeFoldAll	Replie tous les éléments de l'arbre de layout (Origine)
-::LActionTreeUnfoldAll	Arbre : tout déplier
-::DActionTreeUnfoldAll	Déplie récursivement tous les éléments de l'arbre de layout (Fin)
 K45::WE.vuio[instancingSettings.instanceNavTitle]	Navigation des instances du tableau
 K45::WE.vuio[instancingSettings.instanceNav.x]	Axe X
 K45::WE.vuio[instancingSettings.instanceNav.y]	Axe Y
 K45::WE.vuio[instancingSettings.instanceNav.z]	Axe Z
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	Voulez-vous vraiment supprimer cet élément ?
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	Annuler
-::GArrayItemView	Élément d'instance (tableau)
-::GItemTreeNavigation	Élément d'arbre (hiérarchie de layout)
 K45::WE.vuio[textValueSettings.contentType.7]	Prop du jeu
 K45::WE.vuio[textValueSettings.gamePropName]	Nom du prefab
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Nom du prop
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	Véhicule
 K45::WE.vuio[toolOption.keysHelp.tooltip]	Infos sur les raccourcis clavier
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	Formatage de nombres
 K45::WE.formulaCategory[BelzontWE.Vectors]	Vecteurs
-::LFormulaeUnfreezeAll	Forcer le dégel de toutes les formules
-::DFormulaeUnfreezeAll	Désactive la balise formules gelées sur tous les éléments de texte Write Everywhere. L'appartenance aux groupes de mise à jour est conservée ; les layouts seront actualisés lors de la prochaine vérification naturelle des formules.
 K45::WE.vuio[updateGroups.title]	Groupes de mise à jour
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	Libellé
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	Canaux de couleur du maillage
 K45::WE.vuio[updateGroups.unsetGroup]	<groupe non défini>
 K45::WE.formulaCategory[BelzontWE.Colors]	Couleurs
 K45::WE.vuio[updateGroups.0x00000601]	Effet de lumière nocturne
-::NTK45::WE.registeringAtlasesVT	WE : Texturisation virtuelle
-::NDK45::WE.registeringAtlasesVT	Réenregistrement des atlas d’images dans la texturisation virtuelle
-::NDK45::WE.registeringAtlasesVT.progress	Enregistrement des atlas ({progress})
-::NDK45::WE.registeringAtlasesVT.complete	Enregistrement en texturisation virtuelle terminé
 K45::WE.vuio[shaderProperties.supportDecalsNth]	Prendre en charge les décalcomanies sur la couche {n} (non utilisée par défaut dans le jeu)
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	Couvrir les maillages sur la couche de décalcomanie {n}
+K45::WE.vuio[textValueSettings.contentType.8]	Panneau 9-slice
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	Pixels par mètre
+K45::WE.vuio[textValueSettings.applyImageInfo]	Appliquer à partir des informations de l'image
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	Image de l'atlas
+K45::WE.vuio[textValueSettings.sliceBorders]	Bordures (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	Gauche
+K45::WE.vuio[textValueSettings.sliceBorderRight]	Droite
+K45::WE.vuio[textValueSettings.sliceBorderTop]	En haut
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	En bas
+K45::WE.vuio[formulaeHelp.panelTitle]	Aide à la formule d'échelle
+K45::WE.vuio[formulaeHelp.openContextHelp]	Ouvrir l'aide contextuelle
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Échelle (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Échelle de la matrice enfant
+::LLightDistanceMultiplier	Multiplicateur de distance de lumière
+::DLightDistanceMultiplier	Multiplicateur appliqué à la taille rendue des mises en page WE en fonction de leur luminance, afin que les éléments plus lumineux restent visibles de plus loin. Par défaut : 1.0.

@@ -1,3 +1,4 @@
+using BelzontWE.Font.Utility;
 using Colossal.Entities;
 using Game;
 using Game.Common;
@@ -145,11 +146,15 @@ namespace BelzontWE
 
             // Deleted-path intentional orphans — skip while layouts/load are mutating the world.
             if (GameManager.instance.isGameLoading || m_manager.IsLoadingLayouts)
+            {
+                PrimitiveRenderInformation.FlushQueuedDispose();
                 return;
+            }
 
             DisposeDeletedTemplateUpdaters();
             DisposeDeletedTextComponents();
             DisposeDeletedTemplateHosts();
+            PrimitiveRenderInformation.FlushQueuedDispose();
         }
 
         /// <summary>

@@ -149,6 +149,21 @@ namespace BelzontWE.Tests.Utils
             Assert.IsNotNull(result.imageMesh);
         }
 
+        [Test]
+        public void BuildXmlFromComponents_NineSliceMesh_SetsNineSliceMesh()
+        {
+            var main = new WETextDataMain { ItemName = "x" };
+            var mesh = new WETextDataMesh { TextType = WESimulationTextType.NineSlice };
+            var result = WEXmlExtensions.BuildXmlFromComponents(
+                hasMain: true, main,
+                hasMat: false, default,
+                hasMesh: true, mesh,
+                hasTransf: false, default);
+            Assert.IsNull(result.imageMesh);
+            Assert.IsNotNull(result.nineSliceMesh);
+            Assert.AreEqual(256f, result.nineSliceMesh.pixelsPerMeter);
+        }
+
         // ── Transform ─────────────────────────────────────────────────────────
 
         [Test]

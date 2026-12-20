@@ -610,7 +610,7 @@ namespace BelzontWE
                     var vars = WEVarsCacheBank.Instance[WEVarsCacheBank.Instance[dirtyData.vars]];
                     var materialChanged = material.UpdateFormulaes(reader, dirtyData.geometry, vars);
                     var canMultiply = mesh.TextType == WESimulationTextType.Placeholder || mesh.TextType == WESimulationTextType.GameProp;
-                    var transformChanged = transform.UpdateFormulae(reader, dirtyData.geometry, vars, canMultiply);
+                    var transformChanged = transform.UpdateFormulae(reader, dirtyData.geometry, vars, canMultiply, mesh.TextType);
                     var meshChanged = mesh.UpdateFormulaes(reader, dirtyData.geometry, vars, pendingBriDispose);
                     if (materialChanged | transformChanged | meshChanged)
                     {
@@ -618,7 +618,8 @@ namespace BelzontWE
                         var needsGamePropSpawn = mesh.TextType == WESimulationTextType.GameProp;
                         var needsWaitingRendering = mesh.TextType switch
                         {
-                            WESimulationTextType.Text or WESimulationTextType.Image => meshChanged,
+                            WESimulationTextType.Text or WESimulationTextType.Image or WESimulationTextType.NineSlice => meshChanged || transformChanged,
+                            WESimulationTextType.WhiteTexture or WESimulationTextType.WhiteCube or WESimulationTextType.Placeholder => transformChanged,
                             _ => false,
                         };
                         if (needsGamePropSpawn)

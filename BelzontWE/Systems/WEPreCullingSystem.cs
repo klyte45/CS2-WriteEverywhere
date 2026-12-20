@@ -1,4 +1,5 @@
-﻿using BelzontWE.Utils;
+﻿using Belzont.Interfaces;
+using BelzontWE.Utils;
 using Colossal.Entities;
 using Colossal.Mathematics;
 using Game.Common;
@@ -173,6 +174,9 @@ namespace BelzontWE
                 m_DeletedLkp = GetComponentLookup<Deleted>(true),
                 m_hostCullSnapshots = m_hostCullSnapshots.AsReadOnly(),
                 m_hostSnapshotUpdates = m_hostSnapshotUpdates.AsParallelWriter(),
+                isDebugEnabled = BasicIMod.DebugMode,
+                renderingDivider = WriteEverywhereCS2Mod.WeData.RenderingDividerValue,
+                lightiningMultiplier = WriteEverywhereCS2Mod.WeData.LightDistanceMultiplierValue
             };
 
             cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
@@ -250,6 +254,9 @@ namespace BelzontWE
             public Entity m_selectedSubEntity;
             public Entity m_selectedEntity;
             public bool isAtWeEditor;
+            public bool isDebugEnabled;
+            public float renderingDivider;
+            public float lightiningMultiplier;
             public ComponentLookup<WETextDataMaterial> m_weMaterialLookup;
             public ComponentLookup<WETextDataMesh> m_weMeshLookup;
             public ComponentLookup<WETextDataTransform> m_weTransformLookup;
@@ -522,6 +529,7 @@ namespace BelzontWE
                 {
                     case WESimulationTextType.Text:
                     case WESimulationTextType.Image:
+                    case WESimulationTextType.NineSlice:
                         if (mesh.IsDirty() && !m_weWaitingRenderingLookup.HasEnabledComponent(nextEntity))
                         {
                             if (!m_weWaitingRenderingLookup.HasComponent(nextEntity))
@@ -651,12 +659,12 @@ namespace BelzontWE
                                 return;
                             }
 
-                            int lod = CalculateLod(whiteTextureBounds, ref mesh, ref transform, geomMatrix * prevMatrix, out int minLod);
+                            int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteTextureBounds, ref mesh, ref transform, geomMatrix * prevMatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
                             {
-                                var scale2 = transform.scale;
+                                var scale2 = transform.GetEffectiveScale(mesh.TextType);
                                 // Apply absolute Z-scale for placeholder
                                 if (scale2.z < 0) scale2.z = -scale2.z;
 
@@ -695,7 +703,7 @@ namespace BelzontWE
                     case WESimulationTextType.WhiteCube:
                         {
                             // Apply absolute Z-scale for white cube
-                            var localScale = transform.scale;
+                            var localScale = transform.GetEffectiveScale(mesh.TextType);
                             if (localScale.z < 0) localScale.z = -localScale.z;
 
                             // Optimize: Cache material and main lookups
@@ -706,7 +714,7 @@ namespace BelzontWE
 
                             var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * Matrix4x4.Scale(localScale.xyz);
                             var lumMultiplier = GetEmissiveMultiplier(ref cubeMaterial);
-                            int lod = CalculateLod(whiteCubeBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
+                            int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteCubeBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
@@ -723,7 +731,7 @@ namespace BelzontWE
 
                             if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayoutWt))
                             {
-                                var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, mesh.childrenRefersToFrontFace ? (math.abs(transform.scale.z) * .5f) + .001f : .001f)), transform.offsetRotation, Vector3.one);
+                                var itemMatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition + (float3)Matrix4x4.Rotate(transform.offsetRotation).MultiplyPoint(new float3(0, 0, mesh.childrenRefersToFrontFace ? (math.abs(localScale.z) * .5f) + .001f : .001f)), transform.offsetRotation, Vector3.one);
                                 for (int j = 0; j < subLayoutWt.Length; j++)
                                 {
                                     var child = subLayoutWt[j].m_weTextData;
@@ -736,7 +744,7 @@ namespace BelzontWE
                     case WESimulationTextType.WhiteTexture:
                         {
                             // Apply absolute Z-scale for white texture
-                            var localScale = transform.scale;
+                            var localScale = transform.GetEffectiveScale(mesh.TextType);
                             if (localScale.z < 0) localScale.z = -localScale.z;
 
                             // Optimize: Cache material lookup and calculations
@@ -751,7 +759,7 @@ namespace BelzontWE
                                 : Matrix4x4.Scale(new float3(localScale.xy, math.sign(localScale.z)));
                             var WTmatrix = prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, effRot, Vector3.one) * wtLocalScale;
                             var lumMultiplier = GetEmissiveMultiplier(ref textureMaterial);
-                            int lod = CalculateLod(whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
+                            int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
@@ -841,7 +849,7 @@ namespace BelzontWE
                                 }
                                 return;
                             }
-                            var scale = transform.scale;
+                            var scale = transform.GetEffectiveScale(mesh.TextType);
                             // Apply absolute Z-scale for text/image
                             if (scale.z < 0) scale.z = -scale.z;
 
@@ -853,7 +861,7 @@ namespace BelzontWE
 
                             if (hasBRI)
                             {
-                                if (meshTextType == WESimulationTextType.Image)
+                                if (meshTextType == WESimulationTextType.Image || meshTextType == WESimulationTextType.NineSlice)
                                 {
                                     var briWidth = mesh.BriWidthMetersUnscaled;
                                     if (transform.useAbsoluteSizeEditing)
@@ -881,7 +889,7 @@ namespace BelzontWE
                             var effRot = (parentIsPlaceholder ? quaternion.identity : (Quaternion)refRot) * (isDecal ? Quaternion.Euler(new Vector3(-90, 180, 0)) : (Quaternion)quaternion.identity);
                             var localScaleMatrix = isDecal
                                 ? WEDecalProjection.LocalScaleMatrix(
-                                    scale.xzy * new float3(meshTextType == WESimulationTextType.Image ? mesh.BriWidthMetersUnscaled : 1, 1, 1),
+                                    scale.xzy * new float3(meshTextType == WESimulationTextType.Image || meshTextType == WESimulationTextType.NineSlice ? mesh.BriWidthMetersUnscaled : 1, 1, 1),
                                     defaultMaterial.RenderBackface)
                                 : Matrix4x4.Scale(new float3(scale.xy, math.sign(scale.z)));
                             var matrix = prevMatrix * Matrix4x4.TRS(refPos, effRot, Vector3.one) * localScaleMatrix;
@@ -893,7 +901,7 @@ namespace BelzontWE
                                 {
                                     int minLod = -1;
                                     float lumMultiplier = GetEmissiveMultiplier(ref defaultMaterial);
-                                    int lod = invalidBri ? 0 : CalculateLod(mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
+                                    int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
                                     if (!skipFormulaeDirty)
                                         CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                                     if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
@@ -957,7 +965,7 @@ namespace BelzontWE
                 return false;
             }
 
-            private float GetEmissiveMultiplier(ref WETextDataMaterial material) => 1 << (int)math.ceil(math.clamp(material.EmissiveIntensityEffective, 0, 10) * .5f);
+            private float GetEmissiveMultiplier(ref WETextDataMaterial material) => math.pow(2, math.clamp(material.EmissiveIntensityEffective, 0, 10) * .25f * lightiningMultiplier);
 
             private readonly float3 GetEffectiveOffsetPosition(Entity currentEntity, WETextDataMesh meshData, WETextDataTransform transform)
                 => WELayoutEffectiveOffset.Get(currentEntity, in meshData, in transform, m_weSubObjectsLkp, m_PrefabRefLkp, m_objGeomLkp, m_entityLookup);
@@ -965,19 +973,22 @@ namespace BelzontWE
             private readonly float3 GetEffectiveOffsetPosition(Entity currentEntity, WETextDataMesh meshData, float3 offsetPosition, float3 pivot, float3 scale)
                 => WELayoutEffectiveOffset.Get(offsetPosition, pivot, scale, in meshData);
 
-            private int CalculateLod(Bounds3 meshBounds, ref WETextDataMesh meshData, ref WETextDataTransform transformData, Matrix4x4 matrix, out int minLod)
+            private int CalculateLod(Entity textEntity, int unfilteredChunkIndex, Bounds3 meshBounds, ref WETextDataMesh meshData, ref WETextDataTransform transformData, Matrix4x4 matrix, out int minLod)
             {
-                var refBounds = new Bounds3(matrix.MultiplyPoint(meshBounds.min), matrix.MultiplyPoint(meshBounds.max));
+                var drawScale = transformData.GetEffectiveScale(meshData.TextType);
+                var refBounds = new Bounds3(matrix.MultiplyPoint(meshBounds.min * drawScale), matrix.MultiplyPoint(meshBounds.max * drawScale));
+                var isDirty = meshData.LodReferenceScale != drawScale;
                 var minDist = RenderingUtils.CalculateMinDistance(refBounds, m_CameraPosition, m_CameraDirection, m_LodParameters);
-                var isDirty = meshData.LodReferenceScale != transformData.scale;
                 if (isDirty.x || isDirty.y || isDirty.z || meshData.MinLod <= 0)
                 {
-                    var maxDim = meshBounds * transformData.scale;
-                    meshData.MinLod = RenderingUtils.CalculateLodLimit(math.csum(maxDim.max - maxDim.min) * 1f / 3f);
-                    meshData.LodReferenceScale = transformData.scale;
+                    var maxDim = meshBounds * drawScale;
+                    var extentMeters = math.csum(maxDim.max - maxDim.min) * (1f / 3f);
+                    meshData.MinLod = RenderingUtils.CalculateLodLimit(extentMeters);
+                    meshData.LodReferenceScale = drawScale;
+                    if (isDebugEnabled) m_CommandBuffer.SetComponent(unfilteredChunkIndex, textEntity, meshData);
                 }
                 minLod = meshData.MinLod;
-                meshData.LastLod = RenderingUtils.CalculateLod(minDist * minDist, m_LodParameters);
+                meshData.LastLod = RenderingUtils.CalculateLod(minDist * renderingDivider, m_LodParameters);
                 return meshData.LastLod;
             }
 

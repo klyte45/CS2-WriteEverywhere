@@ -20,7 +20,7 @@
   <!--Mod data-->
   <PropertyGroup>
     <ModId>92908</ModId>
-    <Version>2.1.1.0</Version>
+    <Version>2.2.0.0</Version>
     <Version Condition="'$(Configuration)'=='Debug'">65534.$([System.DateTime]::Now.ToString("yyyy.Mdd.HHmm"))</Version>
     <GameVersion>1.7.*</GameVersion>
     <ThumbnailPath>Properties/Thumbnail.png</ThumbnailPath>
@@ -209,7 +209,7 @@
     <Content Include="..\_Frontends\bin\$(Configuration)\$(TargetFramework)\*\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Update="i18n\devInstructions.md">
+    <None Update="i18n\**\*.md">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="**\i18n\*.csv">

@@ -25,6 +25,7 @@ namespace BelzontWE
             callBinder($"{PREFIX}listAvailableLibraries", ListAvailableLibraries);
             callBinder($"{PREFIX}listModAtlases", ListModAtlases);
             callBinder($"{PREFIX}listAtlasImages", ListAtlasImages);
+            callBinder($"{PREFIX}getNineSliceImageInfo", GetNineSliceImageInfo);
             callBinder($"{PREFIX}exportCityAtlas", ExportCityAtlas);
             callBinder($"{PREFIX}copyToCity", CopyToCity);
             callBinder($"{PREFIX}removeFromCity", RemoveFromCity);
@@ -36,6 +37,8 @@ namespace BelzontWE
         private Dictionary<string, bool> ListAvailableLibraries() => m_AtlasLibrary.ListAvailableAtlases();
         private ModAtlasRegistry[] ListModAtlases() => m_AtlasLibrary.ListModAtlases();
         private string[] ListAtlasImages(string atlas) => m_AtlasLibrary.ListAvailableAtlasImages(atlas);
+        private WEAtlasesLibrary.NineSliceImageInfo GetNineSliceImageInfo(string atlas, string sprite)
+            => m_AtlasLibrary.GetNineSliceImageInfo(atlas ?? "", sprite ?? "");
         private string ExportCityAtlas(string atlas, string folder) => m_AtlasLibrary.ExportCityAtlas(atlas ?? "", folder);
         private string ExportModAtlas(string atlasFullName, string folder) => m_AtlasLibrary.ExportModAtlas(atlasFullName, folder);
         private bool CopyToCity(string atlas, string newName) => m_AtlasLibrary.CopyToCity(atlas ?? "", newName);

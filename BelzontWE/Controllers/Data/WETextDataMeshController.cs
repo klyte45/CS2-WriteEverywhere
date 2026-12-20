@@ -1,4 +1,5 @@
 ﻿using Belzont.Utils;
+using BelzontWE.Sprites;
 using Colossal.Entities;
 using Game.UI;
 using System;
@@ -27,6 +28,11 @@ namespace BelzontWE
         public MultiUIValueBinding<string> ImageAtlasName { get; private set; }
         public MultiUIValueBinding<bool> RescaleHeightOnTextOverflow { get; private set; }
         public MultiUIValueBinding<bool> ChildrenRefersToFrontFace { get; private set; }
+        public MultiUIValueBinding<float> PixelsPerMeter { get; private set; }
+        public MultiUIValueBinding<ushort4, int[]> SliceBorderPixels { get; private set; }
+        public MultiUIValueBinding<string> SliceBorderPixelsFormulaeStr { get; private set; }
+        public MultiUIValueBinding<int> SliceBorderPixelsFormulaeCompileResult { get; private set; }
+        public MultiUIValueBinding<string[]> SliceBorderPixelsFormulaeCompileResultErrorArgs { get; private set; }
 
 
         public MultiUIValueBinding<string> ValueTextFormulaeStr { get; private set; }
@@ -89,6 +95,15 @@ namespace BelzontWE
             ImageAtlasName = new(default, $"{PREFIX}{nameof(ImageAtlasName)}", EventCaller, CallBinder);
             RescaleHeightOnTextOverflow = new(default, $"{PREFIX}{nameof(RescaleHeightOnTextOverflow)}", EventCaller, CallBinder);
             ChildrenRefersToFrontFace = new(default, $"{PREFIX}{nameof(ChildrenRefersToFrontFace)}", EventCaller, CallBinder);
+            PixelsPerMeter = new(default, $"{PREFIX}{nameof(PixelsPerMeter)}", EventCaller, CallBinder);
+            SliceBorderPixels = new(default, $"{PREFIX}{nameof(SliceBorderPixels)}", EventCaller, CallBinder,
+                (x, _) => new[] { (int)x.x, (int)x.y, (int)x.z, (int)x.w },
+                (x, _) => x != null && x.Length == 4
+                    ? new ushort4((ushort)math.clamp(x[0], 0, ushort.MaxValue), (ushort)math.clamp(x[1], 0, ushort.MaxValue), (ushort)math.clamp(x[2], 0, ushort.MaxValue), (ushort)math.clamp(x[3], 0, ushort.MaxValue))
+                    : default);
+            SliceBorderPixelsFormulaeStr = new(default, $"{PREFIX}{nameof(SliceBorderPixelsFormulaeStr)}", EventCaller, CallBinder);
+            SliceBorderPixelsFormulaeCompileResult = new(default, $"{PREFIX}{nameof(SliceBorderPixelsFormulaeCompileResult)}", EventCaller, CallBinder);
+            SliceBorderPixelsFormulaeCompileResultErrorArgs = new(default, $"{PREFIX}{nameof(SliceBorderPixelsFormulaeCompileResultErrorArgs)}", EventCaller, CallBinder);
 
             ValueTextFormulaeStr = new(default, $"{PREFIX}{nameof(ValueTextFormulaeStr)}", EventCaller, CallBinder);
             ValueTextFormulaeCompileResult = new(default, $"{PREFIX}{nameof(ValueTextFormulaeCompileResult)}", EventCaller, CallBinder);
@@ -168,10 +183,22 @@ namespace BelzontWE
                         PickerController.MarkItemDirtyForRendering(PickerController.CurrentSubEntity.Value);
                     return currentItem;
                 }, markForRendering: false);
+                if ((WESimulationTextType)x == WESimulationTextType.Placeholder)
+                {
+                    PickerController.EnqueueModification<string, WETextDataTransform>(string.Empty, (_, currentItem) =>
+                    {
+                        currentItem.SetFormulaeScale(string.Empty, out var _);
+                        return currentItem;
+                    }, markForRendering: false);
+                }
             };
             ImageAtlasName.OnScreenValueChanged += (x) => PickerController.EnqueueModification<string, WETextDataMesh>(x, (x, currentItem) => { currentItem.Atlas = x ?? ""; return currentItem; });
             RescaleHeightOnTextOverflow.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataMesh>(x, (x, currentItem) => { currentItem.RescaleHeightOnTextOverflow = x; return currentItem; });
             ChildrenRefersToFrontFace.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataMesh>(x, (x, currentItem) => { currentItem.childrenRefersToFrontFace = x; return currentItem; });
+            PixelsPerMeter.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float, WETextDataMesh>(x, (x, currentItem) => { currentItem.PixelsPerMeter = x; return currentItem; });
+            SliceBorderPixels.OnScreenValueChanged += (x) => PickerController.EnqueueModification<ushort4, WETextDataMesh>(x, (x, currentItem) => { currentItem.SliceBorderPixels.defaultValue = x; currentItem.SliceBorderPixels.ApplyFixedDefault(); currentItem.MarkDirty(); return currentItem; });
+            SetupOnFormulaeChangedAction(PickerController, (ref WETextDataMesh data, string newFormulae, out string[] errorArgs) => data.SliceBorderPixels.SetFormulae(newFormulae, out errorArgs), SliceBorderPixelsFormulaeStr, SliceBorderPixelsFormulaeCompileResult, SliceBorderPixelsFormulaeCompileResultErrorArgs);
+            CallBinder($"{PREFIX}applyNineSliceImageInfo", (Action)ApplyNineSliceImageInfo);
 
         }
 
@@ -198,6 +225,32 @@ namespace BelzontWE
 
             CustomMeshName.Value = mesh.CustomMeshName.DefaultValue;
             ResetScreenFormulaeValue(mesh.CustomMeshName.Formulae, CustomMeshNameFormulaeStr, CustomMeshNameFormulaeCompileResult, CustomMeshNameFormulaeCompileResultErrorArgs);
+
+            PixelsPerMeter.Value = mesh.PixelsPerMeter > 0f ? mesh.PixelsPerMeter : 256f;
+            SliceBorderPixels.Value = mesh.SliceBorderPixels.defaultValue;
+            ResetScreenFormulaeValue(mesh.SliceBorderPixels.Formulae, SliceBorderPixelsFormulaeStr, SliceBorderPixelsFormulaeCompileResult, SliceBorderPixelsFormulaeCompileResultErrorArgs);
+        }
+
+        private void ApplyNineSliceImageInfo()
+        {
+            var entity = PickerController.CurrentSubEntity.Value;
+            if (!EntityManager.TryGetComponent<WETextDataMesh>(entity, out var mesh) || mesh.TextType != WESimulationTextType.NineSlice)
+                return;
+            var info = WEAtlasesLibrary.Instance.GetNineSliceImageInfo(mesh.Atlas.ToString(), mesh.ValueData.EffectiveValue.ToString());
+            if (info == null || !info.hasImageInfo) return;
+            PickerController.EnqueueModification<WEAtlasesLibrary.NineSliceImageInfo, WETextDataMesh>(info, (x, currentItem) =>
+            {
+                var ppm = x.pixelsPerMeters;
+                currentItem.PixelsPerMeter = !(ppm > 0f) || float.IsNaN(ppm) ? 256f : math.max(ppm, 1f);
+                currentItem.MarkDirty();
+                currentItem.SliceBorderPixels.defaultValue = new ushort4(
+                    (ushort)math.clamp(x.borderLeft, 0, ushort.MaxValue),
+                    (ushort)math.clamp(x.borderRight, 0, ushort.MaxValue),
+                    (ushort)math.clamp(x.borderTop, 0, ushort.MaxValue),
+                    (ushort)math.clamp(x.borderBottom, 0, ushort.MaxValue));
+                currentItem.SliceBorderPixels.ApplyFixedDefault();
+                return currentItem;
+            });
         }
     }
 }

@@ -14,6 +14,9 @@ namespace BelzontWE
         private WEWorldPickerController m_pickerController;
 
         public MultiUIValueBinding<float3, float[]> CurrentScale { get; private set; }
+        public MultiUIValueBinding<string> CurrentScaleFormulaeStr { get; private set; }
+        public MultiUIValueBinding<int> CurrentScaleFormulaeCompileResult { get; private set; }
+        public MultiUIValueBinding<string[]> CurrentScaleFormulaeCompileResultErrorArgs { get; private set; }
         public MultiUIValueBinding<float3, float[]> CurrentRotation { get; private set; }
         public MultiUIValueBinding<float3, float[]> CurrentPosition { get; private set; }
         public MultiUIValueBinding<WEPlacementPivot, int> Pivot { get; private set; }
@@ -64,6 +67,9 @@ namespace BelzontWE
             m_pickerController = World.GetExistingSystemManaged<WEWorldPickerController>();
 
             CurrentScale = new(default, $"{PREFIX}{nameof(CurrentScale)}", EventCaller, CallBinder, (x, _) => new[] { x.x, x.y, x.z }, (x, _) => new float3(x[0], x[1], x[2]));
+            CurrentScaleFormulaeStr = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeStr)}", EventCaller, CallBinder);
+            CurrentScaleFormulaeCompileResult = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeCompileResult)}", EventCaller, CallBinder);
+            CurrentScaleFormulaeCompileResultErrorArgs = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeCompileResultErrorArgs)}", EventCaller, CallBinder);
             CurrentRotation = new(default, $"{PREFIX}{nameof(CurrentRotation)}", EventCaller, CallBinder, (x, _) => new[] { x.x, x.y, x.z }, (x, _) => new float3(x[0], x[1], x[2]));
             CurrentPosition = new(default, $"{PREFIX}{nameof(CurrentPosition)}", EventCaller, CallBinder, (x, _) => new[] { x.x, x.y, x.z }, (x, _) => new float3(x[0], x[1], x[2]));
             UseAbsoluteSizeEditing = new(default, $"{PREFIX}{nameof(UseAbsoluteSizeEditing)}", EventCaller, CallBinder);
@@ -112,10 +118,21 @@ namespace BelzontWE
             // (that rebuilds text BRI and flashes while dragging). GameProp still refreshes via MarkTransformChanged.
             CurrentScale.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) =>
             {
-                currentItem.scale = x;
+                currentItem.scaleFormulae.defaultValue = x;
                 PickerController.MarkTransformChanged(m_pickerController.CurrentSubEntity.Value);
                 return currentItem;
             }, markForRendering: false);
+            SetupOnFormulaeChangedAction(PickerController, (ref WETextDataTransform data, string newFormulae, out string[] errorArgs) =>
+            {
+                if (EntityManager.TryGetComponent<WETextDataMesh>(m_pickerController.CurrentSubEntity.Value, out var mesh)
+                    && mesh.TextType == WESimulationTextType.Placeholder)
+                {
+                    errorArgs = null;
+                    return data.SetFormulaeScale(string.Empty, out errorArgs);
+                }
+                return data.SetFormulaeScale(newFormulae, out errorArgs);
+            }, CurrentScaleFormulaeStr, CurrentScaleFormulaeCompileResult, CurrentScaleFormulaeCompileResultErrorArgs);
+            CurrentScaleFormulaeStr.OnScreenValueChanged += (_) => PickerController.MarkNineSliceMeshRebuildIfNeeded(m_pickerController.CurrentSubEntity.Value);
             CurrentRotation.OnScreenValueChanged += (x) => PickerController.EnqueueModification<float3, WETextDataTransform>(x, (x, currentItem) =>
             {
                 currentItem.offsetRotation = KMathUtils.UnityEulerToQuaternion(x);
@@ -128,7 +145,12 @@ namespace BelzontWE
                 PickerController.MarkTransformChanged(m_pickerController.CurrentSubEntity.Value);
                 return currentItem;
             }, markForRendering: false);
-            UseAbsoluteSizeEditing.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) => { currentItem.useAbsoluteSizeEditing = x; return currentItem; }, markForRendering: false);
+            UseAbsoluteSizeEditing.OnScreenValueChanged += (x) => PickerController.EnqueueModification<bool, WETextDataTransform>(x, (x, currentItem) =>
+            {
+                currentItem.useAbsoluteSizeEditing = x;
+                PickerController.MarkNineSliceMeshRebuildIfNeeded(m_pickerController.CurrentSubEntity.Value);
+                return currentItem;
+            }, markForRendering: false);
             Pivot.OnScreenValueChanged += (x) => PickerController.EnqueueModification<WEPlacementPivot, WETextDataTransform>(x, (x, currentItem) =>
             {
                 currentItem.pivot = x;
@@ -209,7 +231,8 @@ namespace BelzontWE
 
             CurrentPosition.Value = transform.offsetPosition;
             CurrentRotation.Value = KMathUtils.UnityQuaternionToEuler(transform.offsetRotation);
-            CurrentScale.Value = transform.scale;
+            CurrentScale.Value = transform.scaleFormulae.defaultValue;
+            ResetScreenFormulaeValue(transform.ScaleFormulae, CurrentScaleFormulaeStr, CurrentScaleFormulaeCompileResult, CurrentScaleFormulaeCompileResultErrorArgs);
             UseAbsoluteSizeEditing.Value = transform.useAbsoluteSizeEditing;
             Pivot.Value = transform.pivot;
             UseFormulaeToCheckIfDraw.Value = transform.useFormulaeToCheckIfDraw;

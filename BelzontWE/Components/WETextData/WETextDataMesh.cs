@@ -33,7 +33,7 @@ namespace BelzontWE
                 textType = value;
                 dirty = true;
                 templateDirty = true;
-                if (value == WESimulationTextType.Placeholder || value == WESimulationTextType.WhiteTexture || value == WESimulationTextType.WhiteCube || value == WESimulationTextType.GameProp)
+                if (value == WESimulationTextType.Placeholder || value == WESimulationTextType.WhiteTexture || value == WESimulationTextType.WhiteCube || value == WESimulationTextType.GameProp || value == WESimulationTextType.NineSlice)
                 {
                     ResetBri();
                 }
@@ -51,6 +51,22 @@ namespace BelzontWE
         public int LastLod { get; set; }
         public WETextDataValueFloat MaxWidthMeters;
         public bool RescaleHeightOnTextOverflow { get; set; }
+        public float PixelsPerMeter
+        {
+            get => pixelsPerMeter > 0f && !float.IsNaN(pixelsPerMeter) ? pixelsPerMeter : 256f;
+            set { pixelsPerMeter = value > 0f && !float.IsNaN(value) ? value : 256f; dirty = templateDirty = true; }
+        }
+        private float pixelsPerMeter;
+        public WETextDataValueUshort4 SliceBorderPixels;
+        private bool nineSliceCacheValid;
+        private float lastNineSliceSpriteW;
+        private float lastNineSliceSpriteH;
+        private float lastNineSlicePpm;
+        private ushort4 lastNineSliceBorders;
+        private float2 lastNineSliceUvMin;
+        private float2 lastNineSliceUvMax;
+        private float lastNineSliceBakeScaleX;
+        private float lastNineSliceBakeScaleY;
 
         public Bounds3 Bounds { get; private set; }
         public bool HasBRI => basicRenderInformation.IsAllocated;
@@ -62,9 +78,12 @@ namespace BelzontWE
         {
             if (basicRenderInformation.IsAllocated)
             {
-                if (basicRenderInformation.Target is IBasicRenderInformation ibri && !ibri.IsValid())
+                if (basicRenderInformation.Target is IBasicRenderInformation ibri)
                 {
-                    ibri.Dispose();
+                    if (ibri is PrimitiveRenderInformation pri && pri.IsDynamicNineSliceMesh)
+                        ReleaseDynamicNineSliceBri(pri);
+                    else if (!ibri.IsValid())
+                        ibri.Dispose();
                 }
                 basicRenderInformation.Free();
             }
@@ -72,6 +91,52 @@ namespace BelzontWE
             BriGuid = default;
             MinLod = 0;
             Bounds = new Bounds3(new float3(-.5f, -.5f, 0), new float3(.5f, .5f, 0));
+            nineSliceCacheValid = false;
+        }
+        public void MarkDirty() => dirty = templateDirty = true;
+        public void ClearDirty() => dirty = false;
+        public readonly string DescribeNineSliceReuseMismatch(float spriteW, float spriteH, float ppm, ushort4 borders, float2 uvMin, float2 uvMax, float2 bakeScale)
+        {
+            if (!nineSliceCacheValid) return "cacheInvalid";
+            if (lastNineSliceSpriteW != spriteW) return $"spriteW {lastNineSliceSpriteW}!={spriteW}";
+            if (lastNineSliceSpriteH != spriteH) return $"spriteH {lastNineSliceSpriteH}!={spriteH}";
+            if (lastNineSlicePpm != ppm) return $"ppm {lastNineSlicePpm}!={ppm}";
+            if (lastNineSliceBorders.x != borders.x || lastNineSliceBorders.y != borders.y
+                || lastNineSliceBorders.z != borders.z || lastNineSliceBorders.w != borders.w)
+                return $"borders {lastNineSliceBorders}!={borders}";
+            if (lastNineSliceUvMin.x != uvMin.x || lastNineSliceUvMin.y != uvMin.y
+                || lastNineSliceUvMax.x != uvMax.x || lastNineSliceUvMax.y != uvMax.y)
+                return $"uv ({lastNineSliceUvMin},{lastNineSliceUvMax})!({uvMin},{uvMax})";
+            if (math.abs(lastNineSliceBakeScaleX - bakeScale.x) > 1e-5f || math.abs(lastNineSliceBakeScaleY - bakeScale.y) > 1e-5f)
+                return $"bakeScale ({lastNineSliceBakeScaleX},{lastNineSliceBakeScaleY})!({bakeScale.x},{bakeScale.y})";
+            return "ok";
+        }
+        public readonly bool CanReuseNineSliceMesh(float spriteW, float spriteH, float ppm, ushort4 borders, float2 uvMin, float2 uvMax, float2 bakeScale)
+            => nineSliceCacheValid
+            && lastNineSliceSpriteW == spriteW
+            && lastNineSliceSpriteH == spriteH
+            && lastNineSlicePpm == ppm
+            && lastNineSliceBorders.x == borders.x
+            && lastNineSliceBorders.y == borders.y
+            && lastNineSliceBorders.z == borders.z
+            && lastNineSliceBorders.w == borders.w
+            && lastNineSliceUvMin.x == uvMin.x
+            && lastNineSliceUvMin.y == uvMin.y
+            && lastNineSliceUvMax.x == uvMax.x
+            && lastNineSliceUvMax.y == uvMax.y
+            && math.abs(lastNineSliceBakeScaleX - bakeScale.x) <= 1e-5f
+            && math.abs(lastNineSliceBakeScaleY - bakeScale.y) <= 1e-5f;
+        public void RememberNineSliceMesh(float spriteW, float spriteH, float ppm, ushort4 borders, float2 uvMin, float2 uvMax, float2 bakeScale)
+        {
+            nineSliceCacheValid = true;
+            lastNineSliceSpriteW = spriteW;
+            lastNineSliceSpriteH = spriteH;
+            lastNineSlicePpm = ppm;
+            lastNineSliceBorders = borders;
+            lastNineSliceUvMin = uvMin;
+            lastNineSliceUvMax = uvMax;
+            lastNineSliceBakeScaleX = bakeScale.x;
+            lastNineSliceBakeScaleY = bakeScale.y;
         }
         public static WETextDataMesh CreateDefault(Entity target, Entity? parent = null)
             => new()
@@ -98,18 +163,24 @@ namespace BelzontWE
                 dirty = false;
                 return this;
             }
+            var previousUnique = basicRenderInformation.IsAllocated
+                ? basicRenderInformation.Target as PrimitiveRenderInformation
+                : null;
             if (ibri is PrimitiveRenderInformation bri)
             {
                 if (bri.m_sizeMetersUnscaled.x < 0 && !bri.IsError && bri.m_refText != "") return this;
                 if (basicRenderInformation.IsAllocated) basicRenderInformation.Free();
                 basicRenderInformation = default;
                 basicRenderInformation = GCHandle.Alloc(bri, GCHandleType.Weak);
+                if (bri.IsDynamicNineSliceMesh)
+                    bri.AtlasForVT?.RegisterDynamicNineSliceBri(bri);
                 BriGuid = bri.Guid;
                 Bounds = bri.Bounds;
                 BriWidthMetersUnscaled = bri.m_sizeMetersUnscaled.x;
                 LastErrorStr = bri.IsError ? (FixedString512Bytes)text : default;
                 dirty = false;
                 MinLod = 0;
+                QueueDisposeReplacedUniqueBri(previousUnique, bri);
                 return this;
             }
             else
@@ -121,15 +192,32 @@ namespace BelzontWE
                 BriWidthMetersUnscaled = 1;
                 LastErrorStr = default;
                 dirty = false;
+                QueueDisposeReplacedUniqueBri(previousUnique, ibri);
                 return this;
             }
         }
 
+        private static void ReleaseDynamicNineSliceBri(PrimitiveRenderInformation pri)
+        {
+            if (pri is null || !pri.IsDynamicNineSliceMesh) return;
+            pri.AtlasForVT?.UnregisterDynamicNineSliceBri(pri);
+            PrimitiveRenderInformation.QueueDispose(pri);
+        }
+
+        private static void QueueDisposeReplacedUniqueBri(PrimitiveRenderInformation previous, IBasicRenderInformation replacement)
+        {
+            if (previous != null && previous.IsDynamicNineSliceMesh && !ReferenceEquals(previous, replacement))
+                ReleaseDynamicNineSliceBri(previous);
+        }
+
         public void Dispose()
         {
+            if (RenderInformation is PrimitiveRenderInformation pri && pri.IsDynamicNineSliceMesh)
+                ReleaseDynamicNineSliceBri(pri);
             if (basicRenderInformation.IsAllocated) basicRenderInformation.Free();
             basicRenderInformation = default;
             BriGuid = default;
+            nineSliceCacheValid = false;
 
         }
 
@@ -178,6 +266,19 @@ namespace BelzontWE
                     }
                     result |= CustomMeshName.UpdateEffectiveValue(reader, geometryEntity, vars) | valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
                     break;
+                case WESimulationTextType.NineSlice:
+                    if (originalName.Length > 0 && lastUpdateModReplacements != WETemplateManager.Instance.SpritesAndLayoutsDataVersion)
+                    {
+                        lastUpdateModReplacements = WETemplateManager.Instance.SpritesAndLayoutsDataVersion;
+                        atlas = WETemplateManager.Instance.GetAtlasFor(originalName.ToString(), atlas, ref result);
+                        if (HasBRI && (RenderInformation?.IsError ?? false))
+                        {
+                            result = true;
+                        }
+                    }
+                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
+                    result |= SliceBorderPixels.UpdateEffectiveValue(reader, geometryEntity, vars);
+                    break;
                 case WESimulationTextType.Placeholder:
                     if (originalName.Length > 0 && lastUpdateModReplacements != WETemplateManager.Instance.SpritesAndLayoutsDataVersion)
                     {
@@ -213,6 +314,7 @@ namespace BelzontWE
             result["mesh.offsetPosition"] = OffsetPositionFormulae.formulaeCompilationStatus;
             result["mesh.offsetRotation"] = OffsetRotationFormulae.formulaeCompilationStatus;
             result["mesh.scale"] = ScaleFormulae.formulaeCompilationStatus;
+            result["mesh.sliceBorderPixels"] = SliceBorderPixels.formulaeCompilationStatus;
         }
 
         public static Entity GetTargetEntityEffective(Entity target, EntityManager em, bool fullRecursive = false)
@@ -232,13 +334,8 @@ namespace BelzontWE
             get
             {
                 if (basicRenderInformation.IsAllocated && basicRenderInformation.Target is IBasicRenderInformation bri && bri.IsValid())
-                {
                     return bri;
-                }
-                else
-                {
-                    return null;
-                }
+                return null;
             }
         }
 

@@ -164,7 +164,7 @@ namespace BelzontWE
             material.SetFloat("_CoatStrength", coatStrength.EffectiveValue);
             material.SetFloat("_Smoothness", smoothness.EffectiveValue);
             material.SetFloat(WERenderingHelper.DecalLayerMask, math.asfloat(DecalFlags));
-            if (textType == WESimulationTextType.Image)
+            if (textType == WESimulationTextType.Image || textType == WESimulationTextType.NineSlice)
             {
                 material.SetColor("colossal_ColorMask0", colorMask1.EffectiveValue);
                 material.SetColor("colossal_ColorMask1", colorMask2.EffectiveValue);
@@ -270,7 +270,7 @@ namespace BelzontWE
             }
             var bri = (mesh.TextType) switch
             {
-                WESimulationTextType.Text or WESimulationTextType.Image => mesh.RenderInformation,
+                WESimulationTextType.Text or WESimulationTextType.Image or WESimulationTextType.NineSlice => mesh.RenderInformation,
                 _ => WEAtlasesLibrary.GetWhiteTextureBRI()
             };
             result = null;
@@ -287,6 +287,7 @@ namespace BelzontWE
                 switch (mesh.TextType)
                 {
                     case WESimulationTextType.WhiteCube:
+                    case WESimulationTextType.NineSlice:
                         if (shader == WEShader.Decal)
                         {
                             shader = WEShader.Default;
@@ -350,7 +351,11 @@ namespace BelzontWE
             result = materialArray;
             return requireUpdate;
         }
-        public readonly bool CheckIsDecal(WETextDataMesh mesh) => Shader == WEShader.Decal && (mesh.TextType) switch { WESimulationTextType.WhiteCube or WESimulationTextType.Placeholder or WESimulationTextType.GameProp => false, _ => true };
+        public readonly bool CheckIsDecal(WETextDataMesh mesh) => Shader == WEShader.Decal && (mesh.TextType) switch
+        {
+            WESimulationTextType.WhiteCube or WESimulationTextType.Placeholder or WESimulationTextType.GameProp or WESimulationTextType.NineSlice => false,
+            _ => true,
+        };
 
         public WETextDataXml.DefaultStyleXml ToDefaultXml()
             => new()

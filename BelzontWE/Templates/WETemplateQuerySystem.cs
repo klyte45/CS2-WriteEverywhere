@@ -106,9 +106,10 @@ namespace BelzontWE
             else
             {
                 if (self.layoutMesh is null && self.imageMesh is null && self.textMesh is null
-                    && self.whiteMesh is null && self.whiteCubeMesh is null && self.matrixTransform is null)
+                    && self.whiteMesh is null && self.whiteCubeMesh is null && self.matrixTransform is null
+                    && self.nineSliceMesh is null)
                 {
-                    LogUtils.DoInfoLog($"Failed validation to transform to Prefab Default: All children must have type 'Placeholder', 'WhiteTexture', 'MatrixTransform', 'WhiteCube', 'Image' or 'Text'.");
+                    LogUtils.DoInfoLog($"Failed validation to transform to Prefab Default: All children must have type 'Placeholder', 'WhiteTexture', 'MatrixTransform', 'WhiteCube', 'Image', 'Text' or 'NineSlice'.");
                     return 4;
                 }
 

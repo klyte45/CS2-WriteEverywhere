@@ -16,12 +16,13 @@ namespace BelzontWE
             if (entity == Entity.Null) return Array.Empty<uint>();
 
             var formulae = new List<string>(24);
-            if (em.TryGetComponent<WETextDataMesh>(entity, out var mesh))
+            var hasMesh = em.TryGetComponent<WETextDataMesh>(entity, out var mesh);
+            if (hasMesh)
                 CollectMeshFormulae(mesh, formulae);
             if (em.TryGetComponent<WETextDataMaterial>(entity, out var material))
                 CollectMaterialFormulae(material, formulae);
             if (em.TryGetComponent<WETextDataTransform>(entity, out var transform))
-                CollectTransformFormulae(transform, formulae);
+                CollectTransformFormulae(transform, hasMesh ? mesh.TextType : default, formulae);
 
             var unique = new List<uint>();
             for (int i = 0; i < formulae.Count; i++)
@@ -57,12 +58,14 @@ namespace BelzontWE
             AddIfPresent(dest, material.ColorMask3Formulae);
         }
 
-        private static void CollectTransformFormulae(WETextDataTransform transform, List<string> dest)
+        private static void CollectTransformFormulae(WETextDataTransform transform, WESimulationTextType textType, List<string> dest)
         {
             AddIfPresent(dest, transform.MustDrawFormulae);
             AddIfPresent(dest, transform.InstanceCountFn.Formulae);
             AddIfPresent(dest, transform.arrayInstancingCount.Formulae);
             AddIfPresent(dest, transform.arrayInstancingGapMeters.Formulae);
+            if (WESimulationTextTypeExtensions.SupportsTransformScaleFormulae(textType))
+                AddIfPresent(dest, transform.ScaleFormulae);
         }
 
         private static void AddIfPresent(List<string> dest, string formulae)

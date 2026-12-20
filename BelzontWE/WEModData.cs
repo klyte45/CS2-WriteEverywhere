@@ -12,6 +12,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace BelzontWE
 {
@@ -97,7 +98,7 @@ namespace BelzontWE
 
         private static readonly int[] m_qualityArray = new[] { 50, 75, 100, 125, 150, 200, 400, 800 };
         private static readonly int[] m_framesUpdate = new[] { 0x4, 0x8, 0xf, 0x1f, 0x3f, 0x7f, 0xff, 0x1ff, 0x3ff, 0x7ff };
-        private static readonly int[] m_templatesQueueItemsPerFrame = new[] { 8,16,32,64,128,256,512,1024,2048,4096 };
+        private static readonly int[] m_templatesQueueItemsPerFrame = new[] { 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096 };
 
         public static WEModData InstanceWE => Instance as WEModData;
         public WEModData(IMod mod) : base(mod)
@@ -126,7 +127,25 @@ namespace BelzontWE
             }
         }
 
-        [SettingsUISlider(min = 110, max = 160, step = 2.5f, scalarMultiplier = 1)]
+        [SettingsUISection(kSourcesTab, null)]
+        [SettingsUIDropdown(typeof(WEModData), nameof(RenderingDividerValues))]
+        public int RenderingDivider { get; set; } = 16;
+
+        private DropdownItem<int>[] RenderingDividerValues() =>
+            [.. new int[24].Select((_, x) => new DropdownItem<int> { value = x + 2, displayName = math.pow(2, (x / 2f) + 1).ToString("0") })];
+        internal float RenderingDividerValue => math.pow(2, RenderingDivider / 2f);
+
+        [SettingsUISection(kSourcesTab, null)]
+        [SettingsUIDropdown(typeof(WEModData), nameof(LightDistanceMultiplierValues))]
+        public int LightDistanceMultiplier { get; set; } = 0;
+
+        private DropdownItem<int>[] LightDistanceMultiplierValues() =>
+            [.. new int[12].Select((_, x) => new DropdownItem<int> { value = x, displayName = math.pow(2, x / 4f).ToString("0.0") })];
+
+        internal float LightDistanceMultiplierValue => LightDistanceMultiplier;
+
+
+        [SettingsUISlider(min = 110, max = 160, step = 2.5f, unit = "floatTwoFractions", scalarMultiplier = 1)]
         [SettingsUISection(kSourcesTab, null)]
         public float RequiredLodForFormulaesUpdate { get; set; } = 150;
 
@@ -158,7 +177,7 @@ namespace BelzontWE
         }
         private DropdownItem<int>[] FontQualityValues() => m_qualityArray.Select((x, i) => new DropdownItem<int> { value = i, displayName = $"{x:0}%{(x >= 200 ? $" ({new string('!', x / 200)})" : "")}" }).ToArray();
 
-        
+
         [SettingsUIDropdown(typeof(WEModData), nameof(ItemsPerFrameValues))]
         [SettingsUISection(kSourcesTab, kLayoutDefaultSection)]
         public int TemplateItemsPerFrame

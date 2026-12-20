@@ -35,7 +35,7 @@ export const WETextShaderProperties = (props: { initialPosition?: { x: number, y
     const EditorItemRow = VanillaWidgets.instance.EditorItemRow;
     const DropdownField = VanillaWidgets.instance.DropdownField<number>();
 
-    const availableShadersIdx = [WESimulationTextType.WhiteCube].includes(mesh.TextSourceType.value) ? [0, 1] : [0, 1, 2];
+    const availableShadersIdx = [WESimulationTextType.WhiteCube, WESimulationTextType.NineSlice].includes(mesh.TextSourceType.value) ? [0, 1] : [0, 1, 2];
     const isDecalShader = material.ShaderType.value == 2;
 
     const [buildIdx, setBuild] = useState(0);
@@ -54,7 +54,7 @@ export const WETextShaderProperties = (props: { initialPosition?: { x: number, y
                     style={{ flexGrow: 1, width: "inherit" }}
                 />
             </EditorItemRow>
-            {[WESimulationTextType.WhiteCube, WESimulationTextType.WhiteTexture, WESimulationTextType.Text, WESimulationTextType.Image].includes(mesh.TextSourceType.value) &&
+            {[WESimulationTextType.WhiteCube, WESimulationTextType.WhiteTexture, WESimulationTextType.Text, WESimulationTextType.Image, WESimulationTextType.NineSlice].includes(mesh.TextSourceType.value) &&
                 <VanillaWidgets.instance.ToggleField label={T_renderBackface} value={material.RenderBackface.value} onChange={(x) => material.RenderBackface.set(x)} />
             }
             <Scrollable style={{ maxHeight: "225rem" }}>

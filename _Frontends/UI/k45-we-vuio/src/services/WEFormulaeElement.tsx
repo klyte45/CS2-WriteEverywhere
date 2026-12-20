@@ -16,7 +16,8 @@ export enum WESimulationTextType {
     WhiteTexture = 4,
     MatrixTransform = 5,
     WhiteCube = 6,
-    GameProp = 7
+    GameProp = 7,
+    NineSlice = 8
 }
 
 export type EnumWrapper<T> = { value__: T; };

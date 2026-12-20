@@ -52,7 +52,7 @@ export const WETextAppearenceSettings = (props: { initialPosition?: { x: number,
             {/* <VanillaWidgets.instance.ColorPicker showAlpha={true} value={material.MainColor.value} onChange={(x) => { material.MainColor.set(x) }} label={T_mainColor} /> */}
             <FormulaeEditorRowColor showAlpha={true} formulaeField="MainColor" formulaeModule="material" label={T_mainColor} />
             {[0].includes(material.ShaderType.value) && <>
-                {mesh.TextSourceType.value == WESimulationTextType.Image && <>
+                {(mesh.TextSourceType.value == WESimulationTextType.Image || mesh.TextSourceType.value == WESimulationTextType.NineSlice) && <>
                     <FormulaeEditorRowColor formulaeModule="material" formulaeField="ColorMask1" label={T_colorMask1} />
                     <FormulaeEditorRowColor formulaeModule="material" formulaeField="ColorMask2" label={T_colorMask2} />
                     <FormulaeEditorRowColor formulaeModule="material" formulaeField="ColorMask3" label={T_colorMask3} />
@@ -76,7 +76,7 @@ export const WETextAppearenceSettings = (props: { initialPosition?: { x: number,
             {material.ShaderType.value == 1 && <>
                 <FormulaeEditorRowColor formulaeModule="material" formulaeField="GlassColor" label={T_glassColor} />
                 <FormulaeEditorRowFloat formulaeModule="material" formulaeField="GlassRefraction" label={T_glassRefraction} max={100} min={0} />
-                {[WESimulationTextType.Image, WESimulationTextType.Text].includes(mesh.TextSourceType.value) && <>
+                {[WESimulationTextType.Image, WESimulationTextType.Text, WESimulationTextType.NineSlice].includes(mesh.TextSourceType.value) && <>
                     <FormulaeEditorRowFloat formulaeModule="material" formulaeField="NormalStrength" label={T_normalStrength} max={100} min={0} />
                 </>}
                 <FormulaeEditorRowFloat formulaeModule="material" formulaeField="Metallic" label={T_glassTint} max={1} min={0} />

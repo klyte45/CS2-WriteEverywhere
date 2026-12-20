@@ -66,6 +66,9 @@ const WETextDataMainController = {
 const WETextDataTransformController = {
     _prefix: "k45::we.dataTransform",
     CurrentScale: MultiUIValueBinding<number3>,
+    CurrentScaleFormulaeStr: MultiUIValueBinding<string>,
+    CurrentScaleFormulaeCompileResult: MultiUIValueBinding<number>,
+    CurrentScaleFormulaeCompileResultErrorArgs: MultiUIValueBinding<string[]>,
     CurrentRotation: MultiUIValueBinding<number3>,
     CurrentPosition: MultiUIValueBinding<number3>,
     UseAbsoluteSizeEditing: MultiUIValueBinding<boolean>,
@@ -112,6 +115,11 @@ const WETextDataMeshController = {
     SelectedFont: MultiUIValueBinding<string>,
     TextSourceType: MultiUIValueBinding<number>,
     ImageAtlasName: MultiUIValueBinding<string>,
+    PixelsPerMeter: MultiUIValueBinding<number>,
+    SliceBorderPixels: MultiUIValueBinding<number[]>,
+    SliceBorderPixelsFormulaeStr: MultiUIValueBinding<string>,
+    SliceBorderPixelsFormulaeCompileResult: MultiUIValueBinding<number>,
+    SliceBorderPixelsFormulaeCompileResultErrorArgs: MultiUIValueBinding<string[]>,
     ValueTextFormulaeStr: MultiUIValueBinding<string>,
     ValueTextFormulaeCompileResult: MultiUIValueBinding<number>,
     ValueTextFormulaeCompileResultErrorArgs: MultiUIValueBinding<string[]>,
@@ -286,7 +294,8 @@ export class WorldPickerService {
         }
         this.formulaeTitleNames = {
             mesh: {
-                ValueText: () => translate("formulaeTitleName.mesh." + this.bindingList.mesh.TextSourceType.value + ".ValueText")
+                ValueText: () => translate("formulaeTitleName.mesh." + this.bindingList.mesh.TextSourceType.value + ".ValueText"),
+                Scaler: () => translate("formulaeTitleName.mesh.Scaler"),
             },
             material: {
                 MainColor: () => translate("formulaeTitleName.material." + this.bindingList.material.ShaderType.value + ".MainColor"),
@@ -306,7 +315,8 @@ export class WorldPickerService {
             },
             transform: {
                 MustDrawFn: () => translate("formulaeTitleName.transform.MustDrawFn"),
-            }
+                CurrentScale: () => translate("formulaeTitleName.transform.CurrentScale"),
+            },
         }
 
     }

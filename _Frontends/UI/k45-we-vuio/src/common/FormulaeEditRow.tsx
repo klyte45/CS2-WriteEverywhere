@@ -7,6 +7,8 @@ import classNames from "classnames";
 import { Portal } from "cs2/ui";
 import { ContextMenuExpansion } from "@klyte45/vuio-commons";
 import { FocusDisabled } from "cs2/input";
+import { openFormulaeContextHelp } from "./FormulaeContextHelpPanel";
+import * as stylesFormula from "#styles/formulaeEditorField.scss"
 
 type Props = {
     label: string
@@ -14,14 +16,18 @@ type Props = {
     formulaeField: string,
     defaultInputField: ReactNode,
     onToggleFormulaeUse?: (newValue: boolean) => any,
-    isUsingFormulae?: boolean
+    isUsingFormulae?: boolean,
+    helpContentKey?: string,
+    hideLabelIfNoFormula?: boolean
 }
 
 const i_focus = "coui://uil/Standard/Magnifier.svg";
+const i_contextHelp = "coui://uil/Standard/CircleQuestionmark.svg";
 
-export const FormulaeEditRow = ({ defaultInputField, label, formulaeModule, formulaeField, onToggleFormulaeUse, isUsingFormulae }: Props) => {
+export const FormulaeEditRow = ({ defaultInputField, label, formulaeModule, formulaeField, onToggleFormulaeUse, isUsingFormulae, helpContentKey, hideLabelIfNoFormula }: Props) => {
     const T_focusInFormulaePanel = translate("textValueSettings.focusInFormulaePanel"); // 
     const T_useFormulae = translate("textValueSettings.useFormulae"); //  
+    const T_openContextHelp = translate("formulaeHelp.openContextHelp");
 
     const [formulaeStrField, setFormulaeStrField] = useState<MultiUIValueBinding<string>>(WorldPickerService.instance.bindingList[formulaeModule][formulaeField + "FormulaeStr" as never]);
     const [valueField, setValueField] = useState<MultiUIValueBinding<any>>(WorldPickerService.instance.bindingList[formulaeModule][formulaeField as never]);
@@ -68,6 +74,24 @@ export const FormulaeEditRow = ({ defaultInputField, label, formulaeModule, form
     const noFocus = VanillaComponentResolver.instance.FOCUS_DISABLED;
     const Button = VanillaComponentResolver.instance.ToolButton;
 
+    const NoFormulaContent = () => {
+        const content = hideLabelIfNoFormula ? <div className="k45_SubFormulaGroup">{defaultInputField}</div> : defaultInputField;
+        const baseButtonsContent = <>
+            <Button src={i_formulae} tooltip={T_useFormulae} selected={usingFormulae} onSelect={() => setUsingFormulae(!usingFormulae)} focusKey={noFocus} />
+            {helpContentKey && <>
+                <Button src={i_contextHelp} tooltip={T_openContextHelp} onSelect={() => openFormulaeContextHelp(helpContentKey)} focusKey={noFocus} />
+            </>}
+        </>
+        const buttons = hideLabelIfNoFormula ?
+            <div className="k45_we_buttons">
+                {baseButtonsContent}
+            </div> : baseButtonsContent;
+        return <FocusDisabled>
+            {content}
+            {buttons}
+        </FocusDisabled>;
+    }
+
     return <FocusDisabled>
         {usingFormulae ?
             <>
@@ -87,15 +111,22 @@ export const FormulaeEditRow = ({ defaultInputField, label, formulaeModule, form
                         <div style={{ width: "5rem" }} />
                         <Button src={i_focus} tooltip={T_focusInFormulaePanel} selected={isCurrentlyFocused()} onSelect={() => setFocusToField()} focusKey={noFocus} />
                         <Button src={i_formulae} tooltip={T_useFormulae} selected={usingFormulae} onSelect={() => setUsingFormulae(!usingFormulae)} focusKey={noFocus} />
+                        {helpContentKey && <>
+                            <div style={{ width: "5rem" }} />
+                            <Button src={i_contextHelp} tooltip={T_openContextHelp} onSelect={() => openFormulaeContextHelp(helpContentKey)} focusKey={noFocus} />
+                        </>}
                     </div>
                     {!!formulaeCompileResultField?.value && <div style={{ color: "var(--warningColor)", paddingTop: "5rem", paddingBottom: "5rem", width: "100%" }}>{replaceArgs(translate("formulaeError." + formulaeCompileResultField.value), formulaeCompileResultErrorArgs?.value ?? [])}</div>}
                 </EditorItemRow>
             </> :
-            <EditorItemRow label={label} styleContent={{ paddingLeft: "28rem" }}>
-                {defaultInputField}
-                <div style={{ width: "5rem" }} />
-                <Button src={i_formulae} tooltip={T_useFormulae} selected={usingFormulae} onSelect={() => setUsingFormulae(!usingFormulae)} focusKey={noFocus} />
-            </EditorItemRow>
+            hideLabelIfNoFormula ?
+                <div className={"k45_we_noFormulaWithoutLabelGroup"}>
+                    {NoFormulaContent()}
+                </div>
+                :
+                <EditorItemRow label={label} styleContent={{ paddingLeft: "28rem" }}>
+                    {NoFormulaContent()}
+                </EditorItemRow>
         }
     </FocusDisabled>
 }

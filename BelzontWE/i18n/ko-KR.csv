@@ -18,11 +18,20 @@ key	ko-KR
 ::BkActionMoveUp	위로 이동
 ::BkActionRotateClockwise	시계 방향 회전
 ::BkActionRotateCounterClockwise	반시계 방향 회전
-::LTempDisableRendering	렌더링 일시 비활성화
+::BK45_WE_InstanceNavZNext	배열 탐색: Z+ (다음)
+::BK45_WE_InstanceNavZPrev	배열 탐색: Z- (이전)
+::BK45_WE_InstanceNavXNext	배열 탐색: X+ (다음)
+::BK45_WE_InstanceNavXPrev	배열 탐색: X- (이전)
+::BK45_WE_InstanceNavYNext	배열 탐색: Y+ (다음)
+::BK45_WE_InstanceNavYPrev	배열 탐색: Y- (이전)
+::BK45_WE_TreeNavNext	트리: 다음 항목 선택
+::BK45_WE_TreeNavPrev	트리: 이전 항목 선택
+::BK45_WE_TreeToggleFold	트리: 항목 접기/펼치기
+::BK45_WE_TreeDelete	트리: 항목 삭제 (확인 포함)
+::BK45_WE_TreeFoldAll	트리: 모두 접기
+::BK45_WE_TreeUnfoldAll	트리: 모두 펼치기
 ::DTempDisableRendering	모든 WE 인스턴스의 렌더링을 일시적으로 비활성화합니다. WE 데이터를 잃지 않고 FPS를 높일 때 사용하세요.
-::LUseVT	가상 텍스처 사용
 ::DUseVT	모드가 모든 이미지 아틀라스를 게임의 가상 텍스처 시스템에 등록합니다. 텍스처를 많이 사용하거나 RAM이 부족한 경우 권장되지만, 작은 레이아웃에서는 텍스처가 흐릿해질 수 있습니다.\n\n이 설정을 변경하면 완전히 적용하려면 게임을 다시 시작해야 합니다.\n\n참고: Prop 렌더링 레이아웃은 항상 VT를 사용합니다
-::LRequiredLodForFormulaesUpdate	수식 업데이트에 필요한 세부 수준
 ::DRequiredLodForFormulaesUpdate	숫자가 클수록 수식이 업데이트되려면 텍스트 레이아웃이 카메라에 더 가까워야 합니다. 이 설정을 높이면 업데이트 영역이 줄어드는 대신 성능이 향상됩니다.
 ::DActionMoveLeft	정밀도 값만큼 항목을 왼쪽으로 이동
 ::DActionMoveRight	정밀도 값만큼 항목을 오른쪽으로 이동
@@ -55,6 +64,23 @@ key	ko-KR
 ::DToggleLockCameraRotation	현재 편집 평면에서 텍스트와 함께 카메라 회전을 전환합니다. 카메라 모드가 텍스트에 고정된 경우에만 적용됩니다.
 ::DToolIncreaseMovementStrenght	텍스트를 이동하거나 회전할 때 마우스 한 픽셀 이동이 <bigger> 단계로 변경되도록 합니다.
 ::DToolReduceMovementStrenght	텍스트를 이동하거나 회전할 때 마우스 한 픽셀 이동이 <smaller> 단계로 변경되도록 합니다.
+::DTemplateItemsPerFrame	게임 프레임마다 처리되는 템플릿 항목 수입니다.\n\n모두 불러오는 데 너무 오래 걸리면 이 값을 높이세요.
+::DMeshesFolder	이 폴더는 모드가 게임에서 3D 모델로 불러올 수 있는 OBJ 파일을 저장합니다
+::DMeshesRefresh	메시 폴더의 모든 3D 모델을 다시 불러옵니다
+::DActionInstanceNavZNext	배열의 Z축을 따라 다음 인스턴스로 카메라를 이동합니다
+::DActionInstanceNavZPrev	배열의 Z축을 따라 이전 인스턴스로 카메라를 이동합니다
+::DActionInstanceNavXNext	배열의 X축을 따라 다음 인스턴스로 카메라를 이동합니다
+::DActionInstanceNavXPrev	배열의 X축을 따라 이전 인스턴스로 카메라를 이동합니다
+::DActionInstanceNavYNext	배열의 Y축을 따라 다음 인스턴스로 카메라를 이동합니다
+::DActionInstanceNavYPrev	배열의 Y축을 따라 이전 인스턴스로 카메라를 이동합니다
+::DActionTreeNavNext	레이아웃 트리에서 다음 표시 항목으로 선택 이동 (Page Down)
+::DActionTreeNavPrev	레이아웃 트리에서 이전 표시 항목으로 선택 이동 (Page Up)
+::DActionTreeToggleFold	레이아웃 트리에서 현재 선택된 항목을 접거나 펼칩니다 (Space)
+::DActionTreeDelete	레이아웃 트리에서 현재 선택된 항목을 삭제할지 확인하는 대화상자를 표시합니다 (Delete)
+::DActionTreeFoldAll	레이아웃 트리의 모든 항목을 접습니다 (Home)
+::DActionTreeUnfoldAll	레이아웃 트리의 모든 항목을 재귀적으로 펼칩니다 (End)
+::DFormulaeUnfreezeAll	모든 Write Everywhere 텍스트 항목에서 수식 동결 태그를 비활성화합니다. 업데이트 그룹 멤버십은 유지되며, 다음 자연 수식 확인 시 레이아웃이 새로고침됩니다.
+::DRenderingDivider	먼 WE 텍스트 및 레이아웃을 제거하는 데 사용되는 최소 거리 계수의 역수입니다. 값이 높을수록 멀고 작은 요소가 적게 렌더링되어 성능이 향상됩니다. 기본값: 64.
 ::GFont	글꼴
 ::GFormatting	서식
 ::GItemEditing	항목 편집
@@ -62,6 +88,12 @@ key	ko-KR
 ::GToolControls	도구 조작
 ::GViewPerspective	보기 및 원근
 ::GLayoutDefaults	기본 레이아웃
+::GMeshes	사용자 지정 메시
+::GArrayItemView	인스턴스 항목 (배열)
+::GItemTreeNavigation	트리 항목 (레이아웃 계층)
+::LTempDisableRendering	렌더링 일시 비활성화
+::LUseVT	가상 텍스처 사용
+::LRequiredLodForFormulaesUpdate	수식 업데이트에 필요한 세부 수준
 ::LActionCycleAxisLock	축 잠금 모드 순환
 ::LActionMoveDown	아래로 이동
 ::LActionMoveLeft	왼쪽으로 이동
@@ -95,10 +127,57 @@ key	ko-KR
 ::LToolIncreaseMovementStrenght	정밀도 단계 증가
 ::LToolReduceMovementStrenght	정밀도 단계 감소
 ::LTemplateItemsPerFrame	프레임당 처리되는 템플릿
-::DTemplateItemsPerFrame	게임 프레임마다 처리되는 템플릿 항목 수입니다.\n\n모두 불러오는 데 너무 오래 걸리면 이 값을 높이세요.
+::LMeshesFolder	메시 폴더로 이동
+::LMeshesRefresh	메시 다시 불러오기
+::LActionInstanceNavZNext	배열 Z+ (다음)
+::LActionInstanceNavZPrev	배열 Z- (이전)
+::LActionInstanceNavXNext	배열 X+ (다음)
+::LActionInstanceNavXPrev	배열 X- (이전)
+::LActionInstanceNavYNext	배열 Y+ (다음)
+::LActionInstanceNavYPrev	배열 Y- (이전)
+::LActionTreeNavNext	트리: 다음 항목
+::LActionTreeNavPrev	트리: 이전 항목
+::LActionTreeToggleFold	트리: 접기 전환
+::LActionTreeDelete	트리: 항목 삭제
+::LActionTreeFoldAll	트리: 모두 접기
+::LActionTreeUnfoldAll	트리: 모두 펼치기
+::LFormulaeUnfreezeAll	모든 수식 강제 동결 해제
+::LRenderingDivider	렌더링 거리 디바이더
 ::M	Write Everywhere
+::NDK45::WE.loadingPrefabTemplates	Prefab 기본 레이아웃 불러오는 중
+::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	모든 prefab 인덱스 가져오는 중
+::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab 인덱스를 불러왔습니다.
+::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	캐시 지우는 중...
+::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	이전 템플릿 정리 중 ({progress})
+::NDK45::WE.loadingPrefabTemplates.searchingForFiles	파일 검색 중...
+::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) {fileName} 불러오는 중
+::NDK45::WE.loadingPrefabTemplates.loadingComplete	불러오기 완료
+::NDK45::WE.errorLoadingPrefabTemplates	자세한 내용을 보려면 클릭하세요
+::NDK45::WE.generatingAtlasesCacheMod.loading	아틀라스 {atlasName} 불러오는 중 ({progress})
+::NDK45::WE.generatingAtlasesCacheMod.complete	아틀라스 {atlasName}을(를) 불러왔습니다
+::NDK45::WE.generatingAtlasesCacheMod.error	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
+::NDK45::WE.registeringAtlasesVT	이미지 아틀라스를 가상 텍스처링에 다시 등록하는 중
+::NDK45::WE.registeringAtlasesVT.progress	아틀라스 등록 중 ({progress})
+::NDK45::WE.registeringAtlasesVT.complete	가상 텍스처링 등록 완료
+::NDK45::WE.generatingAtlasesCache	Write Everywhere 아틀라스 캐시 업데이트 중
+::NDK45::WE.generatingAtlasesCache.deletingOld	이전 캐시 삭제 중
+::NDK45::WE.generatingAtlasesCache.loadingFolders	아틀라스 {atlasName} 불러오는 중 ({progress})
+::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	내부 아틀라스 불러오는 중
+::NDK45::WE.generatingAtlasesCache.complete	불러오기 완료
+::NDK45::WE.loadingLocalMeshes	불러오기 시작
+::NDK45::WE.errorLoadingAtlasesCache	자세한 내용을 보려면 클릭하세요
+::NDK45::WE.errorLoadingModuleAtlasesCache	자세한 내용을 보려면 클릭하세요
+::NTK45::WE.loadingPrefabTemplates	WE: Prefab 기본 레이아웃
+::NTK45::WE.errorLoadingPrefabTemplates	WE: 일부 prefab 레이아웃 불러오기 오류
+::NTK45::WE.generatingAtlasesCacheMod	[WE] 모드 {mod}용 아틀라스
+::NTK45::WE.registeringAtlasesVT	WE: 가상 텍스처링
+::NTK45::WE.generatingAtlasesCache	WE: 아틀라스 캐시
+::NTK45::WE.loadingLocalMeshes	[WE] 로컬 메시
+::NTK45::WE.errorLoadingAtlasesCache	[WE] 일부 로컬 이미지 불러오기 오류
+::NTK45::WE.errorLoadingModuleAtlasesCache	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
 ::TKeybinding	키 할당
 ::TSourcesTab	소스
+Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[appearenceSettings.appearenceTitle]	외형 설정
 K45::WE.vuio[appearenceSettings.CoatStrength]	코팅 강도
 K45::WE.vuio[appearenceSettings.emissiveColor]	발광 색상
@@ -284,25 +363,8 @@ K45::WE.vuio[appearenceSettings.colorMask2]	색상 마스크 #2
 K45::WE.vuio[appearenceSettings.colorMask3]	색상 마스크 #3
 K45::WE.vuio[appearenceSettings.normalStrength]	노멀 강도
 K45::WE.vuio[appearenceSettings.glassThickness]	유리 두께
-::NTK45::WE.generatingAtlasesCache	WE: 아틀라스 캐시
-::NDK45::WE.generatingAtlasesCache	Write Everywhere 아틀라스 캐시 업데이트 중
-::NDK45::WE.generatingAtlasesCache.deletingOld	이전 캐시 삭제 중
-::NDK45::WE.generatingAtlasesCache.loadingFolders	아틀라스 {atlasName} 불러오는 중 ({progress})
-::NDK45::WE.generatingAtlasesCache.loadingInternalAtlas	내부 아틀라스 불러오는 중
-::NDK45::WE.generatingAtlasesCache.complete	불러오기 완료
-::NTK45::WE.loadingPrefabTemplates	WE: Prefab 기본 레이아웃
-::NDK45::WE.loadingPrefabTemplates	Prefab 기본 레이아웃 불러오는 중
-::NDK45::WE.loadingPrefabTemplates.gettingPrefabIndexes	모든 prefab 인덱스 가져오는 중
-::NDK45::WE.loadingPrefabTemplates.prefabIndexesLoaded	Prefab 인덱스를 불러왔습니다.
-::NDK45::WE.loadingPrefabTemplates.erasingCachedLayouts	캐시 지우는 중...
-::NDK45::WE.loadingPrefabTemplates.disposedOldLayout	이전 템플릿 정리 중 ({progress})
-::NDK45::WE.loadingPrefabTemplates.searchingForFiles	파일 검색 중...
-::NDK45::WE.loadingPrefabTemplates.loadingPrefabLayoutFile	({progress}) {fileName} 불러오는 중
-::NDK45::WE.loadingPrefabTemplates.loadingComplete	불러오기 완료
 K45::WE.TEMPLATE_MANAGER[invalidPrefabName]	이름이 '{prefabName}'인 prefab을 찾을 수 없습니다. 건너뜁니다...
 K45::WE.TEMPLATE_MANAGER[invalidFileContent]	Prefab '{prefabName}'의 기본 템플릿을 불러오지 못했습니다. 자세한 내용은 모드 로그를 확인하세요 ({validationResults})
-::NTK45::WE.errorLoadingPrefabTemplates	WE: 일부 prefab 레이아웃 불러오기 오류
-::NDK45::WE.errorLoadingPrefabTemplates	자세한 내용을 보려면 클릭하세요
 K45::WE.TEMPLATE_MANAGER[errorDialogHeader]	오류로 인해 일부 파일을 불러오지 못했습니다. 자세한 내용은 로그를 확인하세요.
 K45::WE.vuio[cityAtlasesTab.usages]	템플릿 인스턴스에서의 사용
 K45::WE.vuio[cityAtlasesTab.imageCount]	이미지 수
@@ -355,10 +417,6 @@ K45::WE.vuio[formulaeTitleName.material.1.NormalStrength]	노멀 강도
 K45::WE.vuio[formulaeTitleName.material.1.GlassThickness]	유리 두께
 K45::WE.vuio[formulaeTitleName.mesh.0.ValueText]	텍스트 내용
 K45::WE.vuio[formulaeTitleName.mesh.1.ValueText]	아틀라스 이미지
-::NDK45::WE.generatingAtlasesCacheMod.loading	아틀라스 {atlasName} 불러오는 중 ({progress})
-::NDK45::WE.generatingAtlasesCacheMod.complete	아틀라스 {atlasName}을(를) 불러왔습니다
-::NDK45::WE.generatingAtlasesCacheMod.error	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
-::NTK45::WE.generatingAtlasesCacheMod	[WE] 모드 {mod}용 아틀라스
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.title]	다른 모드에서 아틀라스 불러오기 오류
 K45::WE.vuio[generatingAtlasesCacheMod.errorDialog.header]	모드 <{mod}>의 아틀라스 <{atlasName}>을(를) 불러오지 못했습니다. 지원을 받으려면 <{mod}>의 제작자에게 문의하세요.\n\n오류 세부 정보:
 K45::WE.vuio[cityFontsTab.addFontDialog.fontsFromMods]	모드의 글꼴
@@ -457,7 +515,6 @@ K45::WE.vuio[instancingSettings.placingAlignment.Start]	시작
 K45::WE.vuio[instancingSettings.placingAlignment.Center]	가운데
 K45::WE.vuio[instancingSettings.placingAlignment.End]	끝
 K45::WE.vuio[instancingSettings.placingAlignment.Justified]	양쪽 맞춤
-Editor.TOOL[k45__we_MainWindow]	Write Everywhere
 K45::WE.vuio[textValueSettings.scaleByAxis]	축별 배율
 K45::WE.vuio[textValueSettings.contentType.5]	행렬 변환기
 K45::WE.vuio[formulaeEditor.finalPipelineAlwaysFloat3Info]	최종 텍스트는 항상 Float3 형식입니다
@@ -478,20 +535,9 @@ K45::WE.vuio[textValueSettings.contentType.6]	흰색 큐브
 K45::WE.vuio[textValueSettings.dimensions]	크기 (가로x세로x깊이) (cm)
 K45::WE.vuio[textHierarchyWindow.buildingModuleSelect]	prefab 모듈 계층에서 선택
 K45::WE.vuio[textValueSettings.flipZ]	Z축 뒤집기
-::NTK45::WE.loadingLocalMeshes	[WE] 로컬 메시
-::NDK45::WE.loadingLocalMeshes	불러오기 시작
-::LMeshesFolder	메시 폴더로 이동
-::DMeshesFolder	이 폴더는 모드가 게임에서 3D 모델로 불러올 수 있는 OBJ 파일을 저장합니다
-::LMeshesRefresh	메시 다시 불러오기
-::DMeshesRefresh	메시 폴더의 모든 3D 모델을 다시 불러옵니다
-::GMeshes	사용자 지정 메시
 K45::WE.vuio[textValueSettings.mesh]	메시
 K45::WE.vuio[textValueSettings.defaultPlane]	<기본 평면>
-::NTK45::WE.errorLoadingAtlasesCache	[WE] 일부 로컬 이미지 불러오기 오류
-::NDK45::WE.errorLoadingAtlasesCache	자세한 내용을 보려면 클릭하세요
 K45::WE.ATLAS_MANAGER[errorDialogHeader]	아틀라스를 불러오는 중 일부 이미지에 실패했습니다.
-::NTK45::WE.errorLoadingModuleAtlasesCache	모드 '{mod}'에서 아틀라스 {atlasName} 불러오기 오류
-::NDK45::WE.errorLoadingModuleAtlasesCache	자세한 내용을 보려면 클릭하세요
 K45::WE.vuio[appearenceSettings.metallicOpacity]	금속 불투명도
 K45::WE.vuio[prefabTemplatesReplacementsTab.weModuleOptionsTab]	옵션
 K45::WE.vuio[toolOption.editingPlane_BackXY.tooltip]	XY에서 이동, Z에서 회전 (뒤)
@@ -500,50 +546,12 @@ K45::WE.vuio[toolOption.editingPlane_BackXZ.tooltip]	XZ에서 이동, Y에서 �
 K45::WE.vuio[toolOption.planeTilt.up]	고정 카메라 기울기 증가 (양수는 기본 렌더링 면을 표시)
 K45::WE.vuio[toolOption.planeTilt.down]	고정 카메라 기울기 감소 (양수는 기본 렌더링 면을 표시)
 K45::WE.vuio[shaderProperties.renderBackface]	뒷면 렌더링
-::BK45_WE_InstanceNavZNext	배열 탐색: Z+ (다음)
-::BK45_WE_InstanceNavZPrev	배열 탐색: Z- (이전)
-::BK45_WE_InstanceNavXNext	배열 탐색: X+ (다음)
-::BK45_WE_InstanceNavXPrev	배열 탐색: X- (이전)
-::BK45_WE_InstanceNavYNext	배열 탐색: Y+ (다음)
-::BK45_WE_InstanceNavYPrev	배열 탐색: Y- (이전)
-::LActionInstanceNavZNext	배열 Z+ (다음)
-::DActionInstanceNavZNext	배열의 Z축을 따라 다음 인스턴스로 카메라를 이동합니다
-::LActionInstanceNavZPrev	배열 Z- (이전)
-::DActionInstanceNavZPrev	배열의 Z축을 따라 이전 인스턴스로 카메라를 이동합니다
-::LActionInstanceNavXNext	배열 X+ (다음)
-::DActionInstanceNavXNext	배열의 X축을 따라 다음 인스턴스로 카메라를 이동합니다
-::LActionInstanceNavXPrev	배열 X- (이전)
-::DActionInstanceNavXPrev	배열의 X축을 따라 이전 인스턴스로 카메라를 이동합니다
-::LActionInstanceNavYNext	배열 Y+ (다음)
-::DActionInstanceNavYNext	배열의 Y축을 따라 다음 인스턴스로 카메라를 이동합니다
-::LActionInstanceNavYPrev	배열 Y- (이전)
-::DActionInstanceNavYPrev	배열의 Y축을 따라 이전 인스턴스로 카메라를 이동합니다
-::BK45_WE_TreeNavNext	트리: 다음 항목 선택
-::BK45_WE_TreeNavPrev	트리: 이전 항목 선택
-::BK45_WE_TreeToggleFold	트리: 항목 접기/펼치기
-::BK45_WE_TreeDelete	트리: 항목 삭제 (확인 포함)
-::BK45_WE_TreeFoldAll	트리: 모두 접기
-::BK45_WE_TreeUnfoldAll	트리: 모두 펼치기
-::LActionTreeNavNext	트리: 다음 항목
-::DActionTreeNavNext	레이아웃 트리에서 다음 표시 항목으로 선택 이동 (Page Down)
-::LActionTreeNavPrev	트리: 이전 항목
-::DActionTreeNavPrev	레이아웃 트리에서 이전 표시 항목으로 선택 이동 (Page Up)
-::LActionTreeToggleFold	트리: 접기 전환
-::DActionTreeToggleFold	레이아웃 트리에서 현재 선택된 항목을 접거나 펼칩니다 (Space)
-::LActionTreeDelete	트리: 항목 삭제
-::DActionTreeDelete	레이아웃 트리에서 현재 선택된 항목을 삭제할지 확인하는 대화상자를 표시합니다 (Delete)
-::LActionTreeFoldAll	트리: 모두 접기
-::DActionTreeFoldAll	레이아웃 트리의 모든 항목을 접습니다 (Home)
-::LActionTreeUnfoldAll	트리: 모두 펼치기
-::DActionTreeUnfoldAll	레이아웃 트리의 모든 항목을 재귀적으로 펼칩니다 (End)
 K45::WE.vuio[instancingSettings.instanceNavTitle]	배열 인스턴스 탐색
 K45::WE.vuio[instancingSettings.instanceNav.x]	X축
 K45::WE.vuio[instancingSettings.instanceNav.y]	Y축
 K45::WE.vuio[instancingSettings.instanceNav.z]	Z축
 K45::WE.vuio[textHierarchyWindow.deleteConfirmMsg]	이 항목을 삭제하시겠습니까?
 K45::WE.vuio[textHierarchyWindow.deleteConfirmCancel]	취소
-::GArrayItemView	인스턴스 항목 (배열)
-::GItemTreeNavigation	트리 항목 (레이아웃 계층)
 K45::WE.vuio[textValueSettings.contentType.7]	게임의 Prop
 K45::WE.vuio[textValueSettings.gamePropName]	Prefab 이름
 K45::WE.vuio[formulaeTitleName.mesh.7.ValueText]	Prop 이름
@@ -567,8 +575,6 @@ K45::WE.formulaCategory[BelzontWE.Vehicle]	차량
 K45::WE.vuio[toolOption.keysHelp.tooltip]	키 단축키 정보
 K45::WE.formulaCategory[BelzontWE.NumberFormatting]	숫자 서식
 K45::WE.formulaCategory[BelzontWE.Vectors]	벡터
-::LFormulaeUnfreezeAll	모든 수식 강제 동결 해제
-::DFormulaeUnfreezeAll	모든 Write Everywhere 텍스트 항목에서 수식 동결 태그를 비활성화합니다. 업데이트 그룹 멤버십은 유지되며, 다음 자연 수식 확인 시 레이아웃이 새로고침됩니다.
 K45::WE.vuio[updateGroups.title]	업데이트 그룹
 K45::WE.vuio[updateGroups.hexColumn]	Id
 K45::WE.vuio[updateGroups.labelColumn]	레이블
@@ -619,9 +625,20 @@ K45::WE.vuio[updateGroups.0x00001502]	메시 색상 채널
 K45::WE.vuio[updateGroups.unsetGroup]	<미설정 그룹>
 K45::WE.formulaCategory[BelzontWE.Colors]	색상
 K45::WE.vuio[updateGroups.0x00000601]	야간 조명 효과
-::NTK45::WE.registeringAtlasesVT	WE: 가상 텍스처링
-::NDK45::WE.registeringAtlasesVT	이미지 아틀라스를 가상 텍스처링에 다시 등록하는 중
-::NDK45::WE.registeringAtlasesVT.progress	아틀라스 등록 중 ({progress})
-::NDK45::WE.registeringAtlasesVT.complete	가상 텍스처링 등록 완료
 K45::WE.vuio[shaderProperties.supportDecalsNth]	레이어 {n} 데칼 지원 (게임 기본값에서 미사용)
 K45::WE.vuio[shaderProperties.useOn.supportDecalsNth]	데칼 레이어 {n} 메시에 적용
+K45::WE.vuio[textValueSettings.contentType.8]	나인 슬라이스
+K45::WE.vuio[textValueSettings.pixelsPerMeter]	미터당 픽셀
+K45::WE.vuio[textValueSettings.applyImageInfo]	이미지 정보에서 적용
+K45::WE.vuio[formulaeTitleName.mesh.8.ValueText]	아틀라스 이미지
+K45::WE.vuio[textValueSettings.sliceBorders]	테두리 (px)
+K45::WE.vuio[textValueSettings.sliceBorderLeft]	왼쪽
+K45::WE.vuio[textValueSettings.sliceBorderRight]	오른쪽
+K45::WE.vuio[textValueSettings.sliceBorderTop]	상단
+K45::WE.vuio[textValueSettings.sliceBorderBottom]	하단
+K45::WE.vuio[formulaeHelp.panelTitle]	스케일 공식 도움말
+K45::WE.vuio[formulaeHelp.openContextHelp]	상황별 도움말 열기
+K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	배율 (X, Y, Z)
+K45::WE.vuio[formulaeTitleName.mesh.Scaler]	자식 행렬 스케일
+::LLightDistanceMultiplier	광 거리 승수
+::DLightDistanceMultiplier	휘도에 따라 WE 레이아웃의 렌더링 크기에 적용되는 승수입니다. 이를 통해 더 밝은 요소가 더 멀리서도 보이게 됩니다. 기본값: 1.0.

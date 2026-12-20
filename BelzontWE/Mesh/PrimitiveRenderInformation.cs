@@ -1,10 +1,13 @@
 ﻿using Belzont.Interfaces;
 using Belzont.Utils;
+using BelzontWE.Commons.Utils.AssetPipeline;
 using Colossal.Core;
 using Colossal.IO.AssetDatabase.Internal;
 using Colossal.IO.AssetDatabase.VirtualTexturing;
 using Colossal.Mathematics;
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Xml.Serialization;
@@ -58,10 +61,11 @@ namespace BelzontWE.Font.Utility
         }
 
         public PrimitiveRenderInformation(WETextureAtlas textureAtlas, string refText,
-           Vector3[] vertices, int[] triangles, Vector2[] uv, bool2 invertUv)
+           Vector3[] vertices, int[] triangles, Vector2[] uv, bool2 invertUv, bool useDecalBoxExtrusion = false)
         {
             m_refText = refText ?? throw new ArgumentNullException("refText");
             m_invertUv = invertUv;
+            m_useDecalBoxExtrusion = useDecalBoxExtrusion;
             if (vertices != null && (triangles?.All(x => x < vertices.Length) ?? false))
             {
                 m_vertices = vertices;
@@ -122,6 +126,9 @@ namespace BelzontWE.Font.Utility
         private Mesh[] m_meshCubeInverse;
         private Matrix4x4[] m_meshCubeOffsets;
         private GCHandle handleCheck;
+        private readonly bool m_useDecalBoxExtrusion;
+        private bool m_disposed;
+        private static readonly ConcurrentQueue<PrimitiveRenderInformation> s_pendingDispose = new();
 
 
         public Bounds2 BoundsUV { get; }
@@ -131,6 +138,10 @@ namespace BelzontWE.Font.Utility
         public Mesh GetMesh(WEShader shader, bool backface, int idx = 0) => shader == WEShader.Decal ? MeshCube[idx] : backface ? MeshBack : Mesh;
         public Mesh GetMeshCube(bool backface) => backface ? MeshCubeInverse[0] : MeshCube[0];
         public Matrix4x4 GetMeshTranslation(WEShader shader, int idx = 0) => shader == WEShader.Decal ? m_meshCubeOffsets[idx] : Matrix4x4.identity;
+        public bool UsesDecalBoxExtrusion => m_useDecalBoxExtrusion;
+
+        /// <summary>Per-entity nine-slice plane (atlas-held lifetime); not shared sprite <see cref="CachedBRI"/>.</summary>
+        internal bool IsDynamicNineSliceMesh { get; set; }
 
         [XmlIgnore]
         private Mesh Mesh
@@ -181,6 +192,17 @@ namespace BelzontWE.Font.Utility
             {
                 if (m_meshCube is null && m_vertices?.Length > 0)
                 {
+                    if (m_useDecalBoxExtrusion)
+                    {
+                        WERenderingHelper.DecalBoxFromPlaneMesh(m_vertices, m_triangles, m_uv, out var boxV, out var boxT, out var boxUv);
+                        m_meshCubeOffsets = [Matrix4x4.identity];
+                        var mesh = new Mesh { vertices = boxV, triangles = boxT, uv = boxUv };
+                        mesh.RecalculateBounds();
+                        mesh.RecalculateNormals();
+                        mesh.tangents = [.. boxV.Select(_ => Vector4.zero)];
+                        m_meshCube = [mesh];
+                        return m_meshCube;
+                    }
                     WERenderingHelper.DecalCubeFromPlanes(m_vertices, m_uv, out var m_verticesCube, out var m_trianglesCube, out var m_uvCube, out m_meshCubeOffsets);
                     m_meshCube = m_verticesCube.Select((x, i) =>
                     {
@@ -206,6 +228,17 @@ namespace BelzontWE.Font.Utility
             {
                 if (m_meshCubeInverse is null && m_vertices?.Length > 0)
                 {
+                    if (m_useDecalBoxExtrusion)
+                    {
+                        WERenderingHelper.DecalBoxFromPlaneMesh(m_vertices, m_triangles, m_uv, out var boxV, out var boxT, out var boxUv);
+                        m_meshCubeOffsets = [Matrix4x4.identity];
+                        var mesh = new Mesh { vertices = boxV, triangles = [.. boxT.Reverse()], uv = boxUv };
+                        mesh.RecalculateBounds();
+                        mesh.RecalculateNormals();
+                        mesh.tangents = [.. boxV.Select(_ => Vector4.zero)];
+                        m_meshCubeInverse = [mesh];
+                        return m_meshCubeInverse;
+                    }
                     WERenderingHelper.DecalCubeFromPlanes(m_vertices, m_uv, out var m_verticesCube, out var m_trianglesCube, out var m_uvCube, out m_meshCubeOffsets);
                     m_meshCubeInverse = [.. m_verticesCube.Select((x, i) =>
                     {
@@ -310,12 +343,38 @@ namespace BelzontWE.Font.Utility
             }
         }
 
+        internal static void QueueDispose(PrimitiveRenderInformation bri)
+        {
+            if (bri is null || bri.m_disposed) return;
+            s_pendingDispose.Enqueue(bri);
+        }
+
+        internal static void FlushQueuedDispose()
+        {
+            HashSet<PrimitiveRenderInformation> seen = null;
+            while (s_pendingDispose.TryDequeue(out var bri))
+            {
+                if (bri is null) continue;
+                seen ??= [];
+                if (!seen.Add(bri)) continue;
+                bri.Dispose();
+            }
+        }
+
         public void Dispose()
         {
-            if (Mesh) GameObject.Destroy(Mesh);
-            if (MeshBack) GameObject.Destroy(MeshBack);
-            m_meshCube?.ForEach(x => GameObject.Destroy(x));
-            m_meshCubeInverse?.ForEach(x => GameObject.Destroy(x));
+            if (m_disposed) return;
+            m_disposed = true;
+            // Destroy only meshes that were already created. Lazy Mesh/MeshBack getters
+            // construct Unity objects and must stay off this path.
+            if (m_mesh) GameObject.Destroy(m_mesh);
+            if (m_meshBack) GameObject.Destroy(m_meshBack);
+            m_mesh = null;
+            m_meshBack = null;
+            m_meshCube?.ForEach(x => { if (x) GameObject.Destroy(x); });
+            m_meshCubeInverse?.ForEach(x => { if (x) GameObject.Destroy(x); });
+            m_meshCube = null;
+            m_meshCubeInverse = null;
             if (handleCheck.IsAllocated) handleCheck.Free();
         }
     }

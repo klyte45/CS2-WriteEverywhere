@@ -370,6 +370,18 @@ namespace BelzontWE
         {
             if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
             WELayoutUtility.MarkGamePropRefreshInSubtree(subEntity, EntityManager);
+            MarkNineSliceMeshRebuildIfNeeded(subEntity);
+        }
+
+        internal void MarkNineSliceMeshRebuildIfNeeded(Entity subEntity)
+        {
+            if (!WELayoutUtility.IsEntityAlive(subEntity, EntityManager)) return;
+            if (!EntityManager.TryGetComponent<WETextDataMesh>(subEntity, out var mesh)
+                || mesh.TextType != WESimulationTextType.NineSlice)
+                return;
+            mesh.MarkDirty();
+            EntityManager.SetComponentData(subEntity, mesh);
+            EntityManager.SafeSetComponentEnabled<WEWaitingRendering>(subEntity);
         }
 
         internal void EnqueueModification<T, W>(T newVal, Func<T, W, W> x, bool markForRendering = true) where W : unmanaged, IComponentData

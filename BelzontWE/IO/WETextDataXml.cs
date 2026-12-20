@@ -2,6 +2,7 @@
 using Belzont.Utils;
 using Colossal.OdinSerializer.Utilities;
 using Colossal.Serialization.Entities;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -37,7 +38,7 @@ namespace BelzontWE
     }
     public class WETextDataXml : ISerializable
     {
-        private const int CURRENT_VERSION = 4;
+        private const int CURRENT_VERSION = 5;
         [XmlAttribute] public string itemName;
 
         [XmlElement] public TransformXml transform;
@@ -48,6 +49,7 @@ namespace BelzontWE
         [XmlElement][DefaultValue(null)] public MeshDataWhiteCubeXml whiteCubeMesh;
         [XmlElement][DefaultValue(null)] public MeshDataMatrixTransformXml matrixTransform;
         [XmlElement][DefaultValue(null)] public MeshDataGamePropXml gameProp;
+        [XmlElement][DefaultValue(null)] public MeshDataNineSliceXml nineSliceMesh;
         [XmlElement] public DefaultStyleXml defaultStyle;
         [XmlElement] public GlassStyleXml glassStyle;
         [XmlElement] public DecalStyleXml decalStyle;
@@ -57,6 +59,8 @@ namespace BelzontWE
         public bool ShouldSerializelayoutMesh() => layoutMesh != null;
         public bool ShouldSerializewhiteMesh() => whiteMesh != null;
         public bool ShouldSerializewhiteCubeMesh() => whiteCubeMesh != null;
+        public bool ShouldSerializegameProp() => gameProp != null;
+        public bool ShouldSerializenineSliceMesh() => nineSliceMesh != null;
         public bool ShouldSerializedefaultStyle() => matrixTransform is null && layoutMesh is null && defaultStyle != null;
         public bool ShouldSerializeglassStyle() => matrixTransform is null && layoutMesh is null && glassStyle != null;
         public bool ShouldSerializedecalStyle() => matrixTransform is null && layoutMesh is null && decalStyle != null;
@@ -73,6 +77,7 @@ namespace BelzontWE
             glassStyle?.PreCompileFormulas();
             decalStyle?.PreCompileFormulas();
             gameProp?.PreCompileFormulas();
+            nineSliceMesh?.PreCompileFormulas();
         }
         public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
         {
@@ -89,6 +94,7 @@ namespace BelzontWE
             writer.WriteNullCheck(matrixTransform);
             writer.WriteNullCheck(whiteCubeMesh);
             writer.WriteNullCheck(gameProp);
+            writer.WriteNullCheck(nineSliceMesh);
         }
 
         public void Deserialize<TReader>(TReader reader) where TReader : IReader
@@ -123,20 +129,26 @@ namespace BelzontWE
             {
                 reader.ReadNullCheck(out gameProp);
             }
+            if (version >= 5)
+            {
+                reader.ReadNullCheck(out nineSliceMesh);
+            }
 
         }
 
         internal void MapFontAtlasesTemplates(string modId, HashSet<string> dictAtlases, HashSet<string> dictFonts, HashSet<string> dictTemplates, HashSet<string> dictMeshes)
         {
-            if (imageMesh != null)
+            if (imageMesh != null || nineSliceMesh != null)
             {
-                if (imageMesh.atlas.TrimToNull() != null && (imageMesh.atlas.StartsWith($"{modId}:") || !imageMesh.atlas.Contains(":")))
+                var atlasHolder = imageMesh?.atlas ?? nineSliceMesh?.atlas;
+                if (atlasHolder.TrimToNull() != null && (atlasHolder.StartsWith($"{modId}:") || !atlasHolder.Contains(":")))
                 {
-                    var targetAtlas = imageMesh.atlas.Split(":").Last();
+                    var targetAtlas = atlasHolder.Split(":").Last();
                     dictAtlases.Add(targetAtlas);
-                    imageMesh.atlas = $"{modId}:{targetAtlas}";
+                    if (imageMesh != null) imageMesh.atlas = $"{modId}:{targetAtlas}";
+                    if (nineSliceMesh != null) nineSliceMesh.atlas = $"{modId}:{targetAtlas}";
                 }
-                if (imageMesh.mesh.defaultValue.TrimToNull() != null && imageMesh.mesh.formulae.TrimToNull() is null && (imageMesh.mesh.defaultValue.StartsWith($"{modId}:") || !imageMesh.mesh.defaultValue.Contains(":")))
+                if (imageMesh?.mesh != null && imageMesh.mesh.defaultValue.TrimToNull() != null && imageMesh.mesh.formulae.TrimToNull() is null && (imageMesh.mesh.defaultValue.StartsWith($"{modId}:") || !imageMesh.mesh.defaultValue.Contains(":")))
                 {
                     var targetMesh = imageMesh.mesh.defaultValue.Split(":").Last();
                     dictMeshes.Add(targetMesh);
@@ -158,12 +170,56 @@ namespace BelzontWE
 
         }
 
+        /// <summary>
+        /// XML for transform scale: legacy <c>&lt;scale x=".." y=".." z=".."/&gt;</c> (plain Vector3) or
+        /// <c>&lt;scale&gt;&lt;defaultValue .../&gt;&lt;/scale&gt;</c> with optional <c>formulae</c>.
+        /// </summary>
+        public class TransformScaleXml
+        {
+            [XmlAttribute("x")] public float x;
+            [XmlAttribute("y")] public float y;
+            [XmlAttribute("z")] public float z;
+            [XmlAttribute] public string formulae;
+            [XmlElement] public Vector3Xml defaultValue;
+
+            public FormulaeFloat3Xml ToFormulaeFloat3Xml()
+            {
+                var dv = defaultValue ?? new Vector3Xml { x = x, y = y, z = z };
+                return new FormulaeFloat3Xml
+                {
+                    defaultValue = dv,
+                    formulae = formulae,
+                };
+            }
+
+            public static TransformScaleXml From(FormulaeFloat3Xml source)
+            {
+                if (source is null) return null;
+                return new TransformScaleXml
+                {
+                    defaultValue = source.defaultValue,
+                    formulae = source.formulae,
+                };
+            }
+        }
+
         public class TransformXml : ISerializable
         {
-            private const int CURRENT_VERSION = 7;
+            private const int CURRENT_VERSION = 8;
             public Vector3Xml offsetPosition = new();
             public Vector3Xml offsetRotation = new();
-            public Vector3Xml scale = (Vector3Xml)Vector3.one;
+            [XmlIgnore] public FormulaeFloat3Xml scale = new() { defaultValue = (Vector3Xml)new Vector3(1, 1, 1) };
+            [XmlElement("scale")]
+            public TransformScaleXml scaleXml
+            {
+                get => ShouldSerializescale() ? TransformScaleXml.From(scale) : null;
+                set
+                {
+                    if (value is null) return;
+                    scale = value.ToFormulaeFloat3Xml() ?? new FormulaeFloat3Xml { defaultValue = (Vector3Xml)Vector3.one };
+                }
+            }
+            public bool ShouldSerializescaleXml() => ShouldSerializescale();
             [XmlAttribute][DefaultValue(WEPlacementPivot.MiddleCenter)] public WEPlacementPivot pivot = WEPlacementPivot.MiddleCenter;
             [XmlAttribute][DefaultValue(WEZPlacementPivot.Middle)] public WEZPlacementPivot pivotZ = WEZPlacementPivot.Middle;
             [XmlAttribute] public WEPlacementAlignment alignment = default;
@@ -177,7 +233,9 @@ namespace BelzontWE
             {
                 WEFormulaeHelper.WarmCache<float>(mustDraw?.formulae);
                 WEFormulaeHelper.WarmCache<int>(instanceCount?.formulae);
+                WEFormulaeHelper.WarmCache<float3>(scale?.formulae);
             }
+            public bool ShouldSerializescale() => scale != null && (scale.defaultValue != (Vector3Xml)Vector3.one || scale.ShouldSerializeformulae());
             [DefaultValue(null)]
             public Vector3Xml arrayInstances
             {
@@ -219,7 +277,7 @@ namespace BelzontWE
                 writer.Write(CURRENT_VERSION);
                 writer.Write((Vector3)offsetPosition);
                 writer.Write((Vector3)offsetRotation);
-                writer.Write((Vector3)scale);
+                writer.WriteNullCheck(scale);
                 writer.Write(isAbsoluteScale);
                 writer.Write(pivot);
                 writer.Write(useFormulaeToCheckIfDraw);
@@ -244,11 +302,19 @@ namespace BelzontWE
                 }
                 reader.Read(out float3 offsetPosition);
                 reader.Read(out float3 offsetRotation);
-                reader.Read(out float3 scale);
 
                 this.offsetPosition = (Vector3Xml)(Vector3)offsetPosition;
                 this.offsetRotation = (Vector3Xml)(Vector3)offsetRotation;
-                this.scale = (Vector3Xml)(Vector3)scale;
+                if (version <= 7)
+                {
+                    reader.Read(out float3 legacyScale);
+                    scale = new FormulaeFloat3Xml { defaultValue = (Vector3Xml)(Vector3)legacyScale };
+                }
+                else
+                {
+                    reader.ReadNullCheck(out scale);
+                    scale ??= new FormulaeFloat3Xml { defaultValue = (Vector3Xml)Vector3.one };
+                }
                 if (version >= 1)
                 {
                     reader.Read(out isAbsoluteScale);
@@ -530,6 +596,44 @@ namespace BelzontWE
                     return;
                 }
                 reader.ReadNullCheck(out layout);
+            }
+        }
+
+        public class MeshDataNineSliceXml : ISerializable
+        {
+            private const int CURRENT_VERSION = 0;
+            [XmlIgnore] public WESimulationTextType textType => WESimulationTextType.NineSlice;
+            [XmlAttribute] public string atlas;
+            [XmlAttribute][DefaultValue(256f)] public float pixelsPerMeter = 256f;
+            public void PreCompileFormulas()
+            {
+                WEFormulaeHelper.WarmCache<string>(image?.formulae);
+                WEFormulaeHelper.WarmCache<ushort4>(borderPixels?.formulae);
+            }
+            [XmlElement] public FormulaeStringXml image;
+            [XmlElement] public FormulaeUShort4Xml borderPixels = new();
+            public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
+            {
+                writer.Write(CURRENT_VERSION);
+                writer.Write(atlas ?? "");
+                writer.Write(pixelsPerMeter);
+                writer.WriteNullCheck(image);
+                writer.WriteNullCheck(borderPixels);
+            }
+            public void Deserialize<TReader>(TReader reader) where TReader : IReader
+            {
+                reader.Read(out int version);
+                if (version > CURRENT_VERSION)
+                {
+                    LogUtils.DoWarnLog($"Invalid version for {GetType()}: {version}");
+                    return;
+                }
+                reader.Read(out atlas);
+                reader.Read(out pixelsPerMeter);
+                reader.ReadNullCheck(out image);
+                reader.ReadNullCheck(out borderPixels);
+                if (!(pixelsPerMeter > 0f)) pixelsPerMeter = 256f;
+                borderPixels ??= new();
             }
         }
 
@@ -893,6 +997,47 @@ namespace BelzontWE
                 }
                 reader.Read(out int3 defaultValue);
                 this.defaultValue = (Vector3Xml)defaultValue;
+                reader.Read(out formulae);
+            }
+        }
+        public class FormulaeUShort4Xml : ISerializable
+        {
+            private const int CURRENT_VERSION = 0;
+            public Vector4Xml defaultValue = new();
+            [XmlAttribute] public string formulae;
+            public bool ShouldSerializeformulae() => !formulae.IsNullOrWhitespace();
+            public bool ShouldSerializedefaultValue()
+            {
+                ushort4 v = defaultValue;
+                return v.x != 0 || v.y != 0 || v.z != 0 || v.w != 0;
+            }
+            public void Serialize<TWriter>(TWriter writer) where TWriter : IWriter
+            {
+                writer.Write(CURRENT_VERSION);
+                ushort4 v = defaultValue;
+                writer.Write((int)v.x);
+                writer.Write((int)v.y);
+                writer.Write((int)v.z);
+                writer.Write((int)v.w);
+                writer.Write(formulae ?? "");
+            }
+            public void Deserialize<TReader>(TReader reader) where TReader : IReader
+            {
+                reader.Read(out int version);
+                if (version > CURRENT_VERSION)
+                {
+                    LogUtils.DoWarnLog($"Invalid version for {GetType()}: {version}");
+                    return;
+                }
+                reader.Read(out int x);
+                reader.Read(out int y);
+                reader.Read(out int z);
+                reader.Read(out int w);
+                defaultValue = (Vector4Xml)new ushort4(
+                    (ushort)math.clamp(x, 0, ushort.MaxValue),
+                    (ushort)math.clamp(y, 0, ushort.MaxValue),
+                    (ushort)math.clamp(z, 0, ushort.MaxValue),
+                    (ushort)math.clamp(w, 0, ushort.MaxValue));
                 reader.Read(out formulae);
             }
         }

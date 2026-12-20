@@ -17,6 +17,7 @@ import { WELayoutVariablesView } from "./WELayoutVariablesView";
 import { WEUpdateGroupsView } from "./WEUpdateGroupsView";
 import { WEInstancingView } from "./WEInstancingView";
 import { WESimulationTextType } from "services/WEFormulaeElement";
+import { FormulaeContextHelpPanelHost } from "common/FormulaeContextHelpPanel";
 import "../style/toolbox.scss"
 import { FocusDisabled } from "cs2/input";
 import { Portal } from "cs2/ui";
@@ -385,6 +386,7 @@ const WEWorldPickerToolPanel = () => {
             {<WETextHierarchyView clipboard={clipboard} setClipboard={setClipboard} />}
             {currentEditingFormulaeStr() && <WEFormulaeEditor formulaeStr={currentEditingFormulaeStr()!} formulaeType={getCurrentEditingFormulaeType()!} lastCompileStatus={currentEditingFormulaeResult()!} />}
             {displayKeysHelpWindow && <WEKeysHelpWindow onClose={() => setDisplayKeysHelpWindow(false)} />}
+            <FormulaeContextHelpPanelHost />
         </>
 }
 

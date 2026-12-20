@@ -9,7 +9,13 @@ namespace BelzontWE
     {
         public float3 offsetPosition;
         public quaternion offsetRotation;
-        public float3 scale;
+        public WETextDataValueFloat3 scaleFormulae;
+        public readonly float3 EffectiveScale => scaleFormulae.EffectiveOrDefault();
+
+        public readonly float3 GetEffectiveScale(WESimulationTextType textType)
+            => WESimulationTextTypeExtensions.SupportsTransformScaleFormulae(textType)
+                ? scaleFormulae.EffectiveOrDefault()
+                : scaleFormulae.defaultValue;
         public WEPlacementPivot pivot;
         public WEZPlacementPivot pivotZ;
         public WEPlacementAlignment alignment;
@@ -29,6 +35,8 @@ namespace BelzontWE
 
         public readonly bool MustDraw => !useFormulaeToCheckIfDraw || mustDrawFn.EffectiveValue > 0;
         public string MustDrawFormulae => mustDrawFn.Formulae;
+        public string ScaleFormulae => scaleFormulae.Formulae;
+        internal WETextDataValueFloat3 ScaleFormulaeValue => scaleFormulae;
         internal WETextDataValueFloat MustDrawFn { readonly get => mustDrawFn; set => mustDrawFn = value; }
         public WETextDataValueInt InstanceCountFn { readonly get => instanceCount; set => instanceCount = value; }
         public int DefaultInstanceCount
@@ -142,18 +150,21 @@ namespace BelzontWE
 
 
         public int SetFormulaeMustDraw(string value, out string[] cmpErr) => mustDrawFn.SetFormulae(value, out cmpErr);
+        public int SetFormulaeScale(string value, out string[] cmpErr) => scaleFormulae.SetFormulae(value, out cmpErr);
         public int SetFormulaeInstanceCount(string value, out string[] cmpErr) => instanceCount.SetFormulae(value, out cmpErr);
         public int SetFormulaeArrayInstancingCount(string value, out string[] cmpErr) => arrayInstancingCount.SetFormulae(value, out cmpErr);
         public int SetFormulaeArrayInstancingGapMeters(string value, out string[] cmpErr) => arrayInstancingGapMeters.SetFormulae(value, out cmpErr);
 
-        public bool UpdateFormulae(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter)
-            => UpdateFormulae(new EntityManagerECSReader(em), geometryEntity, vars, updateCounter);
+        public bool UpdateFormulae(EntityManager em, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter, WESimulationTextType textType)
+            => UpdateFormulae(new EntityManagerECSReader(em), geometryEntity, vars, updateCounter, textType);
 
-        public bool UpdateFormulae(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter)
+        public bool UpdateFormulae(IECSReader reader, Entity geometryEntity, Dictionary<string, string> vars, bool updateCounter, WESimulationTextType textType)
         {
             var changed = lastUpdateUseFormulaeToCheckIfDraw != useFormulaeToCheckIfDraw;
             lastUpdateUseFormulaeToCheckIfDraw = useFormulaeToCheckIfDraw;
             changed |= useFormulaeToCheckIfDraw && mustDrawFn.UpdateEffectiveValue(reader, geometryEntity, vars);
+            if (WESimulationTextTypeExtensions.SupportsTransformScaleFormulae(textType))
+                changed |= scaleFormulae.UpdateEffectiveValue(reader, geometryEntity, vars);
             if (updateCounter)
             {
                 changed |= instanceCount.UpdateEffectiveValue(reader, geometryEntity, vars) | arrayInstancingGapMeters.UpdateEffectiveValue(reader, geometryEntity, vars) | arrayInstancingCount.UpdateEffectiveValue(reader, geometryEntity, vars);
@@ -161,10 +172,12 @@ namespace BelzontWE
             return changed;
         }
 
-        public readonly void CollectFormulaHealth(Dictionary<string, int> result)
+        public readonly void CollectFormulaHealth(Dictionary<string, int> result, WESimulationTextType textType)
         {
             result["transform.mustDraw"] = mustDrawFn.formulaeCompilationStatus;
             result["transform.instanceCount"] = instanceCount.formulaeCompilationStatus;
+            if (WESimulationTextTypeExtensions.SupportsTransformScaleFormulae(textType))
+                result["transform.scale"] = scaleFormulae.formulaeCompilationStatus;
         }
 
         public static WETextDataTransform CreateDefault(Entity target, Entity? parent = null)
@@ -172,7 +185,10 @@ namespace BelzontWE
             {
                 offsetPosition = new(0, 0, 0),
                 offsetRotation = new(0, 0, 0, 1),
-                scale = new(1, 1, 1),
+                scaleFormulae = new()
+                {
+                    defaultValue = new float3(1, 1, 1)
+                },
                 pivot = WEPlacementPivot.MiddleCenter,
                 propagateFormulaeFrozen = false,
                 mustDrawFn = new WETextDataValueFloat

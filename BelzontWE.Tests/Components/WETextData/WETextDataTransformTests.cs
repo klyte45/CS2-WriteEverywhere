@@ -281,7 +281,7 @@ namespace BelzontWE.Tests.Components
         public void CreateDefault_ScaleIsOne()
         {
             var t = WETextDataTransform.CreateDefault(default);
-            Assert.AreEqual(new float3(1, 1, 1), t.scale);
+            Assert.AreEqual(new float3(1, 1, 1), t.scaleFormulae.defaultValue);
         }
 
         [Test]

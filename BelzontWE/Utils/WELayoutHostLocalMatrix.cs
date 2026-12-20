@@ -153,7 +153,7 @@ namespace BelzontWE
 
                 case WESimulationTextType.WhiteCube:
                     if (TryWalkTextChildren(lk, nextEntity, prevMatrix, in mesh, in transform, targetEntity, false, depth,
-                            mesh.childrenRefersToFrontFace ? (math.abs(transform.scale.z) * .5f) + .001f : .001f, out targetMatrix))
+                            mesh.childrenRefersToFrontFace ? (math.abs(transform.GetEffectiveScale(mesh.TextType).z) * .5f) + .001f : .001f, out targetMatrix))
                         return true;
                     return false;
 
@@ -227,12 +227,12 @@ namespace BelzontWE
             if (!lk.SubTextRef.TryGetBuffer(nextEntity, out var subs))
                 return false;
 
-            var scale = transform.scale;
+            var scale = transform.GetEffectiveScale(mesh.TextType);
             if (scale.z < 0) scale.z = -scale.z;
 
             lk.Material.TryGetComponent(nextEntity, out var defaultMaterial);
             var isDecal = defaultMaterial.CheckIsDecal(mesh);
-            if (mesh.HasBRI && mesh.TextType == WESimulationTextType.Image)
+            if (mesh.HasBRI && (mesh.TextType == WESimulationTextType.Image || mesh.TextType == WESimulationTextType.NineSlice))
             {
                 var briWidth = mesh.BriWidthMetersUnscaled;
                 if (transform.useAbsoluteSizeEditing || isDecal)
@@ -271,7 +271,7 @@ namespace BelzontWE
             if (mesh.TextType == WESimulationTextType.GameProp)
                 return prevMatrix * Matrix4x4.TRS(effectiveOffsetPosition, transform.offsetRotation, Vector3.one);
 
-            var scale = transform.scale;
+            var scale = transform.GetEffectiveScale(mesh.TextType);
             if (scale.z < 0) scale.z = -scale.z;
             lk.Material.TryGetComponent(node, out var material);
             var isDecal = material.CheckIsDecal(mesh);
@@ -292,7 +292,7 @@ namespace BelzontWE
             {
                 localScaleMatrix = isDecal
                     ? WEDecalProjection.LocalScaleMatrix(
-                        scale.xzy * new float3(mesh.TextType == WESimulationTextType.Image ? mesh.BriWidthMetersUnscaled : 1, 1, 1),
+                        scale.xzy * new float3(mesh.TextType == WESimulationTextType.Image || mesh.TextType == WESimulationTextType.NineSlice ? mesh.BriWidthMetersUnscaled : 1, 1, 1),
                         material.RenderBackface)
                     : Matrix4x4.Scale(new float3(scale.xy, math.sign(scale.z)));
             }

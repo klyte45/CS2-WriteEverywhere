@@ -154,6 +154,41 @@ namespace BelzontWE.Sprites
 
         public bool TryGetAtlas(string atlasName, out WETextureAtlas atlas) => CityAtlases.TryGetValue(atlasName, out atlas) || LocalAtlases.TryGetValue(atlasName, out atlas) || ModAtlases.TryGetValue(atlasName, out atlas);
 
+        public bool TryGetSpriteInfo(string atlasName, string spriteName, out WESpriteInfo sprite)
+        {
+            sprite = null;
+            return TryGetAtlas(atlasName, out var atlas) && atlas.TryGetSprite(spriteName, out sprite);
+        }
+
+        public NineSliceImageInfo GetNineSliceImageInfo(string atlasName, string spriteName)
+        {
+            if (!TryGetSpriteInfo(atlasName, spriteName, out var sprite) || sprite == null)
+                return null;
+            return new NineSliceImageInfo
+            {
+                hasImageInfo = sprite.HasImageInfo,
+                pixelsPerMeters = sprite.PixelsPerMeters,
+                borderLeft = sprite.BorderLeft,
+                borderRight = sprite.BorderRight,
+                borderTop = sprite.BorderTop,
+                borderBottom = sprite.BorderBottom,
+                spriteWidth = sprite.Region.size.x,
+                spriteHeight = sprite.Region.size.y,
+            };
+        }
+
+        public class NineSliceImageInfo
+        {
+            public bool hasImageInfo;
+            public float pixelsPerMeters;
+            public int borderLeft;
+            public int borderRight;
+            public int borderTop;
+            public int borderBottom;
+            public float spriteWidth;
+            public float spriteHeight;
+        }
+
         public IBasicRenderInformation GetFromAvailableAtlases(string atlasName, FixedString32Bytes spriteName, bool fallbackOnInvalid = false)
         {
             IBasicRenderInformation fallbackBri = null;
@@ -232,6 +267,7 @@ namespace BelzontWE.Sprites
                     try
                     {
                         LocalAtlases[atlasName] = WETextureAtlas.FromCacheFile(cachedFile);
+                        LocalAtlases[atlasName].ApplyImageInfoFromFolder(dir);
                         LocalAtlases[atlasName].VTTileFolderName = atlasName;
                         RegisterAtlasForVT(LocalAtlases[atlasName]);
                         m_localAtlasChecksums[atlasName] = checksum;
@@ -379,6 +415,7 @@ namespace BelzontWE.Sprites
                             try
                             {
                                 ModAtlases[modAccessName] = WETextureAtlas.FromCacheFile(cachedFile);
+                                RestoreModAtlasImageInfo(ModAtlases[modAccessName], loaderEnqueue);
                                 ModAtlases[modAccessName].VTTileFolderName = modAccessName;
                                 RegisterAtlasForVT(ModAtlases[modAccessName]);
                                 m_modAtlasChecksums[modAccessName] = checksum;
@@ -438,8 +475,10 @@ namespace BelzontWE.Sprites
                             var reloadedCache = KAtlasCacheFile.ReadFrom(cacheFilePath);
                             if (reloadedCache != null && reloadedCache.Checksum == checksum)
                             {
-                                ModAtlases[modAccessName].Dispose();
+                                var previous = ModAtlases[modAccessName];
                                 ModAtlases[modAccessName] = WETextureAtlas.FromCacheFile(reloadedCache);
+                                ModAtlases[modAccessName].CopySpriteImageInfoFrom(previous);
+                                previous.Dispose();
                             }
                             ModAtlases[modAccessName].VTTileFolderName = modAccessName;
                             RegisterAtlasForVT(ModAtlases[modAccessName]);
@@ -477,6 +516,23 @@ namespace BelzontWE.Sprites
         }
 
 
+        private static void RestoreModAtlasImageInfo(WETextureAtlas atlas, Action<List<WEImageInfo>, List<string>> loaderEnqueue)
+        {
+            if (atlas == null || loaderEnqueue == null) return;
+            var spritesToAdd = new List<WEImageInfo>();
+            var errors = new List<string>();
+            try
+            {
+                loaderEnqueue(spritesToAdd, errors);
+                atlas.ApplyImageInfoFromEntries(spritesToAdd);
+            }
+            finally
+            {
+                foreach (var entry in spritesToAdd)
+                    entry?.Dispose();
+            }
+        }
+
         private WETextureAtlas RegisterLocalAtlas(string atlasName, List<WEImageInfo> spritesToAdd, string notificationGroupId, string notificationI18n, Dictionary<string, ILocElement> argsNotif, Dictionary<string, ILocElement> argsTitle = null, string notificationTitlei18n = null, float loopCompleteSizeProgress = 100, float progressOffset = 0, string sourceFolderPath = null)
         {
             // Clean old VT tile files for this atlas (checksum mismatch means atlas content changed)
@@ -493,8 +549,11 @@ namespace BelzontWE.Sprites
                     var cachedFile = KAtlasCacheFile.ReadFrom(cacheFilePath);
                     if (cachedFile != null && cachedFile.Checksum == checksum)
                     {
-                        LocalAtlases[atlasName].Dispose();
+                        var previous = LocalAtlases[atlasName];
                         LocalAtlases[atlasName] = WETextureAtlas.FromCacheFile(cachedFile);
+                        LocalAtlases[atlasName].CopySpriteImageInfoFrom(previous);
+                        LocalAtlases[atlasName].ApplyImageInfoFromFolder(sourceFolderPath);
+                        previous.Dispose();
                         atlas = LocalAtlases[atlasName];
                     }
                     atlas.VTTileFolderName = atlasName;
@@ -967,7 +1026,7 @@ namespace BelzontWE.Sprites
                 var dataMesh = chunk.GetNativeArray(ref m_textDataMeshHdl);
                 for (int i = 0; i < dataMesh.Length; i++)
                 {
-                    if (dataMesh[i].TextType == WESimulationTextType.Image && dataMesh[i].Atlas == atlasToCheck) *m_counter += 1;
+                    if ((dataMesh[i].TextType == WESimulationTextType.Image || dataMesh[i].TextType == WESimulationTextType.NineSlice) && dataMesh[i].Atlas == atlasToCheck) *m_counter += 1;
                 }
             }
 

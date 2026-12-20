@@ -1,3 +1,8 @@
+.k45_we_formulaeHelpBody {
+    height: 100%;
+    padding: 8rem 12rem;
+}
+
 .k45_we_floatingSettingsPanel {
     width: 440rem;
 
@@ -26,4 +31,24 @@
 
 .buttonShrink button {
     flex-shrink: 1;
+}
+
+.k45_we_sliceBorderInputs {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+}
+
+.k45_we_sliceBorderInputsLine {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4rem;
+}
+
+.k45_we_sliceBorderInputsLabel {
+    flex-shrink: 0;
+    padding-right: 6rem;
 }

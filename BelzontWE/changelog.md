@@ -1,11 +1,17 @@
-# v2.1.1r0 (13-DEC-26)
+# v2.2.0r0 (20-DEC-26)
+
+- **NEW CONTENT TYPE: 9-Slice** - Similar to Image type but allows to keep borders unscaled when resizing it. Useful to create dynamic size signs or alike stuff
+- Now formulas are allowed to determine the size of the contents. See context help for each content type usage and axis meanings.
+- Added a fine-tune renderer option to allow control the draw distance of WE layouts apart from the game settings
+
+## FROM v2.1.1r0 (13-DEC-26)
 
 - Font list UI no longer updated from the deserialize worker thread during city load (cohtml / `OnFontsLoadedChanged`).
 - Fixed cut and paste process
 - World **GameProp** placement now follows the same parent-chain transforms as the layout editor preview (nested props under WhiteCube and other parents). Existing layouts may show a one-time position shift until opened and saved again.
 - Cut/copy/reparent and transform edits on parents now refresh spawned GameProps; stale prop sub-objects are pruned before respawn to reduce object-override log noise.
 
-## FROM  v2.1.0r14 (12-DEC-26)
+## v2.1.0r14 (12-DEC-26)
 
 - Applied fix that prevents racing condition that leads to crash on post rendering system.
 

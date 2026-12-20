@@ -1,5 +1,6 @@
 using BelzontWE.Commons.Utils.AssetPipeline;
 using BelzontWE.Font.Utility;
+using BelzontWE.Layout;
 using System;
 using System.Xml.Serialization;
 
@@ -9,6 +10,48 @@ namespace BelzontWE.Sprites
     public class WESpriteInfo : KSpriteInfo, IComparable<WESpriteInfo>, IEquatable<WESpriteInfo>
     {
         [XmlIgnore] public IBasicRenderInformation CachedBRI { get; set; }
+        [XmlIgnore] public bool HasImageInfo { get; set; }
+        [XmlIgnore] public float PixelsPerMeters { get; set; } = 100f;
+        [XmlIgnore] public int BorderLeft { get; set; }
+        [XmlIgnore] public int BorderRight { get; set; }
+        [XmlIgnore] public int BorderTop { get; set; }
+        [XmlIgnore] public int BorderBottom { get; set; }
+
+        public void CopyImageInfo(WEImageInfo entry)
+        {
+            if (entry == null) return;
+            HasImageInfo = entry.HasImageInfo;
+            PixelsPerMeters = entry.PixelsPerMeters;
+            BorderLeft = entry.BorderLeft;
+            BorderRight = entry.BorderRight;
+            BorderTop = entry.BorderTop;
+            BorderBottom = entry.BorderBottom;
+        }
+
+        public void CopyImageInfo(WESpriteInfo entry)
+        {
+            if (entry == null) return;
+            HasImageInfo = entry.HasImageInfo;
+            PixelsPerMeters = entry.PixelsPerMeters;
+            BorderLeft = entry.BorderLeft;
+            BorderRight = entry.BorderRight;
+            BorderTop = entry.BorderTop;
+            BorderBottom = entry.BorderBottom;
+        }
+
+        public void CopyImageInfo(WEImageInfoXml xmlInfo)
+        {
+            if (xmlInfo == null) return;
+            HasImageInfo = true;
+            PixelsPerMeters = xmlInfo.pixelsPerMeters;
+            if (xmlInfo.borders != null)
+            {
+                BorderLeft = xmlInfo.borders.left;
+                BorderRight = xmlInfo.borders.right;
+                BorderTop = xmlInfo.borders.top;
+                BorderBottom = xmlInfo.borders.bottom;
+            }
+        }
 
         public int CompareTo(WESpriteInfo other) => m_Name.CompareTo(other.m_Name);
 

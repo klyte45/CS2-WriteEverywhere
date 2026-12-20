@@ -28,7 +28,7 @@ namespace BelzontWE
             ComponentLookup<ObjectGeometryData> objGeom,
             EntityStorageInfoLookup entityLookup)
         {
-            return Get(transform.offsetPosition, transform.PivotAsFloat3, transform.scale, in meshData);
+            return Get(transform.offsetPosition, transform.PivotAsFloat3, transform.GetEffectiveScale(meshData.TextType), in meshData);
         }
 
     }
