@@ -60,10 +60,6 @@ namespace BelzontWE.Tests.Utils
         // ── Frame interval configuration ──────────────────────────────────────
 
         [Test]
-        public void RENDERER_FRAME_CHECK_MASK_Is31()
-            => Assert.That(WEConstants.RENDERER_FRAME_CHECK_MASK, Is.EqualTo(0x1f));
-
-        [Test]
         public void RENDERER_FRAME_CHECK_MASK_IsPowerOfTwoMinusOne()
         {
             var m = WEConstants.RENDERER_FRAME_CHECK_MASK;
@@ -71,9 +67,6 @@ namespace BelzontWE.Tests.Utils
             Assert.That((m + 1) > 0 && ((m + 1) & m) == 0, Is.True);
         }
 
-        [Test]
-        public void DISPOSAL_FRAME_INTERVAL_Is256()
-            => Assert.That(WEConstants.DISPOSAL_FRAME_INTERVAL, Is.EqualTo(256));
 
         // ── Separator cross-uniqueness ─────────────────────────────────────────
 

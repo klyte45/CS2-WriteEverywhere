@@ -32,7 +32,6 @@ key	fr-FR
 ::BK45_WE_TreeUnfoldAll	Arbre : tout déplier
 ::DTempDisableRendering	Désactive temporairement le rendu de toutes les instances WE. Utile pour gagner des FPS sans perdre les données WE.
 ::DUseVT	Fait enregistrer tous les atlas d'images dans le système de textures virtuelles du jeu. Recommandé si vous utilisez beaucoup de textures et/ou disposez de peu de RAM, au prix de textures floues sur les petits layouts.\n\nToute modification de ce paramètre nécessite un redémarrage du jeu pour s'appliquer pleinement.\n\nNOTE : les layouts en rendu de props utilisent toujours le VT
-::DRequiredLodForFormulaesUpdate	Plus le nombre est élevé, plus le layout de texte doit être proche de la caméra pour que ses formules soient mises à jour. Augmentez ce paramètre pour plus de performances au détriment d'une zone de mise à jour plus petite.
 ::DActionMoveLeft	Déplace l'élément vers la gauche d'une valeur de précision
 ::DActionMoveRight	Déplace l'élément vers la droite d'une valeur de précision
 ::DActionMoveUp	Déplace l'élément vers le haut d'une valeur de précision
@@ -93,7 +92,6 @@ key	fr-FR
 ::GItemTreeNavigation	Élément d'arbre (hiérarchie de layout)
 ::LTempDisableRendering	Désactiver temporairement le rendu
 ::LUseVT	Utiliser le texturing virtuel
-::LRequiredLodForFormulaesUpdate	Niveau de détail requis pour les mises à jour de formules
 ::LActionCycleAxisLock	Parcourir les modes de verrouillage d'axe
 ::LActionMoveDown	Déplacer vers le bas
 ::LActionMoveLeft	Déplacer vers la gauche
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Échelle (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Échelle de la matrice enfant
 ::LLightDistanceMultiplier	Multiplicateur de distance de lumière
 ::DLightDistanceMultiplier	Multiplicateur appliqué à la taille rendue des mises en page WE en fonction de leur luminance, afin que les éléments plus lumineux restent visibles de plus loin. Par défaut : 1.0.
+::LFramesUntilUpdate	Intervalle d'actualisation du rendu des layouts (images)
+::DFramesUntilUpdate	Nombre minimal d'images Unity entre des passages complets de l'arbre de rendu par hôte, et taille du lot lors de la répartition des nouvelles lignes de layout. Des valeurs plus basses actualisent les données de layout plus tôt, avec moins de délai ; des valeurs plus élevées étalent le travail sur plus d'images et peuvent améliorer les performances. Par défaut : 32.
+::LStringRenderingQueuePerFrame	Chaînes de police traitées par image
+::DStringRenderingQueuePerFrame	Nombre maximal de chaînes de texte en file d'attente rasterisées par le système de polices à chaque image de rendu. Des valeurs plus basses répartissent le travail des polices sur plus d'images et peuvent améliorer les performances ; des valeurs plus élevées vident les files de texte plus vite, avec moins de délai. Par défaut : 256.
+::TPerformanceTab	Performances
+::LRequiredLodForFormulaesUpdateV2	Niveau de détail requis pour les mises à jour des formules
+::DRequiredLodForFormulaesUpdateV2	Plus le nombre est élevé, plus la disposition du texte doit être proche de la caméra pour que ses formules soient mises à jour. Augmentez ce paramètre pour obtenir de meilleures performances au détriment d'une zone de mise à jour plus petite. Maximum : 145.

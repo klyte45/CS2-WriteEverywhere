@@ -17,7 +17,8 @@ using Unity.Mathematics;
 namespace BelzontWE
 {
     [FileLocation("K45_WE_settings")]
-    [SettingsUIShowGroupName(kLogSection, kFontsSection, kSpritesSection, kMeshesSection,
+    [SettingsUITabOrder(kPerformanceTab, kSourcesTab, kKeybindingSection, kAboutTab)]
+    [SettingsUIShowGroupName(kLogSection, kFontsSection, kSpritesSection, kMeshesSection, kLayoutDefaultSection,
          kToolControlsSection, kItemEditing, kViewPerspectiveSection, kArrayItemViewSection, kItemTreeNavigationSection)]
     [SettingsUIMouseAction(kActionApplyMouse, ActionType.Button, RebindOptions.All, ModifierOptions.Allow, usages: new string[] { "K45_WE.Tool" })]
     [SettingsUIMouseAction(kActionCancelMouse, ActionType.Button, RebindOptions.All, ModifierOptions.Allow, usages: new string[] { "K45_WE.Tool" })]
@@ -55,6 +56,7 @@ namespace BelzontWE
         const string kMeshesSection = "Meshes";
         const string kLayoutDefaultSection = "LayoutDefaults";
         const string kFormattingSection = "Formatting";
+        const string kPerformanceTab = "PerformanceTab";
         const string kSourcesTab = "SourcesTab";
 
         const string kToolControlsSection = "ToolControls";
@@ -99,23 +101,37 @@ namespace BelzontWE
         private static readonly int[] m_qualityArray = new[] { 50, 75, 100, 125, 150, 200, 400, 800 };
         private static readonly int[] m_framesUpdate = new[] { 0x4, 0x8, 0xf, 0x1f, 0x3f, 0x7f, 0xff, 0x1ff, 0x3ff, 0x7ff };
         private static readonly int[] m_templatesQueueItemsPerFrame = new[] { 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096 };
+        /// <summary>Powers of two: 1 … 512 (index → value).</summary>
+        private static readonly int[] m_framesUntilUpdatePowers = new[] { 1, 2, 4, 8, 16, 32, 64, 128, 256, 512 };
+        /// <summary>Powers of two: 128 … 65536 (index → value).</summary>
+        private static readonly int[] m_stringRenderingQueuePerFramePowers = new[] { 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536 };
+
+        internal const float MaxRequiredLodForFormulaesUpdate = 145f;
+        private const float DefaultRequiredLodForFormulaesUpdateV2 = 135f;
 
         public static WEModData InstanceWE => Instance as WEModData;
         public WEModData(IMod mod) : base(mod)
         {
-            RequiredLodForFormulaesUpdate = 150;
+            RequiredLodForFormulaesUpdateV2 = DefaultRequiredLodForFormulaesUpdateV2;
             FramesCheckUpdate = 1;
+            FramesUntilUpdate = DefaultFramesUntilUpdateIndex;
+            StringRenderingQueuePerFrame = DefaultStringRenderingQueuePerFrameIndex;
         }
         public override void OnSetDefaults()
         {
-            RequiredLodForFormulaesUpdate = 150;
+            RequiredLodForFormulaesUpdateV2 = DefaultRequiredLodForFormulaesUpdateV2;
             FramesCheckUpdate = 1;
+            FramesUntilUpdate = DefaultFramesUntilUpdateIndex;
+            StringRenderingQueuePerFrame = DefaultStringRenderingQueuePerFrameIndex;
         }
-        [SettingsUISection(kSourcesTab, null)]
+
+        private const int DefaultFramesUntilUpdateIndex = 5;
+        private const int DefaultStringRenderingQueuePerFrameIndex = 1;
+        [SettingsUISection(kPerformanceTab, null)]
         public bool TempDisableRendering { get; set; } = false;
 
         private bool useVT;
-        [SettingsUISection(kSourcesTab, null)]
+        [SettingsUISection(kPerformanceTab, null)]
         public bool UseVT
         {
             get => useVT;
@@ -127,15 +143,42 @@ namespace BelzontWE
             }
         }
 
-        [SettingsUISection(kSourcesTab, null)]
+        [SettingsUISection(kPerformanceTab, null)]
         [SettingsUIDropdown(typeof(WEModData), nameof(RenderingDividerValues))]
-        public int RenderingDivider { get; set; } = 16;
+        public int RenderingDivider { get; set; } = 8;
 
         private DropdownItem<int>[] RenderingDividerValues() =>
             [.. new int[24].Select((_, x) => new DropdownItem<int> { value = x + 2, displayName = math.pow(2, (x / 2f) + 1).ToString("0") })];
         internal float RenderingDividerValue => math.pow(2, RenderingDivider / 2f);
 
-        [SettingsUISection(kSourcesTab, null)]
+        [SettingsUIDropdown(typeof(WEModData), nameof(FramesUntilUpdateValues))]
+        [SettingsUISection(kPerformanceTab, null)]
+        public int FramesUntilUpdate { get; set; } = DefaultFramesUntilUpdateIndex;
+
+        internal int FramesUntilUpdateValue => m_framesUntilUpdatePowers[math.clamp(FramesUntilUpdate, 0, m_framesUntilUpdatePowers.Length - 1)];
+
+        private DropdownItem<int>[] FramesUntilUpdateValues() =>
+            [.. m_framesUntilUpdatePowers.Select((frames, i) => new DropdownItem<int>
+            {
+                value = i,
+                displayName = i == DefaultFramesUntilUpdateIndex ? $"{frames} (Default)" : $"{frames}",
+            })];
+
+        [SettingsUIDropdown(typeof(WEModData), nameof(StringRenderingQueuePerFrameValues))]
+        [SettingsUISection(kPerformanceTab, null)]
+        public int StringRenderingQueuePerFrame { get; set; } = DefaultStringRenderingQueuePerFrameIndex;
+
+        internal int StringRenderingQueuePerFrameValue =>
+            m_stringRenderingQueuePerFramePowers[math.clamp(StringRenderingQueuePerFrame, 0, m_stringRenderingQueuePerFramePowers.Length - 1)];
+
+        private DropdownItem<int>[] StringRenderingQueuePerFrameValues() =>
+            [.. m_stringRenderingQueuePerFramePowers.Select((count, i) => new DropdownItem<int>
+            {
+                value = i,
+                displayName = i == DefaultStringRenderingQueuePerFrameIndex ? $"{count} (Default)" : $"{count}",
+            })];
+
+        [SettingsUISection(kPerformanceTab, null)]
         [SettingsUIDropdown(typeof(WEModData), nameof(LightDistanceMultiplierValues))]
         public int LightDistanceMultiplier { get; set; } = 0;
 
@@ -145,13 +188,16 @@ namespace BelzontWE
         internal float LightDistanceMultiplierValue => LightDistanceMultiplier;
 
 
-        [SettingsUISlider(min = 110, max = 160, step = 2.5f, unit = "floatTwoFractions", scalarMultiplier = 1)]
-        [SettingsUISection(kSourcesTab, null)]
-        public float RequiredLodForFormulaesUpdate { get; set; } = 150;
+        [SettingsUISlider(min = 110, max = 145, step = 2.5f, unit = "floatTwoFractions", scalarMultiplier = 1)]
+        [SettingsUISection(kPerformanceTab, null)]
+        public float RequiredLodForFormulaesUpdateV2 { get; set; } = DefaultRequiredLodForFormulaesUpdateV2;
+
+        internal float RequiredLodForFormulaesUpdateClamped =>
+            math.min(RequiredLodForFormulaesUpdateV2, MaxRequiredLodForFormulaesUpdate);
 
 
         [SettingsUIDropdown(typeof(WEModData), nameof(StartTextureSizeFontValues))]
-        [SettingsUISection(kSourcesTab, kFontsSection)]
+        [SettingsUISection(kPerformanceTab, kFontsSection)]
         public int StartTextureSizeFont
         {
             get => startTextureSizeFont; set
@@ -165,7 +211,7 @@ namespace BelzontWE
 
         private int fontQualityIdx = 2;
         [SettingsUIDropdown(typeof(WEModData), nameof(FontQualityValues))]
-        [SettingsUISection(kSourcesTab, kFontsSection)]
+        [SettingsUISection(kPerformanceTab, kFontsSection)]
         public int FontQuality
         {
             get => fontQualityIdx; set
@@ -179,7 +225,7 @@ namespace BelzontWE
 
 
         [SettingsUIDropdown(typeof(WEModData), nameof(ItemsPerFrameValues))]
-        [SettingsUISection(kSourcesTab, kLayoutDefaultSection)]
+        [SettingsUISection(kPerformanceTab, kLayoutDefaultSection)]
         public int TemplateItemsPerFrame
         {
             get => WETemplateManager.ItemsPerFrame2n - 3; set
@@ -190,7 +236,7 @@ namespace BelzontWE
         private DropdownItem<int>[] ItemsPerFrameValues() => m_templatesQueueItemsPerFrame.Select((x, i) => new DropdownItem<int> { value = i, displayName = $"{x:0}" }).ToArray();
 
         [SettingsUIDropdown(typeof(WEModData), nameof(FramesCheckUpdateValues))]
-        [SettingsUISection(kSourcesTab, kFontsSection)]
+        [SettingsUISection(kPerformanceTab, null)]
         public int FramesCheckUpdate { get; set; } = 1;
         public int FramesCheckUpdateVal => m_framesUpdate[FramesCheckUpdate + 2];
         private DropdownItem<int>[] FramesCheckUpdateValues() => m_framesUpdate.Select((x, i) => new DropdownItem<int> { value = i - 2, displayName = i == 0 ? "8 Frames (Fixed)" : $"{x + 1:0} ~ {(x + 1) * 2:0} Frames {(i == 3 ? $" (Default)" : "")}" }).ToArray();

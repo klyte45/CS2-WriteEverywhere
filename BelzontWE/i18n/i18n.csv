@@ -32,7 +32,6 @@
 ::BK45_WE_TreeUnfoldAll	Tree: unfold all	Árvore: expandir todos
 ::DTempDisableRendering	Temporary disable rendering all WE instances. Use it to get some boost on FPS without losing WE data.	Desliga temporariamente a renderização dos itens do WE. Útil para ganhar algum FPS sem perder os dados salvos do WE.
 ::DUseVT	Make the mod register all image atlases into game Virtual Texture system. It's recommended if you use so many textures and/or do not have so many RAM available at cost fo blurry textures on small layouts.\n\nAny change on this setting requires game restart to fully apply.\n\nNOTE: Layouts that are Prop Rendering always uses VT	Faz com que o mod registre todos os atlas de imagens dentro do sistema de Texturas Virtuais (VT) do jogo. É recomendado se você usa muitas texturas diferentes e/ou não tem muita RAM disponível, ao custo de texturas borradas em usos de layouts menores.\n\nQualquer alteração nessa configuração requer a reinicialização do jogo.\n\nNOTA: Layoutes do tipo Renderização de Props sempre usam VT
-::DRequiredLodForFormulaesUpdate	Higher the number, nearer to the camera the text layout must be to have their formulaes updated. Raise this setting to get more performance trading off by a smaller update area.	Quanto maior o número, mais próximo da câmera o objeto precisa estar para que atualize suas fórmulas. Aumente esse número para obter mais desempenho ao custo de uma menor área de atualização.
 ::DActionMoveLeft	Move item to left by one precision value	Move o item para esquerda por um valor da precisão
 ::DActionMoveRight	Move item to right by one precision value	Move o item para direita por um valor da precisão
 ::DActionMoveUp	Move item to up by one precision value	Move o item para cima por um valor da precisão
@@ -93,7 +92,6 @@
 ::GItemTreeNavigation	Tree item (layout hierarchy)	Item da árvore (hierarquia de layout)
 ::LTempDisableRendering	Temporary disable rendering	Desligar temporariamente a renderização
 ::LUseVT	Use Virtual Texturing	Usar Texturas Virtuais (VT)
-::LRequiredLodForFormulaesUpdate	Required Level Of Detail for formulaes updates	Nível de detalhe requerido para atualizar fórmulas
 ::LActionCycleAxisLock	Cycle through axis lock mode	Trocar modo de trava de eixo
 ::LActionMoveDown	Move down	Mover abaixo
 ::LActionMoveLeft	Move left	Mover para a esquerda
@@ -645,3 +643,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Scale (X, Y, Z)	Escala (X
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Child matrix scale	Escala da matriz filha
 ::LLightDistanceMultiplier	Light distance multiplier	Multiplicador de distância por luminância
 ::DLightDistanceMultiplier	Multiplier applied to the rendered size of WE layouts based on their luminance, so brighter elements stay visible from farther away. Default: 1.0.	Multiplicador aplicado ao tamanho renderizado dos layouts WE com base na luminância, para que elementos mais claros permaneçam visíveis de mais longe. Padrão: 1.0.
+::LFramesUntilUpdate	Layout draw refresh interval (frames)	Intervalo de atualização do desenho dos layouts (quadros)
+::DFramesUntilUpdate	Minimum Unity frames between full draw-tree passes per host, and the batch size when spreading new layout rows. Lower values refresh layout data sooner with less delay; higher values spread work across more frames and may improve performance. Default: 32.	Quadros mínimos do Unity entre passagens completas da árvore de desenho por host, e o lote usado ao distribuir novas linhas de layout. Valores menores atualizam os dados do layout mais cedo, com menos atraso; valores maiores distribuem o trabalho em mais quadros e podem melhorar o desempenho. Padrão: 32.
+::LStringRenderingQueuePerFrame	Font strings processed per frame	Máximo de strings processadas por quadro (fonte)
+::DStringRenderingQueuePerFrame	Maximum number of queued text strings the font system rasterizes each Rendering frame. Lower values spread font work across more frames and may improve performance; higher values clear text queues faster with less delay. Default: 256.	Número máximo de strings de texto na fila rasterizadas pelo sistema de fontes a cada quadro de Rendering. Valores menores distribuem o trabalho de fontes em mais quadros e podem melhorar o desempenho; valores maiores esvaziam as filas de texto mais rápido, com menos atraso. Padrão: 256.
+::TPerformanceTab	Performance	Desempenho
+::LRequiredLodForFormulaesUpdateV2	Required Level Of Detail for formulaes updates	Nível de detalhe requerido para atualizar fórmulas
+::DRequiredLodForFormulaesUpdateV2	Higher the number, nearer to the camera the text layout must be to have their formulaes updated. Raise this setting to get more performance trading off by a smaller update area. Maximum: 145.	Quanto maior o número, mais próximo da câmera o objeto precisa estar para que atualize suas fórmulas. Aumente esse número para obter mais desempenho ao custo de uma menor área de atualização. Máximo: 145.

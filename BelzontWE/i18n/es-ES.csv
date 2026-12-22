@@ -32,7 +32,6 @@ key	es-ES
 ::BK45_WE_TreeUnfoldAll	Árbol: desplegar todo
 ::DTempDisableRendering	Desactiva temporalmente el renderizado de todas las instancias de WE. Úsalo para ganar FPS sin perder los datos de WE.
 ::DUseVT	Hace que el mod registre todos los atlas de imágenes en el sistema de texturas virtuales del juego. Se recomienda si usas muchas texturas y/o no tienes mucha RAM disponible, a costa de texturas borrosas en diseños pequeños.\n\nCualquier cambio en esta opción requiere reiniciar el juego para aplicarse por completo.\n\nNOTA: Los diseños de renderizado de props siempre usan VT
-::DRequiredLodForFormulaesUpdate	Cuanto mayor sea el número, más cerca de la cámara debe estar el diseño de texto para que se actualicen sus fórmulas. Aumenta este valor para ganar rendimiento a cambio de un área de actualización más pequeña.
 ::DActionMoveLeft	Mueve el elemento a la izquierda un valor de precisión
 ::DActionMoveRight	Mueve el elemento a la derecha un valor de precisión
 ::DActionMoveUp	Mueve el elemento hacia arriba un valor de precisión
@@ -93,7 +92,6 @@ key	es-ES
 ::GItemTreeNavigation	Elemento del árbol (jerarquía de diseño)
 ::LTempDisableRendering	Desactivar renderizado temporalmente
 ::LUseVT	Usar texturas virtuales
-::LRequiredLodForFormulaesUpdate	Nivel de detalle requerido para actualizar fórmulas
 ::LActionCycleAxisLock	Cambiar modo de bloqueo de eje
 ::LActionMoveDown	Mover abajo
 ::LActionMoveLeft	Mover a la izquierda
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Escala (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Escala de la matriz hija
 ::LLightDistanceMultiplier	Multiplicador de distancia de luz
 ::DLightDistanceMultiplier	Multiplicador aplicado al tamaño renderizado de los diseños WE basado en su luminancia, para que los elementos más brillantes permanezcan visibles desde más lejos. Predeterminado: 1.0.
+::LFramesUntilUpdate	Intervalo de actualización del dibujo de layouts (fotogramas)
+::DFramesUntilUpdate	Fotogramas mínimos de Unity entre pasadas completas del árbol de dibujo por host, y el tamaño del lote al distribuir filas nuevas de layout. Valores más bajos actualizan los datos del layout antes, con menos retraso; valores más altos reparten el trabajo en más fotogramas y pueden mejorar el rendimiento. Predeterminado: 32.
+::LStringRenderingQueuePerFrame	Cadenas de fuente procesadas por fotograma
+::DStringRenderingQueuePerFrame	Número máximo de cadenas de texto en cola que el sistema de fuentes rasteriza cada fotograma de Rendering. Valores más bajos reparten el trabajo de fuentes en más fotogramas y pueden mejorar el rendimiento; valores más altos vacían las colas de texto más rápido, con menos retraso. Predeterminado: 256.
+::TPerformanceTab	Rendimiento
+::LRequiredLodForFormulaesUpdateV2	Nivel de detalle requerido para actualizaciones de fórmulas
+::DRequiredLodForFormulaesUpdateV2	Cuanto mayor sea el número, más cerca de la cámara debe estar la disposición del texto para que se actualicen sus fórmulas. Aumente esta configuración para obtener más rendimiento a costa de un área de actualización más pequeña. Máximo: 145.

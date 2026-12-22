@@ -386,7 +386,7 @@ namespace BelzontWE.Font
             framesBuffering = 0;
             {
                 NativeArray<StringRenderingQueueItem> itemsStarted;
-                var batchCap = WEConstants.STRING_RENDERING_QUEUE_PER_FRAME;
+                var batchCap = WEModData.InstanceWE?.StringRenderingQueuePerFrameValue ?? WEConstants.STRING_RENDERING_QUEUE_PER_FRAME;
                 if (itemsQueue.Count > batchCap)
                 {
                     itemsStarted = new(batchCap, Allocator.TempJob);

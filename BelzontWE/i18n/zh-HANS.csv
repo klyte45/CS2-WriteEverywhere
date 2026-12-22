@@ -32,7 +32,6 @@ key	zh-HANS
 ::BK45_WE_TreeUnfoldAll	树：全部展开
 ::DTempDisableRendering	临时禁用所有 WE 实例的渲染。可用于在不丢失 WE 数据的情况下提升帧率。
 ::DUseVT	使模组将所有图像图集注册到游戏的虚拟纹理（VT）系统。如果您使用大量纹理和/或可用内存不多，建议开启；代价是较小布局上的纹理可能会模糊。\n\n更改此设置后需要重启游戏才能完全生效。\n\n注意：道具渲染类型的布局始终使用 VT
-::DRequiredLodForFormulaesUpdate	数值越高，文本布局需要离相机越近才会更新公式。提高此设置可换取更好性能，但更新范围会变小。
 ::DActionMoveLeft	将项目向左移动一个精度值
 ::DActionMoveRight	将项目向右移动一个精度值
 ::DActionMoveUp	将项目向上移动一个精度值
@@ -93,7 +92,6 @@ key	zh-HANS
 ::GItemTreeNavigation	树项（布局层级）
 ::LTempDisableRendering	临时禁用渲染
 ::LUseVT	使用虚拟纹理
-::LRequiredLodForFormulaesUpdate	公式更新所需细节等级
 ::LActionCycleAxisLock	循环切换轴向锁定模式
 ::LActionMoveDown	向下移动
 ::LActionMoveLeft	向左移动
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	缩放 (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	子矩阵缩放
 ::LLightDistanceMultiplier	光距离乘数
 ::DLightDistanceMultiplier	根据其亮度，应用于WE布局渲染尺寸的乘数，使更亮的元素即使从远处也能保持可见。默认值：1.0。
+::LFramesUntilUpdate	布局绘制刷新间隔（帧）
+::DFramesUntilUpdate	每个宿主两次完整绘制树遍历之间的最少 Unity 帧数，以及分散新布局行时的批次大小。较低的值可更早刷新布局数据、减少延迟；较高的值会将工作分散到更多帧，可能提升性能。默认：32。
+::LStringRenderingQueuePerFrame	每帧处理的字体字符串数
+::DStringRenderingQueuePerFrame	每个 Rendering 帧字体系统光栅化的队列文本字符串最大数量。较低的值会将字体工作分散到更多帧，可能提升性能；较高的值会更快清空文本队列、减少延迟。默认：256。
+::TPerformanceTab	性能
+::LRequiredLodForFormulaesUpdateV2	公式更新所需的详细程度
+::DRequiredLodForFormulaesUpdateV2	数字越大，文本布局离摄像机越近，其公式才会被更新。提高此设置可以获得更高的性能，但更新区域会变小。最大值：145。

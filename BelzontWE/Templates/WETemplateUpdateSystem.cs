@@ -140,7 +140,6 @@ namespace BelzontWE
                     None = new ComponentType[]
                     {
                         ComponentType.ReadOnly<Deleted>(),
-                        ComponentType.ReadOnly<WEWaitingRendering>(),
                     }
                 }
             });
@@ -246,7 +245,34 @@ namespace BelzontWE
                     return;
                 }
 
-                if (m_dirtyWePrefabLayoutQuery.CalculateChunkCount() > 0)
+                if (!m_entitiesToBeUpdatedInMain.IsEmpty)
+                {
+                    NativeArray<Entity> outputArray;
+                    if (m_entitiesToBeUpdatedInMain.CalculateEntityCount() > 10_000)
+                    {
+                        var chunkCount = m_entitiesToBeUpdatedInMain.CalculateChunkCountWithoutFiltering();
+                        var sizeEachIterationPerChunk = Math.Max(1, 10_000 / chunkCount);
+                        outputArray = new NativeArray<Entity>(sizeEachIterationPerChunk * chunkCount, Allocator.Temp);
+                        new WEReadFirstEntities
+                        {
+                            entitiesEachChunk = sizeEachIterationPerChunk,
+                            m_EntityType = GetEntityTypeHandle(),
+                            output = outputArray
+                        }.ScheduleParallel(m_entitiesToBeUpdatedInMain, Dependency).Complete();
+                    }
+                    else
+                    {
+                        outputArray = m_entitiesToBeUpdatedInMain.ToEntityArray(Allocator.Temp);
+                    }
+
+                    UpdateLayouts(outputArray);
+                    outputArray.Dispose();
+                    if (BasicIMod.TraceMode)
+                    {
+                        LogUtils.DoTraceLog($"Batch: m_entitiesToBeUpdatedInMain > 0");
+                    }
+                }
+                else if (m_dirtyWePrefabLayoutQuery.CalculateChunkCount() > 0)
                 {
                     var keysWithTemplate = new NativeHashMap<long, Colossal.Hash128>(0, Allocator.TempJob);
                     foreach (var i in m_manager.GetPrefabTemplatesReadOnly())
@@ -268,12 +294,10 @@ namespace BelzontWE
                     Dependency.Complete();
                     if (BasicIMod.TraceMode)
                     {
-                        LogUtils.DoTraceLog($"Returning: dirty WE prefab layout query > 0");
+                        LogUtils.DoTraceLog($"Batch: dirty WE prefab layout query > 0");
                     }
-                    return;
                 }
-
-                if (m_prefabArchetypesToBeUpdatedInMain.CalculateChunkCount() > 0)
+                else if (m_prefabArchetypesToBeUpdatedInMain.CalculateChunkCount() > 0)
                 {
                     NativeArray<Entity> outputArray;
                     if (m_prefabArchetypesToBeUpdatedInMain.CalculateEntityCount() > 10_000)
@@ -300,37 +324,8 @@ namespace BelzontWE
                     outputArray.Dispose();
                     if (BasicIMod.TraceMode)
                     {
-                        LogUtils.DoTraceLog($"Returning: prefabs to be updated > 0 ({m_prefabArchetypesToBeUpdatedInMain.CalculateChunkCount()} / {m_prefabArchetypesToBeUpdatedInMain.CalculateEntityCount()})");
+                        LogUtils.DoTraceLog($"Batch: prefabs to be updated > 0 ({m_prefabArchetypesToBeUpdatedInMain.CalculateChunkCount()} / {m_prefabArchetypesToBeUpdatedInMain.CalculateEntityCount()})");
                     }
-                    return;
-                }
-                if (!m_entitiesToBeUpdatedInMain.IsEmpty)
-                {
-                    NativeArray<Entity> outputArray;
-                    if (m_entitiesToBeUpdatedInMain.CalculateEntityCount() > 10_000)
-                    {
-                        var chunkCount = m_entitiesToBeUpdatedInMain.CalculateChunkCountWithoutFiltering();
-                        var sizeEachIterationPerChunk = Math.Max(1, 10_000 / chunkCount);
-                        outputArray = new NativeArray<Entity>(sizeEachIterationPerChunk * chunkCount, Allocator.Temp);
-                        new WEReadFirstEntities
-                        {
-                            entitiesEachChunk = sizeEachIterationPerChunk,
-                            m_EntityType = GetEntityTypeHandle(),
-                            output = outputArray
-                        }.ScheduleParallel(m_entitiesToBeUpdatedInMain, Dependency).Complete();
-                    }
-                    else
-                    {
-                        outputArray = m_entitiesToBeUpdatedInMain.ToEntityArray(Allocator.Temp);
-                    }
-
-                    UpdateLayouts(outputArray);
-                    outputArray.Dispose();
-                    if (BasicIMod.TraceMode)
-                    {
-                        LogUtils.DoTraceLog($"Returning: m_entitiesToBeUpdatedInMain > 0");
-                    }
-                    return;
                 }
                 if (m_uncheckedWePrefabLayoutQuery.CalculateChunkCount() > 0)
                 {
@@ -619,7 +614,8 @@ namespace BelzontWE
                         var needsWaitingRendering = mesh.TextType switch
                         {
                             WESimulationTextType.Text or WESimulationTextType.Image or WESimulationTextType.NineSlice => meshChanged || transformChanged,
-                            WESimulationTextType.WhiteTexture or WESimulationTextType.WhiteCube or WESimulationTextType.Placeholder => transformChanged,
+                            WESimulationTextType.WhiteTexture or WESimulationTextType.WhiteCube => transformChanged,
+                            WESimulationTextType.Placeholder => transformChanged || meshChanged,
                             _ => false,
                         };
                         if (needsGamePropSpawn)

@@ -32,7 +32,6 @@ key	ja-JP
 ::BK45_WE_TreeUnfoldAll	ツリー: すべて展開
 ::DTempDisableRendering	すべてのWEインスタンスのレンダリングを一時的に無効にします。WEデータを失わずにFPSを向上させるために使用します。
 ::DUseVT	モッドがすべての画像アトラスをゲームの仮想テクスチャ（VT）システムに登録します。多くのテクスチャを使用する場合や、利用可能なRAMが少ない場合に推奨されますが、小さなレイアウトではテクスチャがぼやける場合があります。\n\nこの設定の変更を完全に反映するには、ゲームの再起動が必要です。\n\n注意：プロップレンダリングのレイアウトは常にVTを使用します
-::DRequiredLodForFormulaesUpdate	数値が大きいほど、数式を更新するためにテキストレイアウトがカメラに近づいている必要があります。この設定を上げると、更新範囲が狭くなる代わりにパフォーマンスが向上します。
 ::DActionMoveLeft	精度値1つ分だけアイテムを左に移動
 ::DActionMoveRight	精度値1つ分だけアイテムを右に移動
 ::DActionMoveUp	精度値1つ分だけアイテムを上に移動
@@ -93,7 +92,6 @@ key	ja-JP
 ::GItemTreeNavigation	ツリーアイテム（レイアウト階層）
 ::LTempDisableRendering	レンダリングを一時無効化
 ::LUseVT	仮想テクスチャを使用
-::LRequiredLodForFormulaesUpdate	数式更新に必要な詳細レベル
 ::LActionCycleAxisLock	軸ロックモードを切り替え
 ::LActionMoveDown	下に移動
 ::LActionMoveLeft	左に移動
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	スケール (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	子行列のスケール
 ::LLightDistanceMultiplier	光距離乗数
 ::DLightDistanceMultiplier	輝度に基づいてWEレイアウトのレンダリングサイズに適用される乗数。これにより、より明るい要素が遠くからでも見えるようになります。デフォルト: 1.0。
+::LFramesUntilUpdate	レイアウト描画の更新間隔（フレーム）
+::DFramesUntilUpdate	ホストごとの描画ツリー完全通過の最小 Unity フレーム数と、新しいレイアウト行を分散する際のバッチサイズです。値を下げるとレイアウトデータの更新が早くなり遅延が減りますが、値を上げると複数フレームに作業を分散でき、パフォーマンスが改善する場合があります。既定: 32。
+::LStringRenderingQueuePerFrame	フレームあたりのフォント文字列処理数
+::DStringRenderingQueuePerFrame	各 Rendering フレームでフォントシステムがラスタライズするキュー内テキスト文字列の最大数です。値を下げるとフォント処理が複数フレームに分散され、パフォーマンスが改善する場合があります。値を上げるとテキストキューがより早く空き、遅延が減ります。既定: 256。
+::TPerformanceTab	パフォーマンス
+::LRequiredLodForFormulaesUpdateV2	数式の更新に必要な詳細レベル
+::DRequiredLodForFormulaesUpdateV2	数値が大きいほど、数式を更新するためにテキストレイアウトはカメラにより近くなる必要があります。この設定を上げることで、更新領域が小さくなる代わりにパフォーマンスが向上します。最大値: 145。

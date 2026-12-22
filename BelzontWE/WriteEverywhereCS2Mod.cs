@@ -144,6 +144,9 @@ namespace BelzontWE
             // FNMAP-obs-0x15: MeshColorChannels — after MeshColorSystem applies buffer writes (interval 1).
             updateSystem.UpdateAfter<WEMeshColorChannelsObserverSystem, MeshColorSystem>(SystemUpdatePhase.PreCulling);
             updateSystem.UpdateAt<WEPreCullingSystem>(SystemUpdatePhase.PreCulling);
+            updateSystem.UpdateBefore<WERenderingBarrier>(SystemUpdatePhase.Rendering);
+            updateSystem.UpdateAfter<AllowBarrier<WERenderingBarrier>>(SystemUpdatePhase.Rendering);
+            updateSystem.UpdateAfter<WERendererSystem>(SystemUpdatePhase.Rendering);
 
             // FNMAP-obs-0x01: Calendar — GameSimulation only (no EditorSimulation).
             updateSystem.UpdateAfter<WECalendarObserverSystem, TimeSystem>(SystemUpdatePhase.GameSimulation);

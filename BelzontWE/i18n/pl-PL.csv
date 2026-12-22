@@ -32,7 +32,6 @@ key	pl-PL
 ::BK45_WE_TreeUnfoldAll	Drzewo: rozwiń wszystko
 ::DTempDisableRendering	Tymczasowo wyłącza renderowanie wszystkich instancji WE. Użyj, aby zwiększyć FPS bez utraty danych WE.
 ::DUseVT	Sprawia, że mod rejestruje wszystkie atlasy obrazów w systemie wirtualnych tekstur (VT) gry. Zalecane, jeśli używasz wielu tekstur i/lub masz mało dostępnej pamięci RAM, kosztem rozmazanych tekstur na małych układach.\n\nKażda zmiana tego ustawienia wymaga ponownego uruchomienia gry, aby w pełni zadziałała.\n\nUWAGA: Układy typu Renderowanie Propów zawsze używają VT
-::DRequiredLodForFormulaesUpdate	Im wyższa liczba, tym bliżej kamery musi być układ tekstu, aby jego formuły były aktualizowane. Podnieś to ustawienie, aby zwiększyć wydajność kosztem mniejszego obszaru aktualizacji.
 ::DActionMoveLeft	Przesuwa element w lewo o jedną wartość precyzji
 ::DActionMoveRight	Przesuwa element w prawo o jedną wartość precyzji
 ::DActionMoveUp	Przesuwa element w górę o jedną wartość precyzji
@@ -93,7 +92,6 @@ key	pl-PL
 ::GItemTreeNavigation	Element drzewa (hierarchia układu)
 ::LTempDisableRendering	Tymczasowo wyłącz renderowanie
 ::LUseVT	Używaj wirtualnych tekstur
-::LRequiredLodForFormulaesUpdate	Wymagany poziom szczegółowości do aktualizacji formuł
 ::LActionCycleAxisLock	Przełącz tryb blokady osi
 ::LActionMoveDown	Przesuń w dół
 ::LActionMoveLeft	Przesuń w lewo
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Skala (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Skala macierzy potomnej
 ::LLightDistanceMultiplier	Mnożnik odległości światła
 ::DLightDistanceMultiplier	Mnożnik stosowany do rozmiaru renderowanego układów WE na podstawie ich jasności, aby jaśniejsze elementy pozostawały widoczne z większej odległości. Domyślnie: 1.0.
+::LFramesUntilUpdate	Odstęp odświeżania rysowania układów (klatki)
+::DFramesUntilUpdate	Minimalna liczba klatek Unity między pełnymi przejściami drzewa rysowania na hosta oraz rozmiar partii przy rozkładaniu nowych wierszy układu. Niższe wartości odświeżają dane układu szybciej, z mniejszym opóźnieniem; wyższe rozłożą pracę na więcej klatek i mogą poprawić wydajność. Domyślnie: 32.
+::LStringRenderingQueuePerFrame	Łańcuchy czcionek przetwarzane na klatkę
+::DStringRenderingQueuePerFrame	Maksymalna liczba kolejkowanych łańcuchów tekstu rasterizowanych przez system czcionek w każdej klatce Rendering. Niższe wartości rozłożą pracę czcionek na więcej klatek i mogą poprawić wydajność; wyższe wartości szybciej opróżnią kolejki tekstu, z mniejszym opóźnieniem. Domyślnie: 256.
+::TPerformanceTab	Wydajność
+::LRequiredLodForFormulaesUpdateV2	Wymagany poziom szczegółowości aktualizacji formuł
+::DRequiredLodForFormulaesUpdateV2	Im wyższej liczba, tym bliżej kamery musi znajdować się układ tekstu, aby zaktualizować jego wzory. Zwiększ to ustawienie, aby uzyskać lepszą wydajność kosztem mniejszego obszaru aktualizacji. Maksymalne: 145.

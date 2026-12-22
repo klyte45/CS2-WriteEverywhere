@@ -1,11 +1,14 @@
 ﻿using Belzont.Interfaces;
+using Belzont.Utils;
 using BelzontWE.Utils;
 using Colossal.Entities;
 using Colossal.Mathematics;
 using Game.Common;
 using Game.Prefabs;
 using Game.Rendering;
+using Game.SceneFlow;
 using Game.Tools;
+using Unity.Burst.Intrinsics;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -26,7 +29,10 @@ namespace BelzontWE
         private WEWorldPickerTool m_pickerTool;
 
 
+
         private bool ready;
+        private bool m_cullingListsSynced;
+        private EntityQuery m_weDrawingHostsQuery;
 
         internal struct WERenderData
         {
@@ -68,6 +74,11 @@ namespace BelzontWE
             m_pickerController = World.GetOrCreateSystemManaged<WEWorldPickerController>();
             m_preCullingSystem = World.GetOrCreateSystemManaged<PreCullingSystem>();
             m_hostCullSnapshots = new NativeParallelHashMap<Entity, HostCullSnapshot>(1024, Allocator.Persistent);
+            m_weDrawingHostsQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadWrite<WEDrawing>() },
+                None = new[] { ComponentType.ReadOnly<Deleted>() },
+            });
             ready = true;
         }
 
@@ -88,23 +99,46 @@ namespace BelzontWE
             {
                 m_hostSnapshotUpdates.Dispose();
             }
+
+            m_newItemsRender.Dispose();
+            m_keptFromPrevRender.Dispose();
         }
 
         private readonly NativeQueue<WERenderData> m_newItemsRender = new(Allocator.Persistent);
+        private readonly NativeQueue<WERenderData> m_keptFromPrevRender = new(Allocator.Persistent);
         private readonly NativeQueue<HostCullSnapshotEntry> m_hostSnapshotUpdates = new(Allocator.Persistent);
         private readonly NativeParallelHashSet<Entity> m_unmodifiedEntities = new(1024, Allocator.Persistent);
+        private readonly NativeParallelHashSet<Entity> m_geometriesCopyFromPrev = new(1024, Allocator.Persistent);
         private readonly NativeParallelHashSet<Entity> m_geomEntitiesLastFrame = new(1024, Allocator.Persistent);
         private NativeParallelHashMap<Entity, HostCullSnapshot> m_hostCullSnapshots;
 
+        private void ClearAvailToDraw()
+        {
+            if (m_availToDraw.IsCreated)
+                m_availToDraw.Dispose();
+            m_availToDraw = default;
+        }
+
+        protected override void OnStartRunning()
+        {
+            base.OnStartRunning();
+            m_cullingListsSynced = false;
+            ClearAvailToDraw();
+        }
+
         protected override void OnUpdate()
         {
-            if (!ready) return;
-            if (WriteEverywhereCS2Mod.WeData.TempDisableRendering) return;
+            if (!ready || WriteEverywhereCS2Mod.WeData.TempDisableRendering || GameManager.instance.isGameLoading)
+            {
+                m_cullingListsSynced = false;
+                ClearAvailToDraw();
+                return;
+            }
 
             float4 m_LodParameters = 1f;
             float3 m_CameraPosition = 0f;
             float3 m_CameraDirection = 0f;
-
+            var unityFrameCount = UnityEngine.Time.frameCount;
 
             if (m_CameraUpdateSystem.TryGetLODParameters(out LODParameters LodParametersStr))
             {
@@ -114,111 +148,286 @@ namespace BelzontWE
                 m_CameraDirection = m_CameraUpdateSystem.activeViewer.forward;
             }
 
-            var data = m_preCullingSystem.GetCullingData(true, out JobHandle deps);
-            if (data.IsEmpty) return;
-            var commandBuffer = new EntityCommandBuffer(Allocator.Persistent);
-            m_newItemsRender.Clear();
-            m_hostSnapshotUpdates.Clear();
-            m_unmodifiedEntities.Clear();
-
-            m_geomEntitiesLastFrame.Clear();
-            for (var i = 0; i < m_availToDraw.Length; i++)
+            NativeList<PreCullingData> cullingData;
+            JobHandle cullingDeps;
+            if (m_cullingListsSynced)
             {
-                m_geomEntitiesLastFrame.Add(m_availToDraw[i].geometryEntity);
+                //to use update in the future
+                cullingData = m_preCullingSystem.GetCullingData(true, out cullingDeps);
+            }
+            else
+            {
+                cullingData = m_preCullingSystem.GetCullingData(true, out cullingDeps);
+                if (BasicIMod.DebugMode) LogUtils.DoDebugLog($"Forcing complete culling data: {cullingData.Length} Length");
             }
 
-            WERenderingJob cullingActionJob = new()
+            var pickerSnapshot = new WERenderPickerSnapshot
             {
-
-                m_CullingActions = data,
-                m_WEDrawingLookup = GetComponentLookup<WEDrawing>(true),
-                m_CommandBuffer = commandBuffer.AsParallelWriter(),
-                m_EntityType = GetEntityTypeHandle(),
-                m_transform = GetComponentLookup<Game.Objects.Transform>(true),
-                m_weMainLookup = GetComponentLookup<WETextDataMain>(true),
-                m_weMeshLookup = GetComponentLookup<WETextDataMesh>(true),
-                m_weMaterialLookup = GetComponentLookup<WETextDataMaterial>(true),
-                m_weTemplateUpdaterLookup = GetBufferLookup<WETemplateUpdater>(true),
-                m_weTemplateForPrefabLookup = GetComponentLookup<WETemplateForPrefab>(true),
-                m_LodParameters = m_LodParameters,
-                m_CameraPosition = m_CameraPosition,
-                m_CameraDirection = m_CameraDirection,
-                m_newItemsRender = m_newItemsRender.AsParallelWriter(),
-                m_unmodifiedEntities = m_unmodifiedEntities.AsParallelWriter(),
-                m_geomEntitiesLastFrame = m_geomEntitiesLastFrame.AsReadOnly(),
-                isAtWeEditor = m_pickerTool.IsSelected,
-                m_selectedSubEntity = m_pickerController.CurrentSubEntity.Value,
-                m_selectedEntity = m_pickerController.CurrentEntity.Value,
-                m_weSubRefLookup = GetBufferLookup<WESubTextRef>(true),
-                m_weVariablesLookup = GetBufferLookup<WETextDataVariable>(true),
-                m_weTransformLookup = GetComponentLookup<WETextDataTransform>(true),
-                m_weWaitingRenderingLookup = GetComponentLookup<WEWaitingRendering>(true),
-                m_weDirtyFormulae = GetComponentLookup<WETextDataDirtyFormulae>(false),
-                m_weFormulaeFrozen = GetComponentLookup<WEFormulaeFrozen>(true),
-                m_weUpdateGroupLookup = GetBufferLookup<WEUpdateGroup>(true),
-                m_dependentsLkp = GetBufferLookup<WEDependantRendering>(true),
-                m_ownerLkp = GetComponentLookup<Game.Common.Owner>(true),
-                m_meshesLkp = GetBufferLookup<MeshBatch>(true),
-                m_subObjectsLkp = GetBufferLookup<SubObject>(true),
-                m_weSubObjectsLkp = GetBufferLookup<WESubObject>(true),
-                m_weInheritedVarsCacheLkp = GetComponentLookup<WEInheritedVarsCache>(false),
-                frameCount = UnityEngine.Time.frameCount,
-                minLodUpdateSetting = Mathf.CeilToInt(WriteEverywhereCS2Mod.WeData.RequiredLodForFormulaesUpdate),
-                indexStartString = indexStartString,
-                counterStartString = counterStartString,
-                m_CullInfoLkp = GetComponentLookup<CullingInfo>(true),
-                m_objGeomLkp = GetComponentLookup<ObjectGeometryData>(true),
-                m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
-                m_tempLookup = GetComponentLookup<Temp>(true),
-                m_entityLookup = GetEntityStorageInfoLookup(),
-                m_DeletedLkp = GetComponentLookup<Deleted>(true),
-                m_hostCullSnapshots = m_hostCullSnapshots.AsReadOnly(),
-                m_hostSnapshotUpdates = m_hostSnapshotUpdates.AsParallelWriter(),
-                isDebugEnabled = BasicIMod.DebugMode,
-                renderingDivider = WriteEverywhereCS2Mod.WeData.RenderingDividerValue,
-                lightiningMultiplier = WriteEverywhereCS2Mod.WeData.LightDistanceMultiplierValue
+                pickerEnabled = m_pickerTool.Enabled,
+                pickerSelected = m_pickerTool.IsSelected,
+                currentSubEntity = m_pickerController.CurrentSubEntity.Value,
+                currentItemMatrixEntity = m_pickerController.CurrentItemMatrixEntity,
+                cameraLocked = m_pickerController.CameraLocked.Value,
+                validEditingItem = m_pickerController.IsValidEditingItem(),
+                showProjectionCube = m_pickerController.ShowProjectionCube.Value,
             };
+            var syncCommandBuffer = new EntityCommandBuffer(Allocator.Persistent);
+            var drawCommandBuffer = new EntityCommandBuffer(Allocator.Persistent);
+            m_newItemsRender.Clear();
+            m_keptFromPrevRender.Clear();
+            m_hostSnapshotUpdates.Clear();
+            m_unmodifiedEntities.Clear();
+            m_geometriesCopyFromPrev.Clear();
 
-            cullingActionJob.Schedule(data.Length, 1, JobHandle.CombineDependencies(deps, Dependency)).Complete();
+            m_geomEntitiesLastFrame.Clear();
+            if (m_availToDraw.IsCreated)
+            {
+                for (var i = 0; i < m_availToDraw.Length; i++)
+                {
+                    m_geomEntitiesLastFrame.Add(m_availToDraw[i].geometryEntity);
+                }
+            }
+
+            var jobDeps = JobHandle.CombineDependencies(cullingDeps, Dependency);
+
+            if (!cullingData.IsEmpty)
+            {
+                var drawingLookupRw = GetComponentLookup<WEDrawing>(false);
+                drawingLookupRw.Update(this);
+
+                var drawingSyncJob = new WEWEDrawingSyncJob
+                {
+                    m_CullingActions = cullingData,
+                    m_WEDrawingLookup = drawingLookupRw,
+                    m_CommandBuffer = syncCommandBuffer.AsParallelWriter(),
+                    m_meshesLkp = GetBufferLookup<MeshBatch>(true),
+                    m_subObjectsLkp = GetBufferLookup<SubObject>(true),
+                    m_dependentsLkp = GetBufferLookup<WEDependantRendering>(true),
+                    m_weTemplateForPrefabLookup = GetComponentLookup<WETemplateForPrefab>(true),
+                    m_weSubRefLookup = GetBufferLookup<WESubTextRef>(true),
+                    m_CullInfoLkp = GetComponentLookup<CullingInfo>(true),
+                    m_entityLookup = GetEntityStorageInfoLookup(),
+                    m_DeletedLkp = GetComponentLookup<Deleted>(true),
+                };
+                drawingSyncJob.Schedule(cullingData.Length, 64, jobDeps).Complete();
+                if (!m_cullingListsSynced)
+                {
+                    m_cullingListsSynced = true;
+                }
+            }
+
+            syncCommandBuffer.Playback(EntityManager);
+            syncCommandBuffer.Dispose();
+
+            if (!m_weDrawingHostsQuery.IsEmpty)
+            {
+                var drawJob = new WEDrawTreeJob
+                {
+                    m_WEDrawingLookup = GetComponentLookup<WEDrawing>(true),
+                    m_CommandBuffer = drawCommandBuffer.AsParallelWriter(),
+                    m_EntityType = GetEntityTypeHandle(),
+                    m_transform = GetComponentLookup<Game.Objects.Transform>(true),
+                    m_weMainLookup = GetComponentLookup<WETextDataMain>(true),
+                    m_weMeshLookup = GetComponentLookup<WETextDataMesh>(true),
+                    m_weMaterialLookup = GetComponentLookup<WETextDataMaterial>(true),
+                    m_weTemplateUpdaterLookup = GetBufferLookup<WETemplateUpdater>(true),
+                    m_weTemplateForPrefabLookup = GetComponentLookup<WETemplateForPrefab>(true),
+                    m_LodParameters = m_LodParameters,
+                    m_CameraPosition = m_CameraPosition,
+                    m_CameraDirection = m_CameraDirection,
+                    m_newItemsRender = m_newItemsRender.AsParallelWriter(),
+                    m_unmodifiedEntities = m_unmodifiedEntities.AsParallelWriter(),
+                    m_geometriesCopyFromPrev = m_geometriesCopyFromPrev.AsParallelWriter(),
+                    m_geomEntitiesLastFrame = m_geomEntitiesLastFrame.AsReadOnly(),
+                    isAtWeEditor = m_pickerTool.IsSelected,
+                    m_selectedSubEntity = m_pickerController.CurrentSubEntity.Value,
+                    m_selectedEntity = m_pickerController.CurrentEntity.Value,
+                    m_weSubRefLookup = GetBufferLookup<WESubTextRef>(true),
+                    m_weVariablesLookup = GetBufferLookup<WETextDataVariable>(true),
+                    m_weTransformLookup = GetComponentLookup<WETextDataTransform>(true),
+                    m_weWaitingRenderingLookup = GetComponentLookup<WEWaitingRendering>(true),
+                    m_weDirtyFormulae = GetComponentLookup<WETextDataDirtyFormulae>(false),
+                    m_weFormulaeFrozen = GetComponentLookup<WEFormulaeFrozen>(true),
+                    m_weUpdateGroupLookup = GetBufferLookup<WEUpdateGroup>(true),
+                    m_ownerLkp = GetComponentLookup<Game.Common.Owner>(true),
+                    m_weSubObjectsLkp = GetBufferLookup<WESubObject>(true),
+                    m_weInheritedVarsCacheLkp = GetComponentLookup<WEInheritedVarsCache>(false),
+                    unityFrameCount = unityFrameCount,
+                    minLodUpdateSetting = Mathf.CeilToInt(WEModData.InstanceWE.RequiredLodForFormulaesUpdateClamped),
+                    indexStartString = indexStartString,
+                    counterStartString = counterStartString,
+                    m_CullInfoLkp = GetComponentLookup<CullingInfo>(true),
+                    m_objGeomLkp = GetComponentLookup<ObjectGeometryData>(true),
+                    m_PrefabRefLkp = GetComponentLookup<PrefabRef>(true),
+                    m_tempLookup = GetComponentLookup<Temp>(true),
+                    m_entityLookup = GetEntityStorageInfoLookup(),
+                    m_DeletedLkp = GetComponentLookup<Deleted>(true),
+                    m_hostCullSnapshots = m_hostCullSnapshots.AsReadOnly(),
+                    m_hostSnapshotUpdates = m_hostSnapshotUpdates.AsParallelWriter(),
+                    isDebugEnabled = BasicIMod.DebugMode,
+                    renderingDivider = WriteEverywhereCS2Mod.WeData.RenderingDividerValue,
+                    lightiningMultiplier = WriteEverywhereCS2Mod.WeData.LightDistanceMultiplierValue,
+                    m_drawingHandle = GetComponentTypeHandle<WEDrawing>(),
+                    framesUntilUpdate = WriteEverywhereCS2Mod.WeData.FramesUntilUpdateValue,
+                    m_picker = pickerSnapshot
+                };
+                drawJob.ScheduleParallel(m_weDrawingHostsQuery, jobDeps).Complete();
+            }
+
             while (m_hostSnapshotUpdates.TryDequeue(out var snapshotEntry))
             {
                 m_hostCullSnapshots[snapshotEntry.Entity] = snapshotEntry.Snapshot;
             }
 
-            commandBuffer.Playback(EntityManager);
-            commandBuffer.Dispose();
+            drawCommandBuffer.Playback(EntityManager);
+            drawCommandBuffer.Dispose();
 
             // First job: Filter unmodified entities (only if there are items to filter)
             if (m_availToDraw.IsCreated && m_availToDraw.Length > 0)
             {
+                var filterMeshLookup = GetComponentLookup<WETextDataMesh>(true);
+                var filterMainLookup = GetComponentLookup<WETextDataMain>(true);
+                var filterDeletedLookup = GetComponentLookup<Deleted>(true);
+                var filterEntityLookup = GetEntityStorageInfoLookup();
+                filterMeshLookup.Update(this);
+                filterMainLookup.Update(this);
+                filterDeletedLookup.Update(this);
+                filterEntityLookup.Update(this);
+
                 var filterJob = new WERenderFilterUnmodifiedEntitiesJob
                 {
                     m_availToDraw = m_availToDraw,
                     m_unmodifiedEntities = m_unmodifiedEntities.AsReadOnly(),
-                    m_newItemsRender = m_newItemsRender.AsParallelWriter()
+                    m_geometriesCopyFromPrev = m_geometriesCopyFromPrev.AsReadOnly(),
+                    m_keptFromPrevRender = m_keptFromPrevRender.AsParallelWriter(),
+                    m_meshLookup = filterMeshLookup,
+                    m_mainLookup = filterMainLookup,
+                    m_deletedLookup = filterDeletedLookup,
+                    m_entityLookup = filterEntityLookup,
+                    m_picker = pickerSnapshot,
                 };
-                filterJob.Schedule(m_availToDraw.Length, 64).Complete();
+                filterJob.Schedule(m_availToDraw.Length, 64, Dependency).Complete();
             }
 
-            if (m_availToDraw.IsCreated) m_availToDraw.Dispose();
-            using var renderQueue = m_newItemsRender.ToArray(Allocator.Temp);
-            var aliveCount = 0;
-            for (var i = 0; i < renderQueue.Length; i++)
+            var previousAvailToDraw = m_availToDraw;
+            m_availToDraw = default;
+
+            var layoutsKeptFromPrev = m_keptFromPrevRender.Count;
+            var newGeneratedLayouts = m_newItemsRender.Count;
+            var framesUntilUpdate = WriteEverywhereCS2Mod.WeData.FramesUntilUpdateValue;
+            NativeArray<WERenderData> newLayoutsArray = default;
+            if (newGeneratedLayouts > 0)
             {
-                var textEntity = renderQueue[i].textDataEntity;
-                if (EntityManager.Exists(textEntity) && !EntityManager.HasComponent<Deleted>(textEntity))
-                    aliveCount++;
+                newLayoutsArray = m_newItemsRender.ToArray(Allocator.TempJob);
+                var divisor = math.max(1, framesUntilUpdate);
+                var layoutTotal = layoutsKeptFromPrev + newGeneratedLayouts;
+                var perFrameBudget = (layoutTotal + divisor - 1) / divisor;
+                if (newGeneratedLayouts > perFrameBudget)
+                {
+                    var drawingLookupDefer = GetComponentLookup<WEDrawing>(false);
+                    drawingLookupDefer.Update(this);
+                    var deferJob = new WEDeferExcessNewLayoutsJob
+                    {
+                        m_newItems = newLayoutsArray,
+                        m_firstDeferredIndex = perFrameBudget,
+                        m_unityFrameCount = unityFrameCount,
+                        m_WEDrawingLookup = drawingLookupDefer,
+                    };
+                    deferJob.Schedule(newGeneratedLayouts - perFrameBudget, 64, Dependency).Complete();
+                }
             }
+
+            var keptFromPrevArray = layoutsKeptFromPrev > 0
+                ? m_keptFromPrevRender.ToArray(Allocator.TempJob)
+                : default;
+            BuildAvailToDrawFromLayoutArrays(
+                in pickerSnapshot,
+                in keptFromPrevArray,
+                layoutsKeptFromPrev,
+                in newLayoutsArray,
+                newGeneratedLayouts);
+
+            if (keptFromPrevArray.IsCreated)
+                keptFromPrevArray.Dispose();
+            if (newLayoutsArray.IsCreated)
+                newLayoutsArray.Dispose();
+            if (previousAvailToDraw.IsCreated)
+                previousAvailToDraw.Dispose();
+
+        }
+
+        private void BuildAvailToDrawFromLayoutArrays(
+            in WERenderPickerSnapshot pickerSnapshot,
+            in NativeArray<WERenderData> keptFromPrevArray,
+            int layoutsKeptFromPrev,
+            in NativeArray<WERenderData> newLayoutsArray,
+            int newLayoutsToMerge)
+        {
+            var renderQueueLength = layoutsKeptFromPrev + newLayoutsToMerge;
+            if (renderQueueLength == 0)
+            {
+                m_availToDraw = new NativeArray<WERenderData>(0, Allocator.Persistent);
+                return;
+            }
+
+            var renderQueue = new NativeArray<WERenderData>(renderQueueLength, Allocator.TempJob);
+            if (layoutsKeptFromPrev > 0)
+                NativeArray<WERenderData>.Copy(keptFromPrevArray, 0, renderQueue, 0, layoutsKeptFromPrev);
+            if (newLayoutsToMerge > 0)
+                NativeArray<WERenderData>.Copy(newLayoutsArray, 0, renderQueue, layoutsKeptFromPrev, newLayoutsToMerge);
+
+            var keepFlags = new NativeArray<byte>(renderQueueLength, Allocator.TempJob);
+            var exclusiveIndices = new NativeArray<int>(renderQueueLength, Allocator.TempJob);
+            var aliveCountRef = new NativeReference<int>(Allocator.TempJob);
+
+            var availMeshLookup = GetComponentLookup<WETextDataMesh>(true);
+            var availMainLookup = GetComponentLookup<WETextDataMain>(true);
+            var availDeletedLookup = GetComponentLookup<Deleted>(true);
+            var availEntityLookup = GetEntityStorageInfoLookup();
+            availMeshLookup.Update(this);
+            availMainLookup.Update(this);
+            availDeletedLookup.Update(this);
+            availEntityLookup.Update(this);
+
+            var markJob = new WERenderAvailMarkJob
+            {
+                m_renderQueue = renderQueue,
+                m_keepFlags = keepFlags,
+                m_meshLookup = availMeshLookup,
+                m_mainLookup = availMainLookup,
+                m_deletedLookup = availDeletedLookup,
+                m_entityLookup = availEntityLookup,
+                m_picker = pickerSnapshot,
+            };
+            var prefixJob = new WERenderAvailPrefixSumJob
+            {
+                m_keepFlags = keepFlags,
+                m_exclusiveIndices = exclusiveIndices,
+                m_aliveCount = aliveCountRef,
+            };
+
+            var markHandle = markJob.Schedule(renderQueueLength, 64, Dependency);
+            var prefixHandle = prefixJob.Schedule(markHandle);
+            prefixHandle.Complete();
+
+            var aliveCount = aliveCountRef.Value;
             m_availToDraw = new NativeArray<WERenderData>(aliveCount, Allocator.Persistent);
-            var writeIndex = 0;
-            for (var i = 0; i < renderQueue.Length; i++)
+            if (aliveCount > 0)
             {
-                var item = renderQueue[i];
-                if (!EntityManager.Exists(item.textDataEntity) || EntityManager.HasComponent<Deleted>(item.textDataEntity))
-                    continue;
-                m_availToDraw[writeIndex++] = item;
+                var scatterJob = new WERenderAvailScatterJob
+                {
+                    m_renderQueue = renderQueue,
+                    m_keepFlags = keepFlags,
+                    m_exclusiveIndices = exclusiveIndices,
+                    m_output = m_availToDraw,
+                };
+                scatterJob.Schedule(renderQueueLength, 64, prefixHandle).Complete();
             }
 
+            aliveCountRef.Dispose();
+            exclusiveIndices.Dispose();
+            keepFlags.Dispose();
+            renderQueue.Dispose();
         }
 
         private float GetLevelOfDetail(float levelOfDetail, IGameCameraController cameraController)
@@ -236,7 +445,109 @@ namespace BelzontWE
 #if BURST
         [Unity.Burst.BurstCompile]
 #endif
-        private struct WERenderingJob : IJobParallelFor
+        private struct WEWEDrawingSyncJob : IJobParallelFor
+        {
+            public NativeList<PreCullingData> m_CullingActions;
+            [NativeDisableParallelForRestriction] public ComponentLookup<WEDrawing> m_WEDrawingLookup;
+            public EntityCommandBuffer.ParallelWriter m_CommandBuffer;
+            [ReadOnly] public BufferLookup<MeshBatch> m_meshesLkp;
+            [ReadOnly] public BufferLookup<SubObject> m_subObjectsLkp;
+            public BufferLookup<WEDependantRendering> m_dependentsLkp;
+            [ReadOnly] public ComponentLookup<WETemplateForPrefab> m_weTemplateForPrefabLookup;
+            [ReadOnly] public BufferLookup<WESubTextRef> m_weSubRefLookup;
+            [ReadOnly] public ComponentLookup<CullingInfo> m_CullInfoLkp;
+            [ReadOnly] public EntityStorageInfoLookup m_entityLookup;
+            [ReadOnly] public ComponentLookup<Deleted> m_DeletedLkp;
+
+            private bool IsAlive(Entity e)
+                => e != Entity.Null && m_entityLookup.Exists(e) && !m_DeletedLkp.HasComponent(e);
+
+            public void Execute(int index)
+            {
+                var cullingAction = m_CullingActions[index];
+                var entity = cullingAction.m_Entity;
+                if (!IsAlive(entity)) return;
+                if (!m_CullInfoLkp.TryGetComponent(entity, out var cullInfo)) return;
+                var isDependent = (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(entity, out var buff) || buff.IsEmpty);
+                if (isDependent)
+                {
+                    if (m_dependentsLkp.HasBuffer(entity))
+                    {
+                        m_CommandBuffer.RemoveComponent<WEDependantRendering>(index, entity);
+                    }
+                    return;
+                }
+
+                if (!m_dependentsLkp.HasBuffer(entity))
+                {
+                    CatalogSubObjects(index, entity);
+                }
+
+                var passed = (cullingAction.m_Flags & PreCullingFlags.PassedCulling) != 0;
+                SyncDrawingState(index, passed, entity);
+
+                if (m_dependentsLkp.TryGetBuffer(entity, out var deps))
+                {
+                    for (int i = 0; i < deps.Length; i++)
+                    {
+                        SyncDrawingState(index, passed, deps[i].dependentEntity);
+                    }
+                }
+            }
+
+            private void CatalogSubObjects(int index, Entity entity)
+            {
+                if (!IsAlive(entity)) return;
+                if (m_subObjectsLkp.TryGetBuffer(entity, out var subObjects) && !subObjects.IsEmpty)
+                {
+                    DynamicBuffer<WEDependantRendering> dependentsBuff = m_CommandBuffer.AddBuffer<WEDependantRendering>(index, entity);
+                    dependentsBuff.Clear();
+                    for (int i = 0; i < subObjects.Length; i++)
+                    {
+                        var subObj = subObjects[i].m_SubObject;
+                        if (!IsAlive(subObj)) continue;
+                        var shallBeDep = m_CullInfoLkp.TryGetComponent(subObj, out var cullInfo) && (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(subObj, out var buffSub) || buffSub.IsEmpty);
+                        if (shallBeDep)
+                        {
+                            dependentsBuff.Add(new WEDependantRendering { dependentEntity = subObj });
+                        }
+                    }
+                }
+            }
+
+            private void SyncDrawingState(int index, bool passed, Entity entity)
+            {
+                if (!IsAlive(entity)) return;
+                if (passed)
+                {
+                    var hasPrefabLayout = m_weTemplateForPrefabLookup.TryGetComponent(entity, out var prefabWeLayout)
+                                          && prefabWeLayout.childEntity != Entity.Null;
+                    var hasSubLayout = m_weSubRefLookup.TryGetBuffer(entity, out var subLayout) && subLayout.Length > 0;
+                    if (!hasPrefabLayout && !hasSubLayout)
+                    {
+                        return;
+                    }
+
+                    if (m_WEDrawingLookup.HasComponent(entity))
+                    {
+                        m_WEDrawingLookup.SetComponentEnabled(entity, true);
+                    }
+                    else
+                    {
+                        m_CommandBuffer.AddComponent<WEDrawing>(index, entity);
+                    }
+                }
+                else if (m_WEDrawingLookup.HasComponent(entity) && m_WEDrawingLookup.IsComponentEnabled(entity))
+                {
+                    m_WEDrawingLookup.SetComponentEnabled(entity, false);
+                }
+            }
+        }
+
+#if BURST
+        [Unity.Burst.BurstCompile]
+#endif
+        private struct WEDrawTreeJob : IJobChunk
         {
             public ComponentLookup<WETextDataMain> m_weMainLookup;
             public BufferLookup<WESubTextRef> m_weSubRefLookup;
@@ -264,11 +575,8 @@ namespace BelzontWE
             public ComponentLookup<WETextDataDirtyFormulae> m_weDirtyFormulae;
             public ComponentLookup<WEFormulaeFrozen> m_weFormulaeFrozen;
             public BufferLookup<WEUpdateGroup> m_weUpdateGroupLookup;
-            public BufferLookup<MeshBatch> m_meshesLkp;
-            public BufferLookup<WEDependantRendering> m_dependentsLkp;
-            public BufferLookup<SubObject> m_subObjectsLkp;
             public ComponentLookup<Game.Common.Owner> m_ownerLkp;
-            public ComponentLookup<CullingInfo> m_CullInfoLkp;
+            [ReadOnly] public ComponentLookup<CullingInfo> m_CullInfoLkp;
             public ComponentLookup<PrefabRef> m_PrefabRefLkp;
             public ComponentLookup<ObjectGeometryData> m_objGeomLkp;
             [ReadOnly] public ComponentLookup<Temp> m_tempLookup;
@@ -278,13 +586,16 @@ namespace BelzontWE
             public NativeParallelHashMap<Entity, HostCullSnapshot>.ReadOnly m_hostCullSnapshots;
             public NativeQueue<HostCullSnapshotEntry>.ParallelWriter m_hostSnapshotUpdates;
             public ComponentLookup<WEInheritedVarsCache> m_weInheritedVarsCacheLkp;
-            public NativeList<PreCullingData> m_CullingActions;
-            public int frameCount;
+            public int unityFrameCount;
             public int minLodUpdateSetting;
             public FixedString32Bytes indexStartString;
             public FixedString32Bytes counterStartString;
             internal NativeParallelHashSet<Entity>.ParallelWriter m_unmodifiedEntities;
+            internal NativeParallelHashSet<Entity>.ParallelWriter m_geometriesCopyFromPrev;
             internal NativeParallelHashSet<Entity>.ReadOnly m_geomEntitiesLastFrame;
+            internal ComponentTypeHandle<WEDrawing> m_drawingHandle;
+            internal int framesUntilUpdate;
+            public WERenderPickerSnapshot m_picker;
 
             private static readonly Bounds3 whiteTextureBounds = new(new(-.5f, -.5f, 0), new(.5f, .5f, 0));
             private static readonly Bounds3 whiteCubeBounds = new(new(-.5f, -.5f, -.5f), new(.5f, .5f, .5f));
@@ -292,91 +603,47 @@ namespace BelzontWE
             private bool IsAlive(Entity e)
                 => e != Entity.Null && m_entityLookup.Exists(e) && !m_DeletedLkp.HasComponent(e);
 
-            public void Execute(int index)
+            public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
-                var cullingAction = m_CullingActions[index];
-                var entity = cullingAction.m_Entity;
-                if (!IsAlive(entity)) return;
-                if (!m_CullInfoLkp.TryGetComponent(entity, out var cullInfo)) return;
-                var isDependent = (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(entity, out var buff) || buff.IsEmpty);
-                if (isDependent)
+                var entities = chunk.GetNativeArray(m_EntityType);
+                var weDrawingData = chunk.GetNativeArray(ref m_drawingHandle);
+                for (int i = 0; i < entities.Length; i++)
                 {
-                    if (m_dependentsLkp.HasBuffer(entity))
+                    if (!chunk.IsComponentEnabled(ref m_drawingHandle, i))
+                        continue;
+
+                    var hostEntity = entities[i];
+                    var inPrevAvail = m_geomEntitiesLastFrame.Contains(hostEntity);
+                    var throttleExpired = unityFrameCount - weDrawingData[i].lastFrameUpdate > framesUntilUpdate;
+                    var pickerHost = m_picker.currentItemMatrixEntity == hostEntity;
+                    var staggerNewHost = !inPrevAvail;
+                    var runDrawHost = pickerHost
+                                      || (inPrevAvail && throttleExpired)
+                                      || staggerNewHost;
+                    if (runDrawHost)
                     {
-                        m_CommandBuffer.RemoveComponent<WEDependantRendering>(index, entity);
+                        ProcessDrawHost(unfilteredChunkIndex, hostEntity);
+                        var data = weDrawingData[i];
+                        data.lastFrameUpdate = unityFrameCount;
+                        weDrawingData[i] = data;
                     }
+                    else if (inPrevAvail)
+                    {
+                        m_geometriesCopyFromPrev.Add(hostEntity);
+                    }
+                }
+            }
+
+            private void ProcessDrawHost(int index, Entity entity)
+            {
+                if (!IsAlive(entity)) return;
+
+                var hasPrefabLayout = m_weTemplateForPrefabLookup.TryGetComponent(entity, out var prefabWeLayout)
+                                      && prefabWeLayout.childEntity != Entity.Null;
+                var hasSubLayout = m_weSubRefLookup.TryGetBuffer(entity, out var subLayout) && subLayout.Length > 0;
+                if (!hasPrefabLayout && !hasSubLayout)
+                {
                     return;
-                }
-                else
-                {
-                    if (!m_dependentsLkp.HasBuffer(entity))
-                    {
-                        CatalogSubObjects(index, entity);
-                    }
-
-                }
-
-                var passed = (cullingAction.m_Flags & PreCullingFlags.PassedCulling) != 0;
-
-                AssertPass(index, passed, entity);
-
-                if (m_dependentsLkp.TryGetBuffer(entity, out var deps))
-                {
-                    for (int i = 0; i < deps.Length; i++)
-                    {
-                        AssertPass(index, passed, deps[i].dependentEntity);
-                    }
-                }
-            }
-
-            private void CatalogSubObjects(int index, Entity entity)
-            {
-                if (!IsAlive(entity)) return;
-                if (m_subObjectsLkp.TryGetBuffer(entity, out var subObjects) && !subObjects.IsEmpty)
-                {
-                    DynamicBuffer<WEDependantRendering> dependentsBuff = m_CommandBuffer.AddBuffer<WEDependantRendering>(index, entity);
-                    dependentsBuff.Clear();
-                    for (int i = 0; i < subObjects.Length; i++)
-                    {
-                        var subObj = subObjects[i].m_SubObject;
-                        if (!IsAlive(subObj)) continue;
-                        var shallBeDep = m_CullInfoLkp.TryGetComponent(subObj, out var cullInfo) && (cullInfo.m_Mask & Game.Common.BoundsMask.NormalLayers) == 0 && (!m_meshesLkp.TryGetBuffer(subObj, out var buffSub) || buffSub.IsEmpty);
-                        if (shallBeDep)
-                        {
-                            dependentsBuff.Add(new WEDependantRendering { dependentEntity = subObj });
-                        }
-                    }
-                }
-            }
-
-            private void AssertPass(int index, bool passed, Entity entity)
-            {
-                if (!IsAlive(entity)) return;
-                if (passed)
-                {
-                    PassedCulling(index, entity);
-                }
-                else
-                {
-                    FailedCulling(entity, index);
-                }
-            }
-
-            private void PassedCulling(int index, Entity entity)
-            {
-                if (!IsAlive(entity)) return;
-                if ((!m_weTemplateForPrefabLookup.TryGetComponent(entity, out var prefabWeLayout) || prefabWeLayout.childEntity == Entity.Null) & (!m_weSubRefLookup.TryGetBuffer(entity, out var subLayout) || subLayout.Length == 0)) return;
-
-                if (!m_WEDrawingLookup.HasEnabledComponent(entity))
-                {
-                    if (m_WEDrawingLookup.HasComponent(entity))
-                    {
-                        m_CommandBuffer.SetComponentEnabled<WEDrawing>(index, entity, true);
-                    }
-                    else
-                    {
-                        m_CommandBuffer.AddComponent<WEDrawing>(index, entity);
-                    }
                 }
 
                 // Layout tree stays host-local (identity base). Host Transform is only used as
@@ -387,27 +654,30 @@ namespace BelzontWE
                     return;
                 }
 
+                var geomMatrix = Matrix4x4.TRS(transform2.m_Position, transform2.m_Rotation, Vector3.one);
                 var hostSnapshot = HostCullSnapshot.FromTransform(transform2);
                 var hostTransformChanged = m_hostCullSnapshots.TryGetValue(entity, out var priorHostSnapshot)
                                            && !hostSnapshot.ApproximatelyEquals(priorHostSnapshot);
 
-                if (m_geomEntitiesLastFrame.Contains(entity) && (entity.Index & WEConstants.RENDERER_FRAME_CHECK_MASK) != (frameCount & WEConstants.RENDERER_FRAME_CHECK_MASK) && (!isAtWeEditor || entity != m_selectedEntity) && !ShouldForceDrawTreeRecalc(entity) && !hostTransformChanged)
+                if (m_geomEntitiesLastFrame.Contains(entity)
+                 && (!isAtWeEditor || entity != m_selectedEntity) 
+                 && !ShouldForceDrawTreeRecalc(entity, geomMatrix) 
+                 && !hostTransformChanged)
                 {
                     m_unmodifiedEntities.Add(entity);
                     return;
                 }
 
                 var itemBaseMatrix = Matrix4x4.identity;
-                var geomMatrix = Matrix4x4.TRS(transform2.m_Position, transform2.m_Rotation, Vector3.one);
                 FixedString512Bytes variables = new();
                 if (m_weInheritedVarsCacheLkp.HasComponent(entity))
                     variables = m_weInheritedVarsCacheLkp[entity].vars;
                 PopulateVars(entity, ref variables, out _);
-                if (prefabWeLayout.childEntity != Entity.Null && IsAlive(prefabWeLayout.childEntity))
+                if (hasPrefabLayout && IsAlive(prefabWeLayout.childEntity))
                 {
                     DrawTree(entity, prefabWeLayout.childEntity, itemBaseMatrix, geomMatrix, index, variables, 0);
                 }
-                if (subLayout.IsCreated)
+                if (hasSubLayout)
                 {
                     for (int j = 0; j < subLayout.Length; j++)
                     {
@@ -420,27 +690,23 @@ namespace BelzontWE
                 m_hostSnapshotUpdates.Enqueue(new HostCullSnapshotEntry { Entity = entity, Snapshot = hostSnapshot });
             }
 
-            private void FailedCulling(Entity entity, int index)
-            {
-                if (!IsAlive(entity)) return;
-                if (m_WEDrawingLookup.HasEnabledComponent(entity))
-                {
-                    m_CommandBuffer.SetComponentEnabled<WEDrawing>(index, entity, false);
-                }
-            }
-
-            private bool ShouldForceDrawTreeRecalc(Entity host)
+            private bool ShouldForceDrawTreeRecalc(Entity host, Matrix4x4 geomMatrix)
             {
                 if (m_weTemplateForPrefabLookup.TryGetComponent(host, out var prefabWeLayout) && prefabWeLayout.childEntity != Entity.Null)
                 {
                     if (LayoutSubtreeNeedsPipelineRecalc(prefabWeLayout.childEntity, 0)) return true;
+                    if (LayoutSubtreeNeedsLodDrivenRecalc(host, prefabWeLayout.childEntity, Matrix4x4.identity, geomMatrix, 0))
+                        return true;
                 }
 
                 if (m_weSubRefLookup.TryGetBuffer(host, out var subLayout))
                 {
                     for (int j = 0; j < subLayout.Length; j++)
                     {
-                        if (LayoutSubtreeNeedsPipelineRecalc(subLayout[j].m_weTextData, 0)) return true;
+                        var root = subLayout[j].m_weTextData;
+                        if (LayoutSubtreeNeedsPipelineRecalc(root, 0)) return true;
+                        if (LayoutSubtreeNeedsLodDrivenRecalc(host, root, Matrix4x4.identity, geomMatrix, 0))
+                            return true;
                     }
                 }
 
@@ -477,6 +743,135 @@ namespace BelzontWE
                 }
 
                 return false;
+            }
+
+            /// <summary>
+            /// When the host would copy prior-frame draw rows, detect camera/LOD threshold crossings and
+            /// incomplete template/text pipeline work that only runs inside <see cref="DrawTree"/>.
+            /// </summary>
+            private bool LayoutSubtreeNeedsLodDrivenRecalc(Entity geometryEntity, Entity nextEntity, Matrix4x4 prevMatrix, Matrix4x4 geomMatrix, int depth)
+            {
+                if (depth >= 16 || !IsAlive(nextEntity)) return false;
+                if (m_weTemplateForPrefabLookup.TryGetComponent(nextEntity, out var prefabLayout) && prefabLayout.childEntity != Entity.Null)
+                {
+                    if (LayoutSubtreeNeedsLodDrivenRecalc(geometryEntity, prefabLayout.childEntity, prevMatrix, geomMatrix, depth + 1))
+                        return true;
+                }
+
+                if (!m_weMeshLookup.TryGetComponent(nextEntity, out var mesh)) return false;
+                var transform = m_weTransformLookup[nextEntity];
+
+                switch (mesh.TextType)
+                {
+                    case WESimulationTextType.MatrixTransform:
+                        if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayoutMt))
+                        {
+                            var matrix = prevMatrix * Matrix4x4.TRS(mesh.OffsetPositionFormulae.EffectiveValue, Quaternion.Euler(mesh.OffsetRotationFormulae.EffectiveValue), mesh.ScaleFormulae.EffectiveValue);
+                            for (int j = 0; j < subLayoutMt.Length; j++)
+                            {
+                                var child = subLayoutMt[j].m_weTextData;
+                                if (!IsAlive(child)) continue;
+                                if (LayoutSubtreeNeedsLodDrivenRecalc(geometryEntity, child, matrix, geomMatrix, depth + 1))
+                                    return true;
+                            }
+                        }
+                        return false;
+                    case WESimulationTextType.Archetype:
+                        if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayoutArc))
+                        {
+                            prevMatrix *= Matrix4x4.TRS(new Vector3(0, 0, .001f), default, Vector3.one);
+                            for (int j = 0; j < subLayoutArc.Length; j++)
+                            {
+                                var child = subLayoutArc[j].m_weTextData;
+                                if (!IsAlive(child)) continue;
+                                if (LayoutSubtreeNeedsLodDrivenRecalc(geometryEntity, child, prevMatrix, geomMatrix, depth + 1))
+                                    return true;
+                            }
+                        }
+                        return false;
+                    case WESimulationTextType.Placeholder:
+                        {
+                            if (ProbeNodeNeedsLodDrivenRecalc(nextEntity, geomMatrix, prevMatrix, ref mesh, ref transform, whiteTextureBounds, 1f))
+                                return true;
+                            if (!m_weTemplateUpdaterLookup.TryGetBuffer(nextEntity, out var updaterBuff))
+                                return false;
+                            if (!transform.MustDraw) return false;
+                            var childBaseMatrix = prevMatrix * Matrix4x4.TRS(transform.offsetPosition, transform.offsetRotation, Vector3.one);
+                            for (int i = 0; i < updaterBuff.Length; i++)
+                            {
+                                var child = updaterBuff[i].childEntity;
+                                if (child.Index < 0 || !IsAlive(child)) continue;
+                                if (LayoutSubtreeNeedsLodDrivenRecalc(geometryEntity, child, childBaseMatrix, geomMatrix, depth + 1))
+                                    return true;
+                            }
+                            return false;
+                        }
+                    case WESimulationTextType.WhiteCube:
+                        {
+                            var cubeMaterial = m_weMaterialLookup[nextEntity];
+                            return ProbeNodeNeedsLodDrivenRecalc(nextEntity, geomMatrix, prevMatrix, ref mesh, ref transform, whiteCubeBounds, GetEmissiveMultiplier(ref cubeMaterial));
+                        }
+                    case WESimulationTextType.WhiteTexture:
+                        {
+                            var wtMaterial = m_weMaterialLookup[nextEntity];
+                            return ProbeNodeNeedsLodDrivenRecalc(nextEntity, geomMatrix, prevMatrix, ref mesh, ref transform, whiteTextureBounds, GetEmissiveMultiplier(ref wtMaterial));
+                        }
+                    case WESimulationTextType.GameProp:
+                        return false;
+                    default:
+                        {
+                            var material = m_weMaterialLookup[nextEntity];
+                            var lum = GetEmissiveMultiplier(ref material);
+                            if (ProbeNodeNeedsLodDrivenRecalc(nextEntity, geomMatrix, prevMatrix, ref mesh, ref transform, mesh.Bounds * lum, 1f))
+                                return true;
+                            if (m_weSubRefLookup.TryGetBuffer(nextEntity, out var subLayout))
+                            {
+                                var itemMatrix = prevMatrix * Matrix4x4.TRS(transform.offsetPosition, transform.offsetRotation, Vector3.one);
+                                for (int j = 0; j < subLayout.Length; j++)
+                                {
+                                    var child = subLayout[j].m_weTextData;
+                                    if (!IsAlive(child)) continue;
+                                    if (LayoutSubtreeNeedsLodDrivenRecalc(geometryEntity, child, itemMatrix, geomMatrix, depth + 1))
+                                        return true;
+                                }
+                            }
+                            return false;
+                        }
+                }
+            }
+
+            private bool ProbeNodeNeedsLodDrivenRecalc(Entity entity, Matrix4x4 geomMatrix, Matrix4x4 prevMatrix, ref WETextDataMesh mesh, ref WETextDataTransform transform, Bounds3 meshBounds, float boundsMultiplier)
+            {
+                var scaledBounds = meshBounds * boundsMultiplier;
+                int currentLod = ProbeLod(ref mesh, ref transform, geomMatrix * prevMatrix, scaledBounds);
+                if (currentLod < minLodUpdateSetting)
+                    return false;
+
+                if (mesh.LastLod < minLodUpdateSetting)
+                    return true;
+
+                if (m_weWaitingRenderingLookup.HasEnabledComponent(entity))
+                    return true;
+                if (m_weDirtyFormulae.HasEnabledComponent(entity))
+                    return true;
+                if (mesh.IsTemplateDirty())
+                    return true;
+                if (mesh.TextType == WESimulationTextType.Placeholder && !m_weTemplateUpdaterLookup.HasBuffer(entity))
+                    return true;
+                if (m_weMainLookup.TryGetComponent(entity, out var main) && main.nextUpdateFrame == 0)
+                    return true;
+                if (!mesh.HasBRI && mesh.TextType is WESimulationTextType.Text or WESimulationTextType.Image or WESimulationTextType.NineSlice or WESimulationTextType.Placeholder)
+                    return true;
+
+                return false;
+            }
+
+            private int ProbeLod(ref WETextDataMesh meshData, ref WETextDataTransform transformData, Matrix4x4 matrix, Bounds3 meshBounds)
+            {
+                var drawScale = transformData.GetEffectiveScale(meshData.TextType);
+                var refBounds = new Bounds3(matrix.MultiplyPoint(meshBounds.min * drawScale), matrix.MultiplyPoint(meshBounds.max * drawScale));
+                var minDist = RenderingUtils.CalculateMinDistance(refBounds, m_CameraPosition, m_CameraDirection, m_LodParameters);
+                return RenderingUtils.CalculateLod(minDist * renderingDivider, m_LodParameters);
             }
 
             private unsafe void PopulateVars(Entity entity, ref FixedString512Bytes inheritableVars, out FixedString512Bytes localVars)
@@ -587,10 +982,9 @@ namespace BelzontWE
                 bool skipFormulaeDirty = formulaeFrozen && !editorBypass && m_weMainLookup[nextEntity].nextUpdateFrame != 0;
                 bool formulaeFrozenForChildren = formulaeFrozen && transform.propagateFormulaeFrozen;
 
-                // Inherited/local freeze: skip first-visit DirtyFormulae; still draw with current mesh state.
+                // Bootstrap dirty: add component once, then continue the walk so nested nodes are marked in the same host pass.
                 if (!m_weDirtyFormulae.HasComponent(nextEntity) && !skipFormulaeDirty)
                 {
-                    // Need to make a copy here since we're modifying it
                     var mutableVars = variables;
                     PopulateVars(nextEntity, ref mutableVars, out FixedString512Bytes lclVars);
                     m_CommandBuffer.AddComponent(unfilteredChunkIndex, nextEntity, new WETextDataDirtyFormulae
@@ -599,7 +993,6 @@ namespace BelzontWE
                         vars = lclVars,
                     });
                     m_CommandBuffer.SetComponentEnabled<WETextDataDirtyFormulae>(unfilteredChunkIndex, nextEntity, true);
-                    return;
                 }
                 CheckMesh(ref mesh, nextEntity, unfilteredChunkIndex);
 
@@ -662,7 +1055,8 @@ namespace BelzontWE
                             int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteTextureBounds, ref mesh, ref transform, geomMatrix * prevMatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
-                            if (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
+                            if (isAtWeEditor
+                                && (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || geometryEntity == m_selectedEntity))
                             {
                                 var scale2 = transform.GetEffectiveScale(mesh.TextType);
                                 // Apply absolute Z-scale for placeholder
@@ -948,7 +1342,7 @@ namespace BelzontWE
                 // Selected item in the WE editor always refreshes — bypass LOD throttle and update-interval.
                 if (!forceEditorRefresh && minLodUpdateSetting > currentLod) return false;
                 if (m_weDirtyFormulae.HasEnabledComponent(nextEntity)) return false;
-                if (forceEditorRefresh || m_weMainLookup[nextEntity].nextUpdateFrame < frameCount)
+                if (forceEditorRefresh || m_weMainLookup[nextEntity].nextUpdateFrame < unityFrameCount)
                 {
                     var dirty = new WETextDataDirtyFormulae
                     {
@@ -992,7 +1386,7 @@ namespace BelzontWE
                 return meshData.LastLod;
             }
 
-            private void DestroyRecursive(ref WERenderingJob job, Entity nextEntity, int unfilteredChunkIndex, Entity initialDelete = default)
+            private void DestroyRecursive(ref WEDrawTreeJob job, Entity nextEntity, int unfilteredChunkIndex, Entity initialDelete = default)
             {
                 if (!job.IsAlive(nextEntity)) return;
                 if (nextEntity != initialDelete)
@@ -1031,24 +1425,144 @@ namespace BelzontWE
 #if BURST
         [Unity.Burst.BurstCompile]
 #endif
+        private struct WERenderAvailMarkJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<WERenderData> m_renderQueue;
+            public NativeArray<byte> m_keepFlags;
+            [ReadOnly] public ComponentLookup<WETextDataMesh> m_meshLookup;
+            [ReadOnly] public ComponentLookup<WETextDataMain> m_mainLookup;
+            [ReadOnly] public ComponentLookup<Deleted> m_deletedLookup;
+            [ReadOnly] public EntityStorageInfoLookup m_entityLookup;
+            public WERenderPickerSnapshot m_picker;
+
+            private bool IsAlive(Entity e)
+                => e != Entity.Null && m_entityLookup.Exists(e) && !m_deletedLookup.HasComponent(e);
+
+            public void Execute(int index)
+            {
+                m_keepFlags[index] = 0;
+                var item = m_renderQueue[index];
+                var textEntity = item.textDataEntity;
+                if (!IsAlive(textEntity)
+                    || !m_meshLookup.HasComponent(textEntity)
+                    || !m_mainLookup.HasComponent(textEntity))
+                    return;
+
+                var mesh = m_meshLookup[textEntity];
+                var main = m_mainLookup[textEntity];
+                if (!WERenderAvailEligibility.ShouldKeep(in item, in mesh, in main, in m_picker))
+                    return;
+
+                m_keepFlags[index] = 1;
+            }
+        }
+
+#if BURST
+        [Unity.Burst.BurstCompile]
+#endif
+        private struct WERenderAvailPrefixSumJob : IJob
+        {
+            [ReadOnly] public NativeArray<byte> m_keepFlags;
+            public NativeArray<int> m_exclusiveIndices;
+            public NativeReference<int> m_aliveCount;
+
+            public void Execute()
+            {
+                var sum = 0;
+                for (var i = 0; i < m_keepFlags.Length; i++)
+                {
+                    m_exclusiveIndices[i] = sum;
+                    if (m_keepFlags[i] != 0)
+                        sum++;
+                }
+
+                m_aliveCount.Value = sum;
+            }
+        }
+
+#if BURST
+        [Unity.Burst.BurstCompile]
+#endif
+        private struct WERenderAvailScatterJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<WERenderData> m_renderQueue;
+            [ReadOnly] public NativeArray<byte> m_keepFlags;
+            [ReadOnly] public NativeArray<int> m_exclusiveIndices;
+            [NativeDisableParallelForRestriction] public NativeArray<WERenderData> m_output;
+
+            public void Execute(int index)
+            {
+                if (m_keepFlags[index] == 0)
+                    return;
+                m_output[m_exclusiveIndices[index]] = m_renderQueue[index];
+            }
+        }
+
+        private struct WEDeferExcessNewLayoutsJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<WERenderData> m_newItems;
+            public int m_firstDeferredIndex;
+            public int m_unityFrameCount;
+            public ComponentLookup<WEDrawing> m_WEDrawingLookup;
+
+            public void Execute(int index)
+            {
+                var item = m_newItems[m_firstDeferredIndex + index];
+                var geometryEntity = item.geometryEntity;
+                if (!m_WEDrawingLookup.HasComponent(geometryEntity))
+                    return;
+                var drawing = m_WEDrawingLookup[geometryEntity];
+                drawing.lastFrameUpdate = m_unityFrameCount + 1;
+                m_WEDrawingLookup[geometryEntity] = drawing;
+            }
+        }
+
+#if BURST
+        [Unity.Burst.BurstCompile]
+#endif
         private struct WERenderFilterUnmodifiedEntitiesJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<WERenderData> m_availToDraw;
             [ReadOnly] public NativeParallelHashSet<Entity>.ReadOnly m_unmodifiedEntities;
-            public NativeQueue<WERenderData>.ParallelWriter m_newItemsRender;
+            [ReadOnly] public NativeParallelHashSet<Entity>.ReadOnly m_geometriesCopyFromPrev;
+            public NativeQueue<WERenderData>.ParallelWriter m_keptFromPrevRender;
+            [ReadOnly] public ComponentLookup<WETextDataMesh> m_meshLookup;
+            [ReadOnly] public ComponentLookup<WETextDataMain> m_mainLookup;
+            [ReadOnly] public ComponentLookup<Deleted> m_deletedLookup;
+            [ReadOnly] public EntityStorageInfoLookup m_entityLookup;
+            public WERenderPickerSnapshot m_picker;
+
+            private bool IsAlive(Entity e)
+                => e != Entity.Null && m_entityLookup.Exists(e) && !m_deletedLookup.HasComponent(e);
 
             public void Execute(int index)
             {
                 var item = m_availToDraw[index];
-                if (m_unmodifiedEntities.Contains(item.geometryEntity))
-                {
-                    m_newItemsRender.Enqueue(item);
-                }
+                var geometryEntity = item.geometryEntity;
+                if (!m_unmodifiedEntities.Contains(geometryEntity)
+                    && !m_geometriesCopyFromPrev.Contains(geometryEntity))
+                    return;
+                var textEntity = item.textDataEntity;
+                if (!IsAlive(textEntity)
+                    || !m_meshLookup.HasComponent(textEntity)
+                    || !m_mainLookup.HasComponent(textEntity))
+                    return;
+
+                var mesh = m_meshLookup[textEntity];
+                var main = m_mainLookup[textEntity];
+                if (!WERenderAvailEligibility.ShouldKeep(in item, in mesh, in main, in m_picker))
+                    return;
+
+                m_keptFromPrevRender.Enqueue(item);
             }
         }
     }
 
-    public struct WEDrawing : IComponentData, IEnableableComponent { }
+    public struct WEDrawing : IComponentData, IEnableableComponent
+    {
+        /// <summary>Unity render frame (<see cref="UnityEngine.Time.frameCount"/>) when the host last ran draw-tree; not simulation frame.</summary>
+        public int lastFrameUpdate;
+    }
     public struct WEDependantRendering : IBufferElementData
     {
         public Entity dependentEntity;

@@ -32,7 +32,6 @@ key	zh-HANT
 ::BK45_WE_TreeUnfoldAll	樹狀：全部展開
 ::DTempDisableRendering	暫時停用所有 WE 實體的算繪。可用來提升幀率且不會遺失 WE 資料。
 ::DUseVT	讓模組將所有影像圖集註冊到遊戲的虛擬貼圖系統。若使用大量貼圖及／或可用記憶體較少，建議啟用此選項，代價是小型版面的貼圖可能較模糊。\n\n變更此設定需重新啟動遊戲才會完全生效。\n\n注意：道具算繪類型的版面一律使用虛擬貼圖
-::DRequiredLodForFormulaesUpdate	數值越高，文字版面需越靠近攝影機才會更新公式。提高此設定可提升效能，但更新範圍會縮小。
 ::DActionMoveLeft	將項目向左移動一個精度值
 ::DActionMoveRight	將項目向右移動一個精度值
 ::DActionMoveUp	將項目向上移動一個精度值
@@ -93,7 +92,6 @@ key	zh-HANT
 ::GItemTreeNavigation	樹狀項目（版面階層）
 ::LTempDisableRendering	暫時停用算繪
 ::LUseVT	使用虛擬貼圖
-::LRequiredLodForFormulaesUpdate	公式更新所需細節等級
 ::LActionCycleAxisLock	循環切換軸鎖定模式
 ::LActionMoveDown	向下移動
 ::LActionMoveLeft	向左移動
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	縮放 (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	子矩陣縮放
 ::LLightDistanceMultiplier	光距離乘數
 ::DLightDistanceMultiplier	根據其亮度，應用於WE佈局渲染尺寸的乘數，使更亮的元素即使從遠處也能保持可見。預設值：1.0。
+::LFramesUntilUpdate	版面繪製重新整理間隔（影格）
+::DFramesUntilUpdate	每個主機兩次完整繪製樹遍歷之間的最少 Unity 影格數，以及分散新版面列時的批次大小。較低的值可更早重新整理版面資料、減少延遲；較高的值會將工作分散到更多影格，可能提升效能。預設：32。
+::LStringRenderingQueuePerFrame	每影格處理的字型字串數
+::DStringRenderingQueuePerFrame	每個 Rendering 影格字型系統光柵化的佇列文字字串最大數量。較低的值會將字型工作分散到更多影格，可能提升效能；較高的值會更快清空文字佇列、減少延遲。預設：256。
+::TPerformanceTab	效能
+::LRequiredLodForFormulaesUpdateV2	公式更新所需的詳細程度
+::DRequiredLodForFormulaesUpdateV2	數字越大，文本佈局離攝像機越近，其公式才會被更新。提高此設定可以獲得更高的性能，但更新區域會變小。最大值：145。

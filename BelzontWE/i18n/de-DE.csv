@@ -32,7 +32,6 @@ key	de-DE
 ::BK45_WE_TreeUnfoldAll	Baum: alle ausklappen
 ::DTempDisableRendering	Rendering aller WE-Instanzen vorübergehend deaktivieren. Nützlich für mehr FPS, ohne WE-Daten zu verlieren.
 ::DUseVT	Lässt den Mod alle Bildatlanten im Virtual-Texture-System des Spiels registrieren. Empfohlen bei vielen Texturen und/oder wenig verfügbarem RAM, auf Kosten unscharfer Texturen bei kleinen Layouts.\n\nJede Änderung dieser Einstellung erfordert einen Neustart des Spiels, um vollständig zu gelten.\n\nHINWEIS: Layouts vom Typ Prop-Rendering verwenden immer VT
-::DRequiredLodForFormulaesUpdate	Je höher die Zahl, desto näher muss das Textlayout an der Kamera sein, damit seine Formeln aktualisiert werden. Erhöhen Sie diesen Wert für mehr Leistung auf Kosten eines kleineren Update-Bereichs.
 ::DActionMoveLeft	Element um einen Präzisionswert nach links bewegen
 ::DActionMoveRight	Element um einen Präzisionswert nach rechts bewegen
 ::DActionMoveUp	Element um einen Präzisionswert nach oben bewegen
@@ -93,7 +92,6 @@ key	de-DE
 ::GItemTreeNavigation	Baum-Element (Layout-Hierarchie)
 ::LTempDisableRendering	Rendering vorübergehend deaktivieren
 ::LUseVT	Virtual Texturing verwenden
-::LRequiredLodForFormulaesUpdate	Erforderlicher Detailgrad für Formel-Updates
 ::LActionCycleAxisLock	Achsen-Sperrmodus durchschalten
 ::LActionMoveDown	Nach unten bewegen
 ::LActionMoveLeft	Nach links bewegen
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	Maßstab (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	Kindermatrix-Skalierung
 ::LLightDistanceMultiplier	Lichtabstandsmultiplikator
 ::DLightDistanceMultiplier	Multiplikator, der auf die gerenderte Größe von WE-Layouts basierend auf ihrer Luminanz angewendet wird, damit hellere Elemente auch aus größerer Entfernung sichtbar bleiben. Standard: 1.0.
+::LFramesUntilUpdate	Intervall für Layout-Zeichenaktualisierung (Frames)
+::DFramesUntilUpdate	Minimale Unity-Frames zwischen vollständigen Draw-Tree-Durchläufen pro Host und die Batch-Größe beim Verteilen neuer Layout-Zeilen. Niedrigere Werte aktualisieren Layout-Daten früher mit weniger Verzögerung; höhere Werte verteilen die Arbeit auf mehr Frames und können die Leistung verbessern. Standard: 32.
+::LStringRenderingQueuePerFrame	Schriftzeichenketten pro Frame
+::DStringRenderingQueuePerFrame	Maximale Anzahl an Textstrings in der Warteschlange, die das Fontsystem pro Rendering-Frame rasterisiert. Niedrigere Werte verteilen Schriftarbeit auf mehr Frames und können die Leistung verbessern; höhere Werte leeren Textwarteschlangen schneller mit weniger Verzögerung. Standard: 256.
+::TPerformanceTab	Leistung
+::LRequiredLodForFormulaesUpdateV2	Erforderliches Detailniveau für Aktualisierungen von Formeln
+::DRequiredLodForFormulaesUpdateV2	Je höher die Zahl, desto näher am Kamerabild muss sich der Text befinden, damit seine Formeln aktualisiert werden. Erhöhen Sie diesen Wert, um mehr Leistung zu erzielen, allerdings auf Kosten eines kleineren Aktualisierungsbereichs. Maximum: 145.

@@ -32,7 +32,6 @@ key	ko-KR
 ::BK45_WE_TreeUnfoldAll	트리: 모두 펼치기
 ::DTempDisableRendering	모든 WE 인스턴스의 렌더링을 일시적으로 비활성화합니다. WE 데이터를 잃지 않고 FPS를 높일 때 사용하세요.
 ::DUseVT	모드가 모든 이미지 아틀라스를 게임의 가상 텍스처 시스템에 등록합니다. 텍스처를 많이 사용하거나 RAM이 부족한 경우 권장되지만, 작은 레이아웃에서는 텍스처가 흐릿해질 수 있습니다.\n\n이 설정을 변경하면 완전히 적용하려면 게임을 다시 시작해야 합니다.\n\n참고: Prop 렌더링 레이아웃은 항상 VT를 사용합니다
-::DRequiredLodForFormulaesUpdate	숫자가 클수록 수식이 업데이트되려면 텍스트 레이아웃이 카메라에 더 가까워야 합니다. 이 설정을 높이면 업데이트 영역이 줄어드는 대신 성능이 향상됩니다.
 ::DActionMoveLeft	정밀도 값만큼 항목을 왼쪽으로 이동
 ::DActionMoveRight	정밀도 값만큼 항목을 오른쪽으로 이동
 ::DActionMoveUp	정밀도 값만큼 항목을 위로 이동
@@ -93,7 +92,6 @@ key	ko-KR
 ::GItemTreeNavigation	트리 항목 (레이아웃 계층)
 ::LTempDisableRendering	렌더링 일시 비활성화
 ::LUseVT	가상 텍스처 사용
-::LRequiredLodForFormulaesUpdate	수식 업데이트에 필요한 세부 수준
 ::LActionCycleAxisLock	축 잠금 모드 순환
 ::LActionMoveDown	아래로 이동
 ::LActionMoveLeft	왼쪽으로 이동
@@ -642,3 +640,10 @@ K45::WE.vuio[formulaeTitleName.transform.CurrentScale]	배율 (X, Y, Z)
 K45::WE.vuio[formulaeTitleName.mesh.Scaler]	자식 행렬 스케일
 ::LLightDistanceMultiplier	광 거리 승수
 ::DLightDistanceMultiplier	휘도에 따라 WE 레이아웃의 렌더링 크기에 적용되는 승수입니다. 이를 통해 더 밝은 요소가 더 멀리서도 보이게 됩니다. 기본값: 1.0.
+::LFramesUntilUpdate	레이아웃 그리기 새로 고침 간격(프레임)
+::DFramesUntilUpdate	호스트별 전체 드로우 트리 패스 사이의 최소 Unity 프레임 수와 새 레이아웃 행을 분산할 때의 배치 크기입니다. 값을 낮추면 레이아웃 데이터가 더 빨리 갱신되어 지연이 줄지만, 값을 높이면 더 많은 프레임에 작업을 분산하여 성능이 개선될 수 있습니다. 기본값: 32.
+::LStringRenderingQueuePerFrame	프레임당 처리하는 글꼴 문자열 수
+::DStringRenderingQueuePerFrame	각 Rendering 프레임마다 글꼴 시스템이 래스터화하는 대기열 텍스트 문자열의 최대 개수입니다. 값을 낮추면 글꼴 작업이 더 많은 프레임에 분산되어 성능이 개선될 수 있습니다. 값을 높이면 텍스트 대기열이 더 빨리 비워져 지연이 줄어듭니다. 기본값: 256.
+::TPerformanceTab	성능
+::LRequiredLodForFormulaesUpdateV2	수식 업데이트에 필요한 세부 수준
+::DRequiredLodForFormulaesUpdateV2	숫자가 높을수록 텍스트 레이아웃은 수식을 업데이트하기 위해 카메라에 더 가까워야 합니다. 이 설정을 높이면 업데이트 영역이 작아지는 대신 성능이 향상됩니다. 최대값: 145.
