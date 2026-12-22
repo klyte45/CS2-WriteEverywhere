@@ -1,8 +1,10 @@
-# v2.2.0r0 (20-DEC-26)
+# v2.2.0r1225 (23-DEC-26)
 
 - **NEW CONTENT TYPE: 9-Slice** - Similar to Image type but allows to keep borders unscaled when resizing it. Useful to create dynamic size signs or alike stuff
 - Now formulas are allowed to determine the size of the contents. See context help for each content type usage and axis meanings.
-- Added a fine-tune renderer option to allow control the draw distance of WE layouts apart from the game settings
+- New option tab for performance tunning with many parameters to help with best fit for any machine
+- Overall rendering pipeline reviewed
+- Fixed many errors related to sublayouts not updating/getting stuck on old state
 
 ## FROM v2.1.1r0 (13-DEC-26)
 
