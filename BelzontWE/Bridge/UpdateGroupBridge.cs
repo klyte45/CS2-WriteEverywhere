@@ -48,6 +48,17 @@ namespace BelzontWE.Bridge
         }
 
         /// <summary>
+        /// Subscribe to WE/module update-group unfreeze promotions (after <see cref="WEUpdateGroupSystem.DeferFrames"/>).
+        /// Exact id: <c>b=id, f=0xFFFFFFFF</c>. Callback receives the promoted condition (<paramref name="b"/>/<paramref name="f"/> filter on subscribe; fired values are the promoted mask and subject).
+        /// </summary>
+        public static bool SubscribeUpdateGroupRefresh(Assembly owner, uint b, uint f, Action<uint, uint, Entity> callback)
+            => WEUpdateGroupSubscriptions.Subscribe(owner, b, f, callback);
+
+        /// <summary>Removes every refresh subscription registered for <paramref name="owner"/>.</summary>
+        public static void UnsubscribeUpdateGroupRefresh(Assembly owner)
+            => WEUpdateGroupSubscriptions.Unsubscribe(owner);
+
+        /// <summary>
         /// Soft-dep equivalent of <see cref="WEBuiltinFunctionAttribute"/> on a formula utility class.
         /// <paramref name="category"/> must be a full i18n key (same shape as <see cref="WEFormulaCategoryI18n"/>).
         /// Call this before <see cref="RegisterFormulaRequiredUpdateGroups"/>.

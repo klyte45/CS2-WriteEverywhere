@@ -18,7 +18,8 @@ namespace BelzontWE
         public const ushort NamespacePtVehiclesModule = 0xF460;
         public const ushort NamespaceVanillaThemeOverride = 0xF461;
         public const ushort NamespaceAddressesRoadMarkerBrPack = 0xF462;
-        public const ushort NamespaceWeModulesForbiddenStart = 0xF463;
+        public const ushort NamespaceTransportFormulaModule = 0xF463;
+        public const ushort NamespaceWeModulesForbiddenStart = 0xF464;
         public const ushort NamespaceWeModulesForbiddenEnd = 0xF46F;
         public const int MaxNamespacesPerAssembly = 4;
 
@@ -148,6 +149,7 @@ namespace BelzontWE
                 NamespacePtVehiclesModule => string.Equals(shortName, "K45WE_PTVehicleModule", StringComparison.Ordinal),
                 NamespaceVanillaThemeOverride => string.Equals(shortName, "K45WE_VanillaThemeOverride", StringComparison.Ordinal),
                 NamespaceAddressesRoadMarkerBrPack => string.Equals(shortName, "AddressesRoadMarkerBrPack", StringComparison.Ordinal),
+                NamespaceTransportFormulaModule => string.Equals(shortName, "WE_TFM", StringComparison.Ordinal),
                 _ => true
             };
         }

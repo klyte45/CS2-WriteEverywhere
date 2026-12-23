@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using System.Collections.Generic;
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
@@ -151,6 +152,8 @@ namespace BelzontWE
         /// <summary>Count down deferred refreshes; promote ready conditions into the pending set.</summary>
         private void PromoteDeferred()
         {
+            List<WEUpdateGroupMaskCondition> promotedThisFrame = null;
+
             for (int i = m_deferred.Length - 1; i >= 0; i--)
             {
                 var item = m_deferred[i];
@@ -158,6 +161,8 @@ namespace BelzontWE
                 if (item.FramesRemaining <= 0)
                 {
                     m_pendingConditions.Add(item.Condition);
+                    promotedThisFrame ??= new List<WEUpdateGroupMaskCondition>(4);
+                    promotedThisFrame.Add(item.Condition);
                     m_deferred.RemoveAtSwapBack(i);
                 }
                 else
@@ -165,6 +170,9 @@ namespace BelzontWE
                     m_deferred[i] = item;
                 }
             }
+
+            if (promotedThisFrame != null && promotedThisFrame.Count > 0)
+                WEUpdateGroupSubscriptions.NotifyPromoted(promotedThisFrame);
         }
 
 #if BURST

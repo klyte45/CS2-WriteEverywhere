@@ -40,6 +40,7 @@ Add the stub type to your existing bridge list:
 2. `RegisterUpdateGroup(assembly, id, localeKey)` for each id
 3. Optional: `RegisterFormulaUtilityClass` + `RegisterFormulaRequiredUpdateGroups`
 4. On gameplay mutations: `RefreshGroup` / `RefreshGroupByMask`
+5. Optional: `SubscribeUpdateGroupRefresh(assembly, b, f, callback)` to react when WE (or another module) promotes an unfreeze for overlapping masks; `UnsubscribeUpdateGroupRefresh(assembly)` on unload
 
 Do registration once when the world / mod is ready (same place you register templates/fonts).
 

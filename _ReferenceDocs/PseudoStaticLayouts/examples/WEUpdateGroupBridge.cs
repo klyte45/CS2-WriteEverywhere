@@ -63,5 +63,15 @@ namespace BridgeWE
         /// </summary>
         public static bool RegisterFormulaRequiredUpdateGroups(MethodInfo method, uint[] groups)
             => throw new NotImplementedException("Stub only!");
+
+        /// <summary>
+        /// Subscribe to promoted unfreeze conditions (after WE's defer ticks). Exact id: <c>b=id, f=0xFFFFFFFF</c>.
+        /// </summary>
+        public static bool SubscribeUpdateGroupRefresh(Assembly owner, uint b, uint f, Action<uint, uint, Entity> callback)
+            => throw new NotImplementedException("Stub only!");
+
+        /// <summary>Removes every refresh subscription registered for <paramref name="owner"/>.</summary>
+        public static void UnsubscribeUpdateGroupRefresh(Assembly owner)
+            => throw new NotImplementedException("Stub only!");
     }
 }

@@ -39,9 +39,11 @@ namespace BelzontWE.Tests.Systems
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespacePtVehiclesModule));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceVanillaThemeOverride));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceAddressesRoadMarkerBrPack));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(foreign, WEUpdateGroupRegistry.NamespaceTransportFormulaModule));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespacePtVehiclesModule));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceVanillaThemeOverride));
             Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceAddressesRoadMarkerBrPack));
+            Assert.IsFalse(WEUpdateGroupRegistry.RegisterNamespace(WeAssembly, WEUpdateGroupRegistry.NamespaceTransportFormulaModule));
         }
 
         [Test]
