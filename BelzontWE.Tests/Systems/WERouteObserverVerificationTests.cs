@@ -100,11 +100,11 @@ namespace BelzontWE.Tests.Systems
         }
 
         [Test]
-        public void Unfreeze_EntityScoped_MatchesLayoutOwner_NotDomainBuffer()
+        public void Unfreeze_EntityScoped_MatchesFormulaeGeometryHost_NotDomainBuffer()
         {
             var unfreezeSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
-            Assert.That(unfreezeSrc, Does.Contain("TargetEntity"));
-            Assert.That(unfreezeSrc, Does.Contain("layoutOwner == cond.Subject"));
+            Assert.That(unfreezeSrc, Does.Contain("WEFormulaeGeometryResolve"));
+            Assert.That(unfreezeSrc, Does.Contain("formulaeGeometry == cond.Subject"));
             Assert.That(unfreezeSrc, Does.Not.Contain("PreferController"));
             Assert.That(unfreezeSrc, Does.Not.Contain("BufferLookup"));
             Assert.That(unfreezeSrc, Does.Not.Contain("RebuildAtFreeze"));

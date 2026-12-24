@@ -135,11 +135,16 @@ namespace BelzontWE
             var conditions = m_pendingConditions.ToNativeArray(Allocator.TempJob);
             m_pendingConditions.Clear();
 
+            var mainLookup = GetComponentLookup<WETextDataMain>(true);
+            mainLookup.Update(this);
+
             var unfreeze = new WEFormulaeUnfreezeJob
             {
                 m_conditions = conditions,
+                m_entityType = GetEntityTypeHandle(),
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
                 m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
+                m_mainLookup = mainLookup,
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
             }.ScheduleParallel(m_frozenWithGroupsQuery, Dependency);
 
@@ -181,12 +186,15 @@ namespace BelzontWE
         private struct WEFormulaeUnfreezeJob : IJobChunk
         {
             [ReadOnly] public NativeArray<WEUpdateGroupMaskCondition> m_conditions;
+            [ReadOnly] public EntityTypeHandle m_entityType;
             [ReadOnly] public BufferTypeHandle<WEUpdateGroup> m_updateGroupHandle;
             [ReadOnly] public ComponentTypeHandle<WETextDataMain> m_mainHandle;
+            [ReadOnly] public ComponentLookup<WETextDataMain> m_mainLookup;
             public ComponentTypeHandle<WEFormulaeFrozen> m_frozenHandle;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
             {
+                var entities = chunk.GetNativeArray(m_entityType);
                 var groups = chunk.GetBufferAccessor(ref m_updateGroupHandle);
                 var mains = chunk.GetNativeArray(ref m_mainHandle);
                 for (int i = 0; i < chunk.Count; i++)
@@ -195,7 +203,9 @@ namespace BelzontWE
                     var buff = groups[i];
                     if (buff.Length == 0) continue;
 
-                    var layoutOwner = mains[i].TargetEntity;
+                    var textEntity = entities[i];
+                    var formulaeGeometry = WEFormulaeGeometryResolve.ResolveEntityScopedSubject(
+                        textEntity, mains[i], m_mainLookup);
 
                     bool match = false;
                     for (int g = 0; g < buff.Length && !match; g++)
@@ -220,9 +230,8 @@ namespace BelzontWE
                                 break;
                             }
 
-                            // Entity-scoped: Subject must equal layout owner (TargetEntity).
-                            // Consist fan-out (e.g. RouteDestination → LayoutElement cars) is the observer's job.
-                            if (layoutOwner != Entity.Null && layoutOwner == cond.Subject)
+                            // Entity-scoped: Subject must equal formulae geometry host (DrawTree host), not raw TargetEntity.
+                            if (formulaeGeometry != Entity.Null && formulaeGeometry == cond.Subject)
                             {
                                 match = true;
                                 break;
