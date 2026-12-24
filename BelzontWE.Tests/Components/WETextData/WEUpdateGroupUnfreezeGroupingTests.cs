@@ -77,9 +77,10 @@ namespace BelzontWE.Tests.Components.WETextData
                 var unlisted = new Entity { Index = 9999, Version = 1 };
                 var batch = grouped.Batches[0];
                 var subjects = grouped.SubjectsByBatchIndex.AsReadOnly();
+                var affiliation = default(WEEntitySubjectAffiliation.Lookups);
 
-                Assert.IsTrue(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, listed, Entity.Null, Entity.Null, subjects));
-                Assert.IsFalse(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, unlisted, Entity.Null, Entity.Null, subjects));
+                Assert.IsTrue(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, listed, Entity.Null, Entity.Null, subjects, in affiliation));
+                Assert.IsFalse(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, unlisted, Entity.Null, Entity.Null, subjects, in affiliation));
             }
             finally
             {
@@ -102,8 +103,9 @@ namespace BelzontWE.Tests.Components.WETextData
                 var unlisted = new Entity { Index = 9999, Version = 1 };
                 var batch = grouped.Batches[0];
                 var subjects = grouped.SubjectsByBatchIndex.AsReadOnly();
+                var affiliation = default(WEEntitySubjectAffiliation.Lookups);
 
-                Assert.IsTrue(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, unlisted, Entity.Null, Entity.Null, subjects));
+                Assert.IsTrue(WEUpdateGroupUnfreezeGrouping.SubjectMatches(0, batch, unlisted, Entity.Null, Entity.Null, subjects, in affiliation));
             }
             finally
             {

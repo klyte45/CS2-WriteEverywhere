@@ -106,6 +106,7 @@ namespace BelzontWE.Tests.Systems
             Assert.That(unfreezeSrc, Does.Contain("WEFormulaeGeometryResolve"));
             Assert.That(unfreezeSrc, Does.Contain("WEUpdateGroupUnfreezeGrouping"));
             Assert.That(unfreezeSrc, Does.Contain("SubjectMatches"));
+            Assert.That(unfreezeSrc, Does.Contain("m_affiliationLookups"));
             Assert.That(unfreezeSrc, Does.Contain("PrefabRef"));
             Assert.That(unfreezeSrc, Does.Not.Contain("formulaeGeometry == cond.Subject"));
             Assert.That(unfreezeSrc, Does.Not.Contain("PreferController"));

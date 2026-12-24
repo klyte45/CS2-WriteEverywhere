@@ -88,14 +88,25 @@ namespace BelzontWE
             Entity domainEntity,
             Entity explicitTarget,
             Entity textEntity,
-            NativeParallelMultiHashMap<int, Entity>.ReadOnly subjectsByBatch)
-            => batch.AnyGlobalSubject
-            || (domainEntity != Entity.Null && ContainsSubject(batchIndex, domainEntity, subjectsByBatch))
-            || (explicitTarget != textEntity
+            NativeParallelMultiHashMap<int, Entity>.ReadOnly subjectsByBatch,
+            in WEEntitySubjectAffiliation.Lookups affiliationLookups)
+        {
+            if (batch.AnyGlobalSubject)
+                return true;
+            if (domainEntity != Entity.Null
+                && WEEntitySubjectAffiliation.MatchesAnySubjectInAffiliation(
+                    batchIndex, domainEntity, subjectsByBatch, in affiliationLookups))
+                return true;
+            if (explicitTarget != textEntity
                 && explicitTarget != Entity.Null
-                && ContainsSubject(batchIndex, explicitTarget, subjectsByBatch));
+                && explicitTarget != domainEntity
+                && WEEntitySubjectAffiliation.MatchesAnySubjectInAffiliation(
+                    batchIndex, explicitTarget, subjectsByBatch, in affiliationLookups))
+                return true;
+            return false;
+        }
 
-        private static bool ContainsSubject(
+        internal static bool ContainsSubject(
             int batchIndex,
             Entity subject,
             NativeParallelMultiHashMap<int, Entity>.ReadOnly subjectsByBatch)

@@ -1,5 +1,7 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Game.Common;
+using Game.Objects;
 using Game.Prefabs;
 using System.Collections.Generic;
 using Unity.Burst;
@@ -143,6 +145,13 @@ namespace BelzontWE
             mainLookup.Update(this);
             var prefabRefLookup = GetComponentLookup<PrefabRef>(true);
             prefabRefLookup.Update(this);
+            var affiliationLookups = new WEEntitySubjectAffiliation.Lookups
+            {
+                Owner = GetComponentLookup<Owner>(true),
+                Attached = GetComponentLookup<Attached>(true),
+            };
+            affiliationLookups.Owner.Update(this);
+            affiliationLookups.Attached.Update(this);
 
             var unfreeze = new WEFormulaeUnfreezeJob
             {
@@ -153,6 +162,7 @@ namespace BelzontWE
                 m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
                 m_mainLookup = mainLookup,
                 m_prefabRefLookup = prefabRefLookup,
+                m_affiliationLookups = affiliationLookups,
                 m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false)
             }.ScheduleParallel(m_frozenWithGroupsQuery, Dependency);
 
@@ -200,6 +210,7 @@ namespace BelzontWE
             [ReadOnly] public ComponentTypeHandle<WETextDataMain> m_mainHandle;
             [ReadOnly] public ComponentLookup<WETextDataMain> m_mainLookup;
             [ReadOnly] public ComponentLookup<PrefabRef> m_prefabRefLookup;
+            [ReadOnly] public WEEntitySubjectAffiliation.Lookups m_affiliationLookups;
             public ComponentTypeHandle<WEFormulaeFrozen> m_frozenHandle;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
@@ -237,7 +248,8 @@ namespace BelzontWE
                                     domainEntity,
                                     main.TargetEntity,
                                     textEntity,
-                                    m_subjectsByBatch))
+                                    m_subjectsByBatch,
+                                    in m_affiliationLookups))
                             {
                                 match = true;
                                 break;
