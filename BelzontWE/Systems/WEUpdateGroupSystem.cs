@@ -1,5 +1,6 @@
 using Belzont.Interfaces;
 using Belzont.Utils;
+using Game.Prefabs;
 using System.Collections.Generic;
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
@@ -135,22 +136,29 @@ namespace BelzontWE
             var conditions = m_pendingConditions.ToNativeArray(Allocator.TempJob);
             m_pendingConditions.Clear();
 
+            var grouped = WEUpdateGroupUnfreezeGrouping.Build(conditions, Allocator.TempJob);
+            conditions.Dispose();
+
             var mainLookup = GetComponentLookup<WETextDataMain>(true);
             mainLookup.Update(this);
+            var prefabRefLookup = GetComponentLookup<PrefabRef>(true);
+            prefabRefLookup.Update(this);
 
             var unfreeze = new WEFormulaeUnfreezeJob
             {
-                m_conditions = conditions,
+                m_batches = grouped.Batches.AsDeferredJobArray(),
+                m_subjectsByBatch = grouped.SubjectsByBatchIndex.AsReadOnly(),
                 m_entityType = GetEntityTypeHandle(),
                 m_updateGroupHandle = GetBufferTypeHandle<WEUpdateGroup>(true),
                 m_mainHandle = GetComponentTypeHandle<WETextDataMain>(true),
                 m_mainLookup = mainLookup,
-                m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false),
+                m_prefabRefLookup = prefabRefLookup,
+                m_frozenHandle = GetComponentTypeHandle<WEFormulaeFrozen>(false)
             }.ScheduleParallel(m_frozenWithGroupsQuery, Dependency);
 
-            conditions.Dispose(unfreeze);
             // Sync before leaving MainLoop — avoids Frozen enable writes racing PreCulling / next EndFrameBarrier.
             unfreeze.Complete();
+            grouped.Dispose();
             Dependency = unfreeze;
         }
 
@@ -185,11 +193,13 @@ namespace BelzontWE
 #endif
         private struct WEFormulaeUnfreezeJob : IJobChunk
         {
-            [ReadOnly] public NativeArray<WEUpdateGroupMaskCondition> m_conditions;
+            [ReadOnly] public NativeArray<WEUpdateGroupUnfreezeGrouping.Batch> m_batches;
+            [ReadOnly] public NativeParallelMultiHashMap<int, Entity>.ReadOnly m_subjectsByBatch;
             [ReadOnly] public EntityTypeHandle m_entityType;
             [ReadOnly] public BufferTypeHandle<WEUpdateGroup> m_updateGroupHandle;
             [ReadOnly] public ComponentTypeHandle<WETextDataMain> m_mainHandle;
             [ReadOnly] public ComponentLookup<WETextDataMain> m_mainLookup;
+            [ReadOnly] public ComponentLookup<PrefabRef> m_prefabRefLookup;
             public ComponentTypeHandle<WEFormulaeFrozen> m_frozenHandle;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex, bool useEnabledMask, in v128 chunkEnabledMask)
@@ -204,34 +214,30 @@ namespace BelzontWE
                     if (buff.Length == 0) continue;
 
                     var textEntity = entities[i];
-                    var formulaeGeometry = WEFormulaeGeometryResolve.ResolveEntityScopedSubject(
-                        textEntity, mains[i], m_mainLookup);
-
                     bool match = false;
                     for (int g = 0; g < buff.Length && !match; g++)
                     {
                         var id = buff[g].Value;
-                        for (int c = 0; c < m_conditions.Length; c++)
+                        for (int b = 0; b < m_batches.Length; b++)
                         {
-                            var cond = m_conditions[c];
-                            if (!cond.Matches(id)) continue;
-
-                            // Global condition (Subject Null): id match only.
-                            if (cond.Subject == Entity.Null)
+                            var batch = m_batches[b];
+                            if ((id & batch.Flags) != batch.Base)
+                                continue;
+                            if (batch.AnyGlobalSubject || WEUpdateGroupDomainBinder.IsGlobalScoped(id))
                             {
                                 match = true;
                                 break;
                             }
-
-                            // Entity condition + global catalog id: ignore subject.
-                            if (WEUpdateGroupDomainBinder.IsGlobalScoped(id))
-                            {
-                                match = true;
-                                break;
-                            }
-
-                            // Entity-scoped: Subject must equal formulae geometry host (DrawTree host), not raw TargetEntity.
-                            if (formulaeGeometry != Entity.Null && formulaeGeometry == cond.Subject)
+                            var main = mains[i];
+                            var domainEntity = WEFormulaeGeometryResolve.ResolveEntityScopedSubject(
+                                textEntity, in main, m_mainLookup, m_prefabRefLookup);
+                            if (WEUpdateGroupUnfreezeGrouping.SubjectMatches(
+                                    b,
+                                    in batch,
+                                    domainEntity,
+                                    main.TargetEntity,
+                                    textEntity,
+                                    m_subjectsByBatch))
                             {
                                 match = true;
                                 break;

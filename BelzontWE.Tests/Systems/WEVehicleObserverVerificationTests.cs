@@ -30,9 +30,11 @@ namespace BelzontWE.Tests.Systems
         public void VehicleTargetObserver_FiltersWithWEPreviousTarget_EnqueuesTargetAndDestination()
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
-            Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
+            Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*kTargetPollBand"));
+            Assert.That(src, Does.Contain("kTargetPollBand = 256"));
             Assert.That(src, Does.Contain("FilterTargetChanged"));
-            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleTargetUpdated)"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleWithTarget)"));
+            Assert.That(src, Does.Not.Contain("ComponentType.ReadOnly<Updated>()"));
             Assert.That(src, Does.Contain("VehicleTarget"));
             Assert.That(src, Does.Contain("RouteDestination"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WEPreviousTarget.cs")), Is.True);

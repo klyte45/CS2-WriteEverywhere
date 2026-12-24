@@ -1,6 +1,7 @@
-# v2.2.2r1225 (24-DEC-26)
+# v2.2.3r1225 (24-DEC-26)
 
 - Fixed PSL issue related to not unfreezing data when it referenced inside prefab default layouts or placeholders (like Vehicles layouts)
+- Fixed target change detection for vehicles (check every 256 frames now)
 
 ## FROM v2.2.1r1225 (23-DEC-26)
 

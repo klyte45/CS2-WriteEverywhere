@@ -67,9 +67,9 @@ namespace BelzontWE.Tests.Systems
         public void RouteDestination_EnqueuedFromVehicleTargetObserver_WithPreviousFilter()
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
-            Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
+            Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*kTargetPollBand"));
             Assert.That(src, Does.Contain("FilterTargetChanged"));
-            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleTargetUpdated)"));
+            Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleWithTarget)"));
             Assert.That(src, Does.Contain("VehicleTarget"));
             Assert.That(src, Does.Contain("RouteDestination"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Systems", "WERouteDestinationVehicleObserverSystem.cs")), Is.False);
@@ -104,7 +104,10 @@ namespace BelzontWE.Tests.Systems
         {
             var unfreezeSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEUpdateGroupSystem.cs"));
             Assert.That(unfreezeSrc, Does.Contain("WEFormulaeGeometryResolve"));
-            Assert.That(unfreezeSrc, Does.Contain("formulaeGeometry == cond.Subject"));
+            Assert.That(unfreezeSrc, Does.Contain("WEUpdateGroupUnfreezeGrouping"));
+            Assert.That(unfreezeSrc, Does.Contain("SubjectMatches"));
+            Assert.That(unfreezeSrc, Does.Contain("PrefabRef"));
+            Assert.That(unfreezeSrc, Does.Not.Contain("formulaeGeometry == cond.Subject"));
             Assert.That(unfreezeSrc, Does.Not.Contain("PreferController"));
             Assert.That(unfreezeSrc, Does.Not.Contain("BufferLookup"));
             Assert.That(unfreezeSrc, Does.Not.Contain("RebuildAtFreeze"));
@@ -113,6 +116,11 @@ namespace BelzontWE.Tests.Systems
             Assert.That(binderSrc, Does.Contain("== 0x03u"));
             Assert.That(binderSrc, Does.Not.Contain("ResolveDomain"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupDomain.cs")), Is.False);
+
+            var groupingSrc = File.ReadAllText(Path.Combine(BelzontWERoot, "Components", "WETextData", "WEUpdateGroupUnfreezeGrouping.cs"));
+            Assert.That(groupingSrc, Does.Contain("Subjects.Count > 64"));
+            Assert.That(groupingSrc, Does.Contain("AnyGlobalSubject"));
+            Assert.That(groupingSrc, Does.Contain("Subjects.Count <= 64"));
         }
     }
 }

@@ -66,7 +66,7 @@ namespace BelzontWE
         }
 
         /// <summary>
-        /// Among Updated vehicles, keep those whose <see cref="Target.m_Target"/> changed vs <see cref="WEPreviousTarget"/>.
+        /// Keep vehicles whose <see cref="Target.m_Target"/> changed vs <see cref="WEPreviousTarget"/>.
         /// Seeds previous on first see (no enqueue). Caller must Dispose the returned list.
         /// </summary>
         public static NativeList<Entity> FilterTargetChanged(EntityManager em, NativeArray<Entity> candidates)

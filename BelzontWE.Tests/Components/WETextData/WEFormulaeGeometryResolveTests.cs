@@ -30,6 +30,8 @@ namespace BelzontWE.Tests.Components.WETextData
             Assert.That(src, Does.Contain("ParentEntity"));
             Assert.That(src, Does.Contain("!mainLookup.HasComponent(parent)"));
             Assert.That(src, Does.Contain("MaxParentWalkDepth"));
+            Assert.That(src, Does.Contain("PrefabRef"));
+            Assert.That(src, Does.Contain("ResolvePrefabRefDomainEntity"));
         }
     }
 }
