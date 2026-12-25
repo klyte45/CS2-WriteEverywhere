@@ -55,6 +55,13 @@ namespace BelzontWE
         public bool showProjectionCube;
     }
 
+    internal struct WERenderPlanComponentSnapshot
+    {
+        public WETextDataMesh mesh;
+        public WETextDataMaterial material;
+        public WETextDataMain main;
+    }
+
     internal struct WERenderPlanEntry
     {
         public WERenderPlanKind kind;
@@ -65,6 +72,23 @@ namespace BelzontWE
         public WEShader shader;
         public bool isBackface;
         public WERenderPlanActions actions;
+        /// <summary>Populated when <see cref="kind"/> is <see cref="WERenderPlanKind.Draw"/>.</summary>
+        public WERenderPlanComponentSnapshot components;
+    }
+
+    internal readonly struct WERenderExecuteLookups
+    {
+        public readonly EntityStorageInfoLookup entityLookup;
+        public readonly ComponentLookup<Deleted> deletedLookup;
+
+        public WERenderExecuteLookups(EntityStorageInfoLookup entityLookup, ComponentLookup<Deleted> deletedLookup)
+        {
+            this.entityLookup = entityLookup;
+            this.deletedLookup = deletedLookup;
+        }
+
+        public bool IsTextDataAlive(Entity entity)
+            => entity != Entity.Null && entityLookup.Exists(entity) && !deletedLookup.HasComponent(entity);
     }
 
     public partial class WERendererSystem : GameSystemBase
@@ -163,24 +187,35 @@ namespace BelzontWE
             Dependency = planHandle;
             planHandle.Complete();
 
-            var cmd = m_RenderingBarrier.CreateCommandBuffer();
+            var executeIndices = new NativeList<int>(count, Allocator.TempJob);
             for (var j = 0; j < count; j++)
             {
-                var entry = plan[j];
-                if (entry.kind == WERenderPlanKind.Skip)
-                    continue;
-                ExecuteRenderPlanEntry(j, entry, cmd);
+                if (plan[j].kind != WERenderPlanKind.Skip)
+                    executeIndices.Add(j);
             }
 
+            var executeLookups = new WERenderExecuteLookups(entityLookup, deletedLookup);
+            var cmd = m_RenderingBarrier.CreateCommandBuffer();
+            for (var i = 0; i < executeIndices.Length; i++)
+            {
+                var availIndex = executeIndices[i];
+                ExecuteRenderPlanEntry(availIndex, plan[availIndex], executeLookups, cmd);
+            }
+
+            executeIndices.Dispose();
             plan.Dispose();
             PrimitiveRenderInformation.FlushQueuedDispose();
             dumpNextFrame = false;
         }
 
-        private void ExecuteRenderPlanEntry(int availIndex, WERenderPlanEntry entry, EntityCommandBuffer cmd)
+        private void ExecuteRenderPlanEntry(
+            int availIndex,
+            WERenderPlanEntry entry,
+            in WERenderExecuteLookups lookups,
+            EntityCommandBuffer cmd)
         {
             var entity = entry.textDataEntity;
-            if (!EntityManager.Exists(entity) || EntityManager.HasComponent<Deleted>(entity))
+            if (!lookups.IsTextDataAlive(entity))
                 return;
 
             if ((entry.actions & WERenderPlanActions.EnableWaitingGamePropRendering) != 0)
@@ -195,12 +230,14 @@ namespace BelzontWE
             if (entry.kind == WERenderPlanKind.GamePropPickerOnly)
                 return;
 
-            ApplyWaitingRenderingActions(entity, entry.actions, cmd);
-
-            if (!EntityManager.TryGetComponent(entity, out WETextDataMesh mesh)
-                || !EntityManager.TryGetComponent(entity, out WETextDataMaterial materialData)
-                || !EntityManager.TryGetComponent(entity, out WETextDataMain main))
+            if (entry.kind != WERenderPlanKind.Draw)
                 return;
+
+            ApplyWaitingRenderingActions(entity, entry.actions, in lookups, cmd);
+
+            var mesh = entry.components.mesh;
+            var materialData = entry.components.material;
+            var main = entry.components.main;
 
             IBasicRenderInformation bri = null;
             var isPlaceholder = (entry.actions & WERenderPlanActions.PlaceholderMaterial) != 0;
@@ -212,13 +249,13 @@ namespace BelzontWE
                 {
                     mesh.ResetBri();
                     bri = null;
-                    if (EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity))
+                    if (lookups.IsTextDataAlive(entity))
                         EntityManager.SetComponentData(entity, mesh);
                 }
             }
 
             if (bri == null)
-                bri = ResolveMissingBri(entry, ref mesh, entity, main, cmd, ref isPlaceholder);
+                bri = ResolveMissingBri(entry, ref mesh, entity, main, in lookups, cmd, ref isPlaceholder);
 
             if (bri == null)
                 return;
@@ -280,29 +317,37 @@ namespace BelzontWE
                 }
             }
 
-            if (materialChanged && EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity))
+            if (materialChanged && lookups.IsTextDataAlive(entity))
                 EntityManager.SetComponentData(entity, materialData);
         }
 
-        private void ApplyWaitingRenderingActions(Entity entity, WERenderPlanActions actions, EntityCommandBuffer cmd)
+        private void ApplyWaitingRenderingActions(
+            Entity entity,
+            WERenderPlanActions actions,
+            in WERenderExecuteLookups lookups,
+            EntityCommandBuffer cmd)
         {
             if ((actions & WERenderPlanActions.WaitingRenderingAddComponent) != 0)
             {
-                if (EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity))
+                if (lookups.IsTextDataAlive(entity))
                     cmd.AddComponent<WEWaitingRendering>(entity);
             }
             else if ((actions & WERenderPlanActions.WaitingRenderingEnable) != 0)
             {
-                if (EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity))
+                if (lookups.IsTextDataAlive(entity))
                     EntityManager.SetComponentEnabled<WEWaitingRendering>(entity, true);
             }
         }
+
+        private static bool WaitingRenderingScheduledByPlan(WERenderPlanActions actions)
+            => (actions & (WERenderPlanActions.WaitingRenderingAddComponent | WERenderPlanActions.WaitingRenderingEnable)) != 0;
 
         private IBasicRenderInformation ResolveMissingBri(
             WERenderPlanEntry entry,
             ref WETextDataMesh mesh,
             Entity entity,
             WETextDataMain main,
+            in WERenderExecuteLookups lookups,
             EntityCommandBuffer cmd,
             ref bool isPlaceholder)
         {
@@ -315,9 +360,9 @@ namespace BelzontWE
                 case WESimulationTextType.Text:
                 case WESimulationTextType.Image:
                 case WESimulationTextType.NineSlice:
-                    if (mesh.ValueData.EffectiveValue.Length > 0 && !EntityManager.HasEnabledComponent<WEWaitingRendering>(entity))
+                    if (mesh.ValueData.EffectiveValue.Length > 0 && !WaitingRenderingScheduledByPlan(entry.actions))
                     {
-                        if (EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity))
+                        if (lookups.IsTextDataAlive(entity))
                         {
                             if (!EntityManager.HasComponent<WEWaitingRendering>(entity))
                                 cmd.AddComponent<WEWaitingRendering>(entity);
@@ -481,6 +526,12 @@ namespace BelzontWE
                     shader = material.Shader,
                     isBackface = transform.GetEffectiveScale(mesh.TextType).z < 0,
                     actions = actions,
+                    components = new WERenderPlanComponentSnapshot
+                    {
+                        mesh = mesh,
+                        material = material,
+                        main = main,
+                    },
                 };
             }
 
