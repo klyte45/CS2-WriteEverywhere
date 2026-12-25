@@ -68,7 +68,7 @@ namespace BelzontWE.Tests.Systems
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*kTargetPollBand"));
-            Assert.That(src, Does.Contain("FilterTargetChanged"));
+            Assert.That(src, Does.Contain("WEFilterTargetChangedJob"));
             Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleWithTarget)"));
             Assert.That(src, Does.Contain("VehicleTarget"));
             Assert.That(src, Does.Contain("RouteDestination"));

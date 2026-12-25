@@ -4,6 +4,7 @@ using Game.Tools;
 using Game.Vehicles;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 
 namespace BelzontWE
 {
@@ -55,19 +56,28 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
-            // Layout hash filter mutates WEPreviousLayoutHash; fan-out reads LayoutElement.
-            EntityManager.CompleteAllTrackedJobs();
-
             var controllerLkp = GetComponentLookup<Controller>(true);
             var layoutLkp = GetBufferLookup<LayoutElement>(true);
             var subjects = new NativeHashSet<Entity>(16, Allocator.Temp);
+            var changedQueue = new NativeQueue<Entity>(Allocator.TempJob);
+            var ecb = new EntityCommandBuffer(Allocator.TempJob);
             try
             {
                 if (!m_layoutTouched.IsEmptyIgnoreFilter)
                 {
-                    var entities = m_layoutTouched.ToEntityArray(Allocator.Temp);
-                    var changed = WEVehicleConsistSubjects.FilterLayoutHashChanged(EntityManager, entities);
-                    entities.Dispose();
+                    var job = new WEVehicleObserverJobs.WEFilterLayoutHashChangedJob
+                    {
+                        m_EntityType = GetEntityTypeHandle(),
+                        m_LayoutHandle = GetBufferTypeHandle<LayoutElement>(true),
+                        m_PreviousHashHandle = GetComponentTypeHandle<WEPreviousLayoutHash>(false),
+                        m_CommandBuffer = ecb.AsParallelWriter(),
+                        m_Changed = changedQueue.AsParallelWriter(),
+                    };
+                    var handle = job.ScheduleParallel(m_layoutTouched, Dependency);
+                    WEVehicleObserverJobs.PlaybackCommandBuffer(ecb, EntityManager, handle);
+                    Dependency = handle;
+
+                    var changed = WEVehicleObserverJobs.DrainChangedQueue(changedQueue, Allocator.Temp);
                     try
                     {
                         for (int i = 0; i < changed.Length; i++)
@@ -98,6 +108,8 @@ namespace BelzontWE
             }
             finally
             {
+                ecb.Dispose();
+                changedQueue.Dispose();
                 subjects.Dispose();
             }
         }

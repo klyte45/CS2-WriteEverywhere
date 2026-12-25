@@ -5,6 +5,7 @@ using Game.Tools;
 using Game.Vehicles;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 
 namespace BelzontWE
 {
@@ -58,52 +59,78 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
-            // Previous-route filters mutate components; consist fan-out reads LayoutElement.
-            EntityManager.CompleteAllTrackedJobs();
-
             var controllerLkp = GetComponentLookup<Controller>(true);
             var layoutLkp = GetBufferLookup<LayoutElement>(true);
             var subjects = new NativeHashSet<Entity>(16, Allocator.Temp);
+            var changedQueue = new NativeQueue<Entity>(Allocator.TempJob);
+            var abandonQueue = new NativeQueue<Entity>(Allocator.TempJob);
+            var ecb = new EntityCommandBuffer(Allocator.TempJob);
             try
             {
+                var handle = Dependency;
+                var ecbWriter = ecb.AsParallelWriter();
+
                 if (!m_currentRoutePresent.IsEmptyIgnoreFilter)
                 {
-                    var entities = m_currentRoutePresent.ToEntityArray(Allocator.Temp);
-                    var changed = WEVehicleConsistSubjects.FilterCurrentRouteChanged(EntityManager, entities);
-                    entities.Dispose();
-                    try
+                    var job = new WEVehicleObserverJobs.WEFilterCurrentRouteChangedJob
                     {
-                        for (int i = 0; i < changed.Length; i++)
-                            WEVehicleConsistSubjects.AddSubjects(changed[i], controllerLkp, layoutLkp, subjects);
-                    }
-                    finally
-                    {
-                        changed.Dispose();
-                    }
+                        m_EntityType = GetEntityTypeHandle(),
+                        m_CurrentRouteHandle = GetComponentTypeHandle<CurrentRoute>(true),
+                        m_PreviousRouteHandle = GetComponentTypeHandle<WEPreviousCurrentRoute>(false),
+                        m_CommandBuffer = ecbWriter,
+                        m_Changed = changedQueue.AsParallelWriter(),
+                    };
+                    handle = JobHandle.CombineDependencies(
+                        handle,
+                        job.ScheduleParallel(m_currentRoutePresent, handle));
                 }
 
                 if (!m_routeAbandoned.IsEmptyIgnoreFilter)
                 {
-                    var abandoned = m_routeAbandoned.ToEntityArray(Allocator.Temp);
-                    var changed = WEVehicleConsistSubjects.FilterCurrentRouteAbandoned(EntityManager, abandoned);
-                    abandoned.Dispose();
-                    try
+                    var abandonJob = new WEVehicleObserverJobs.WEFilterCurrentRouteAbandonedJob
                     {
-                        for (int i = 0; i < changed.Length; i++)
-                            WEVehicleConsistSubjects.AddSubjects(changed[i], controllerLkp, layoutLkp, subjects);
-                    }
-                    finally
-                    {
-                        changed.Dispose();
-                    }
+                        m_EntityType = GetEntityTypeHandle(),
+                        m_CommandBuffer = ecbWriter,
+                        m_Changed = abandonQueue.AsParallelWriter(),
+                    };
+                    handle = JobHandle.CombineDependencies(
+                        handle,
+                        abandonJob.ScheduleParallel(m_routeAbandoned, handle));
                 }
+
+                WEVehicleObserverJobs.PlaybackCommandBuffer(ecb, EntityManager, handle);
+                Dependency = handle;
+
+                DrainChangedIntoSubjects(changedQueue, controllerLkp, layoutLkp, subjects);
+                DrainChangedIntoSubjects(abandonQueue, controllerLkp, layoutLkp, subjects);
 
                 foreach (var subject in subjects)
                     ug.EnqueueExact(subject, (uint)WEBuiltinUpdateGroups.VehicleAssignedLine);
             }
             finally
             {
+                ecb.Dispose();
+                abandonQueue.Dispose();
+                changedQueue.Dispose();
                 subjects.Dispose();
+            }
+        }
+
+        private static void DrainChangedIntoSubjects(
+            NativeQueue<Entity> queue,
+            ComponentLookup<Controller> controllerLkp,
+            BufferLookup<LayoutElement> layoutLkp,
+            NativeHashSet<Entity> subjects)
+        {
+            var changed = WEVehicleObserverJobs.DrainChangedQueue(queue, Allocator.Temp);
+            try
+            {
+                for (int i = 0; i < changed.Length; i++)
+                    WEVehicleConsistSubjects.AddSubjects(changed[i], controllerLkp, layoutLkp, subjects);
+            }
+            finally
+            {
+                changed.Dispose();
             }
         }
 

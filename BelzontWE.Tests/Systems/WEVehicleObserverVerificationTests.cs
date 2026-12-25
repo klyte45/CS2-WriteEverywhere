@@ -32,11 +32,15 @@ namespace BelzontWE.Tests.Systems
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleTargetObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*kTargetPollBand"));
             Assert.That(src, Does.Contain("kTargetPollBand = 256"));
-            Assert.That(src, Does.Contain("FilterTargetChanged"));
+            Assert.That(src, Does.Contain("WEFilterTargetChangedJob"));
+            Assert.That(src, Does.Contain("ScheduleParallel"));
+            Assert.That(src, Does.Not.Contain("CompleteAllTrackedJobs"));
             Assert.That(src, Does.Contain("RequireForUpdate(m_vehicleWithTarget)"));
             Assert.That(src, Does.Not.Contain("ComponentType.ReadOnly<Updated>()"));
             Assert.That(src, Does.Contain("VehicleTarget"));
             Assert.That(src, Does.Contain("RouteDestination"));
+            Assert.That(src, Does.Contain("EntityCommandBuffer"));
+            Assert.That(src, Does.Contain("PlaybackCommandBuffer"));
             Assert.That(File.Exists(Path.Combine(BelzontWERoot, "Components", "WEPreviousTarget.cs")), Is.True);
         }
 
@@ -45,8 +49,9 @@ namespace BelzontWE.Tests.Systems
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleAssignedLineObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
-            Assert.That(src, Does.Contain("FilterCurrentRouteChanged"));
-            Assert.That(src, Does.Contain("FilterCurrentRouteAbandoned"));
+            Assert.That(src, Does.Contain("WEFilterCurrentRouteChangedJob"));
+            Assert.That(src, Does.Contain("WEFilterCurrentRouteAbandonedJob"));
+            Assert.That(src, Does.Not.Contain("CompleteAllTrackedJobs"));
             Assert.That(src, Does.Contain("RequireAnyForUpdate(m_currentRoutePresent, m_routeAbandoned)"));
             Assert.That(src, Does.Contain("WEPreviousCurrentRoute"));
             Assert.That(src, Does.Contain("VehicleAssignedLine"));
@@ -58,7 +63,8 @@ namespace BelzontWE.Tests.Systems
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleConsistObserverSystem.cs"));
             Assert.That(src, Does.Match(@"GetUpdateInterval[\s\S]*?=>\s*1"));
-            Assert.That(src, Does.Contain("FilterLayoutHashChanged"));
+            Assert.That(src, Does.Contain("WEFilterLayoutHashChangedJob"));
+            Assert.That(src, Does.Not.Contain("CompleteAllTrackedJobs"));
             Assert.That(src, Does.Contain("RequireAnyForUpdate(m_layoutTouched, m_controllerDeleted)"));
             Assert.That(src, Does.Contain("Deleted"));
             Assert.That(src, Does.Contain("VehicleConsist"));
@@ -92,9 +98,17 @@ namespace BelzontWE.Tests.Systems
         {
             var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleConsistSubjects.cs"));
             Assert.That(src, Does.Contain("car == lead"));
-            Assert.That(src, Does.Contain("FilterTargetChanged"));
-            Assert.That(src, Does.Contain("FilterCurrentRouteChanged"));
             Assert.That(src, Does.Contain("HashLayout"));
+        }
+
+        [Test]
+        public void VehicleObserverJobs_DefinesBurstFilters()
+        {
+            var src = File.ReadAllText(Path.Combine(BelzontWERoot, "Systems", "WEVehicleObserverJobs.cs"));
+            Assert.That(src, Does.Contain("WEFilterTargetChangedJob"));
+            Assert.That(src, Does.Contain("WEFilterCurrentRouteChangedJob"));
+            Assert.That(src, Does.Contain("WEFilterCurrentRouteAbandonedJob"));
+            Assert.That(src, Does.Contain("WEFilterLayoutHashChangedJob"));
         }
     }
 }

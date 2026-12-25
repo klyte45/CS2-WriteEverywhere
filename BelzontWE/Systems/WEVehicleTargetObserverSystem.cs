@@ -4,6 +4,7 @@ using Game.Tools;
 using Game.Vehicles;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Target = Game.Common.Target;
 
 namespace BelzontWE
@@ -48,27 +49,46 @@ namespace BelzontWE
             var ug = WEUpdateGroupSystem.Instance;
             if (ug == null) return;
 
-            // FilterTargetChanged does sync Add/SetComponentData — sync jobs first.
-            EntityManager.CompleteAllTrackedJobs();
-
-            var entities = m_vehicleWithTarget.ToEntityArray(Allocator.Temp);
-            var changed = WEVehicleConsistSubjects.FilterTargetChanged(EntityManager, entities);
-            entities.Dispose();
+            var changedQueue = new NativeQueue<Entity>(Allocator.TempJob);
+            var ecb = new EntityCommandBuffer(Allocator.TempJob);
             try
             {
-                if (changed.Length == 0)
+                var job = new WEVehicleObserverJobs.WEFilterTargetChangedJob
+                {
+                    m_EntityType = GetEntityTypeHandle(),
+                    m_TargetHandle = GetComponentTypeHandle<Target>(true),
+                    m_PreviousTargetHandle = GetComponentTypeHandle<WEPreviousTarget>(false),
+                    m_CommandBuffer = ecb.AsParallelWriter(),
+                    m_Changed = changedQueue.AsParallelWriter(),
+                };
+
+                var handle = job.ScheduleParallel(m_vehicleWithTarget, Dependency);
+                WEVehicleObserverJobs.PlaybackCommandBuffer(ecb, EntityManager, handle);
+                Dependency = handle;
+
+                if (changedQueue.Count == 0)
                     return;
-                WEVehicleConsistSubjects.EnqueueExactForConsist(
-                    ug,
-                    changed.AsArray(),
-                    GetComponentLookup<Controller>(true),
-                    GetBufferLookup<LayoutElement>(true),
-                    (uint)WEBuiltinUpdateGroups.VehicleTarget,
-                    (uint)WEBuiltinUpdateGroups.RouteDestination);
+
+                var changed = WEVehicleObserverJobs.DrainChangedQueue(changedQueue, Allocator.Temp);
+                try
+                {
+                    WEVehicleConsistSubjects.EnqueueExactForConsist(
+                        ug,
+                        changed.AsArray(),
+                        GetComponentLookup<Controller>(true),
+                        GetBufferLookup<LayoutElement>(true),
+                        (uint)WEBuiltinUpdateGroups.VehicleTarget,
+                        (uint)WEBuiltinUpdateGroups.RouteDestination);
+                }
+                finally
+                {
+                    changed.Dispose();
+                }
             }
             finally
             {
-                changed.Dispose();
+                ecb.Dispose();
+                changedQueue.Dispose();
             }
         }
 
