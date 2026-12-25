@@ -47,6 +47,7 @@ namespace BelzontWE
         protected override void OnCreate()
         {
             base.OnCreate();
+            WETextDataValueString.WarmupFormulaeEvalJit();
             m_manager = World.GetExistingSystemManaged<WETemplateManager>();
             m_prefabSystem = World.GetExistingSystemManaged<PrefabSystem>();
             m_endFrameBarrier = World.GetOrCreateSystemManaged<ModificationBarrier4B>();

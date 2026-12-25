@@ -264,7 +264,7 @@ namespace BelzontWE
                             result = true;
                         }
                     }
-                    result |= CustomMeshName.UpdateEffectiveValue(reader, geometryEntity, vars) | valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
+                    result |= CustomMeshName.UpdateEffectiveValue(reader, geometryEntity, vars) | valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr : valueData.EffectiveValue, vars);
                     break;
                 case WESimulationTextType.NineSlice:
                     if (originalName.Length > 0 && lastUpdateModReplacements != WETemplateManager.Instance.SpritesAndLayoutsDataVersion)
@@ -276,7 +276,7 @@ namespace BelzontWE
                             result = true;
                         }
                     }
-                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr.ToString() : valueData.EffectiveValue.ToString(), vars);
+                    result |= valueData.UpdateEffectiveValue(reader, geometryEntity, (RenderInformation?.IsError ?? false) ? LastErrorStr : valueData.EffectiveValue, vars);
                     result |= SliceBorderPixels.UpdateEffectiveValue(reader, geometryEntity, vars);
                     break;
                 case WESimulationTextType.Placeholder:
