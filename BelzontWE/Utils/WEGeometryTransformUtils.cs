@@ -119,25 +119,56 @@ namespace BelzontWE.Utils
         {
             if (HasLargeTranslation(left) || HasLargeTranslation(right))
             {
-                return ToMatrix4x4(math.mul(ToDouble4x4(left), ToDouble4x4(right)));
+                return MultiplyAffineDouble(left, right);
             }
 
-            return left * right;
+            return MultiplyAffineFloat(left, right);
         }
 
-        public static bool HasLargeTranslation(Matrix4x4 matrix)
+        /// <summary>
+        /// <c>left * right</c> when <paramref name="right"/> is a host-local offset (decal cube
+        /// translate×scale, etc.) whose translation stays below <see cref="LargeWorldTranslationThreshold"/>.
+        /// Skips <see cref="HasLargeTranslation"/> on <paramref name="right"/>; pass a hoisted
+        /// <paramref name="leftHasLargeTranslation"/> from the caller.
+        /// </summary>
+        public static Matrix4x4 MultiplyAffineWithLocalOffset(
+            Matrix4x4 left,
+            Matrix4x4 right,
+            bool leftHasLargeTranslation)
         {
-            var t = matrix.GetColumn(3);
-            return math.abs(t.x) >= LargeWorldTranslationThreshold
-                || math.abs(t.y) >= LargeWorldTranslationThreshold
-                || math.abs(t.z) >= LargeWorldTranslationThreshold;
+            return leftHasLargeTranslation
+                ? MultiplyAffineDouble(left, right)
+                : MultiplyAffineFloat(left, right);
         }
+
+        public static bool HasLargeTranslation(in Matrix4x4 matrix)
+            => math.abs(matrix.m03) >= LargeWorldTranslationThreshold
+            || math.abs(matrix.m13) >= LargeWorldTranslationThreshold
+            || math.abs(matrix.m23) >= LargeWorldTranslationThreshold;
+
+        private static Matrix4x4 MultiplyAffineFloat(Matrix4x4 left, Matrix4x4 right)
+            => ToMatrix4x4(math.mul(ToFloat4x4(left), ToFloat4x4(right)));
+
+        private static Matrix4x4 MultiplyAffineDouble(Matrix4x4 left, Matrix4x4 right)
+            => ToMatrix4x4(math.mul(ToDouble4x4(left), ToDouble4x4(right)));
+
+        private static float4x4 ToFloat4x4(Matrix4x4 m) => new(
+            new float4(m.m00, m.m10, m.m20, m.m30),
+            new float4(m.m01, m.m11, m.m21, m.m31),
+            new float4(m.m02, m.m12, m.m22, m.m32),
+            new float4(m.m03, m.m13, m.m23, m.m33));
 
         private static double4x4 ToDouble4x4(Matrix4x4 m) => new(
             new double4(m.m00, m.m10, m.m20, m.m30),
             new double4(m.m01, m.m11, m.m21, m.m31),
             new double4(m.m02, m.m12, m.m22, m.m32),
             new double4(m.m03, m.m13, m.m23, m.m33));
+
+        private static Matrix4x4 ToMatrix4x4(float4x4 m) => new Matrix4x4(
+            new Vector4(m.c0.x, m.c0.y, m.c0.z, m.c0.w),
+            new Vector4(m.c1.x, m.c1.y, m.c1.z, m.c1.w),
+            new Vector4(m.c2.x, m.c2.y, m.c2.z, m.c2.w),
+            new Vector4(m.c3.x, m.c3.y, m.c3.z, m.c3.w));
 
         private static Matrix4x4 ToMatrix4x4(double4x4 m)
         {

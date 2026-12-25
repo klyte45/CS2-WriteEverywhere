@@ -37,5 +37,28 @@ namespace BelzontWE.Tests.Utils
             Assert.IsTrue(WEGeometryTransformUtils.HasLargeTranslation(
                 Matrix4x4.TRS(new Vector3(16384f, 0f, 0f), Quaternion.identity, Vector3.one)));
         }
+
+        [Test]
+        public void MultiplyAffineWithLocalOffset_DecalLikeScaleMatchesFullMultiplyAffine()
+        {
+            const float worldX = 20000f;
+            var world = Matrix4x4.TRS(new Vector3(worldX, 0f, 0f), Quaternion.identity, Vector3.one);
+            var localOffset = Matrix4x4.Translate(new Vector3(0.1f, 0.2f, 0f))
+                * Matrix4x4.Scale(new Vector3(2f, 3f, 1f));
+
+            var expected = WEGeometryTransformUtils.MultiplyAffine(world, localOffset);
+            var optimized = WEGeometryTransformUtils.MultiplyAffineWithLocalOffset(
+                world,
+                localOffset,
+                WEGeometryTransformUtils.HasLargeTranslation(world));
+
+            for (var row = 0; row < 4; row++)
+            {
+                for (var col = 0; col < 4; col++)
+                {
+                    Assert.AreEqual(expected[row, col], optimized[row, col], 1e-4f);
+                }
+            }
+        }
     }
 }

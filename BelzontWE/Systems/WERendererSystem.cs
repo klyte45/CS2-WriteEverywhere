@@ -247,6 +247,9 @@ namespace BelzontWE
             }
 
             var isBackface = entry.isBackface;
+            var applyDecalMeshOffset = bri2 is not null && materialData.Shader == WEShader.Decal;
+            var baseHasLargeTranslation = applyDecalMeshOffset
+                && WEGeometryTransformUtils.HasLargeTranslation(baseMatrix);
             for (var i = 0; i < meshCount; i++)
             {
                 var geomMesh = bri2 is not null
@@ -254,9 +257,12 @@ namespace BelzontWE
                         ? bri2.GetMeshCube(isBackface)
                         : bri2.GetMesh(materialData.Shader, isBackface, i)
                     : bri.GetMesh(materialData.Shader, isBackface);
-                var effectiveMatrix = bri2 is null
-                    ? baseMatrix
-                    : WEGeometryTransformUtils.MultiplyAffine(baseMatrix, bri2.GetMeshTranslation(materialData.Shader, i));
+                var effectiveMatrix = applyDecalMeshOffset
+                    ? WEGeometryTransformUtils.MultiplyAffineWithLocalOffset(
+                        baseMatrix,
+                        bri2.GetMeshTranslation(materialData.Shader, i),
+                        baseHasLargeTranslation)
+                    : baseMatrix;
 
                 Graphics.DrawMesh(geomMesh, effectiveMatrix, ownMaterial[i], 0, null, 0, null, ShadowCastingMode.TwoSided, true, null, LightProbeUsage.BlendProbes);
                 if ((entry.actions & WERenderPlanActions.DrawProjectionCube) != 0)
