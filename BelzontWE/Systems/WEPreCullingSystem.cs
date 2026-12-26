@@ -660,8 +660,8 @@ namespace BelzontWE
                                            && !hostSnapshot.ApproximatelyEquals(priorHostSnapshot);
 
                 if (m_geomEntitiesLastFrame.Contains(entity)
-                 && (!isAtWeEditor || entity != m_selectedEntity) 
-                 && !ShouldForceDrawTreeRecalc(entity, geomMatrix) 
+                 && (!isAtWeEditor || entity != m_selectedEntity)
+                 && !ShouldForceDrawTreeRecalc(entity, geomMatrix)
                  && !hostTransformChanged)
                 {
                     m_unmodifiedEntities.Add(entity);
@@ -1252,7 +1252,6 @@ namespace BelzontWE
                             // Optimize: Cache frequently accessed values
                             var meshTextType = mesh.TextType;
                             var hasBRI = mesh.HasBRI;
-
                             if (hasBRI)
                             {
                                 if (meshTextType == WESimulationTextType.Image || meshTextType == WESimulationTextType.NineSlice)
@@ -1295,7 +1294,15 @@ namespace BelzontWE
                                 {
                                     int minLod = -1;
                                     float lumMultiplier = GetEmissiveMultiplier(ref defaultMaterial);
-                                    int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
+                                    var effectiveMeshBounds = mesh.Bounds;
+                                    if (meshTextType == WESimulationTextType.Text && mesh.MaxWidthMeters.EffectiveValue > 0)
+                                    {
+                                        var ratio = mesh.MaxWidthMeters.EffectiveValue / mesh.BriWidthMetersUnscaled;
+                                        var factor = new float3(ratio > 1 ? ratio : 1, mesh.RescaleHeightOnTextOverflow && ratio < 1 ? 1 / ratio : 1, 1);
+                                        effectiveMeshBounds.min *= factor;
+                                        effectiveMeshBounds.max *= factor;
+                                    }
+                                    int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, effectiveMeshBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
                                     if (!skipFormulaeDirty)
                                         CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                                     if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
