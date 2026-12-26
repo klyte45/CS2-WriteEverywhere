@@ -1294,15 +1294,17 @@ namespace BelzontWE
                                 {
                                     int minLod = -1;
                                     float lumMultiplier = GetEmissiveMultiplier(ref defaultMaterial);
-                                    var effectiveMeshBounds = mesh.Bounds;
+                                    var lodMatrix = matrix;
                                     if (meshTextType == WESimulationTextType.Text && mesh.MaxWidthMeters.EffectiveValue > 0)
                                     {
                                         var ratio = mesh.MaxWidthMeters.EffectiveValue / mesh.BriWidthMetersUnscaled;
                                         var factor = new float3(ratio > 1 ? ratio : 1, mesh.RescaleHeightOnTextOverflow && ratio < 1 ? 1 / ratio : 1, 1);
-                                        effectiveMeshBounds.min *= factor;
-                                        effectiveMeshBounds.max *= factor;
+
+                                        lodMatrix = prevMatrix * Matrix4x4.TRS(refPos, effRot, Vector3.one) * (isDecal
+                                            ? WEDecalProjection.LocalScaleMatrix(scale.xzy * factor, defaultMaterial.RenderBackface)
+                                            : Matrix4x4.Scale(new float3(scale.xy, math.sign(scale.z)) * factor));
                                     }
-                                    int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, effectiveMeshBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * matrix, out minLod);
+                                    int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * lodMatrix, out minLod);
                                     if (!skipFormulaeDirty)
                                         CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                                     if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))

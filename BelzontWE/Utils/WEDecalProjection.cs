@@ -34,7 +34,6 @@ namespace BelzontWE.Utils
 
             var depth = decalScaleXzy.y;
             scale.y = depth * 0.5f;
-            localOffset.y = depth * -0.25f;
         }
 
         /// <summary>
