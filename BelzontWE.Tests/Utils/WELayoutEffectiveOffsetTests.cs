@@ -1,7 +1,5 @@
-using BelzontWE;
 using NUnit.Framework;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace BelzontWE.Tests.Utils
 {

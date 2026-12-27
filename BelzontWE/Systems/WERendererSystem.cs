@@ -49,7 +49,7 @@ namespace BelzontWE
         public bool pickerEnabled;
         public bool pickerSelected;
         public Entity currentSubEntity;
-        public Entity currentItemMatrixEntity;
+        public Entity currentEntity;
         public bool cameraLocked;
         public bool validEditingItem;
         public bool showProjectionCube;
@@ -141,7 +141,7 @@ namespace BelzontWE
                 pickerEnabled = m_pickerTool.Enabled,
                 pickerSelected = m_pickerTool.IsSelected,
                 currentSubEntity = m_pickerController.CurrentSubEntity.Value,
-                currentItemMatrixEntity = m_pickerController.CurrentItemMatrixEntity,
+                currentEntity = m_pickerController.CurrentItemMatrixEntity,
                 cameraLocked = m_pickerController.CameraLocked.Value,
                 validEditingItem = m_pickerController.IsValidEditingItem(),
                 showProjectionCube = m_pickerController.ShowProjectionCube.Value,
@@ -502,7 +502,7 @@ namespace BelzontWE
                     return;
 
                 if (m_picker.pickerEnabled
-                    && (m_picker.cameraLocked || m_picker.currentSubEntity != m_picker.currentItemMatrixEntity)
+                    && (m_picker.cameraLocked || m_picker.currentSubEntity != m_picker.currentEntity)
                     && m_picker.currentSubEntity == entity)
                 {
                     actions |= WERenderPlanActions.PublishPickerDrawMatrix;

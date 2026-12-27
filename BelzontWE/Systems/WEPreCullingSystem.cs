@@ -166,7 +166,7 @@ namespace BelzontWE
                 pickerEnabled = m_pickerTool.Enabled,
                 pickerSelected = m_pickerTool.IsSelected,
                 currentSubEntity = m_pickerController.CurrentSubEntity.Value,
-                currentItemMatrixEntity = m_pickerController.CurrentItemMatrixEntity,
+                currentEntity = m_pickerController.CurrentEntity.Value,
                 cameraLocked = m_pickerController.CameraLocked.Value,
                 validEditingItem = m_pickerController.IsValidEditingItem(),
                 showProjectionCube = m_pickerController.ShowProjectionCube.Value,
@@ -240,8 +240,6 @@ namespace BelzontWE
                     m_geometriesCopyFromPrev = m_geometriesCopyFromPrev.AsParallelWriter(),
                     m_geomEntitiesLastFrame = m_geomEntitiesLastFrame.AsReadOnly(),
                     isAtWeEditor = m_pickerTool.IsSelected,
-                    m_selectedSubEntity = m_pickerController.CurrentSubEntity.Value,
-                    m_selectedEntity = m_pickerController.CurrentEntity.Value,
                     m_weSubRefLookup = GetBufferLookup<WESubTextRef>(true),
                     m_weVariablesLookup = GetBufferLookup<WETextDataVariable>(true),
                     m_weTransformLookup = GetComponentLookup<WETextDataTransform>(true),
@@ -562,8 +560,6 @@ namespace BelzontWE
             public EntityTypeHandle m_EntityType;
             public NativeQueue<WERenderData>.ParallelWriter m_newItemsRender;
             public EntityCommandBuffer.ParallelWriter m_CommandBuffer;
-            public Entity m_selectedSubEntity;
-            public Entity m_selectedEntity;
             public bool isAtWeEditor;
             public bool isDebugEnabled;
             public float renderingDivider;
@@ -615,7 +611,7 @@ namespace BelzontWE
                     var hostEntity = entities[i];
                     var inPrevAvail = m_geomEntitiesLastFrame.Contains(hostEntity);
                     var throttleExpired = unityFrameCount - weDrawingData[i].lastFrameUpdate > framesUntilUpdate;
-                    var pickerHost = m_picker.currentItemMatrixEntity == hostEntity;
+                    var pickerHost = m_picker.currentEntity == hostEntity;
                     var staggerNewHost = !inPrevAvail;
                     var runDrawHost = pickerHost
                                       || (inPrevAvail && throttleExpired)
@@ -660,7 +656,7 @@ namespace BelzontWE
                                            && !hostSnapshot.ApproximatelyEquals(priorHostSnapshot);
 
                 if (m_geomEntitiesLastFrame.Contains(entity)
-                 && (!isAtWeEditor || entity != m_selectedEntity)
+                 && (!isAtWeEditor || entity != m_picker.currentEntity)
                  && !ShouldForceDrawTreeRecalc(entity, geomMatrix)
                  && !hostTransformChanged)
                 {
@@ -978,7 +974,7 @@ namespace BelzontWE
                 {
                     formulaeFrozen = true;
                 }
-                bool editorBypass = isAtWeEditor && nextEntity == m_selectedSubEntity;
+                bool editorBypass = isAtWeEditor && nextEntity == m_picker.currentSubEntity;
                 bool skipFormulaeDirty = formulaeFrozen && !editorBypass && m_weMainLookup[nextEntity].nextUpdateFrame != 0;
                 bool formulaeFrozenForChildren = formulaeFrozen && transform.propagateFormulaeFrozen;
 
@@ -1056,7 +1052,7 @@ namespace BelzontWE
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
                             if (isAtWeEditor
-                                && (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || geometryEntity == m_selectedEntity))
+                                && (!mesh.ValueData.InitializedEffectiveText || lod >= minLod || geometryEntity == m_picker.currentEntity))
                             {
                                 var scale2 = transform.GetEffectiveScale(mesh.TextType);
                                 // Apply absolute Z-scale for placeholder
@@ -1111,7 +1107,7 @@ namespace BelzontWE
                             int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteCubeBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
-                            if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
+                            if (lod >= minLod || (isAtWeEditor && geometryEntity == m_picker.currentEntity))
                             {
                                 // Optimize: Reuse mesh variable instead of re-looking up
                                 m_newItemsRender.Enqueue(new WERenderData
@@ -1156,7 +1152,7 @@ namespace BelzontWE
                             int lod = CalculateLod(nextEntity, unfilteredChunkIndex, whiteTextureBounds * lumMultiplier, ref mesh, ref transform, geomMatrix * WTmatrix, out int minLod);
                             if (!skipFormulaeDirty)
                                 CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
-                            if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
+                            if (lod >= minLod || (isAtWeEditor && geometryEntity == m_picker.currentEntity))
                             {
                                 // Optimize: Reuse mesh variable
                                 m_newItemsRender.Enqueue(new WERenderData
@@ -1307,7 +1303,7 @@ namespace BelzontWE
                                     int lod = invalidBri ? 0 : CalculateLod(nextEntity, unfilteredChunkIndex, mesh.Bounds * lumMultiplier, ref mesh, ref transform, geomMatrix * lodMatrix, out minLod);
                                     if (!skipFormulaeDirty)
                                         CheckForUpdates(geometryEntity, nextEntity, unfilteredChunkIndex, in currentVars, lod, editorBypass);
-                                    if (lod >= minLod || (isAtWeEditor && geometryEntity == m_selectedEntity))
+                                    if (lod >= minLod || (isAtWeEditor && geometryEntity == m_picker.currentEntity))
                                     {
                                         // Optimize: Reuse material and mesh variables
                                         m_newItemsRender.Enqueue(new WERenderData
