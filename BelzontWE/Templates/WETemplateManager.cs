@@ -37,6 +37,10 @@ namespace BelzontWE
         private ModificationBarrier4 m_endFrameBarrier;
         private EntityQuery m_prefabsToMarkDirty;
         private EntityQuery m_prefabsDataToSerialize;
+        private EntityQuery m_weDrawingQuery;
+        private EntityQuery m_weTemplateForPrefabQuery;
+        private EntityQuery m_weTemplateForPrefabEmptyQuery;
+        private EntityQuery m_weComponentValidQuery;
         private Dictionary<long, WETextDataXmlTree> PrefabTemplates;
         private readonly Queue<Func<EntityCommandBuffer, int>> m_executionQueue = new();
         private bool m_templatesDirty;
@@ -267,6 +271,47 @@ namespace BelzontWE
                         }
                     }
             });
+            m_weDrawingQuery = GetEntityQuery(new EntityQueryDesc[]
+            {
+                    new ()
+                    {
+                        All = new ComponentType[]
+                        {
+                            ComponentType.ReadOnly<WEDrawing>(),
+                        },
+                    }
+            });
+            m_weComponentValidQuery = GetEntityQuery(new EntityQueryDesc[]
+            {
+                    new ()
+                    {
+                        All = new ComponentType[]
+                        {
+                            ComponentType.ReadOnly<WETextComponentValid>(),
+                        },
+                    }
+            });
+            m_weTemplateForPrefabEmptyQuery = GetEntityQuery(new EntityQueryDesc[]
+            {
+                    new ()
+                    {
+                        All = new ComponentType[]
+                        {
+                            ComponentType.ReadOnly<WETemplateForPrefabEmpty>(),
+                        },
+                    }
+            });
+            m_weTemplateForPrefabQuery = GetEntityQuery(new EntityQueryDesc[]
+            {
+                    new ()
+                    {
+                        All = new ComponentType[]
+                        {
+                            ComponentType.ReadOnly<WETemplateForPrefab>(),
+                        },
+                    }
+            });
+
             WEAtlasesLibrary.GetWhiteTextureBRI();
         }
 

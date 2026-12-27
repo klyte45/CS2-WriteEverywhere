@@ -207,6 +207,8 @@ namespace BelzontWE
             }
 
             NotificationHelper.NotifyProgress(LOADING_PREFAB_LAYOUTS_NOTIFICATION_ID, Mathf.RoundToInt(offsetPercentage + totalStepPrefabTemplates), textI18n: $"{LOADING_PREFAB_LAYOUTS_NOTIFICATION_ID}.loadingComplete");
+            if (modName is null)
+                DropAllWEDrawingForLayoutReload();
             new WEAddAndEnableComponentJob<WETemplateForPrefabDirty>
             {
                 m_componentLkp = GetComponentLookup<WETemplateForPrefabDirty>(true),
@@ -215,7 +217,14 @@ namespace BelzontWE
             }.ScheduleParallel(m_prefabsToMarkDirty, Dependency).Complete();
         }
 
-
+        private void DropAllWEDrawingForLayoutReload()
+        {
+            Dependency.Complete();
+            EntityManager.RemoveComponent<WEDrawing>(m_weDrawingQuery);
+            EntityManager.RemoveComponent<WETextComponentValid>(m_weDrawingQuery);
+            EntityManager.RemoveComponent<WETemplateForPrefabEmpty>(m_weTemplateForPrefabEmptyQuery);
+            EntityManager.RemoveComponent<WETemplateForPrefab>(m_weTemplateForPrefabQuery);
+        }
         private IEnumerator LoadPrefabFileTemplate(int offsetPercentage, float totalStep, LayoutLoadingData[] files, Dictionary<string, LocalizedString> errorsList, int i)
         {
             var fileItemFull = files[i];
