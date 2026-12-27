@@ -1,4 +1,12 @@
-# v2.2.1225r0 (25-DEC-26 - Xmas Edition)
+# v2.2.1227r0 (27-DEC-26)
+
+- Text draw distance is based on the full reserved text area instead of the current glyphs, so visibility stays consistent whether the slot is empty or full. (beta)
+- Decals with **Render backface** off: corrected front-only projection depth/position. Layouts that used this mode may look shifted and **will require manual z position fixes**.
+- Fixed: Layout editor preview for assets updates every frame while you edit, instead of waiting on general update refresh intervals.
+- Fixed reloading the built-in default prefab templates from inside the game.
+- Minor performance improvements in rendering and formula-heavy cities.
+
+## FROM v2.2.1225r0 (25-DEC-26 - Xmas Edition)
 
 - Fixed PSL issue related to not unfreezing data when it referenced inside prefab default layouts or placeholders (like Vehicles layouts)
 - Fixed target change detection for vehicles (check every 256 frames now)
