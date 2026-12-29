@@ -66,7 +66,11 @@ namespace BelzontWE
         {
             m_pickerController = World.GetExistingSystemManaged<WEWorldPickerController>();
 
-            CurrentScale = new(default, $"{PREFIX}{nameof(CurrentScale)}", EventCaller, CallBinder, (x, _) => new[] { x.x, x.y, x.z }, (x, _) => new float3(x[0], x[1], x[2]));
+            CurrentScale = new(default, $"{PREFIX}{nameof(CurrentScale)}", EventCaller, CallBinder, (x, _) => new[] { x.x, x.y, x.z }, (x, binding) =>
+            {
+                var scale = new float3(x[0], x[1], x[2]);
+                return math.all(math.isfinite(scale)) ? scale : binding.Value;
+            });
             CurrentScaleFormulaeStr = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeStr)}", EventCaller, CallBinder);
             CurrentScaleFormulaeCompileResult = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeCompileResult)}", EventCaller, CallBinder);
             CurrentScaleFormulaeCompileResultErrorArgs = new(default, $"{PREFIX}{nameof(CurrentScaleFormulaeCompileResultErrorArgs)}", EventCaller, CallBinder);
