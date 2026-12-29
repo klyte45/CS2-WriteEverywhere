@@ -107,8 +107,8 @@ namespace BelzontWE
         private readonly NativeQueue<WERenderData> m_newItemsRender = new(Allocator.Persistent);
         private readonly NativeQueue<WERenderData> m_keptFromPrevRender = new(Allocator.Persistent);
         private readonly NativeQueue<HostCullSnapshotEntry> m_hostSnapshotUpdates = new(Allocator.Persistent);
-        private readonly NativeParallelHashSet<Entity> m_unmodifiedEntities = new(1024, Allocator.Persistent);
-        private readonly NativeParallelHashSet<Entity> m_geometriesCopyFromPrev = new(1024, Allocator.Persistent);
+        private NativeParallelHashSet<Entity> m_unmodifiedEntities = new(1024, Allocator.Persistent);
+        private NativeParallelHashSet<Entity> m_geometriesCopyFromPrev = new(1024, Allocator.Persistent);
         private readonly NativeParallelHashSet<Entity> m_geomEntitiesLastFrame = new(1024, Allocator.Persistent);
         private NativeParallelHashMap<Entity, HostCullSnapshot> m_hostCullSnapshots;
 
@@ -186,6 +186,12 @@ namespace BelzontWE
                 {
                     m_geomEntitiesLastFrame.Add(m_availToDraw[i].geometryEntity);
                 }
+            }
+            // Parallel writers can't grow the sets; both only receive hosts from m_geomEntitiesLastFrame.
+            if (m_unmodifiedEntities.Capacity < m_geomEntitiesLastFrame.Capacity)
+            {
+                m_unmodifiedEntities.Capacity = m_geomEntitiesLastFrame.Capacity;
+                m_geometriesCopyFromPrev.Capacity = m_geomEntitiesLastFrame.Capacity;
             }
 
             var jobDeps = JobHandle.CombineDependencies(cullingDeps, Dependency);
